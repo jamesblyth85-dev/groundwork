@@ -265,6 +265,7 @@
 #plan.filpick,#plan.filpick *{cursor:crosshair!important}
 #drawBar [hidden],#cardDraw [hidden]{display:none!important}
 #survDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}#survDlg[hidden]{display:none}#survDlg .ndbox{background:#fff;color:#000;border:1.5px solid #000;width:min(460px,100%);padding:12px;display:flex;flex-direction:column;gap:8px}#survDlg .ndt{font-weight:700;text-transform:uppercase;letter-spacing:.04em}#survDlg .ndb{display:flex;gap:8px;align-items:center}#survDlg .survSub{font-size:12px}
+#ifdDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}#ifdDlg[hidden]{display:none}#ifdDlg .ndbox{background:#fff;color:#000;border:1.5px solid #000;width:min(640px,100%);padding:14px;display:flex;flex-direction:column;gap:9px}#ifdDlg .ndt{font-weight:700;text-transform:uppercase;letter-spacing:.04em}#ifdDlg .ndb{display:flex;gap:8px;align-items:center}#ifdDlg .survSub{font-size:12.5px;line-height:1.45}
 #askDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}#askDlg[hidden]{display:none}#askDlg .ndbox{background:#fff;color:#000;border:1.5px solid #000;width:min(500px,100%);padding:14px;display:flex;flex-direction:column;gap:9px}#askDlg .ndt{font-weight:700;text-transform:uppercase;letter-spacing:.04em}#askDlg .ndb{display:flex;gap:8px;align-items:center}#askDlg .survSub{font-size:12.5px;line-height:1.45}#askC{display:flex;flex-direction:column;gap:6px}#askC button{text-align:left;justify-content:flex-start;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px}#askC button small{font-weight:400;font-size:11.5px;opacity:.75}#askC button.pri{border-width:2px}#askChkL[hidden]{display:none!important}
 #survList{display:flex;flex-direction:column;gap:6px}#survList button{text-align:left;justify-content:flex-start}#survList .none{font-size:12px;font-style:italic}
 body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::after{content:'Drop PDF, DXF, DWG or picture files to add them as overlays';position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#111;color:#fff;padding:14px 20px;border-radius:8px;font:600 15px/1.3 Helvetica,Arial,sans-serif;z-index:400;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.4)}
@@ -396,7 +397,7 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
   #wsSnap { height:20px; padding:0 9px; font:700 11px/18px inherit; letter-spacing:.06em; border-radius:4px; border:1px solid var(--c4,#444); background:transparent; color:var(--t2,#999); cursor:pointer; }
   #wsSnap.on { background:#fff; color:#000; border-color:#fff; }
   body.ws.noplan .needplan { opacity:.3; pointer-events:none; }
-  body.ws #pgDlg, body.ws #noteDlg, body.ws #tbDlg, body.ws #survDlg, body.ws #askDlg { z-index:100; }
+  body.ws #pgDlg, body.ws #noteDlg, body.ws #tbDlg, body.ws #survDlg, body.ws #askDlg, body.ws #ifdDlg { z-index:100; }
   body.ws .ndbox { color:#111; } body.ws .ndbox .btn { background:#fff; color:#000; border-color:#000; } body.ws .ndbox .btn.primary { background:#000; color:#fff; }
   body.ws .ndbox input, body.ws .ndbox textarea, body.ws .ndbox select { background:#fff; color:#111; border-color:#999; }
   body.ws #dlbar { display:contents; }
@@ -542,6 +543,33 @@ body.ws .sheetBtn{display:flex;flex-direction:column;align-items:flex-start;gap:
 body.ws .sheetRow{align-items:flex-start}
 body.ws .sheetRow{flex-wrap:wrap;justify-content:flex-end}body.ws .sheetBtn{flex:1 1 100%;height:auto!important;min-height:0}body.ws .sheetRow .sheetSc{margin-left:0}
 body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{display:none!important}body.ws .manual summary{color:#fff}
+  /* ================= menu bar ================= */
+  #wsMenu { display:flex; align-items:center; height:28px; padding:0 4px; background:var(--c0); border-bottom:1px solid #111; flex:none; user-select:none; }
+  #wsMenu .wsMb { height:24px; background:transparent; border:0; border-radius:3px; color:var(--t1); font:inherit; font-size:12.5px; padding:0 10px; cursor:default; box-shadow:none; }
+  #wsMenu .wsMb:hover, #wsMenu .wsMb.open, #wsMenu .wsMb:focus-visible { background:var(--c3); color:#fff; outline:none; }
+  #wsMenu .wsMsp { flex:1; }
+  #wsMenu .ib { width:26px; height:24px; }
+  #wsMenu .ib svg { width:17px; height:17px; }
+  #wsMenu .ib .fil { fill:currentColor; stroke:none; opacity:.55; }
+  #wsMenu .ib.off .fil { opacity:0; }
+  #wsMenu .ib.off { color:var(--t2); }
+  .wsMd { position:fixed; z-index:9000; min-width:230px; max-width:440px; overflow-y:auto; padding:4px 0; background:var(--c2); color:var(--t0); border:1px solid #5a5a5a; box-shadow:0 8px 24px rgba(0,0,0,.55); font-size:12.5px; user-select:none; }
+  .wsMi { display:grid; grid-template-columns:18px 20px minmax(0,1fr) auto 12px; align-items:center; column-gap:6px; padding:3px 8px 3px 6px; min-height:22px; cursor:default; white-space:nowrap; }
+  .wsMi .lb { overflow:hidden; text-overflow:ellipsis; }
+  .wsMi .ck { text-align:center; font-size:12px; }
+  .wsMi .ic svg { width:16px; height:16px; display:block; }
+  .wsMi .ky { color:var(--t2); font-size:11px; padding-left:18px; max-width:150px; overflow:hidden; text-overflow:ellipsis; }
+  .wsMi .ar { color:var(--t2); font-size:14px; line-height:1; }
+  .wsMi.hl:not(.dis) { background:#fff; color:#000; }
+  .wsMi.hl:not(.dis) .ky, .wsMi.hl:not(.dis) .ar { color:#444; }
+  .wsMi.dis { opacity:.38; }
+  .wsMs { height:1px; margin:4px 8px; background:var(--c4); }
+  .wsMh { padding:5px 10px 2px 50px; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--t2); }
+  body.wsNoLeft #wsRail, body.wsNoLeft #wsPanel { display:none !important; }
+  body.wsNoRight #wsTools { display:none !important; }
+  body.wsNoTop #wsTop { display:none !important; }
+  body.wsPhone #wsMenu { display:none !important; }
+  .wsFlash { outline:2px solid #fff !important; outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -624,6 +652,16 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <label title="Drop in invert through a pit with two or more pipes coming in">Drop – junction (mm)<input type="number" id="dnDropJ" value="70" min="0" step="5"></label>
           <label title="Diameter given to new pipes">New pipe diameter<select id="dnDia"><option>225</option><option>300</option><option selected>375</option><option>450</option><option>525</option><option>600</option><option>675</option><option>750</option><option>900</option><option>1050</option><option>1200</option></select></label>
           <label class="chk wide"><input type="checkbox" id="dnLevels" checked> Show pit surface levels and inverts on the plan</label>
+      </div></div>
+      <div class="grp"><h4>Rational method</h4><div class="grid">
+          <div class="wide" id="ifdInfo" style="font-size:12px;line-height:1.4">No IFD table loaded yet: paste or load one from the ARR Data Hub or the BoM.</div>
+          <div class="wide" style="display:flex;flex-wrap:wrap;gap:5px"><button class="btn sm" id="ifdPaste" type="button" title="Paste an IFD table copied from the ARR Data Hub or the BoM IFD page (depths or intensities, durations down the side and AEPs across the top)">Paste IFD table…</button><button class="btn sm" id="ifdLoad" type="button" title="Load the IFD CSV or text file downloaded from the ARR Data Hub or the BoM">Load IFD file…</button><button class="btn sm" id="ifdHub" type="button" title="Open the ARR Data Hub at this site in a new tab, to download its IFD table">ARR Data Hub ↗</button><button class="btn sm" id="ifdBom" type="button" title="Open the BoM 2016 IFD page at this site in a new tab">BoM IFD ↗</button><button class="btn sm" id="ifdClr" type="button" title="Remove the IFD table from this project">Clear</button></div>
+          <input type="file" id="ifdFile" accept=".csv,.txt,.json,text/csv,text/plain" hidden>
+          <label title="The design storm for sizing the pipes (the minor system)">Design storm (AEP)<select id="dnAep"><option value="63.2">63.2% AEP (1 EY)</option><option value="39.35">39% AEP (0.5 EY)</option><option value="18.13">18% AEP (0.2 EY)</option><option value="10" selected>10% AEP</option><option value="5">5% AEP</option><option value="2">2% AEP</option><option value="1">1% AEP</option></select></label>
+          <label title="Time of concentration used for a catchment that has no time of its own (set one in the catchment's properties)">Default catchment tc (min)<input type="number" id="dnTc" value="10" min="1" step="1"></label>
+          <label title="C10 of the pervious part of a catchment. Blank: from the 1 hour 10% AEP intensity of the IFD table (QUDM Table 4.5.3). C10 of the impervious part is 0.90; Cy = Fy × C10 (QUDM Table 4.5.2), no more than 1.">C10 pervious (blank = auto)<input type="number" id="dnC10p" value="" min="0" max="1" step="0.01" placeholder="auto"></label>
+          <label title="Climate change: rainfall intensities are increased by this much (ARR 2024 Book 1 Chapter 6, or the climate change factors on the ARR Data Hub)">Rainfall uplift (%)<input type="number" id="dnUplift" value="0" min="0" step="1"></label>
+          <label title="The smallest pipe the sizing will give">Smallest pipe when sizing<select id="dnDmin"><option>225</option><option>300</option><option selected>375</option><option>450</option></select></label>
       </div></div>
       <div class="grp"><h4>Flow arrows</h4><div class="grid">
           <label class="wide" title="How many flow arrows are drawn (100% is the standard spacing)">Density: <b id="setFlowDVal">100%</b>
@@ -889,6 +927,9 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <button class="btn sm tgl dtool" id="dEditImp" data-tool="editimp" type="button" disabled title="Drainage catchments only: click a pavement area to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit pavement area</button>
           <button class="btn sm tgl dtool" id="dEditCat" data-tool="editcat" type="button" disabled title="Drainage catchments only: click a catchment to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit catchment</button>
           <button class="btn sm tgl dtool" id="dPitPipe" data-tool="pitpipe" type="button" title="Pits and pipes: click to place a pit, then the next pit downstream – they are joined by a pipe. Click an existing pit to join into it, or to branch from it. Surface levels come from the surfaces in use; inverts from the cover, grade and drops in Settings → Drainage design. Right-click a pit or pipe to change it.">Pits and pipes</button>
+          <button class="btn sm" id="dDrnCat" type="button" title="Catchments for the pipe network: work out a catchment for every inlet pit from the surfaces (no overlaps), or link the catchments already drawn to the inlet pits">Network catchments</button>
+          <button class="btn sm" id="dDrnSize" type="button" title="Size pipes (Rational Method): works out the flow in every pipe (Q = C·I·A / 360, QUDM) from the catchments on the inlet pits and the IFD table in Settings → Rational method, and gives each pipe the smallest standard diameter that carries it flowing full (Colebrook-White), never smaller than the pipes coming in">Size pipes</button>
+          <button class="btn sm" id="dDrnXls" type="button" title="Drainage calculations spreadsheet (.xlsx): inputs, IFD, catchments, pits and the pipe-by-pipe Rational Method calculation, with the formulas left in the cells for checking">Drainage calcs (.xlsx)</button>
           <button class="btn sm tgl dtool" id="dCatPt" data-tool="catpt" type="button" title="Catchment to a point: click where the water drains to (a pit, low corner, culvert or creek) and the area that drains to it is drawn from the contours (survey contours where there is a survey, GIS elsewhere). It becomes a drainage catchment when drainage catchments are on, otherwise a blue area with its size.">Catchment to a point</button>
           <button class="btn sm tgl dtool" id="dCatLine" data-tool="catline" type="button" title="Catchment to a line: draw a line (a property boundary, a kerb, a swale, a fence) and the area that drains to it is drawn from the contours. Double-click, Enter or right-click finishes the line. Drawn along a site boundary, it shows the outside ground that drains onto the site there.">Catchment to a line</button>
           <button class="btn sm" id="dCatExt" type="button" title="External catchments: works out the ground outside the subject site that drains into it, from the contours (survey contours where there is a survey), and adds each piece as a catchment (EXT01, EXT02 …, drawn in purple so they stand apart from the site catchments and pavement) when drainage catchments are on, otherwise as purple areas.">External catchments</button>
@@ -939,6 +980,12 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
     <div class="survSub">Choose the DXF or DWG overlay whose contours replace the GIS contours over the area it covers.</div>
     <div id="survList"></div>
     <div class="ndb"><button class="btn" id="survImp" type="button">Import a DXF or DWG…</button><span style="flex:1"></span><button class="btn" id="survCancel" type="button">Cancel</button></div>
+  </div></div>
+  <div id="ifdDlg" hidden><div class="ndbox">
+    <div class="ndt">Paste IFD table</div>
+    <div class="survSub">Copy the IFD table from the ARR Data Hub or the BoM IFD page (the whole table, with the row of AEPs across the top and the durations down the side) and paste it here. Depths or intensities both work.</div>
+    <textarea id="ifdTxt" rows="12" spellcheck="false" style="width:100%;font:11.5px/1.35 Consolas,monospace;white-space:pre" placeholder="Duration, Duration in min, 63.2%, 50%, 20%, 10%, 5%, 2%, 1%&#10;1 min, 1, 2.02, 2.27, …"></textarea>
+    <div class="ndb"><span style="flex:1"></span><button class="btn" id="ifdCancel" type="button">Cancel</button><button class="btn primary" id="ifdOk" type="button">Read table</button></div>
   </div></div>
   <div id="askDlg" hidden><div class="ndbox">
     <div class="ndt" id="askT"></div>
@@ -4196,6 +4243,116 @@ const PIT_TYPES = [
 ];
 const PIPE_DIA = [225, 300, 375, 450, 525, 600, 675, 750, 825, 900, 1050, 1200, 1350, 1500, 1650, 1800];
 const PIPE_MAT = ['RCP', 'FRC', 'uPVC', 'HDPE', 'PP', 'RCBC'];
+// ---- Rational Method (QUDM): IFD tables, runoff coefficients, full and part-full pipe capacity (Colebrook-White), flows down the network and pipe sizing
+const PIPE_KS = { RCP: 0.6, FRC: 0.3, uPVC: 0.06, HDPE: 0.06, PP: 0.06, RCBC: 0.6 };   // pipe wall roughness ks (mm) for Colebrook-White
+const C10_PERV = [[44, 0.44], [49, 0.49], [54, 0.55], [59, 0.60], [64, 0.65], [69, 0.70], [1e9, 0.70]];   // C10 at zero fraction impervious, by the 1 hour 10% AEP intensity (mm/h): QUDM Table 4.5.3 pattern (impervious C10 = 0.90)
+const c10Perv = i110 => { if (!(i110 > 0)) return 0.70; for (const [m, c] of C10_PERV) if (i110 <= m) return c; return 0.70; };
+const FY_AEP = [[63.2, 0.80], [39.35, 0.85], [18.13, 0.95], [10, 1.00], [5, 1.05], [2, 1.15], [1, 1.20]];   // QUDM frequency factors (1, 2, 5, 10, 20, 50 and 100 year ARI)
+function fyOf(aep) {
+  const a = +aep; if (!(a > 0)) return 1; if (a >= FY_AEP[0][0]) return FY_AEP[0][1]; if (a <= 1) return 1.2;
+  for (let i = 1; i < FY_AEP.length; i++) { const [a0, f0] = FY_AEP[i - 1], [a1, f1] = FY_AEP[i]; if (a <= a0 && a >= a1) { const t = Math.log(a0 / a) / Math.log(a0 / a1); return +(f0 + (f1 - f0) * t).toFixed(4); } }
+  return 1;
+}
+const aepLabel = a => { const v = +a; if (Math.abs(v - 63.2) < 0.05) return '63.2% AEP (1 EY)'; if (Math.abs(v - 39.35) < 0.05) return '39% AEP (0.5 EY)'; if (Math.abs(v - 18.13) < 0.05) return '18% AEP (0.2 EY)'; return (v >= 1 ? +v.toFixed(2) : v) + '% AEP'; };
+// an IFD table pasted or loaded from the ARR Data Hub or the BoM (CSV or text): durations down the side, AEPs (or EYs) across the top, depths (mm) or intensities (mm/h)
+function ifdParse(text) {
+  const raw = String(text || '').replace(/\r/g, ''); if (!raw.trim()) return { err: 'There is nothing to read.' };
+  const lines = raw.split('\n'), split = l => (/\t/.test(l) ? l.split('\t') : /,/.test(l) ? l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/) : l.trim().split(/\s{2,}|\s+(?=\d)/)).map(c => c.replace(/^\s*"|"\s*$/g, '').trim());
+  const eyAep = ey => 100 * (1 - Math.exp(-ey));
+  const colOf = c => { let s = String(c).replace(/[#*^]+/g, '').trim(); let m = /^(\d+(?:\.\d+)?)\s*%(?:\s*AEP)?$/i.exec(s) || /^AEP\s*(\d+(?:\.\d+)?)\s*%?$/i.exec(s); if (m) return +m[1]; m = /^(\d+(?:\.\d+)?)\s*EY$/i.exec(s); if (m) return +eyAep(+m[1]).toFixed(2); m = /^1\s*in\s*(\d+(?:\.\d+)?)$/i.exec(s); if (m) return +(100 / +m[1]).toFixed(3); m = /^(\d+)\s*(?:yr|year)s?\s*(?:ARI)?$/i.exec(s); if (m) return +eyAep(1 / +m[1]).toFixed(2); return null; };
+  const durOf = c => { const s = String(c).trim().toLowerCase(); let m = /^(\d+(?:\.\d+)?)\s*(min|mins|minute|minutes|m)$/.exec(s); if (m) return +m[1]; m = /^(\d+(?:\.\d+)?)\s*(hour|hours|hr|hrs|h)$/.exec(s); if (m) return +m[1] * 60; m = /^(\d+(?:\.\d+)?)\s*(day|days|d)$/.exec(s); if (m) return +m[1] * 1440; return null; };
+  let hdr = -1, cols = null;
+  for (let i = 0; i < lines.length; i++) { const c = split(lines[i]), a = c.map(colOf), k = a.filter(v => v != null).length; if (k >= 2 && (!cols || k > cols.filter(v => v != null).length)) { hdr = i; cols = a; if (k >= 5) break; } }
+  if (hdr < 0) return { err: 'No row of AEPs (such as 63.2%, 50%, 20%, 10%, 5%, 2%, 1%) was found.' };
+  const aepIdx = cols.map((v, j) => v != null ? j : -1).filter(j => j >= 0), durs = [], V = [];
+  for (let i = hdr + 1; i < lines.length; i++) {
+    const c = split(lines[i]); if (c.length < 2) { if (durs.length > 3 && !lines[i].trim()) break; continue; }
+    let d = durOf(c[0]); const minCol = c.findIndex((x, j) => j > 0 && j < aepIdx[0] && /^\d+(\.\d+)?$/.test(x)); if (minCol > 0 && /min/i.test(lines[hdr].split(/[,\t]/)[minCol] || '')) d = +c[minCol]; else if (d == null && /^\d+(\.\d+)?$/.test(c[0]) && aepIdx[0] > 0) d = +c[0];
+    if (d == null) { if (durs.length > 3 && /[a-z]{4,}/i.test(c[0]) && !durOf(c[0])) break; continue; }
+    const row = aepIdx.map(j => { const v = parseFloat(c[j]); return isFinite(v) ? v : null; }); if (row.every(v => v == null)) continue;
+    durs.push(d); V.push(row);
+  }
+  if (durs.length < 2) return { err: 'No durations (such as 5 min, 10 min, 1 hour) with values were found under the AEPs.' };
+  const head = lines.slice(0, hdr + 1).join(' ').toLowerCase(), all = raw.toLowerCase();
+  let kind = /mm\s*\/\s*h|intensit/.test(head) ? 'int' : /depth|\(mm\)|rainfall depth/.test(head) ? 'depth' : null;
+  if (!kind) { const j = durs.findIndex(d => d >= 60), k = durs.findIndex(d => d <= 10); kind = j >= 0 && k >= 0 && V[j][0] > V[k][0] ? 'depth' : 'int'; }   // depths grow with duration, intensities fall
+  const I = V.map((r, i) => r.map(v => v == null ? null : kind === 'depth' ? v / (durs[i] / 60) : v));
+  const ll = /lat(?:itude)?[^\d-]*(-?\d+\.\d+)[\s\S]{0,80}?lon(?:gitude)?[^\d-]*(-?\d+\.\d+)/i.exec(raw);
+  const src = /arr data hub|data\.arr-software/.test(all) ? 'ARR Data Hub' : /bureau of meteorology|bom\.gov|revised-ifd|ifd design rainfall/.test(all) ? 'BoM 2016 IFD' : 'IFD table';
+  const ord = durs.map((d, i) => i).sort((a, b) => durs[a] - durs[b]);
+  return { src, kind, lat: ll ? +ll[1] : null, lon: ll ? +ll[2] : null, aeps: aepIdx.map(j => cols[j]), durs: ord.map(i => durs[i]), I: ord.map(i => I[i].map(v => v == null ? null : +v.toFixed(3))) };
+}
+function ifdI(ifd, dur, aep) {   // intensity (mm/h) for a duration (min) and AEP (%): log-log between durations, log between AEPs
+  if (!ifd || !ifd.durs || !ifd.durs.length) return null; const D = ifd.durs, A = ifd.aeps, d = Math.max(D[0], Math.min(D[D.length - 1], +dur || D[0]));
+  const at = j => { let i = 1; while (i < D.length - 1 && D[i] < d) i++; const d0 = D[i - 1], d1 = D[i], v0 = ifd.I[i - 1][j], v1 = ifd.I[i][j]; if (v0 == null || v1 == null) return v0 ?? v1; if (d <= d0) return v0; const t = Math.log(d / d0) / Math.log(d1 / d0); return Math.exp(Math.log(v0) + (Math.log(v1) - Math.log(v0)) * t); };
+  const a = +aep, ex = A.findIndex(x => Math.abs(x - a) < 0.01); if (ex >= 0) return at(ex);
+  const idx = A.map((x, j) => j).sort((p, q) => A[q] - A[p]); let lo = null, hi = null;   // AEPs from frequent to rare
+  for (const j of idx) { if (A[j] >= a) lo = j; else { hi = j; break; } } if (lo == null || hi == null) return null;
+  const v0 = at(lo), v1 = at(hi), t = Math.log(A[lo] / a) / Math.log(A[lo] / A[hi]); return v0 && v1 ? Math.exp(Math.log(v0) + (Math.log(v1) - Math.log(v0)) * t) : null;
+}
+const NU = 1.0e-6, G = 9.81;
+function cwFull(Dm, S, ksmm, nu) {   // Colebrook-White, pipe flowing full: V (m/s) and Q (m3/s)
+  if (!(Dm > 0) || !(S > 0)) return { V: 0, Q: 0 }; const k = (ksmm || 0.6) / 1000, v = nu || NU, r = Math.sqrt(2 * G * Dm * S);
+  const V = -2 * r * Math.log10(k / (3.7 * Dm) + 2.51 * v / (Dm * r)); return { V, Q: V * Math.PI * Dm * Dm / 4 };
+}
+function partFull(ratio) {   // a circular pipe part full (Manning shape): depth / D and V / Vfull for Q / Qfull
+  if (!(ratio > 0)) return { y: 0, v: 0 }; const f = th => { const A = (th - Math.sin(th)) / (2 * Math.PI), P = th / (2 * Math.PI), R = A / P; return { q: A * Math.pow(R, 2 / 3), v: Math.pow(R, 2 / 3), th }; };
+  const qMax = f(5.278).q; if (ratio >= qMax) return { y: 1, v: 1, sur: ratio > 1 };
+  let a = 1e-4, b = 5.278; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (f(m).q < ratio) a = m; else b = m; } const r = f((a + b) / 2);
+  return { y: (1 - Math.cos(r.th / 2)) / 2, v: r.v };
+}
+// flows down the network: each pit gathers its catchment (C = Fy·C10, C10 from the fraction impervious) and everything upstream; the time of concentration is the longest
+// time to the pit (catchment time, then pipe travel at the part-full velocity); Q = C·I·A / 360. net: { pits, pipes } with drnCompute's levels; cats: Map id → { area m², fi, tc min, name }
+function ratNet(net, cats, o) {
+  const fy = fyOf(o.aep), c10p = o.c10p != null ? +o.c10p : c10Perv(o.i110), up = 1 + (+o.uplift || 0) / 100, byId = new Map(net.pits.map(p => [p.id, p])), outOf = new Map(), into = new Map(net.pits.map(p => [p.id, []]));
+  for (const q of net.pipes) { if (!byId.has(q.us) || !byId.has(q.ds)) continue; outOf.set(q.us, q); into.get(q.ds).push(q); }
+  const indeg = new Map(net.pits.map(p => [p.id, into.get(p.id).length])), queue = net.pits.filter(p => !indeg.get(p.id)), order = [];
+  while (queue.length) { const p = queue.shift(); order.push(p); const q = outOf.get(p.id); if (q) { indeg.set(q.ds, indeg.get(q.ds) - 1); if (!indeg.get(q.ds)) queue.push(byId.get(q.ds)); } }
+  const P = new Map(), Q = new Map(), pipeOrder = [];
+  for (const p of order) {
+    const c = p.cat != null ? cats.get(String(p.cat)) : null, r = { id: p.id, A: 0, fi: null, c10: null, cy: null, ca: 0, tcOwn: null };
+    if (c && c.area > 0) { const fi = Math.max(0, Math.min(1, +c.fi || 0)); r.A = c.area / 1e4; r.fi = fi; r.c10 = 0.9 * fi + c10p * (1 - fi); r.cy = Math.min(1, fy * r.c10); r.ca = r.cy * r.A; r.tcOwn = +c.tc > 0 ? +c.tc : (o.tc0 || 10); r.cat = c.name; }
+    let tc = r.tcOwn, sca = r.ca, from = null; for (const q of into.get(p.id)) { const s = Q.get(q.id); if (!s) continue; sca += s.sca; const t = s.tc + s.tt; if (tc == null || t > tc) { tc = t; from = q.id; } }
+    r.tc = tc; r.sca = sca; r.crit = from; P.set(p.id, r);
+    const q = outOf.get(p.id); if (!q) continue;
+    const I = tc != null && sca > 0 ? ifdI(o.ifd, tc, o.aep) : null, Iu = I != null ? I * up : null, flow = Iu != null ? sca * Iu / 360 : 0;
+    const D = (q.dia || 375) / 1000, S = q.grade != null && q.grade > 0 ? q.grade : null, ks = (o.ks && o.ks[q.mat]) || PIPE_KS[q.mat] || 0.6, cap = S ? cwFull(D, S, ks) : { V: 0, Q: 0 };
+    const pf = cap.Q > 0 ? partFull(flow / cap.Q) : { y: null, v: null }, V = cap.Q > 0 && flow > 0 ? Math.max(0.3, cap.V * pf.v) : cap.V, tt = q.len > 0 && V > 0 ? q.len / V / 60 : 0;
+    Q.set(q.id, { id: q.id, tc: tc != null ? tc : 0, sca, I, Iu, Q: flow, D, S, ks, Qcap: cap.Q, Vf: cap.V, V: flow > 0 ? V : null, y: pf.y, ratio: cap.Q > 0 ? flow / cap.Q : null, tt, ok: cap.Q > 0 ? flow <= cap.Q * 1.0001 : flow <= 0 });
+    pipeOrder.push(q.id);
+  }
+  return { fy, c10p, up, pits: P, pipes: Q, order: pipeOrder, pitOrder: order.map(p => p.id), noIfd: !(o.ifd && o.ifd.durs && o.ifd.durs.length) };
+}
+// the smallest standard pipe that carries its flow full, never smaller than the pipes coming in (or a minimum diameter)
+function ratPick(Qd, S, ks, dMin, opt) { const vmax = (opt && opt.vmax) || 6; for (const d of PIPE_DIA) { if (d < dMin) continue; if (!(S > 0)) return d; const c = cwFull(d / 1000, S, ks); if (c.Q >= Qd) return d; } return PIPE_DIA[PIPE_DIA.length - 1]; }
+// a workbook (.xlsx) from sheets of rows: each cell a number, a string, or { f: formula, v: cached value, s: style }; returns the files to zip
+function xlsxFiles(sheets, opt) {
+  const X = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const colN = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const enc = new TextEncoder(), files = [], ST = { h: 1, b: 2, n2: 3, n3: 4, n4: 5, p: 6, t: 7, bad: 8 };
+  const sheetXml = sh => {
+    const rows = sh.rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((c, ci) => {
+      if (c == null || c === '') return ''; const ref = colN(ci) + (ri + 1); let o = c; if (typeof c !== 'object') o = { v: c };
+      const s = o.s ? ' s="' + (ST[o.s] || 0) + '"' : (ri === (sh.head || 0) && sh.head != null ? ' s="1"' : '');
+      if (o.f) return '<c r="' + ref + '"' + s + (typeof o.v === 'string' ? ' t="str"' : '') + '><f>' + X(o.f) + '</f>' + (o.v != null && o.v !== '' && (typeof o.v === 'string' || isFinite(o.v)) ? '<v>' + X(o.v) + '</v>' : '') + '</c>';
+      if (typeof o.v === 'number' && isFinite(o.v)) return '<c r="' + ref + '"' + s + '><v>' + o.v + '</v></c>';
+      return '<c r="' + ref + '"' + s + ' t="inlineStr"><is><t xml:space="preserve">' + X(o.v) + '</t></is></c>';
+    }).join('') + '</row>').join('');
+    const cols = sh.widths ? '<cols>' + sh.widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' : '';
+    const fz = sh.freeze ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="' + sh.freeze + '" topLeftCell="A' + (sh.freeze + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' : '';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' + fz + cols + '<sheetData>' + rows + '</sheetData></worksheet>';
+  };
+  const add = (n, s) => files.push({ name: n, data: enc.encode(s) });
+  add('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>');
+  add('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  add('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><calcPr calcId="191029" fullCalcOnLoad="1"/><sheets>' + sheets.map((s, i) => '<sheet name="' + X(s.name.slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>'.replace('<calcPr calcId="191029" fullCalcOnLoad="1"/>', ''));
+  // (calcPr goes after sheets in the schema order)
+  files[files.length - 1].data = enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + X(s.name.slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>');
+  add('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  add('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="0.000"/><numFmt numFmtId="165" formatCode="0.0000"/><numFmt numFmtId="166" formatCode="0.0%"/></numFmts><fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFC00000"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE7E6E6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>');
+  sheets.forEach((s, i) => add('xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s)));
+  return files;
+}
 const PIT_COL = '#0050c8';   // the proposed network: blue, heavier than the existing services
 const pitType = k => PIT_TYPES.find(t => t.k === k) || PIT_TYPES[3];
 function pitFoot(p) {   // a pit's plan size in metres: [along, across] (or a diameter for a manhole), from its type and size
@@ -5846,6 +6003,55 @@ function catchTo(fl, target, opt) {
   if (!parts.length) return { err: 'too small', pour };
   return { parts, pour, area: parts.reduce((s, p) => s + p.area, 0), edge: parts.some(p => p.edge), cell };
 }
+// the outline(s) of a set of grid cells (inC = 1): each 4-connected piece, its outer loop of cell sides, simplified and smoothed
+function catchOutline(fl, inC, opt) {
+  opt = opt || {}; const { W, H, N, cell, x0, y0, edge } = fl;
+  // outlines: each separate piece (4-connected), its outer loop of cell sides, simplified and smoothed
+  const lab = new Int32Array(N), comps = [];
+  const label = () => { lab.fill(-1); comps.length = 0;
+    for (let i = 0; i < N; i++) if (inC[i] && lab[i] < 0) { const st = [i], cells = []; lab[i] = comps.length; let e2 = false;
+      while (st.length) { const c = st.pop(); cells.push(c); if (edge[c]) e2 = true; const x = c % W; for (const j of [x > 0 ? c - 1 : -1, x < W - 1 ? c + 1 : -1, c - W, c + W]) if (j >= 0 && j < N && inC[j] && lab[j] < 0) { lab[j] = comps.length; st.push(j); } }
+      comps.push({ cells, edge: e2 }); } };
+  label();
+  const minCells = Math.max(2, Math.round((opt.minArea || 0) / (cell * cell)));
+  const dp = (pts, tol) => { const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const s2 = [[0, pts.length - 1]]; while (s2.length) { const [a, b] = s2.pop(); let dm = 0, im = -1; const dx = pts[b][0] - pts[a][0], dy = pts[b][1] - pts[a][1], L = Math.hypot(dx, dy);
+      for (let i = a + 1; i < b; i++) { const d = L < 1e-6 ? Math.hypot(pts[i][0] - pts[a][0], pts[i][1] - pts[a][1]) : Math.abs(dy * (pts[i][0] - pts[a][0]) - dx * (pts[i][1] - pts[a][1])) / L; if (d > dm) { dm = d; im = i; } } if (dm > tol && im > 0) { keep[im] = 1; s2.push([a, im], [im, b]); } } return pts.filter((_, i) => keep[i]); };
+  const parts = [];
+  comps.forEach((cp, ci) => {
+    if (cp.cells.length < minCells) return;
+    const key = (x, y) => y * (W + 1) + x, out = new Map(), add = (ax, ay, bx, by) => { const k = key(ax, ay); let a = out.get(k); if (!a) out.set(k, a = []); a.push(key(bx, by)); };
+    for (const i of cp.cells) { const x = i % W, y = (i - x) / W, my = j => j >= 0 && j < N && lab[j] === ci;
+      if (y === 0 || !my(i - W)) add(x, y, x + 1, y); if (x === W - 1 || !my(i + 1)) add(x + 1, y, x + 1, y + 1); if (y === H - 1 || !my(i + W)) add(x + 1, y + 1, x, y + 1); if (x === 0 || !my(i - 1)) add(x, y + 1, x, y); }
+    let best = [];
+    while (out.size) { const k0 = out.keys().next().value, loop = []; let k = k0; for (let g = 0; g < 4 * N && out.has(k); g++) { const a = out.get(k), nk2 = a.pop(); if (!a.length) out.delete(k); loop.push(k); k = nk2; if (k === k0) break; } if (loop.length > best.length) best = loop; }
+    let ring = best.map(k => { const x = k % (W + 1), y = (k - x) / (W + 1); return [x0 + (x - 0.5) * cell, y0 + (y - 0.5) * cell]; });
+    if (ring.length < 4) return;
+    ring = dp(ring.concat([ring[0]]), cell * 0.7); ring.pop();
+    for (let r = 0; r < 2 && ring.length >= 4; r++) { const o = []; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; o.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]); } ring = o; }
+    ring = dp(ring.concat([ring[0]]), cell * 0.2); ring.pop();
+    if (ring.length >= 3) parts.push({ ring, area: cp.cells.length * cell * cell, edge: cp.edge });
+  });
+  parts.sort((a, b) => b.area - a.area);
+  return parts;
+}
+// what drains to each of several points (the inlet pits of a network), with no overlaps: every cell goes to the first point its water reaches.
+// pts: [[x, y] ...]; returns [{ i (the point), parts, area, edge, pour }] for the points that something drains to
+function catchToMany(fl, pts, opt) {
+  opt = opt || {}; const { W, H, N, cell, x0, y0, acc, nod } = fl, tgt = new Uint8Array(N), id = new Int32Array(N).fill(-1), pours = [];
+  const sr = Math.max(1, Math.round((opt.snap == null ? 3 : opt.snap) / cell));
+  pts.forEach((p, k) => { const gx = Math.round((p[0] - x0) / cell), gy = Math.round((p[1] - y0) / cell); if (gx < 0 || gy < 0 || gx >= W || gy >= H) { pours.push(null); return; }
+    let pi = gy * W + gx, best = nod[pi] ? -1 : acc[pi];
+    for (let dy = -sr; dy <= sr; dy++) for (let dx = -sr; dx <= sr; dx++) { if (dx * dx + dy * dy > sr * sr) continue; const xx = gx + dx, yy = gy + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const j = yy * W + xx; if (!nod[j] && acc[j] > best && id[j] < 0) { best = acc[j]; pi = j; } }
+    if (best < 0) { pours.push(null); return; } tgt[pi] = 1; id[pi] = k; pours.push([x0 + (pi % W) * cell, y0 + Math.floor(pi / W) * cell]); });
+  const { r1, r2, p1, order } = catchRoute(fl.Z, nod, W, H, cell, tgt), lab = new Int32Array(N).fill(-1);
+  { const best = new Float32Array(N), sh = new Float32Array(N), thr = opt.share || 0.3;   // each cell goes to the point that gets the largest share of its water (at least thr)
+    pts.forEach((p, k) => { if (!pours[k]) return; sh.fill(0);
+      for (let q = order.length - 1; q >= 0; q--) { const c = order[q]; if (tgt[c]) { sh[c] = id[c] === k ? 1 : 0; if (id[c] === k) { lab[c] = k; best[c] = 2; } continue; } const v = (r1[c] >= 0 ? sh[r1[c]] * p1[c] : 0) + (r2[c] >= 0 ? sh[r2[c]] * (1 - p1[c]) : 0); sh[c] = v; if (v >= thr && v > best[c]) { best[c] = v; lab[c] = k; } } }); }
+  const out = [];
+  pts.forEach((p, k) => { if (!pours[k]) return; const inC = new Uint8Array(N); let n = 0; for (let c = 0; c < N; c++) if (lab[c] === k) { inC[c] = 1; n++; } if (!n) return;
+    const parts = catchOutline(fl, inC, { minArea: opt.minArea || 0 }); if (!parts.length) return; out.push({ i: k, parts, area: parts.reduce((s2, q) => s2 + q.area, 0), edge: parts.some(q => q.edge), pour: pours[k] }); });
+  return out;
+}
 function pointCatchment(feats, pour, box, opt) {   // (the point version, as one call)
   const fl = catchFlow(feats, box, opt); if (fl.err) return fl; const r = catchTo(fl, { pt: pour }, opt); if (r.err) return r;
   return { ring: r.parts[0].ring, area: r.parts[0].area, edge: r.parts[0].edge, pour: r.pour, cell: r.cell };
@@ -7355,7 +7561,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { PIPE_KS, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -8003,6 +8209,8 @@ if (typeof document !== 'undefined') (() => {
     fi.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') fi.blur(); };
     cb.onchange = () => { if (cb.checked) window.__catSet(s.id, x => { delete x.fi; }); else { fi.disabled = false; fi.focus(); fi.select(); } };
     fiW.append(fi, au); row('Fraction impervious', fiW);
+    { const w = document.createElement('span'), t = document.createElement('input'); w.className = 'catFi'; t.type = 'number'; t.min = '1'; t.step = '1'; t.style.width = '70px'; t.placeholder = String(+(($('dnTc') || {}).value || 10)); t.value = s.tc != null ? s.tc : ''; t.title = 'Time of concentration for the Rational Method (blank: the default in Settings → Rational method)';
+      t.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') t.blur(); }; t.onchange = () => { const v = parseFloat(t.value); window.__catSet(s.id, x => { if (isFinite(v) && v > 0) x.tc = +v.toFixed(1); else delete x.tc; }); }; w.append(t, ' min'); row('tc', w); }
     { const c2 = document.createElement('input'); c2.type = 'checkbox'; c2.checked = !!s.showFi; const lb = document.createElement('label'); lb.className = 'catChk'; lb.append(c2, ' Show FI under the area'); c2.onchange = () => window.__catSet(s.id, x => { if (c2.checked) x.showFi = true; else delete x.showFi; }); row('FI on plan', lb); }
     // appearance: line colour, fill colour, fill opacity, line weight and line type (each back to the default with Default)
     const hd = document.createElement('div'); hd.className = 'catSub'; hd.textContent = 'Appearance'; box.appendChild(hd);
@@ -8096,7 +8304,7 @@ if (typeof document !== 'undefined') (() => {
       if (!state.clashLoop) state.zoomOut = 0; state.clashLoop = false;   // the automatic zoom-out steps start again unless this redraw is itself one of them   // a settings file has just been loaded: its drawings and boxes belong to this site
       if (!keepSet && !(state.model && state.model.rec === rec) && window.__ovClear) window.__ovClear();   // a proposed plan belongs to one site
       if (!(state.model && state.model.rec === rec) && !(state.rec && rec && (state.rec.lotplan || state.rec.address) === (rec.lotplan || rec.address))) SP.srcReset();   // a new site: a new list of sources
-      if (!keepSet && !(state.model && state.model.rec === rec)) { state.drn = { pits: [], pipes: [], seq: 1 }; state.selDrn = null; state.userNotes = []; state.details = []; state.sheet = 0; state.selNote = null; if (window.__undoClear) window.__undoClear(); state.boxOver = {}; state.noteOver = {}; state.noteText = {}; state.tipOver = {}; state.shapes = []; state.bldHide = false; state.hoseOv = {}; state.sel = null; if (window.__setTool) window.__setTool(null); }   // callouts belong to the site they were drawn on
+      if (!keepSet && !(state.model && state.model.rec === rec)) { state.drn = { pits: [], pipes: [], seq: 1 }; state.ifd = null; if (window.__ifdUi) window.__ifdUi(); state.selDrn = null; state.userNotes = []; state.details = []; state.sheet = 0; state.selNote = null; if (window.__undoClear) window.__undoClear(); state.boxOver = {}; state.noteOver = {}; state.noteText = {}; state.tipOver = {}; state.shapes = []; state.bldHide = false; state.hoseOv = {}; state.sel = null; if (window.__setTool) window.__setTool(null); }   // callouts belong to the site they were drawn on
       if (!keepSet && !(state.model && state.model.rec === rec)) { state.viewOff = [0, 0]; $('bx').value = 0; $('by').value = 0; $('bsc').value = 100; $('brot').value = 0; $('panx').value = 0; $('pany').value = 0; $('aerx').value = 0; $('aery').value = 0; updNudge(); }
       if (state.planType === 'locality') {
         const lm = await SP.generateLocality(rec, o, m => setStatus(m));
@@ -8615,6 +8823,172 @@ if (typeof document !== 'undefined') (() => {
         w.document.close(); try { w.focus(); } catch (_) { /* ignore */ }
       }
       window.__drnLong = longSection;
+      // ---- catchments for a network drawn first: link the catchments already drawn, or work out one for every inlet pit (no overlaps)
+      async function drnApplyCats() {
+        const n = N(), inl = n.pits.filter(isInlet); if (!inl.length) { setStatus('There are no inlet pits in the network (kerb inlets, gullies, field inlets) to give catchments to.', 'warn'); return; }
+        const nCats = state.shapes.filter(x => x.cat).length;
+        const r = await window.__ask('Catchments for the pipe network', inl.length + ' inlet pit' + (inl.length > 1 ? 's' : '') + ' in the network' + (nCats ? ', ' + nCats + ' catchment' + (nCats > 1 ? 's' : '') + ' drawn.' : ', no catchments drawn yet.'), [
+          { label: 'Work out a catchment for every inlet pit', value: 'make', primary: !nCats, note: 'From the surfaces in use: each pit takes the ground whose water reaches it first, so they do not overlap. Catchments made this way before are replaced; your own are kept.' },
+          { label: 'Link the catchments already drawn', value: 'link', primary: !!nCats, disabled: !nCats, note: 'Each inlet pit takes the catchment that drains to it (choices made by hand are reset to Automatic).' }]);
+        if (!r) return;
+        if (r.value === 'link') { window.__undoPush(); for (const p of inl) delete p.catSet; drnCompute(); const got = inl.filter(p => p.cat).length; renderSoon(); setStatus(got + ' of ' + inl.length + ' inlet pits now take a catchment' + (got < inl.length ? ' (the rest have no catchment draining to them – right-click a pit to set one)' : '') + '.', got ? 'ok' : 'warn'); return; }
+        const out = await window.__catchForPits(inl); if (!out) return; if (out.err) { setStatus('The catchments could not be worked out: ' + out.err, 'err'); return; }
+        window.__undoPush(); const ids = new Set(inl.map(p => p.id));
+        state.shapes = state.shapes.filter(x => !(x.from && x.from.pitcat && ids.has(x.from.pitcat)));
+        if (!$('drainMode').checked) $('drainMode').checked = true;
+        const used = new Set(state.shapes.filter(x => x.cat).map(x => x.name)); let made = 0, area = 0;
+        for (const rr of out.res) { const p = inl[rr.i]; let nm = String(p.name || pitName(p)).toUpperCase(), k = 2; while (used.has(nm)) nm = String(p.name).toUpperCase() + '-' + k++; used.add(nm);
+          const sh = { id: state.shapeSeq++, type: 'polygon', pts: rr.parts[0].ring, col: 'red', w: 0.5, cat: true, name: nm, area: true, from: { catpt: rr.pour.map(v => +v.toFixed(2)), pitcat: p.id } };
+          state.shapes.push(sh); p.catSet = sh.id; made++; area += rr.area; }
+        for (const p of inl) if (!out.res.some(rr => inl[rr.i] === p)) p.catSet = 'none';
+        renderSoon('Drawing the catchments…');
+        setStatus(made + ' catchment' + (made !== 1 ? 's' : '') + ' worked out for ' + inl.length + ' inlet pit' + (inl.length > 1 ? 's' : '') + ' (' + Math.round(area).toLocaleString('en-AU') + ' m² in all), each named after its pit, from ' + out.desc + '.' + (made < inl.length ? ' ' + (inl.length - made) + ' pit' + (inl.length - made > 1 ? 's take' : ' takes') + ' no ground (on a ridge, or everything round it reaches another pit first).' : '') + (out.res.some(rr => rr.edge) ? ' Some run to the edge of the contour data, so they may be bigger.' : '') + ' Approximate: from contours.', 'ok');
+      }
+      window.__drnApplyCats = drnApplyCats;
+      if ($('dDrnCat')) $('dDrnCat').onclick = () => drnApplyCats();
+      // ---- Rational Method (QUDM): IFD table, flows down the network, pipe sizing and the calculation spreadsheet
+      const ratOpt = () => { const ifd = state.ifd || null; return { aep: +(($('dnAep') || {}).value || 10), tc0: num('dnTc', 10), c10p: $('dnC10p') && $('dnC10p').value !== '' && isFinite(+$('dnC10p').value) ? Math.max(0, Math.min(1, +$('dnC10p').value)) : null, uplift: num('dnUplift', 0), ifd, i110: ifd ? SP.ifdI(ifd, 60, 10) : null, dmin: +(($('dnDmin') || {}).value || 375) }; };
+      const ringArea = R => Math.abs(R.reduce((s2, p, i) => s2 + p[0] * R[(i + 1) % R.length][1] - R[(i + 1) % R.length][0] * p[1], 0) / 2);
+      const catsMap = () => { const figs = new Map(((state.model && state.model._cats) || []).map(c => [String(c.id), c])), mp = new Map();
+        for (const s of state.shapes) if (s.cat && s.pts && s.pts.length >= 3) { const f = figs.get(String(s.id)), fi = s.fi != null && s.fi !== '' && isFinite(+s.fi) ? +s.fi : f ? f.fi : null; mp.set(String(s.id), { name: s.name || 'Catchment', area: f ? f.area : ringArea(s.pts), fi: fi != null ? fi : 0, fiKnown: fi != null, tc: +s.tc > 0 ? +s.tc : null }); }
+        return mp; };
+      const ratRun = () => { drnCompute(); return SP.ratNet(N(), catsMap(), ratOpt()); };
+      window.__ratRun = ratRun;
+      const whenDrawn = () => new Promise(r => { const t0 = Date.now(), k = () => ((!state.busy && Date.now() - t0 > 300) || Date.now() - t0 > 10000) ? r() : setTimeout(k, 100); setTimeout(k, 150); });
+      const ensureCats = async () => { if (!$('drainMode').checked) { $('drainMode').checked = true; $('drainMode').dispatchEvent(new Event('change', { bubbles: true })); renderSoon(); } await whenDrawn(); };
+      // the IFD table
+      const AEP_STD = [63.2, 39.35, 18.13, 10, 5, 2, 1];
+      function ifdUi() {
+        const box = $('ifdInfo'), sel = $('dnAep'); if (!box || !sel) return; const f = state.ifd, o = ratOpt(), cur = +sel.value || 10;
+        const list = f ? f.aeps.slice().sort((a, b) => b - a) : AEP_STD; sel.innerHTML = ''; for (const a of list) { const op = document.createElement('option'); op.value = String(a); op.textContent = SP.aepLabel(a); sel.appendChild(op); }
+        const best = list.reduce((b, a) => Math.abs(Math.log(a / cur)) < Math.abs(Math.log(b / cur)) ? a : b, list[0]); sel.value = String(best);
+        if (!f) { box.textContent = 'No IFD table loaded yet: paste or load one from the ARR Data Hub or the BoM (durations down the side, AEPs across the top).'; return; }
+        const i110 = SP.ifdI(f, 60, 10), c10p = o.c10p != null ? o.c10p : SP.c10Perv(i110);
+        box.textContent = f.src + (f.label ? ' – ' + f.label : '') + (f.lat != null ? ' (' + f.lat.toFixed(4) + ', ' + f.lon.toFixed(4) + ')' : '') + ': ' + f.aeps.length + ' AEPs × ' + f.durs.length + ' durations, read as ' + (f.kind === 'depth' ? 'depths (mm) and turned into intensities' : 'intensities (mm/h)') + '. ¹I₁₀ (1 hour, 10% AEP) = ' + (i110 != null ? i110.toFixed(1) + ' mm/h' : '–') + ', so C10 pervious = ' + c10p.toFixed(2) + (o.c10p != null ? ' (typed in)' : '') + '.';
+      }
+      window.__ifdUi = ifdUi;
+      async function ifdTake(text, name) {
+        let t = text; try { const j = JSON.parse(text); if (j && typeof j === 'object') t = JSON.stringify(j, null, 1).replace(/[{}\[\]"]/g, ' '); } catch (_) { /* text, not JSON */ }
+        const f = SP.ifdParse(t); if (f.err) { setStatus('That IFD table could not be read: ' + f.err + ' Copy the whole table from the ARR Data Hub or the BoM IFD page, including the row of AEPs.', 'err'); return false; }
+        const r = await window.__ask('IFD table', f.src + ': ' + f.aeps.length + ' AEPs (' + f.aeps.map(a => +a.toFixed(2) + '%').join(', ') + ') and ' + f.durs.length + ' durations, from ' + f.durs[0] + ' min to ' + (f.durs[f.durs.length - 1] >= 120 ? (f.durs[f.durs.length - 1] / 60) + ' hours' : f.durs[f.durs.length - 1] + ' min') + '. Are the values rainfall depths or intensities?', [
+          { label: 'Depths (mm)', value: 'depth', primary: f.kind === 'depth', note: 'As the BoM and the ARR Data Hub give them by default: turned into intensities (depth ÷ duration).' },
+          { label: 'Intensities (mm/h)', value: 'int', primary: f.kind === 'int' }]);
+        if (!r) return false;
+        if (r.value !== f.kind) { f.I = f.I.map((row, i) => row.map(v => v == null ? null : +(r.value === 'depth' ? v / (f.durs[i] / 60) : v * (f.durs[i] / 60)).toFixed(3))); f.kind = r.value; }
+        if (name) f.label = name; state.ifd = f; ifdUi(); if (window.__noteSel) window.__noteSel();
+        setStatus('IFD table loaded: ' + f.aeps.length + ' AEPs × ' + f.durs.length + ' durations. ¹I₁₀ = ' + (SP.ifdI(f, 60, 10) || 0).toFixed(1) + ' mm/h. Pipes can now be sized (Drainage → Size pipes).', 'ok'); return true;
+      }
+      function ifdPasteDlg() {
+        return new Promise(res => {
+          const d = $('ifdDlg'), ta = $('ifdTxt'); ta.value = ''; d.hidden = false; setTimeout(() => ta.focus(), 0);
+          const done = v => { d.hidden = true; document.removeEventListener('keydown', key, true); res(v); };
+          const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); } };
+          $('ifdOk').onclick = () => done(ta.value); $('ifdCancel').onclick = () => done(null); document.addEventListener('keydown', key, true);
+        });
+      }
+      window.__ifdPaste = async () => { const t = await ifdPasteDlg(); if (t && t.trim()) return ifdTake(t); return false; };
+      window.__ifdTake = ifdTake;
+      const siteLL = () => { const r = state.model && state.model.rec; return r && isFinite(+r.lat) && isFinite(+r.lon) ? [+r.lat, +r.lon] : null; };
+      if ($('ifdPaste')) $('ifdPaste').onclick = () => window.__ifdPaste();
+      if ($('ifdLoad')) $('ifdLoad').onclick = () => $('ifdFile').click();
+      if ($('ifdFile')) $('ifdFile').onchange = async () => { const fl = $('ifdFile').files[0]; $('ifdFile').value = ''; if (!fl) return; ifdTake(await fl.text(), fl.name); };
+      if ($('ifdHub')) $('ifdHub').onclick = () => { const ll = siteLL(); window.open('https://data.arr-software.org/' + (ll ? '?lon_coord=' + ll[1].toFixed(5) + '&lat_coord=' + ll[0].toFixed(5) : ''), '_blank', 'noopener'); setStatus('ARR Data Hub opened in a new tab' + (ll ? ' at this site' : '') + '. Copy or download its IFD table (depths), then use Paste IFD table or Load IFD file.', 'ok'); };
+      if ($('ifdBom')) $('ifdBom').onclick = () => { const ll = siteLL(); window.open('https://www.bom.gov.au/water/designRainfalls/revised-ifd/' + (ll ? '?coordinate_type=dd&latitude=' + ll[0].toFixed(5) + '&longitude=' + ll[1].toFixed(5) + '&sdmin=true&sdhr=true&sdday=true&user_label=&design=ifds' : ''), '_blank', 'noopener'); setStatus('BoM IFD page opened in a new tab. Download the table as CSV, then use Load IFD file (or copy it and use Paste IFD table).', 'ok'); };
+      if ($('ifdClr')) $('ifdClr').onclick = () => { state.ifd = null; ifdUi(); setStatus('IFD table removed.', 'ok'); };
+      for (const id of ['dnAep', 'dnTc', 'dnC10p', 'dnUplift']) if ($(id)) $(id).addEventListener('change', () => { ifdUi(); if (window.__noteSel) window.__noteSel(); });
+      ifdUi();
+      // sizing: the smallest standard pipe that carries the flow full, worked down the network (bigger pipes change the cover, so the inverts and grades are worked out again until nothing changes)
+      async function drnSize() {
+        const n = N(); if (!n.pipes.length) { setStatus('Draw the pits and pipes first (Drainage → Pits and pipes).', 'warn'); return; }
+        if (!state.ifd) { const r = await window.__ask('No IFD table yet', 'The Rational Method needs the design rainfall intensities for this site. Paste or load the IFD table from the ARR Data Hub or the BoM first (Settings → Rational method).', [{ label: 'Paste IFD table…', value: 'paste', primary: true }, { label: 'Load IFD file…', value: 'load' }, { label: 'Open the ARR Data Hub at this site', value: 'hub' }]); if (!r) return; if (r.value === 'load') { $('ifdFile').click(); return; } if (r.value === 'hub') { $('ifdHub').click(); return; } if (!(await window.__ifdPaste())) return; }
+        await ensureCats(); drnCompute();
+        if (!n.pits.some(p => isInlet(p) && p.cat)) { const r = await window.__ask('No catchments on the inlet pits', 'None of the inlet pits has a catchment, so there is no flow to size the pipes for.', [{ label: 'Work out catchments for the network…', value: 'cat', primary: true }]); if (r) drnApplyCats(); return; }
+        const o = ratOpt(), r = await window.__ask('Size pipes – Rational Method', 'Design storm ' + SP.aepLabel(o.aep) + ' (Fy ' + SP.fyOf(o.aep).toFixed(2) + '), Q = C·I·A / 360 with the catchments on the inlet pits, full-pipe capacity by Colebrook-White. Pipes no smaller than ' + o.dmin + ' mm, or than the pipes coming in.' + (o.uplift ? ' Rainfall increased by ' + o.uplift + '% for climate change.' : ''), [
+          { label: 'Size every pipe', value: 'all', primary: true, note: 'Each pipe gets the smallest standard diameter that carries its flow, so some may get smaller.' },
+          { label: 'Only make pipes bigger', value: 'up', note: 'Pipes already big enough keep their size.' }]);
+        if (!r) return;
+        window.__undoPush(); const orig = new Map(n.pipes.map(q => [q.id, q.dia || 375])), fix = new Map(); let R = null, it = 0;
+        for (; it < 10; it++) {
+          R = ratRun(); let changed = false;
+          for (const id of R.order) { const q = pipeById(id), x = R.pipes.get(id); if (!q || !x) continue;
+            const inc = n.pipes.filter(p => p.ds === q.us).map(p => p.dia || 375), dMin = Math.max(o.dmin, ...inc, r.value === 'up' ? orig.get(id) : 0, fix.get(id) || 0);
+            const need = SP.ratPick(x.Q, x.S, x.ks, dMin); fix.set(id, need); if ((q.dia || 375) !== need) { q.dia = need; changed = true; } }
+          if (!changed) break;
+        }
+        R = ratRun(); const ch = n.pipes.filter(q => orig.get(q.id) !== q.dia).length, over = R.order.filter(id => !R.pipes.get(id).ok), noS = R.order.filter(id => !(R.pipes.get(id).S > 0)), fast = R.order.filter(id => R.pipes.get(id).Vf > 6), slow = R.order.filter(id => { const x = R.pipes.get(id); return x.Q > 0 && x.V != null && x.V < 0.6; });
+        const nm = id => { const q = pipeById(id), a = q && pitById(q.us), b = q && pitById(q.ds); return (a ? pitName(a) : '?') + '–' + (b ? pitName(b) : '?'); };
+        const outQ = R.order.length ? R.pipes.get(R.order[R.order.length - 1]) : null;
+        renderSoon('Sizing the pipes…');
+        setStatus(ch + ' of ' + n.pipes.length + ' pipes resized for the ' + SP.aepLabel(o.aep) + ' storm' + (outQ ? ' (' + Math.round(outQ.Q * 1000) + ' L/s at the outlet, tc ' + outQ.tc.toFixed(1) + ' min)' : '') + '.' + (over.length ? ' Still over capacity: ' + over.map(nm).join(', ') + '.' : '') + (noS.length ? ' No grade (levels missing): ' + noS.map(nm).join(', ') + '.' : '') + (fast.length ? ' Over 6 m/s: ' + fast.map(nm).join(', ') + '.' : '') + (slow.length ? ' Under 0.6 m/s: ' + slow.map(nm).join(', ') + '.' : '') + ' Ctrl + Z undoes it.', over.length || noS.length ? 'warn' : 'ok');
+      }
+      window.__drnSize = drnSize;
+      if ($('dDrnSize')) $('dDrnSize').onclick = () => drnSize();
+      // the calculation spreadsheet: inputs, IFD, catchments, pits and the pipe-by-pipe calculation, with formulas in the cells (and their values) for checking
+      async function drnXls() {
+        const n = N(); if (!n.pits.length) { setStatus('Draw the pits and pipes first (Drainage → Pits and pipes).', 'warn'); return; }
+        await ensureCats(); const o = ratOpt(), R = ratRun(), cm = catsMap(), f = state.ifd, m = state.model;
+        const A = (v, d) => v == null || !isFinite(v) ? '' : +(+v).toFixed(d == null ? 4 : d), cell = (fm, v, s) => ({ f: fm, v: v == null || (typeof v === 'number' && !isFinite(v)) ? '' : v, s });
+        const addr = (m && m.rec && m.rec.address) || ($('addr') && $('addr').value) || '', today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+        const i110 = o.i110, c10p = R.c10p;
+        // Inputs: the named cells the formulas use
+        const IN = [[{ v: 'Groundwork – stormwater drainage calculations (Rational Method)', s: 't' }], [addr], ['Prepared ' + today + ' with Groundwork v1.0. Check every value before use.'], [],
+          ['Input', 'Value', 'Units', 'Notes'],
+          ['Design storm AEP', o.aep, '%', SP.aepLabel(o.aep)],
+          ['Frequency factor Fy', SP.fyOf(o.aep), '', 'QUDM Table 4.5.2 (interpolated on log AEP between 63%, 39%, 18%, 10%, 5%, 2%, 1%)'],
+          ['¹I₁₀ (1 hour, 10% AEP intensity)', A(i110, 2), 'mm/h', 'From the IFD sheet'],
+          ['C10 pervious (FI = 0)', c10p, '', o.c10p != null ? 'Typed in' : 'QUDM Table 4.5.3 pattern for this ¹I₁₀ – check against QUDM / council'],
+          ['C10 impervious (FI = 1)', 0.9, '', 'QUDM'],
+          ['Rainfall uplift (climate change)', o.uplift, '%', 'ARR 2024 Book 1 Chapter 6'],
+          ['Kinematic viscosity ν', 1.0e-6, 'm²/s', 'Water at about 20 °C'],
+          ['Gravity g', 9.81, 'm/s²', ''],
+          ['Default catchment tc', o.tc0, 'min', 'For catchments with no time of their own'],
+          ['Smallest pipe when sizing', o.dmin, 'mm', '']];
+        const REF = { aep: 'Inputs!$B$6', fy: 'Inputs!$B$7', c10p: 'Inputs!$B$9', c10i: 'Inputs!$B$10', up: 'Inputs!$B$11', nu: 'Inputs!$B$12', g: 'Inputs!$B$13' };
+        IN.push([], [{ v: 'Method and assumptions', s: 'b' }],
+          ['Q = Cy · I · A / 360 (Q m³/s, I mm/h, A ha); Cy = min(1, Fy · C10); C10 = 0.90 · FI + C10pervious · (1 − FI) (QUDM 4.5).'],
+          ['I is read from the IFD table at the time of concentration (log-log between durations, log between AEPs) and increased by the uplift.'],
+          ['Time of concentration at a pit: the longest of its catchment time and each upstream pit time plus the pipe travel time (length ÷ part-full velocity).'],
+          ['Every inlet pit takes all the flow of its catchment (no bypass, no blockage, no partial area check).'],
+          ['Pipe capacity: flowing full, Colebrook-White with the wall roughness ks of each material; part-full velocity from the circular section (Manning shape).'],
+          ['Hydraulic grade line, pit losses and tailwater are NOT checked: confirm with a full HGL analysis (QUDM 7.16, e.g. DRAINS) before design.'],
+          ['Velocity checks: 0.6 m/s minimum (self-cleansing) and 6 m/s maximum.']);
+        // IFD
+        const IF = f ? [[{ v: 'Design rainfall intensities (mm/h)' + (f.kind === 'depth' ? ' – from depths ÷ duration' : ''), s: 't' }], [f.src + (f.label ? ' – ' + f.label : '') + (f.lat != null ? '  (' + f.lat + ', ' + f.lon + ')' : '')], ['Uplift is applied in the Pipes sheet, not here.'], [], ['Duration (min)', ...f.aeps.map(a => +a.toFixed(2) + '% AEP')], ...f.durs.map((d, i) => [d, ...f.I[i].map(v => A(v, 2))])] : [[{ v: 'No IFD table loaded: flows are zero. Load one in Settings → Rational method.', s: 'bad' }]];
+        // Catchments (rows from 2)
+        const catRow = new Map(), CR = [['Catchment', 'Area (m²)', 'Area (ha)', 'FI', 'C10', 'Cy', 'C·A (ha)', 'tc (min)', 'Inlet pit']]; let rr = 2;
+        for (const [id, c] of cm) { const pit = n.pits.find(p => String(p.cat) === id); const c10 = 0.9 * c.fi + c10p * (1 - c.fi), cy = Math.min(1, R.fy * c10);
+          CR.push([c.name, A(c.area, 1), cell('B' + rr + '/10000', A(c.area / 1e4, 4), 'n4'), A(c.fi, 3), cell('0.9*D' + rr + '+' + REF.c10p + '*(1-D' + rr + ')', A(c10, 4), 'n3'), cell('MIN(1,' + REF.fy + '*E' + rr + ')', A(cy, 4), 'n3'), cell('F' + rr + '*C' + rr, A(cy * c.area / 1e4, 5), 'n4'), c.tc != null ? c.tc : { v: o.tc0 }, pit ? pitName(pit) : '(none)']);
+          catRow.set(id, rr); rr++; }
+        // Pipes, in network order (rows from 2): each pipe takes the flow of its upstream pit
+        const PR = [['Pipe', 'US pit', 'DS pit', 'Catchment at US pit', 'C·A at US pit (ha)', 'ΣC·A (ha)', 'Catchment tc (min)', 'tc (min)', 'I (mm/h)', 'I with uplift (mm/h)', 'Q (m³/s)', 'Q (L/s)', 'Diameter (mm)', 'Material', 'ks (mm)', 'Length (m)', 'US invert (m)', 'DS invert (m)', 'Grade (m/m)', 'Capacity full (m³/s)', 'V full (m/s)', 'Q / capacity', 'V at design flow (m/s)', 'Travel time (min)', 'Cover US (m)', 'Cover DS (m)', 'Check']];
+        const rowOf = new Map(); R.order.forEach((id, i) => rowOf.set(id, i + 2));
+        for (const id of R.order) {
+          const q = pipeById(id), x = R.pipes.get(id), p = R.pits.get(q.us), a = pitById(q.us), b = pitById(q.ds), r0 = rowOf.get(id), inc = n.pipes.filter(z => z.ds === q.us && rowOf.has(z.id)).map(z => rowOf.get(z.id));
+          const cr = a && a.cat != null ? catRow.get(String(a.cat)) : null, Dm = '(M' + r0 + '/1000)', Sx = 'S' + r0, rt = 'SQRT(2*' + REF.g + '*' + Dm + '*' + Sx + ')';
+          const vf = 'IF(' + Sx + '>0,-2*' + rt + '*LOG10(O' + r0 + '/1000/(3.7*' + Dm + ')+2.51*' + REF.nu + '/(' + Dm + '*' + rt + ')),0)';
+          const notes = []; if (!(x.S > 0)) notes.push('NO GRADE'); else if (!x.ok) notes.push('OVER CAPACITY'); if (x.Vf > 6) notes.push('V > 6 m/s'); if (x.Q > 0 && x.V != null && x.V < 0.6) notes.push('V < 0.6 m/s'); if ((q.covUS != null && q.covUS < q.covMin - 0.005) || (q.covDS != null && q.covDS < q.covMin - 0.005)) notes.push('COVER < ' + Math.round(q.covMin * 1000) + ' mm');
+          PR.push([(a ? pitName(a) : '?') + ' – ' + (b ? pitName(b) : '?'), a ? pitName(a) : '', b ? pitName(b) : '', cr ? CR[cr - 1][0] : '',
+            cr ? cell('Catchments!G' + cr, A(p.ca, 5), 'n4') : 0, cell('E' + r0 + inc.map(k => '+F' + k).join(''), A(x.sca, 5), 'n4'),
+            cr ? cell('Catchments!H' + cr, p.tcOwn) : '', cell('MAX(0' + (cr ? ',G' + r0 : '') + inc.map(k => ',H' + k + '+X' + k).join('') + ')', A(x.tc, 3), 'n2'),
+            x.I != null ? { v: A(x.I, 2), s: 'n2' } : '', cell('I' + r0 + '*(1+' + REF.up + '/100)', A(x.Iu, 2), 'n2'), cell('F' + r0 + '*J' + r0 + '/360', A(x.Q, 5), 'n4'), cell('K' + r0 + '*1000', A(x.Q * 1000, 1), 'n2'),
+            q.dia || 375, q.mat || 'RCP', x.ks, A(q.len, 2), A(q.usIL, 3), A(q.dsIL, 3), cell('IF(P' + r0 + '>0,(Q' + r0 + '-R' + r0 + ')/P' + r0 + ',0)', A(x.S, 5), 'n4'),
+            cell(vf + '*PI()*' + Dm + '^2/4', A(x.Qcap, 5), 'n4'), cell(vf, A(x.Vf, 3), 'n2'), cell('IF(T' + r0 + '>0,K' + r0 + '/T' + r0 + ',0)', A(x.ratio || 0, 4), 'p'),
+            x.V != null ? { v: A(x.V, 3), s: 'n2' } : '', cell('IF(N(W' + r0 + ')>0,P' + r0 + '/W' + r0 + '/60,0)', A(x.tt, 3), 'n2'), A(q.covUS, 3), A(q.covDS, 3), notes.length ? { v: notes.join(', '), s: 'bad' } : 'OK']);
+        }
+        const PI = [['Pit', 'Type', 'Size', 'Surface level (m)', 'Invert in (m)', 'Invert out (m)', 'Depth (m)', 'Catchment', 'tc at pit (min)', 'ΣC·A to pit (ha)', 'Easting (MGA)', 'Northing (MGA)']];
+        for (const id of R.pitOrder) { const p = pitById(id), x = R.pits.get(id), T = SP.pitType(p.type), il = Math.min(p.ilIn ?? Infinity, p.ilOut ?? Infinity), c = p.cat != null ? cm.get(String(p.cat)) : null;
+          PI.push([pitName(p), T.name, p.size || T.def, A(p.sl, 3), A(p.ilIn, 3), A(p.ilOut, 3), p.sl != null && isFinite(il) ? A(p.sl - il, 3) : '', c ? c.name : '', A(x.tc, 2), A(x.sca, 5), A(p.x, 3), A(p.y, 3)]); }
+        const sheets = [{ name: 'Inputs', rows: IN, head: 4, widths: [38, 14, 9, 90] }, { name: 'IFD', rows: IF, head: f ? 4 : null, widths: [16, ...(f ? f.aeps.map(() => 13) : [])] },
+          { name: 'Catchments', rows: CR, head: 0, freeze: 1, widths: [14, 12, 11, 8, 9, 9, 11, 9, 11] }, { name: 'Pits', rows: PI, head: 0, freeze: 1, widths: [10, 30, 16, 12, 12, 12, 10, 12, 11, 12, 14, 14] },
+          { name: 'Pipes', rows: PR, head: 0, freeze: 1, widths: [16, 8, 8, 12, 11, 11, 10, 9, 9, 10, 10, 9, 9, 9, 8, 9, 10, 10, 10, 11, 9, 10, 10, 9, 9, 9, 28] }];
+        const blob = new Blob([zipStore(SP.xlsxFiles(sheets).map(x => x))], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const fn = 'Groundwork drainage calcs' + (addr ? ' – ' + addr.replace(/[\\/:*?"<>|]+/g, ' ').trim() : '') + '.xlsx';
+        download(blob, fn);
+        setStatus('Drainage calculations saved: ' + fn + ' (' + R.order.length + ' pipes, ' + cm.size + ' catchments' + (f ? '' : ' – no IFD table, so the flows are zero') + ').', f ? 'ok' : 'warn');
+        return { sheets, R };
+      }
+      window.__drnXls = drnXls;
+      if ($('dDrnXls')) $('dDrnXls').onclick = () => drnXls();
       // ---- Properties
       window.__drnUi = () => {
         const box = $('drnProps'); if (!box) return; box.innerHTML = ''; const sel = state.selDrn; if (!sel) return; drnCompute();
@@ -8641,7 +9015,11 @@ if (typeof document !== 'undefined') (() => {
           for (const [lab, key, man] of [['Upstream invert', 'usIL', 'manUS'], ['Downstream invert', 'dsIL', 'manDS']]) { const w = document.createElement('span'); w.className = 'catFi'; w.append(numIn(q[key], v => drnSet('pipe', q.id, x => { if (v == null) { delete x[man]; } else { x[key] = v; x[man] = true; } })), auto(!q[man], on => drnSet('pipe', q.id, x => { if (on) delete x[man]; else x[man] = true; }))); row(lab, w); }
           row('Length', txt(q.len != null ? q.len.toFixed(2) + ' m' : '–')); row('Grade', txt(q.grade != null ? (q.grade * 100).toFixed(2) + ' %' : '–'));
           const cv = v => v == null ? '–' : v.toFixed(2) + ' m' + (v < (q.covMin || 0) - 0.005 ? ' (below the ' + Math.round((q.covMin || 0) * 1000) + ' mm minimum)' : '');
-          const r1 = row('Cover (US / DS)', txt(cv(q.covUS) + ' / ' + cv(q.covDS))); if ((q.covUS != null && q.covUS < q.covMin - 0.005) || (q.covDS != null && q.covDS < q.covMin - 0.005)) r1.lastChild.style.color = '#e66';
+          const r1 = row('Cover (US / DS)', txt(cv(q.covUS) + ' / ' + cv(q.covDS)));
+          if (window.__ratRun && N().pits.some(p => p.cat)) { try { const R = window.__ratRun(), x = R.pipes.get(q.id); if (x) { const hd2 = document.createElement('div'); hd2.className = 'catSub'; hd2.textContent = 'Rational Method (' + SP.aepLabel(ratOpt().aep) + ')'; box.appendChild(hd2);
+            if (R.noIfd) row('Flow', txt('no IFD table (Settings → Rational method)'));
+            else { row('Design flow', txt((x.Q * 1000).toFixed(1) + ' L/s (tc ' + x.tc.toFixed(1) + ' min, I ' + (x.Iu || 0).toFixed(0) + ' mm/h)')); const rc = row('Capacity full', txt((x.Qcap * 1000).toFixed(1) + ' L/s, ' + x.Vf.toFixed(2) + ' m/s' + (x.ratio != null ? ' – ' + Math.round(x.ratio * 100) + '% used' : ''))); if (!x.ok) rc.lastChild.style.color = '#e66';
+              if (x.V != null) row('Velocity', txt(x.V.toFixed(2) + ' m/s at ' + Math.round((x.y || 0) * 100) + '% depth')); } } } catch (err) { console.error(err); } } if ((q.covUS != null && q.covUS < q.covMin - 0.005) || (q.covDS != null && q.covDS < q.covMin - 0.005)) r1.lastChild.style.color = '#e66';
           const w = document.createElement('span'); w.className = 'catBtns'; const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn sm'; b1.textContent = 'Long section'; b1.onclick = () => longSection(q.us); const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn sm'; b2.textContent = 'Delete pipe'; b2.onclick = () => drnDelete({ k: 'pipe', id: q.id }); w.append(b1, b2); row('', w);
         }
       };
@@ -9292,6 +9670,25 @@ if (typeof document !== 'undefined') (() => {
         finally { catBusy = false; hideLoading(); }
       }
       const catchmentAt = g => catchmentFor({ pt: g });
+      // a catchment for each of a set of pits (the inlet pits of a network), with no overlaps: each takes the ground whose water reaches it first
+      window.__catchForPits = async pits => {
+        const m = state.model; if (!m || catBusy || !pits.length) return null; catBusy = true; showLoading('Working out the catchments of the inlet pits…'); await new Promise(r => setTimeout(r, 30));
+        try {
+          const SL = window.__surfOpts ? window.__surfOpts() : null, sv = SL && !(SL.length === 1 && SL[0].kind === 'gis') ? SL : null;
+          let a0 = 1e300, b0 = 1e300, a1 = -1e300, b1 = -1e300; for (const p of pits) { a0 = Math.min(a0, p.x); b0 = Math.min(b0, p.y); a1 = Math.max(a1, p.x); b1 = Math.max(b1, p.y); }
+          const cx = (a0 + a1) / 2, cy = (b0 + b1) / 2, half = Math.max(a1 - a0, b1 - b0) / 2; let R = half + 220, res = null;
+          for (let tries = 0; tries < 3; tries++) {
+            const bb = [cx - R, cy - R, cx + R, cy + R], src = await contoursIn(bb); let feats = src.feats;
+            if (sv) { const mg = SP.mergeSurfaces(m, sv, { feats, interval: src.iv }, bb); if (mg && mg.feats) feats = mg.feats; }
+            let bx = bb.slice(); if (!src.wide) { let a = 1e300, b = 1e300, c = -1e300, d = -1e300; for (const f of feats) for (const pth of f.geometry.paths || []) for (const q of pth) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } bx = [Math.max(bx[0], a), Math.max(bx[1], b), Math.min(bx[2], c), Math.min(bx[3], d)]; }
+            await new Promise(r => setTimeout(r, 10));
+            const fl = SP.catchFlow(feats, bx, {}); if (fl.err) return { err: fl.err };
+            res = SP.catchToMany(fl, pits.map(p => [p.x, p.y]), { minArea: 8 });
+            if (!res.some(r => r.edge) || !src.wide) break; R = half + (R - half) * 2.3;
+          }
+          return { res, desc: window.__surfDesc ? window.__surfDesc() : 'the GIS contours' };
+        } catch (e) { return { err: e.message || String(e) }; } finally { catBusy = false; hideLoading(); }
+      };
       $('dCatClr').onclick = () => { const n = state.shapes.filter(isCatch).length; if (!n) return; undoPush(); state.shapes = state.shapes.filter(x => !isCatch(x)); state.sel = null; renderSoon('Clearing the catchments…'); setStatus('Cleared ' + n + ' catchment' + (n > 1 ? 's' : '') + '. Ctrl + Z brings them back.', 'ok'); };
       window.__extCatch = () => { const rs = state.model ? siteRings() : []; return rs.length ? catchmentFor({ area: rs }) : Promise.resolve(); };
       // cut catchments along a line (a road or kerb that takes the flow away): each one the line runs right across becomes separate pieces; the largest keeps
@@ -9900,7 +10297,7 @@ if (typeof document !== 'undefined') (() => {
         const hoseOn = !!(m && !m.locality && $('hydAn').checked && $('svcWater').checked && m.hose && m.hose.ha && m.hose.ha.lays && m.hose.ha.lays.length);
         if (!hoseOn && state.tool === 'edithose') setTool(null);
         { const sh = state.sel && shape(state.sel); if (sh && (sh.imp || sh.cat) && !$('drainMode').checked) state.sel = null; }
-        for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'catpt' || n === 'catline' || n === 'pitpipe' ? off || !m || !!m.locality : n === 'catcut' ? off || !m || !state.shapes.some(x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext))) : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !$('drainMode').checked) || ((n === 'struct' || n === 'editstruct') && !$('buildings').checked)); $('dPavAuto').disabled = off || !m || !!m.locality || !$('drainMode').checked || !fetchImagery.last || fetchImagery.lastFor !== m; $('dCatExt').disabled = off || !m || !!m.locality || catBusy; $('dCatClr').disabled = $('dCatCommon').disabled = off || !state.shapes.some(isCatch); $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
+        for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'catpt' || n === 'catline' || n === 'pitpipe' ? off || !m || !!m.locality : n === 'catcut' ? off || !m || !state.shapes.some(x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext))) : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !$('drainMode').checked) || ((n === 'struct' || n === 'editstruct') && !$('buildings').checked)); $('dPavAuto').disabled = off || !m || !!m.locality || !$('drainMode').checked || !fetchImagery.last || fetchImagery.lastFor !== m; $('dCatExt').disabled = off || !m || !!m.locality || catBusy; $('dCatClr').disabled = $('dCatCommon').disabled = off || !state.shapes.some(isCatch); if ($('dDrnCat')) $('dDrnCat').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.some(p => SP.pitType(p.type).inlet)); if ($('dDrnSize')) $('dDrnSize').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pipes.length); if ($('dDrnXls')) $('dDrnXls').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
         if (state.sel && !shape(state.sel)) state.sel = null; $('dDel').disabled = off || !state.sel; if (window.__aerBtn) window.__aerBtn(m); refresh(); hint();
       };
     })();
@@ -9913,7 +10310,7 @@ if (typeof document !== 'undefined') (() => {
         site: { address: $('addr').value, rec: state.rec || null, extra: state.extra || [] },
         view: { scale: $('scale').value, customScale, epoch: $('epoch').value, preset: state.preset, frame: state.frame, planType: state.planType, sideTable: !!state.sideTable, ts: state.ts, viewOff: state.viewOff, addrEdited: !!state.addrEdited },
         overlay: window.__ovSave ? window.__ovSave() : null, surfaces: window.__surfSave ? window.__surfSave() : null,
-        work: { mlayers: state.mlayers, curLayer: state.curLayer, markupsOn: state.markupsOn !== false, styleDef: state.styleDef || {}, noteDef: state.noteDef || {}, titleBlock: state.customTB || null, details: state.details, drn: state.drn || null, shapes: state.shapes, shapeSeq: state.shapeSeq, userNotes: state.userNotes, noteSeq: state.noteSeq, boxOver: state.boxOver, noteOver: state.noteOver, noteText: state.noteText, tipOver: state.tipOver, bldHide: !!state.bldHide, hoseOv: state.hoseOv },
+        work: { mlayers: state.mlayers, curLayer: state.curLayer, markupsOn: state.markupsOn !== false, styleDef: state.styleDef || {}, noteDef: state.noteDef || {}, titleBlock: state.customTB || null, details: state.details, drn: state.drn || null, rat: { ifd: state.ifd || null, aep: $('dnAep') ? $('dnAep').value : null, tc: $('dnTc') ? $('dnTc').value : null, c10p: $('dnC10p') ? $('dnC10p').value : null, uplift: $('dnUplift') ? $('dnUplift').value : null, dmin: $('dnDmin') ? $('dnDmin').value : null }, shapes: state.shapes, shapeSeq: state.shapeSeq, userNotes: state.userNotes, noteSeq: state.noteSeq, boxOver: state.boxOver, noteOver: state.noteOver, noteText: state.noteText, tipOver: state.tipOver, bldHide: !!state.bldHide, hoseOv: state.hoseOv },
         controls };
     }
     function saveSettings() {
@@ -9930,7 +10327,7 @@ if (typeof document !== 'undefined') (() => {
       if ([...$('scale').options].some(o => o.value === String(V.scale))) $('scale').value = String(V.scale); setCustom(V.customScale || '');
       state.frame = FRAME_IDS[V.frame] ? V.frame : 'pbg'; state.preset = PRESETS[V.preset] ? V.preset : 'concept'; state.planType = V.planType || planTypeOf(PRESETS[state.preset]); state.sideTable = !!V.sideTable; state.ts = Math.min(2.5, Math.max(0.5, +V.ts || 1)); state.viewOff = Array.isArray(V.viewOff) ? V.viewOff : [0, 0]; state.addrEdited = !!V.addrEdited;
       useTitleBlock(W.titleBlock && W.titleBlock.prims ? W.titleBlock : null, true); state.styleDef = W.styleDef && typeof W.styleDef === 'object' ? W.styleDef : {};
-      state.mlayers = Array.isArray(W.mlayers) && W.mlayers.length ? W.mlayers : [{ id: 'm0', name: 'MARKUP', on: true }]; state.curLayer = state.mlayers.some(l => l.id === W.curLayer) ? W.curLayer : state.mlayers[0].id; state.markupsOn = W.markupsOn !== false; if (window.__renderMl) window.__renderMl(); if (W.noteDef && typeof W.noteDef === 'object') state.noteDef = W.noteDef; state.details = Array.isArray(W.details) ? W.details : []; state.drn = W.drn && Array.isArray(W.drn.pits) ? W.drn : { pits: [], pipes: [], seq: 1 }; state.selDrn = null; state.sheet = 0; state.selNote = null; state.shapes = Array.isArray(W.shapes) ? W.shapes : []; state.shapeSeq = Math.max(+W.shapeSeq || 1, ...state.shapes.map(x => (+x.id || 0) + 1)); state.userNotes = Array.isArray(W.userNotes) ? W.userNotes : []; state.noteSeq = Math.max(+W.noteSeq || 1, ...state.userNotes.map(x => (+x.id || 0) + 1));
+      state.mlayers = Array.isArray(W.mlayers) && W.mlayers.length ? W.mlayers : [{ id: 'm0', name: 'MARKUP', on: true }]; state.curLayer = state.mlayers.some(l => l.id === W.curLayer) ? W.curLayer : state.mlayers[0].id; state.markupsOn = W.markupsOn !== false; if (window.__renderMl) window.__renderMl(); if (W.noteDef && typeof W.noteDef === 'object') state.noteDef = W.noteDef; state.details = Array.isArray(W.details) ? W.details : []; state.drn = W.drn && Array.isArray(W.drn.pits) ? W.drn : { pits: [], pipes: [], seq: 1 }; { const RT = W.rat || {}; state.ifd = RT.ifd && Array.isArray(RT.ifd.durs) ? RT.ifd : null; for (const [id, k] of [['dnTc', 'tc'], ['dnC10p', 'c10p'], ['dnUplift', 'uplift'], ['dnDmin', 'dmin']]) if ($(id) && RT[k] != null) $(id).value = RT[k]; if (window.__ifdUi) window.__ifdUi(); if ($('dnAep') && RT.aep != null && [...$('dnAep').options].some(o => o.value === String(RT.aep))) $('dnAep').value = String(RT.aep); } state.selDrn = null; state.sheet = 0; state.selNote = null; state.shapes = Array.isArray(W.shapes) ? W.shapes : []; state.shapeSeq = Math.max(+W.shapeSeq || 1, ...state.shapes.map(x => (+x.id || 0) + 1)); state.userNotes = Array.isArray(W.userNotes) ? W.userNotes : []; state.noteSeq = Math.max(+W.noteSeq || 1, ...state.userNotes.map(x => (+x.id || 0) + 1));
       state.boxOver = W.boxOver || {}; state.noteOver = W.noteOver || {}; state.noteText = W.noteText || {}; state.tipOver = W.tipOver || {}; state.bldHide = !!W.bldHide; state.hoseOv = W.hoseOv || {}; state.sel = null; state.tipIdx = 0;
       if (window.__undoClear) window.__undoClear(); if (window.__setTool) window.__setTool(null);
       if (window.__ovLoad) await window.__ovLoad(d.overlay || null); if (window.__surfLoad && d.surfaces) window.__surfLoad(d.surfaces);   // the proposed site plan comes back with the project
@@ -10860,6 +11257,7 @@ if (typeof document !== 'undefined') (() => {
 <details id="detManual" class="card"><summary>User manual</summary><div id="manualBox" class="manual">
 <p class="manIntro"><b>Groundwork</b> draws a true-to-scale site plan for any Queensland property from an address: the lot and the lots round it, the aerial photo, contours, buildings, kerbs, easements and the existing underground services. You can mark it up, add detail sheets, lay proposed plans and surveys over it, work out drainage catchments, and export it as PDF, JPG or DXF.</p>
 <p class="manBtns"><button class="btn sm" id="manOpen" type="button">Open in its own window</button> <button class="btn sm" id="manPrint" type="button">Print / save the manual as a PDF</button></p>
+<p><b>Menus and panels.</b> The menu bar along the top (File, Edit, View, Draw, Drainage, Layers, Sheet, Settings, Help) has every tool and every setting of the side panels: switches tick on and off, lists open to the side, and boxes to type in jump to their place in the panel. Arrow keys, Enter and Esc work in the menus. <i>View → Panels</i>, or the three buttons at the right of the menu bar, hide and show the side panel and rail (Alt+1), the tool palette (Alt+2) and the top toolbar (Alt+3); <i>Clean screen</i> (Ctrl+Shift+0) hides them all for the largest drawing area.</p>
 
 <details open><summary>1. Getting started</summary>
 <ul>
@@ -10953,6 +11351,10 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Pits and pipes</b> (Drainage): click to place a pit, then the next pit downstream – each is joined to the last by a pipe. Click an existing pit to join into it (that ends the run), or start a run on an existing pit to branch from it. Double-click, Enter or right-click finishes a run. Pits are named <i>pit / line</i> (1/1, 2/1 … on line 1; each new run is a new line). Pit types and sizes follow the IPWEA (Qld) standard drawings (kerb inlet pits, anti-ponding gully, field inlet, grated gully, manhole, junction pit, headwall, node).
 <ul><li>Surface levels come from the surfaces in use (or type your own). Inverts are set automatically: the minimum cover to the obvert (road 600 mm, verge 450 mm, landscaped 300 mm by default), the minimum grade, and a drop through each pit (straight, bend or junction), with the outgoing obvert never above an incoming one. These defaults are in Settings → Drainage design – check them against QUDM and the council's standards. Type an invert to fix it (untick Auto); cover below the minimum shows in red.</li>
 <li>Click a pit or pipe to select it (Properties shows everything), drag a pit to move it, Delete removes it. Right-click a pit for its type, size and catchment; right-click a pipe for its diameter and material. Inlet pits take the catchment that drains to them automatically (the one whose outlet they sit at, otherwise the lowest inlet pit inside it); none if there is no likely one.</li>
+<li><b>Network catchments</b> (Drainage) – for a network drawn before its catchments: <i>work out a catchment for every inlet pit</i> (from the surfaces in use; each pit takes the ground whose water reaches it first, so they do not overlap, named after the pit), or <i>link the catchments already drawn</i> (each inlet pit takes the one that drains to it).</li>
+<li><b>Size pipes</b> (Drainage) – the Rational Method of QUDM: each inlet pit takes the flow of its catchment, Q = C·I·A / 360, with C10 = 0.90 × FI + C10 pervious × (1 − FI) and Cy = Fy × C10 (no more than 1). The time of concentration at each pit is the longest of its catchment time (the catchment's <i>tc</i> in Properties, or the default) and each upstream time plus the pipe travel time; the intensity comes from the IFD table at that time. Each pipe gets the smallest standard diameter that carries its flow flowing full (Colebrook-White), never smaller than the pipes coming in or the smallest pipe in Settings; bigger pipes change the cover, so the inverts are worked out again until the sizes settle. Choose <i>Size every pipe</i> or <i>Only make pipes bigger</i>. The status bar lists pipes still over capacity, without a grade, faster than 6 m/s or slower than 0.6 m/s. The flow, capacity and velocity of a pipe are in its Properties. The hydraulic grade line, pit losses and bypass are <i>not</i> checked: confirm the design with a full HGL analysis (e.g. DRAINS).</li>
+<li><b>IFD table</b> (Settings → Rational method): <i>ARR Data Hub ↗</i> or <i>BoM IFD ↗</i> opens the site in a new tab; copy the IFD table and use <i>Paste IFD table…</i>, or download it and use <i>Load IFD file…</i> (CSV or text, depths or intensities: you are asked which). Also set there: the design storm (AEP), the default catchment tc, C10 pervious (blank works it out from the 1 hour 10% AEP intensity), a rainfall uplift for climate change and the smallest pipe. The IFD table and these settings are saved with the project.</li>
+<li><b>Drainage calcs (.xlsx)</b> (Drainage) – a spreadsheet for checking: <i>Inputs</i> (the design values and the method), <i>IFD</i> (intensities), <i>Catchments</i> (area, FI, C10, Cy, C·A, tc), <i>Pits</i> (levels, inverts, depths, tc, ΣC·A) and <i>Pipes</i> (the pipe-by-pipe calculation in network order: ΣC·A, tc, I, Q, size, grade, capacity, velocities, travel time, cover and a check column). The cells keep their formulas, so changing an input in the spreadsheet works through.</li>
 <li><b>Long section</b> (right-click, or Properties): opens a window with the ground, pipes and pits from that pit down to the outlet, with a table of levels, depths, lengths and grades. Print it from the window.</li></ul></li>
 <li><b>Common boundaries</b>: where two catchments overlap, the overlap is split down its middle so both share one boundary. Catchments from the catchment tools get this automatically against the ones already there; press Common boundaries to apply it to all catchments (for example after drawing or moving one).</li>
 <li><b>Clear all catchments</b> removes every catchment (and the blue areas from the catchment tools) in one go; Ctrl + Z brings them back.</li>
@@ -11071,6 +11473,9 @@ if (typeof document !== 'undefined') (() => {
     overlays: S('<path d="M12 3l9 5-9 5-9-5z" stroke-dasharray="2.2 1.6"/><path d="M3 13l9 5 9-5"/><path d="M17 15.5v6M14 18.5h6"/>'),
     catline: S('<path d="M3 18l6-3 6 2 6-4"/><path d="M8 4v6M6 8l2 2 2-2M16 3v7M14 8l2 2 2-2"/>'),
     catext: S('<rect x="8" y="10" width="8" height="8"/><path d="M4 3l3 5M12 2v6M20 3l-3 5"/><path d="M6 7l1 1 1-1.5M11 6.5l1 1.5 1-1.5M16 6.5l1 1.5 1-1"/>'),
+    drncat: S('<rect x="3" y="14" width="5" height="5"/><rect x="16" y="14" width="5" height="5"/><path d="M8 16.5h8"/><path d="M3 10c3-6 15-6 18 0" stroke-dasharray="2 1.5"/>'),
+    drnsize: S('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/><path d="M2 12h3M19 12h3M12 2v3"/>'),
+    drnxls: S('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 8h16M4 13h16M4 18h16M10 3v18"/>'),
     pitpipe: S('<rect x="3" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><path d="M9 12h6" stroke-width="2.2"/>'),
     catcut: S('<path d="M4 6c4-3 12-3 16 1v10c-4 3-12 3-16 0z"/><path d="M2 15L22 9" stroke-dasharray="3 2"/>'),
     catclr: S('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 10c-1.5 2.2-2.5 3.6-2.5 4.8a2.5 2.5 0 005 0c0-1.2-1-2.6-2.5-4.8z"/>'),
@@ -11220,7 +11625,7 @@ if (typeof document !== 'undefined') (() => {
   setInterval(() => { const b = $('dSnap'), on = !!(b && b.classList.contains('on')); snapInd.textContent = on ? 'SNAP ON' : 'SNAP OFF'; snapInd.classList.toggle('on', on); if (window.__fillCoordSel && document.activeElement !== xySys) window.__fillCoordSel(xySys); }, 400);
   // canvas: tips, loading, plan, drawing bar, zoom box
   canvas.append($('loading'), $('plan'), $('drawBar'), $('tipBox'));
-  for (const id of ['pgDlg', 'noteDlg', 'tbDlg', 'survDlg', 'askDlg']) if ($(id)) body.appendChild($(id));
+  for (const id of ['pgDlg', 'noteDlg', 'tbDlg', 'survDlg', 'askDlg', 'ifdDlg']) if ($(id)) body.appendChild($(id));
   const zb = el('div', { id: 'wsZoomBox' }); canvas.appendChild(zb);
   // the cursor over the plan: CAD-style crosshairs right across the drawing area, with a small pick circle in the middle (the hand tool and panning keep the hand)
   const xh = el('div', { id: 'wsXH' }, [el('i', { class: 'h' }), el('i', { class: 'v' }), el('b')]); canvas.appendChild(xh);
@@ -11233,14 +11638,14 @@ if (typeof document !== 'undefined') (() => {
   });
   canvas.addEventListener('pointerleave', xhOff); window.addEventListener('blur', xhOff);
   // right tool palette
-  const tg = (title, items) => { const g = el('div', { class: 'wsTg' }, [el('span', { class: 'wsTt', text: title })]); for (const [b, k, l] of items) if (b) g.appendChild(icon(b, k, l)); tools.appendChild(g); return g; };
+  const pal = []; const tg = (title, items) => { const g = el('div', { class: 'wsTg' }, [el('span', { class: 'wsTt', text: title })]); for (const [b, k, l] of items) if (b) g.appendChild(icon(b, k, l)); tools.appendChild(g); pal.push({ title, items, g }); return g; };
   const vHand = el('button', { type: 'button', title: 'Hand: drag to move around the sheet (or hold the middle mouse button, or Space, with any tool)' }), vIn = el('button', { type: 'button', title: 'Zoom in (Ctrl + plus, or the mouse wheel)' }), vOut = el('button', { type: 'button', title: 'Zoom out (Ctrl + minus, or the mouse wheel)' }), vFit = el('button', { type: 'button', title: 'Fit the whole sheet in the window (Ctrl + 0)' });
   tg('View', [[vHand, 'hand', 'Hand'], [vIn, 'zin', 'Zoom in'], [vOut, 'zout', 'Zoom out'], [vFit, 'zfit', 'Fit sheet']]);
   tg('Plan', [[$('panMode'), 'planpan', 'Move the layout / change the plan scale with the wheel'], [$('panReset'), 'centre', 'Centre layout']]);
   tg('Markup', [[$('dLine'), 'line', 'Line'], [$('dArrow'), 'arrow', 'Arrow'], [$('dArc'), 'arc', 'Arc'], [$('dPoly'), 'poly', 'Polyline'], [$('dDim'), 'dim', 'Dimension'], [$('dRect'), 'rect', 'Rectangle (Shift for a square)'], [$('dCircle'), 'circle', 'Circle'], [$('dPolygon'), 'polygon', 'Polygon'], [$('addNote'), 'callout', 'Callout'], [$('addText'), 'text', 'Text box'], [$('dSnap'), 'snap', 'Snap to corners and edges (F3)'], [$('dMeasure'), 'measure', 'Measure'], [$('dMeasClr'), 'measclr', 'Clear measurements']]);
   tg('Sheets', [[$('dDetail'), 'detail', 'Detail plan, full sheet'], [$('dDetailP'), 'detailp', 'Detail plan, part sheet']]);
   tg('Edit', [[$('dEdit'), 'edit', 'Edit objects'], [$('dDel'), 'del', 'Delete selected'], [$('dClr'), 'clear', 'Clear all drawings']]);
-  tg('Drainage', [[$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
+  tg('Drainage', [[$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dDrnCat'), 'drncat', 'Network catchments'], [$('dDrnSize'), 'drnsize', 'Size pipes (Rational Method)'], [$('dDrnXls'), 'drnxls', 'Drainage calcs spreadsheet (.xlsx)'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
   tg('Structures', [[$('dStruct'), 'struct', 'New structure'], [$('dEditStruct'), 'editstruct', 'Edit structures'], [$('dStructRestore'), 'restore', 'Restore mapped buildings']]);
   tg('Hydrant', [[$('dEditHose'), 'hose', 'Edit hose lays'], [$('dHoseReset'), 'hosereset', 'Reset hose lays']]);
   for (const g of tools.querySelectorAll('.wsTg')) if (g.querySelector('.wsTt').textContent !== 'View') g.classList.add('needplan');
@@ -11311,7 +11716,7 @@ if (typeof document !== 'undefined') (() => {
   canvas.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
   const typing = t => t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
   document.addEventListener('keydown', e => {
-    if (typing(e.target) || !$('noteDlg').hidden || !$('tbDlg').hidden || ($('survDlg') && !$('survDlg').hidden) || ($('askDlg') && !$('askDlg').hidden)) return;
+    if (typing(e.target) || !$('noteDlg').hidden || !$('tbDlg').hidden || ($('survDlg') && !$('survDlg').hidden) || ($('askDlg') && !$('askDlg').hidden) || ($('ifdDlg') && !$('ifdDlg').hidden)) return;
     if (e.code === 'Space' && !space) { space = true; canvas.classList.add('hand'); e.preventDefault(); }
     else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) { e.preventDefault(); zoomAt(1.6); }
     else if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); zoomAt(1 / 1.6); }
@@ -11380,6 +11785,142 @@ if (typeof document !== 'undefined') (() => {
     window.addEventListener('resize', () => { if (view.fit) fitSoon(); });
     { const m = document.querySelector('meta[name=viewport]'); if (m) m.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'); }   // the page itself never zooms: pinching zooms the plan
     for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('#wsCanvas')) e.preventDefault(); }, { passive: false });   // Safari's own pinch gestures
+  }
+  // ---- menu bar (like AutoCAD or Word): every tool and every panel setting from a menu, and the side panels can be hidden
+  if (!phone) {
+    const mbar = el('div', { id: 'wsMenu', role: 'menubar' }); ws.insertBefore(mbar, top);
+    const S0 = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    const keyOf = t => { const m = /\((?:shortcut:\s*)?((?:Ctrl\s*\+\s*)?(?:Shift\s*\+\s*)?(?:F\d{1,2}|[A-Z0-9]|Del(?:ete)?))\)/i.exec(S0(t)); return m ? m[1].replace(/\s+/g, '') : ''; };
+    const clean = (t, keep) => { t = S0(t).replace(/\s*\((?:shortcut:[^)]*|Ctrl[^)]*|F\d+)\)/gi, ''); const i = keep ? t.search(/[.:]\s/) : t.search(/[.:–—]\s|\s-\s/); if (i > 2) t = t.slice(0, i); t = t.replace(/[\s:…]+$/, ''); return t.length > 60 ? t.slice(0, 58) + '…' : t; };
+    const vis = (x, root) => { for (let n = x; n && n !== root; n = n.parentElement) if (n.hidden || getComputedStyle(n).display === 'none') return false; return true; };
+    const strip = n => { const c = n.cloneNode(true); for (const q of c.querySelectorAll('select,option,input,textarea,button,.hint,svg')) q.remove(); return S0(c.textContent); };
+    const labelOf = x => {
+      let t = S0(x.getAttribute('aria-label'));
+      if (!t && x.labels && x.labels[0]) t = strip(x.labels[0]);
+      for (let p = x.previousElementSibling; !t && p; p = p.previousElementSibling) if (!p.matches('input,select,textarea,button')) t = strip(p);
+      if (!t) { const r = x.closest('.row,.prow,.wsPRow,.wsXRow'); if (r) t = strip(r); }
+      return t ? clean(t, true) : clean(x.title || x.placeholder || x.id);
+    };
+    const fire = (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); };
+    const showPane = key => { body.classList.remove('wsNoLeft'); openPane(key); syncBtns(); };
+    const goTo = (key, x) => { showPane(key); setTimeout(() => { x.scrollIntoView({ block: 'center' }); x.classList.add('wsFlash'); setTimeout(() => x.classList.remove('wsFlash'), 1400); if (x.focus) x.focus(); if (x.select && x.type !== 'color') try { x.select(); } catch (_) { /* ignore */ } }, 30); };
+    const Q = 'button, input, select, textarea';
+    const itemFor = (x, key) => {
+      const tag = x.tagName, ty = (x.type || '').toLowerCase();
+      if (tag === 'BUTTON' || ty === 'button' || ty === 'submit') {
+        if (x.closest('label') && x.closest('label').querySelector('input[type=checkbox],input[type=radio]')) return null;
+        let l = S0(x.textContent); if (l.length < 2 || /^[×✕+−–\-▲▼◀▶↺↻]+$/.test(l)) l = S0(x.getAttribute('aria-label') || x.title || l); if (S0(x.textContent).length >= 2 && /^[−–\-+]$/.test(S0(x.textContent))) return null;
+        l = clean(l); if (!l) return null;
+        return { label: l, key: keyOf(x.title), disabled: x.disabled, checked: x.classList.contains('on') || x.getAttribute('aria-pressed') === 'true' || undefined, act: () => x.click() };
+      }
+      if (ty === 'file' || ty === 'hidden') return null;
+      if (ty === 'checkbox' || ty === 'radio') return { label: labelOf(x), checked: x.checked, radio: ty === 'radio', disabled: x.disabled, act: () => x.click() };
+      if (tag === 'SELECT') { const opts = [...x.options]; if (!opts.length) return null; const curO = x.options[x.selectedIndex];
+        return { label: labelOf(x), key: curO ? clean(curO.text) : '', disabled: x.disabled, sub: () => opts.filter(o => !o.hidden).map(o => ({ label: S0(o.text) || o.value, radio: true, checked: o.selected, disabled: o.disabled, act: () => fire(x, o.value) })) }; }
+      const v = ty === 'color' ? x.value : ty === 'range' ? x.value : S0(x.value); return { label: labelOf(x) + '…', key: v.length > 14 ? v.slice(0, 13) + '…' : v, disabled: x.disabled, act: () => goTo(key, x) };
+    };
+    // every button, switch, list and box of a panel, grouped as the panel groups them
+    const harvest = (root, key) => {
+      const seen = new Set(), out = [];
+      const tops = [...root.querySelectorAll('.grp, .wsPGrp, details details, .wsXRow')].filter(g => { const a = g.parentElement && g.parentElement.closest('.grp, .wsPGrp, details details, .wsXRow'); return !a || !root.contains(a) || a === root; });
+      const take = els => { const r = []; for (const x of els) { if (seen.has(x) || !vis(x, root)) continue; seen.add(x); const it = itemFor(x, key); if (it) r.push(it); } return r; };
+      const loose = take([...root.querySelectorAll(Q)].filter(x => !tops.some(g => g.contains(x))));
+      out.push(...loose);
+      const blocks = [];
+      for (const g of tops) { if (!vis(g, root)) continue; const h = g.querySelector(':scope > h4, :scope > h3, :scope > summary, :scope > .wsSub, :scope > .wsXHd > :not(button):not(label)'); const its = take(g.querySelectorAll(Q)); if (its.length) blocks.push([clean(h ? h.textContent : ''), its]); }
+      const flat = blocks.length <= 1 || blocks.every(b => b[1].length <= 2);
+      for (const [name, its] of blocks) { if (flat || !name) { if (out.length) out.push({ sep: true }); if (name && !flat) out.push({ head: name }); out.push(...its); } else out.push({ label: name, sub: () => its }); }
+      return out;
+    };
+    const paneItems = key => { const p = paneEl[key]; return p ? harvest(p.p, key).concat([{ sep: true }, { label: 'Open the ' + p.name + ' panel', icon: I[key], act: () => showPane(key) }]) : []; };
+    const paneSub = (key, label) => ({ label: label || paneEl[key].name, icon: I[key], sub: () => paneItems(key) });
+    const grpOf = (key, head) => { const p = paneEl[key]; if (!p) return null; for (const h of p.p.querySelectorAll('h4')) if (S0(h.textContent).toLowerCase().startsWith(head.toLowerCase())) return h.closest('.grp'); return null; };
+    const grpSub = (key, head, label) => ({ label, sub: () => { const g = grpOf(key, head); return g ? harvest(g, key).concat([{ sep: true }, { label: 'Show in the ' + paneEl[key].name + ' panel', act: () => goTo(key, g) }]) : [{ label: '(not available)', disabled: true }]; } });
+    const noplan = () => body.classList.contains('noplan');
+    const btn = (b, k, l) => b && vis(b, document.body) ? { label: clean(l || b.title || b.textContent), icon: k ? I[k] : null, key: keyOf(b.title), disabled: b.disabled || (noplan() && !!b.closest('.needplan')), checked: b.classList.contains('on') || undefined, act: () => b.click() } : null;
+    const palItems = (...titles) => { const r = []; for (const t of titles) { const g = pal.find(p => p.title === t); if (!g) continue; if (r.length) r.push({ sep: true }); if (titles.length > 1) r.push({ head: t }); for (const [b, k, l] of g.items) if (b && vis(b, tools)) r.push({ label: clean(l || b.title), icon: I[k], key: keyOf(b.title), disabled: b.disabled || (g.g.classList.contains('needplan') && noplan()), checked: b.classList.contains('on') || undefined, act: () => b.click() }); } return r; };
+    // hiding the side panels
+    const HIDE = { left: 'wsNoLeft', right: 'wsNoRight', top: 'wsNoTop' };
+    const hidden = k => body.classList.contains(HIDE[k]);
+    const setHidden = (k, v) => { body.classList.toggle(HIDE[k], v); syncBtns(); fitSoon(); setTimeout(fitSoon, 60); };
+    const cleanScreen = () => { const any = !hidden('left') || !hidden('right') || !hidden('top'); for (const k in HIDE) body.classList.toggle(HIDE[k], any); syncBtns(); fitSoon(); setTimeout(fitSoon, 60); };
+    window.__wsPanels = { setHidden, hidden, cleanScreen, harvest: k => harvest(paneEl[k].p, k) };
+    const MENUS = [
+      ['File', () => [btn($('saveSet'), 'save', 'Save project…'), btn($('loadSet'), 'open', 'Load project…'), { sep: true }, paneSub('import', 'Import'), paneSub('export', 'Export'), { sep: true }, ...['dlPdf', 'dlJpg', 'dlDxf', 'dlMaps', 'dlMapsLoc'].map(id => btn($(id), null, ($(id) && ({ dlPdf: 'Export PDF', dlJpg: 'Export JPG', dlDxf: 'Export DXF', dlMaps: 'Export infrastructure maps', dlMapsLoc: 'Export maps + locality plan (ZIP)' })[id])))]],
+      ['Edit', () => [btn($('dUndo2'), 'undo', 'Undo'), btn($('dRedo'), 'redo', 'Redo'), { sep: true }, ...palItems('Edit')]],
+      ['View', () => [...palItems('View'), { sep: true }, ...palItems('Plan'), btn($('redraw'), 'redraw', 'Redraw the plan'), { sep: true },
+        { label: 'Scale', sub: () => harvest(gSc, 'settings') }, { label: 'Text size', sub: () => harvest(gTs, 'settings') }, { sep: true }, { head: 'Panels' },
+        { label: 'Side panel and rail', checked: !hidden('left'), key: 'Alt+1', act: () => setHidden('left', !hidden('left')) },
+        { label: 'Tool palette', checked: !hidden('right'), key: 'Alt+2', act: () => setHidden('right', !hidden('right')) },
+        { label: 'Top toolbar', checked: !hidden('top'), key: 'Alt+3', act: () => setHidden('top', !hidden('top')) },
+        { label: 'Clean screen (hide all)', key: 'Ctrl+Shift+0', act: cleanScreen },
+        { label: 'Open panel', sub: () => Object.keys(paneEl).filter(k => k !== 'view').map(k => ({ label: paneEl[k].name, icon: I[k], checked: (cur === k && !panel.classList.contains('closed') && !hidden('left')) || undefined, act: () => k === 'manual' ? paneEl.manual.b.click() : showPane(k) })) },
+        { label: 'Close the side panel', disabled: panel.classList.contains('closed'), act: () => openPane(null) }]],
+      ['Draw', () => [...palItems('Markup'), { sep: true }, ...palItems('Sheets')]],
+      ['Drainage', () => [...palItems('Drainage'), { sep: true }, grpSub('settings', 'Drainage design', 'Drainage design settings'), grpSub('settings', 'Rational method', 'Rational method and IFD'), { sep: true }, ...palItems('Structures', 'Hydrant')]],
+      ['Layers', () => [...paneItems('show').slice(0, -2), { sep: true }, paneSub('overlays', 'Overlays'), { sep: true }, { label: 'Open the Layers panel', icon: I.show, act: () => showPane('show') }]],
+      ['Sheet', () => [paneSub('sheets', 'Sheets'), paneSub('presets', 'Sheet layout'), paneSub('layout', 'Layout & adjustments')]],
+      ['Settings', () => paneItems('settings')],
+      ['Help', () => [{ label: 'User manual', icon: I.manual, act: () => paneEl.manual.b.click() }, { label: 'Sources', icon: I.sources, act: () => showPane('sources') }, { label: 'Keyboard shortcuts', sub: () => [['Polyline', 'P'], ['Line', 'L'], ['Text box', 'T'], ['Dimension', 'D'], ['Measure', 'M'], ['Arrow', 'A'], ['Rectangle', 'R'], ['Circle', 'C'], ['Callout', 'Q'], ['Snap', 'F3'], ['Undo', 'Ctrl+Z'], ['Redo', 'Ctrl+Y'], ['Zoom in / out', 'Ctrl+ + / −'], ['Fit sheet', 'Ctrl+0'], ['Pan', 'Space + drag'], ['Side panel', 'Alt+1'], ['Tool palette', 'Alt+2'], ['Top toolbar', 'Alt+3'], ['Clean screen', 'Ctrl+Shift+0']].map(([l, k]) => ({ label: l, key: k, act: () => {} })) }, { sep: true }, { label: 'About Groundwork', icon: I.about, act: () => showPane('about') }]]
+    ];
+    // drawing the menus: a dropdown under the bar, flyouts to the side; the mouse or the arrow keys
+    const levels = []; let openTop = null;
+    const closeFrom = i => { while (levels.length > i) { const l = levels.pop(); l.el.remove(); } };
+    const closeAll = () => { closeFrom(0); if (openTop) openTop.classList.remove('open'); openTop = null; document.removeEventListener('pointerdown', outside, true); };
+    const outside = e => { if (!(e.target.closest && e.target.closest('.wsMd, #wsMenu'))) closeAll(); };
+    const tidy = items => { const r = []; for (const it of items) { if (!it) continue; if (it.sep && (!r.length || r[r.length - 1].sep)) continue; r.push(it); } while (r.length && r[r.length - 1].sep) r.pop(); return r.length ? r : [{ label: '(nothing here until a site is drawn)', disabled: true }]; };
+    const build = (items, depth, place) => {
+      closeFrom(depth); items = tidy(items);
+      const m = el('div', { class: 'wsMd', role: 'menu' }); const rows = [];
+      for (const it of items) {
+        if (it.sep) { m.appendChild(el('div', { class: 'wsMs' })); continue; }
+        if (it.head) { m.appendChild(el('div', { class: 'wsMh', text: it.head })); continue; }
+        const r = el('div', { class: 'wsMi' + (it.disabled ? ' dis' : '') + (it.sub ? ' hasSub' : ''), role: 'menuitem' }, [
+          el('span', { class: 'ck', text: it.checked === true ? (it.radio ? '●' : '✓') : (it.checked === false ? '' : '') }), el('span', { class: 'ic', html: it.icon || '' }),
+          el('span', { class: 'lb', text: it.label }), el('span', { class: 'ky', text: it.key || '' }), el('span', { class: 'ar', text: it.sub ? '›' : '' })]);
+        r.__it = it; rows.push(r); m.appendChild(r);
+        r.addEventListener('pointerenter', () => { hl(depth, rows.indexOf(r)); if (it.sub && !it.disabled) openSub(depth, r); else closeFrom(depth + 1); });
+        r.addEventListener('click', e => { e.stopPropagation(); if (it.disabled) return; if (it.sub) { openSub(depth, r); return; } closeAll(); try { it.act(); } catch (err) { console.error(err); } });
+      }
+      document.body.appendChild(m); const L = { el: m, rows, i: -1 }; levels.push(L);
+      const W = innerWidth, H = innerHeight, mw = m.offsetWidth; let { x, y, alt } = place;
+      if (x + mw > W - 4) x = alt != null ? Math.max(4, alt - mw) : Math.max(4, W - 4 - mw);
+      m.style.left = x + 'px'; m.style.top = y + 'px'; m.style.maxHeight = Math.max(120, H - y - 8) + 'px';
+      if (m.offsetHeight > H - y - 8 && depth > 0) { const y2 = Math.max(4, H - 8 - m.offsetHeight); m.style.top = y2 + 'px'; m.style.maxHeight = (H - y2 - 8) + 'px'; }
+      return L;
+    };
+    const hl = (depth, i) => { const L = levels[depth]; if (!L) return; L.i = i; L.rows.forEach((r, j) => r.classList.toggle('hl', j === i)); if (L.rows[i]) L.rows[i].scrollIntoView({ block: 'nearest' }); };
+    const openSub = (depth, r) => { const L = levels[depth + 1]; if (L && L.from === r) return; const b = r.getBoundingClientRect(), pm = levels[depth].el.getBoundingClientRect(); const N = build(r.__it.sub(), depth + 1, { x: pm.right - 3, y: b.top - 5, alt: pm.left + 3 }); N.from = r; };
+    const openMenu = (mb, fn, kb) => { closeFrom(0); if (openTop) openTop.classList.remove('open'); openTop = mb; mb.classList.add('open'); const b = mb.getBoundingClientRect(); build(fn(), 0, { x: b.left, y: b.bottom }); if (kb) hl(0, 0); document.addEventListener('pointerdown', outside, true); };
+    const tops = [];
+    for (const [name, fn] of MENUS) {
+      const mb = el('button', { class: 'wsMb', type: 'button', role: 'menuitem', text: name }); mbar.appendChild(mb); tops.push([mb, fn]);
+      mb.addEventListener('pointerdown', e => { e.preventDefault(); if (openTop === mb && performance.now() - (mb.__hov || 0) > 400) closeAll(); else if (openTop !== mb) openMenu(mb, fn); });
+      mb.addEventListener('pointerenter', () => { if (openTop && openTop !== mb) { openMenu(mb, fn); mb.__hov = performance.now(); } });
+      mb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); openMenu(mb, fn, true); } });
+    }
+    mbar.appendChild(el('span', { class: 'wsMsp' }));
+    const bL = el('button', { class: 'ib', type: 'button', id: 'wsTgLeft', title: 'Show or hide the side panel and rail (Alt+1)', html: S('<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/><path class="fil" d="M3.5 4.5h5v15h-5z"/>') });
+    const bR = el('button', { class: 'ib', type: 'button', id: 'wsTgRight', title: 'Show or hide the tool palette (Alt+2)', html: S('<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M15 4v16"/><path class="fil" d="M15.5 4.5h5v15h-5z"/>') });
+    const bC = el('button', { class: 'ib', type: 'button', id: 'wsTgClean', title: 'Clean screen: hide or show all the panels and the top toolbar (Ctrl+Shift+0)', html: S('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>') });
+    mbar.append(bL, bR, bC); bL.onclick = () => setHidden('left', !hidden('left')); bR.onclick = () => setHidden('right', !hidden('right')); bC.onclick = cleanScreen;
+    function syncBtns() { bL.classList.toggle('off', hidden('left')); bR.classList.toggle('off', hidden('right')); bC.classList.toggle('on', hidden('left') && hidden('right') && hidden('top')); }
+    syncBtns();
+    document.addEventListener('keydown', e => {
+      if (levels.length) {
+        const d = levels.length - 1, L = levels[d], step = s => { const n = L.rows.length; if (!n) return; let i = L.i; for (let k = 0; k < n; k++) { i = (i + s + n) % n; if (!L.rows[i].classList.contains('dis')) break; } hl(d, i); };
+        if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (d) closeFrom(d); else closeAll(); return; }
+        if (e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); step(1); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); step(-1); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); const r = L.rows[L.i]; if (r && r.__it.sub && !r.__it.disabled) { openSub(d, r); hl(d + 1, 0); } else { const j = tops.findIndex(t => t[0] === openTop); const t = tops[(j + 1) % tops.length]; openMenu(t[0], t[1], true); } return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); if (d) closeFrom(d); else { const j = tops.findIndex(t => t[0] === openTop); const t = tops[(j - 1 + tops.length) % tops.length]; openMenu(t[0], t[1], true); } return; }
+        if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); const r = L.rows[L.i]; if (r) r.click(); return; }
+      }
+      if (typing(e.target)) return;
+      if (e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[123]$/.test(e.code)) { e.preventDefault(); const k = ['left', 'right', 'top'][+e.code.slice(5) - 1]; setHidden(k, !hidden(k)); }
+      else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'Digit0') { e.preventDefault(); e.stopImmediatePropagation(); cleanScreen(); }
+    }, true);
+    window.addEventListener('resize', () => { if (levels.length) closeAll(); });
   }
   window.__wsView = { view, zoomAt, fitView, apply };
 })();
