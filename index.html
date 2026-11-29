@@ -946,7 +946,8 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
       <label class="chk" id="dxfAerialLbl" title="Tick to download a ZIP containing the DXF plus the georeferenced aerial (JPG, world file and projection file), which line up in CAD. Untick for the DXF file only."><input type="checkbox" id="dxfAerial"> with georeferenced aerial (ZIP)</label>
       <label class="chk" id="dxfCoordLbl" title="The coordinates the DXF is written in: MGA (real-world), or the local coordinates of a DXF overlay (e.g. a survey plan on its own datum), worked out from where that overlay sits on the site">Coordinates <select id="dxfCoords" style="width:auto"><option value="mga">MGA (GDA2020)</option></select></label></span>
       <span class="dxfgrp dxfmaps"><button class="btn" id="dlMaps" type="button" title="Draws the four infrastructure maps (all services, sewer only, water only, stormwater only) for this site and saves them together in one ZIP">Download all 4 infrastructure maps (ZIP)</button>
-      <select id="mapsFmt" style="width:auto;padding:4px 8px;font-size:14px" title="File type for the maps in the ZIP"><option value="pdf">PDF</option><option value="jpg">JPG</option><option value="dxf">DXF</option></select></span>
+      <select id="mapsFmt" style="width:auto;padding:4px 8px;font-size:14px" title="File type for the maps in the ZIP"><option value="pdf">PDF</option><option value="jpg">JPG</option><option value="dxf">DXF</option></select>
+      <button class="btn" id="dlMapsLoc" type="button" title="The four infrastructure maps (all services, sewer, water, stormwater) and the locality plan for this site, in one ZIP (in the file type chosen beside the maps; the locality plan is a street map, so with DXF it comes as a PDF)">Download maps + locality plan (ZIP)</button></span>
     </div>
   </div>
   <p class="hint" id="credit"></p>
@@ -10483,12 +10484,9 @@ if (typeof document !== 'undefined') (() => {
     };
     $('redraw').onclick = () => { if (!state.rec) return; setStatus('Redrawing…'); queueRedraw(0); };
     // all four infrastructure maps (all services, sewer, water, stormwater) in one ZIP, in the chosen format
-    $('dlMaps').onclick = async () => {
-      if (!state.rec) { setStatus('Search for an address first.', 'err'); return; }
-      if (state.busy) { setStatus('The plan is still being drawn – wait for it to finish, then try again.', 'warn'); return; }
-      setBusy(true);
-      try {
-        const fmt = $('mapsFmt').value, SETS = [['All_services', ['sewer', 'water', 'storm', 'power', 'ohpower']], ['Sewer', ['sewer']], ['Water', ['water']], ['Stormwater', ['storm']]];
+    // the four infrastructure maps as files (fmt: pdf, jpg or dxf), drawn for the ZIP when the plan on screen is not one of them
+    async function mapFiles(fmt) {
+        const SETS = [['All_services', ['sewer', 'water', 'storm', 'power', 'ohpower']], ['Sewer', ['sewer']], ['Water', ['water']], ['Stormwater', ['storm']]];
         let m, img = null, own = false;
         if (state.planType === 'map' && state.model && !state.model.locality) { m = state.model; img = state.imageHref; }
         else {   // the plan on screen is not an infrastructure map: draw one for the ZIP (the screen is left as it is)
@@ -10513,8 +10511,48 @@ if (typeof document !== 'undefined') (() => {
           else { const cv = await rasterise(outDpi(), m, o); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); files.push({ name: nameBase + '.pdf', data: new Uint8Array(await pdfFromJpeg(new Uint8Array(await blob.arrayBuffer()), cv.width, cv.height).arrayBuffer()) }); }
         }
         m.imageHref = keepHref;
+        return files;
+    }
+    // the locality plan as a file (a street map, so PDF or JPG: a DXF choice gives a PDF), drawn for the ZIP when the plan on screen is not the locality plan
+    async function localityFile(fmt) {
+      let lm, img;
+      if (state.model && state.model.locality) { lm = state.model; img = state.imageHref; }
+      else {
+        setStatus('Drawing the locality plan…');
+        lm = await SP.generateLocality(state.rec, Object.assign(opts(), { planType: 'locality', scale: '', viewOff: [0, 0] }), msg => setStatus(msg));
+        try { const r = await fetchLocalityBase(lm, (d, n) => setStatus(typeof d === 'string' ? d : 'Fetching street map tiles for the locality plan – ' + d + ' of ' + n + '…')); lm.baseAttr = r.attr; img = r.url; }
+        catch (e) { setStatus('Locality plan drawn without the street map: ' + e.message, 'warn'); img = null; }
+      }
+      const keep = lm.imageHref; lm.imageHref = img;
+      const o = Object.assign({}, drawOpts(), { planType: 'locality', textScale: state.model && state.model.locality ? state.ts : 1.6, legend: false, infoBox: false, noteOver: state.model && state.model.locality ? drawOpts().noteOver : {} });
+      const nameBase = fileBase() + '_Locality_plan', f2 = fmt === 'dxf' ? 'pdf' : fmt; let out;
+      try {
+        if (f2 === 'jpg') { const cv = await rasterise(outDpi(), lm, o); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); out = { name: nameBase + '.jpg', data: new Uint8Array(await blob.arrayBuffer()) }; }
+        else if (typeof CompressionStream !== 'undefined' && window.SP_PDFDATA) out = { name: nameBase + '.pdf', data: await SP.svgToPdf(SP.buildSVG(lm, o), window.SP_PDFDATA, { DOMParser: window.DOMParser, deflate, pngToRaw }) };
+        else { const cv = await rasterise(outDpi(), lm, o); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); out = { name: nameBase + '.pdf', data: new Uint8Array(await pdfFromJpeg(new Uint8Array(await blob.arrayBuffer()), cv.width, cv.height).arrayBuffer()) }; }
+      } finally { lm.imageHref = keep; }
+      return out;
+    }
+    $('dlMaps').onclick = async () => {
+      if (!state.rec) { setStatus('Search for an address first.', 'err'); return; }
+      if (state.busy) { setStatus('The plan is still being drawn – wait for it to finish, then try again.', 'warn'); return; }
+      setBusy(true);
+      try {
+        const fmt = $('mapsFmt').value, files = await mapFiles(fmt);
         download(zipStore(files), fileBase() + '_infrastructure_maps_' + fmt + '.zip');
         setStatus('ZIP saved: all services, sewer, water and stormwater maps (' + fmt.toUpperCase() + ').', 'ok');
+      } catch (e) { setStatus(e.message || String(e), 'err'); }
+      finally { setBusy(false); }
+    };
+    $('dlMapsLoc').onclick = async () => {   // the four infrastructure maps and the locality plan, in one ZIP
+      if (!state.rec) { setStatus('Search for an address first.', 'err'); return; }
+      if (state.busy) { setStatus('The plan is still being drawn – wait for it to finish, then try again.', 'warn'); return; }
+      setBusy(true);
+      try {
+        const fmt = $('mapsFmt').value, files = await mapFiles(fmt);
+        setStatus('Creating the locality plan…'); files.push(await localityFile(fmt));
+        download(zipStore(files), fileBase() + '_maps_and_locality_' + fmt + '.zip');
+        setStatus('ZIP saved: all services, sewer, water and stormwater maps and the locality plan (' + fmt.toUpperCase() + (fmt === 'dxf' ? '; the locality plan is a street map, so it is a PDF' : '') + ').', 'ok');
       } catch (e) { setStatus(e.message || String(e), 'err'); }
       finally { setBusy(false); }
     };
@@ -10639,6 +10677,7 @@ if (typeof document !== 'undefined') (() => {
 
 <details><summary>9. Exporting</summary>
 <ul>
+<li><b>Maps + locality plan</b> (Export): one ZIP with the four infrastructure maps (all services, sewer, water and stormwater) and the locality plan, in the file type chosen for the maps (with DXF, the locality plan – a street map – comes as a PDF). The maps and plan are drawn for the ZIP, so the plan on screen stays as it is.</li>
 <li><b>PDF</b>: every sheet (layout and detail plans) in one vector PDF with named layers (EX- for existing features). Tick <i>Editable markups</i> to get your drawings as Bluebeam-style markups.</li>
 <li><b>JPG</b>: the sheet on screen as a picture.</li>
 <li><b>DXF</b>: the plan in real-world MGA (GDA2020) coordinates, layers for every feature, and the title block and a viewport in paper space. Optionally include the aerial (ZIP). <i>Coordinates</i> chooses MGA or the <b>local coordinates of a DXF overlay</b>: the whole plan (and the overlay itself, back on its original coordinates) is written in that drawing's datum, with the paper-space viewport turned to match, so it lines up with the survey in CAD. With the aerial, its world file is in the same local coordinates (rotated, so use software that reads rotated world files).</li>
@@ -10787,7 +10826,8 @@ if (typeof document !== 'undefined') (() => {
     xrow('PDF', 'Every sheet (the layout and each detail plan) in one vector PDF, with named layers.', $('dlPdf'), $('pdfMarkLbl')),
     xrow('JPG', 'The sheet on screen, as a picture.', $('dlJpg')),
     xrow('DXF', 'The plan in MGA coordinates (or a DXF overlay\'s own coordinates), with the title block in paper space.', $('dlDxf'), $('dxfAerialLbl'), $('dxfCoordLbl')),
-    xrow('Maps', 'All services, sewer, water and stormwater maps of this site, in one ZIP.', $('dlMaps'), $('mapsFmt'))]);
+    xrow('Maps', 'All services, sewer, water and stormwater maps of this site, in one ZIP.', $('dlMaps'), $('mapsFmt')),
+    xrow('Maps + locality', 'The four infrastructure maps and the locality plan, in one ZIP (same file type as the maps; with DXF the locality plan is a PDF).', $('dlMapsLoc'))]);
   { const strip = id => { const g = $(id) && $(id).closest('.dxfgrp'); if (g && !g.children.length) g.remove(); }; strip('dlDxf'); }
   const ibtn = (key, label, target, title) => { const b = el('button', { class: 'ib txt wsBig', type: 'button', title: title || label, html: I[key] + '<span>' + label + '</span>' }); b.onclick = () => { const t = $(target); if (t && !t.disabled) t.click(); }; return b; };
   const impBox = el('div', { id: 'wsImpBox' }, [
