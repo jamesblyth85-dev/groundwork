@@ -275,11 +275,13 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
 .aciHidden{display:none!important}.aciBtn{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:3px 8px 3px 4px;border:1px solid rgba(128,128,128,.6);border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;max-width:100%}
 .aciBtn i{display:inline-block;width:22px;height:16px;border:1px solid rgba(0,0,0,.5);border-radius:2px;flex:none}.aciBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aciBtn:disabled{opacity:.45;cursor:default}
 .sheetThumb{display:block;width:120px;height:auto;aspect-ratio:841/594;object-fit:contain;background:#fff;border:1px solid #999;margin:0 0 4px}.sheetThumb.none{background:#eee}
-.manual{font-size:13px;line-height:1.45}.manual details{margin:0 0 6px;border-bottom:1px solid rgba(128,128,128,.25);padding:0 0 6px}.manual summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:4px 0}
+.manual{font-size:13px;line-height:1.45}#manualBox{background:#fff;color:#1d1d1f;border-radius:8px;padding:12px 14px}#manualBox summary{color:#a4532c!important}#manualBox b{color:#111}#manualBox .btn{background:#fff;color:#1d1d1f;border:1px solid #c7c7cc}.manual details{margin:0 0 6px;border-bottom:1px solid rgba(128,128,128,.25);padding:0 0 6px}.manual summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:4px 0}
 .manual ul{margin:4px 0 4px 18px;padding:0}.manual li{margin:0 0 5px}.manual .manIntro{margin:0 0 8px}.manual .manBtns{margin:0 0 10px}
 .manual kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid rgba(128,128,128,.7);border-bottom-width:2px;border-radius:4px;font:600 11px/1.3 Helvetica,Arial,sans-serif;text-align:center}
 .manKeys{border-collapse:collapse;font-size:12.5px;width:100%}.manKeys td{padding:3px 6px 3px 0;vertical-align:top}
 .catTbl{border-collapse:collapse;width:100%;font-size:12.5px;margin:0 0 8px}.catTbl th{text-align:left;font-weight:600;opacity:.7;padding:3px 4px;border-bottom:1px solid rgba(128,128,128,.4)}.catTbl td{padding:4px;border-bottom:1px solid rgba(128,128,128,.2);cursor:pointer}.catTbl tr.on td{background:rgba(22,104,232,.25);font-weight:700}.catTbl tr:hover td{background:rgba(128,128,128,.15)}
+.surfBox{display:flex;flex-direction:column;gap:6px}.surfHd{font-size:12.5px;font-weight:600}.surfHd span{font-weight:400;opacity:.65;margin-left:6px}#surfList{display:flex;flex-direction:column;gap:3px}.surfRow{display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid rgba(128,128,128,.35);border-radius:4px;font-size:12.5px}.surfRow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.surfRow .ty{opacity:.6;font-size:11px;white-space:nowrap}.surfRow.off .nm{opacity:.5}.surfRow button{padding:1px 6px;min-width:0;line-height:1.3}.surfRow input{margin:0}.surfBtns{display:flex;flex-wrap:wrap;gap:6px}
+#srcBox{font-size:12.5px;line-height:1.45}#srcBox h5{margin:14px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}#srcBox .srcIt{margin:0 0 9px;padding:0 0 8px;border-bottom:1px solid rgba(128,128,128,.2)}#srcBox .srcNm{font-weight:600}#srcBox .srcBy{opacity:.8}#srcBox .srcUrl{font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;opacity:.85}#srcBox .srcUrl a{color:inherit}#srcBox .srcSt{font-size:11px;opacity:.65}#srcBox .srcSt.bad{color:#e66;opacity:1}#srcBox .srcMeta{opacity:.8;margin:0 0 6px}.srcBtns{margin:0 0 6px}
 .catRow{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12.5px}.catRow>span:first-child{flex:0 0 120px;opacity:.8}.catRow input[type=text]{width:110px;text-transform:uppercase}.catFi{display:inline-flex;align-items:center;gap:8px}.catFi input[type=number]{width:70px}.catRow input[type=checkbox]{width:auto!important}
 .catRow label{display:inline-flex!important;justify-content:flex-start!important;width:auto!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;gap:6px;margin:0!important;white-space:nowrap}.catRow label input{margin:0}.catSub{margin:12px 0 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.catChk{display:inline-flex;align-items:center;gap:6px}.catFa{display:inline-flex;align-items:center;gap:8px}.catFa input{width:110px}.catW{display:inline-flex;align-items:center;gap:4px}.catW input{width:58px}.catBtns{display:inline-flex;gap:6px;flex-wrap:wrap}.catRow select{width:auto}.catSw{min-width:110px}
 
@@ -369,6 +371,12 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
   body.ws #drawBar #drawHint { color:#fff; }
   #wsZoomBox { position:absolute; right:10px; bottom:10px; z-index:7; display:flex; gap:2px; background:rgba(28,28,28,.9); border:1px solid #555; border-radius:6px; padding:2px; align-items:center; }
   #wsZoomBox b { font-size:12px; min-width:52px; text-align:center; color:#fff; font-weight:600; }
+  #wsXH { position:absolute; inset:0; pointer-events:none; z-index:6; display:none; mix-blend-mode:difference; }
+  #wsXH i { position:absolute; background:#fff; }
+  #wsXH i.h { left:0; right:0; height:1px; top:var(--y); }
+  #wsXH i.v { top:0; bottom:0; width:1px; left:var(--x); }
+  #wsXH b { position:absolute; width:9px; height:9px; left:var(--x); top:var(--y); transform:translate(-50%,-50%); border:1px solid #fff; border-radius:50%; }
+  #wsCanvas.xhOn #plan, #wsCanvas.xhOn #plan svg, #wsCanvas.xhOn #plan svg * { cursor:none !important; }
   #wsCanvas.hand, #wsCanvas.hand #plan, #wsCanvas.hand #plan * { cursor:grab !important; }
   #wsCanvas.panning, #wsCanvas.panning #plan, #wsCanvas.panning #plan * { cursor:grabbing !important; }
   /* right palette */
@@ -380,7 +388,12 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
   #wsStatus { height:28px; flex:none; display:flex; align-items:center; gap:12px; padding:0 10px; background:var(--c1); border-top:1px solid #111; font-size:12px; color:var(--t1); white-space:nowrap; overflow:hidden; }
   #wsStatus #status { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; padding:0; border:0; background:none; }
   #wsStatus .wsSep { width:1px; height:16px; background:var(--c4); }
-  #wsXY { font-variant-numeric:tabular-nums; min-width:250px; }
+  #wsXY { font-variant-numeric:tabular-nums; min-width:235px; }
+  #wsCoord { display:inline-flex; align-items:center; gap:8px; }
+  #xySys { height:20px; padding:0 4px; font-size:11.5px; background:var(--c2,#222); color:var(--t1); border:1px solid var(--c4,#444); border-radius:4px; max-width:170px; }
+  #xySys:disabled { opacity:.7; }
+  #wsSnap { height:20px; padding:0 9px; font:700 11px/18px inherit; letter-spacing:.06em; border-radius:4px; border:1px solid var(--c4,#444); background:transparent; color:var(--t2,#999); cursor:pointer; }
+  #wsSnap.on { background:#fff; color:#000; border-color:#fff; }
   body.ws.noplan .needplan { opacity:.3; pointer-events:none; }
   body.ws #pgDlg, body.ws #noteDlg, body.ws #tbDlg, body.ws #survDlg { z-index:100; }
   body.ws .ndbox { color:#111; } body.ws .ndbox .btn { background:#fff; color:#000; border-color:#000; } body.ws .ndbox .btn.primary { background:#000; color:#fff; }
@@ -590,8 +603,14 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <label>Contour interval
             <select id="contours"><option value="auto">Auto (1 m where available)</option><option value="1">1 m</option><option value="5">5 m</option><option value="10">10 m</option></select></label>
           <label>Label which contours<select id="contLabelMode"><option value="all">Every contour (incl. minor)</option><option value="5">5 m contours only</option></select></label>
-          <label class="wide" id="survRow" hidden title="Survey contours replace the GIS contours over the area the survey covers (outside it the GIS contours stay)">Contours <select id="setContSrc"><option value="survey">Survey</option><option value="gis">GIS</option></select></label>
-          <label class="wide" style="flex-direction:row;gap:6px;align-items:center"><button class="btn sm" id="survPick" type="button" title="Use the contours in a DXF (an overlay already added, or a new one) in place of the GIS contours over the area it covers">Survey contours from a DXF or DWG…</button></label>
+          <div class="wide surfBox" id="surfBox" title="The ground surface the contours, fall arrows, levels and catchments come from. Where surfaces overlap, the one higher in the list is used; below it shows only outside it.">
+            <div class="surfHd">Surfaces <span>top of the list wins where they overlap</span></div>
+            <div id="surfList"></div>
+            <div class="surfBtns"><button class="btn sm" id="survPick" type="button" title="Use the contours in a DXF or DWG (an overlay already added, or a new one) as a surface">+ Survey contours (DXF/DWG)…</button>
+              <button class="btn sm" id="surfDemBtn" type="button" title="A DEM: GeoTIFF (.tif), ESRI ASCII grid (.asc) or x y z points on a grid (.xyz, .txt, .csv), in MGA coordinates (the same zone as the site)">+ DEM (GeoTIFF, ASCII grid, XYZ)…</button>
+              <button class="btn sm" id="surfTinBtn" type="button" title="A TIN: a DXF or DWG of 3D faces (a triangulated surface from CAD), in MGA coordinates">+ TIN (DXF/DWG 3D faces)…</button></div>
+          </div>
+          <input type="file" id="surfDemFile" accept=".tif,.tiff,.asc,.xyz,.txt,.csv" hidden><input type="file" id="surfTinFile" accept=".dxf,.dwg" hidden>
           <input type="file" id="survFile" accept=".dxf,.dwg" hidden>
       </div></div>
       <div class="grp"><h4>Flow arrows</h4><div class="grid">
@@ -912,7 +931,8 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
       <label class="chk" id="pdfMarkLbl" title="Tick to keep your drawings, callouts, text boxes, pavement, catchments, structures and detail references as editable markups (PDF annotations, on their own layers) that Bluebeam Revu and other PDF editors can move and change. The PDF also carries the plan scale for measuring. Untick for a flat PDF."><input type="checkbox" id="pdfMarkups" checked> editable markups</label>
       <button class="btn" id="dlJpg" type="button">Download JPG</button>
       <span class="dxfgrp dxfdxf"><button class="btn" id="dlDxf" type="button">Download DXF</button>
-      <label class="chk" id="dxfAerialLbl" title="Tick to download a ZIP containing the DXF plus the georeferenced aerial (JPG, world file and projection file), which line up in CAD. Untick for the DXF file only."><input type="checkbox" id="dxfAerial"> with georeferenced aerial (ZIP)</label></span>
+      <label class="chk" id="dxfAerialLbl" title="Tick to download a ZIP containing the DXF plus the georeferenced aerial (JPG, world file and projection file), which line up in CAD. Untick for the DXF file only."><input type="checkbox" id="dxfAerial"> with georeferenced aerial (ZIP)</label>
+      <label class="chk" id="dxfCoordLbl" title="The coordinates the DXF is written in: MGA (real-world), or the local coordinates of a DXF overlay (e.g. a survey plan on its own datum), worked out from where that overlay sits on the site">Coordinates <select id="dxfCoords" style="width:auto"><option value="mga">MGA (GDA2020)</option></select></label></span>
       <span class="dxfgrp dxfmaps"><button class="btn" id="dlMaps" type="button" title="Draws the four infrastructure maps (all services, sewer only, water only, stormwater only) for this site and saves them together in one ZIP">Download all 4 infrastructure maps (ZIP)</button>
       <select id="mapsFmt" style="width:auto;padding:4px 8px;font-size:14px" title="File type for the maps in the ZIP"><option value="pdf">PDF</option><option value="jpg">JPG</option><option value="dxf">DXF</option></select></span>
     </div>
@@ -1133,7 +1153,14 @@ const ABBR = { Street:'ST', Road:'RD', Avenue:'AVE', Terrace:'TCE', Drive:'DR', 
 let _fetch = (typeof fetch !== 'undefined') ? (...a) => fetch(...a) : null;
 function setFetch(f) { _fetch = f; }
 
+// every web service the drawing reads from, as it is used (Sources panel): the layer or service address, how often it was asked, how often it failed
+const SRC_LOG = new Map();
+const srcKey = u => { let k = String(u).split('?')[0]; k = k.replace(/\/(query|exportImage|identify|find|generateRenderer)\/?$/i, ''); return k; };
+function logSrc(url, ok, n) { try { const k = srcKey(url); let e = SRC_LOG.get(k); if (!e) SRC_LOG.set(k, e = { url: k, calls: 0, ok: 0, fail: 0, n: 0, first: Date.now() }); e.calls++; if (ok) e.ok++; else e.fail++; if (n) e.n += n; e.last = Date.now(); } catch (e) { /* never in the way */ } }
 async function getJSON(url, params) {
+  try { const j = await getJSON0(url, params); logSrc(url, true, j && j.features ? j.features.length : 0); return j; } catch (e) { logSrc(url, false); throw e; }
+}
+async function getJSON0(url, params) {
   const qs = new URLSearchParams();
   for (const k in params) {
     const v = params[k];
@@ -2205,6 +2232,24 @@ const LOC_DEFAULT_SCALE = 2000;
 // Queensland Government basemaps (same server as the cadastre, so they load wherever the rest of the tool does); cached to zoom 18
 const QLD_ATTR = '© State of Queensland (Department of Resources) and © OpenStreetMap contributors';
 const qldSrc = (name, label) => ({ name: label, px: 256, maxZ: 18, attr: QLD_ATTR, url: (z, x, y) => `https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Basemaps/${name}/MapServer/tile/${z}/${y}/${x}` });
+// what a logged address is: { group, name, by, lic }
+const QLD_BY = 'State of Queensland (Department of Resources)', QLD_LIC = 'CC BY 4.0';
+function describeSrc(url) {
+  const u = String(url), tail = u.split('/').pop(), lid = /^\d+$/.test(tail) ? +tail : null;
+  if (u.startsWith(SVC.cad)) { const nm = { [LYR.address]: 'Address points', [LYR.lot]: 'Land parcels (cadastre: lots and plans)', [LYR.easement]: 'Easements', [LYR.road]: 'Road parcels' }[lid]; return { group: 'Queensland Government spatial data', name: nm || 'Land parcel and property framework' + (lid != null ? ' (layer ' + lid + ')' : ''), by: QLD_BY, lic: QLD_LIC }; }
+  if (u.startsWith(SVC.cont)) { const iv = Object.keys(CONTOUR_LAYER).find(k => CONTOUR_LAYER[k] === lid); return { group: 'Queensland Government spatial data', name: 'Contours' + (iv ? ' (' + iv + ' m)' : lid != null ? ' (layer ' + lid + ')' : ''), by: QLD_BY, lic: QLD_LIC }; }
+  if (u.startsWith(SVC.roads)) return { group: 'Queensland Government spatial data', name: 'Road names (roads and tracks)', by: QLD_BY, lic: QLD_LIC };
+  if (u.startsWith(SVC.bld)) return { group: 'Queensland Government spatial data', name: 'Building outlines (LiDAR-derived)', by: QLD_BY, lic: QLD_LIC };
+  if (u.startsWith(SVC.img)) return { group: 'Queensland Government spatial data', name: 'Aerial imagery (time-series orthophotos)', by: QLD_BY, lic: QLD_LIC };
+  if (/spatial-gis\.information\.qld\.gov\.au\/arcgis\/rest\/services\/Basemaps/i.test(u)) return { group: 'Locality plan', name: 'Queensland base map tiles', by: QLD_BY, lic: QLD_LIC };
+  if (/openfreemap/i.test(u)) return { group: 'Locality plan', name: 'Street map tiles (OpenFreeMap / OpenMapTiles)', by: 'OpenStreetMap contributors, OpenMapTiles, OpenFreeMap', lic: 'ODbL' };
+  if (/openstreetmap\.org/i.test(u)) return { group: 'Locality plan', name: 'OpenStreetMap tiles', by: 'OpenStreetMap contributors', lic: 'ODbL' };
+  const z = ZONE_SRC.find(x => u.startsWith(x.url)); if (z) return { group: 'Planning', name: 'Planning scheme zoning', by: z.by, lic: 'Council open data' };
+  for (const cat of UG_ORDER) for (const it of (UG[cat] && UG[cat].items) || []) if (it.url && srcKey(it.url) === u) return { group: 'Existing underground services', name: UG[cat].label + (it.sym === 'hyd' ? ' (fire hydrants)' : it.kind === 'point' ? (/power|comms/.test(cat) ? ' (pits, poles, equipment)' : ' (pits, manholes, fittings)') : /power|comms/.test(cat) ? ' (cables)' : ' (pipes)'), by: it.by, lic: 'Open data (indicative only)' };
+  if (u === NOOSA_PIPE_ZIP || u === srcKey(NOOSA_WFS)) return { group: 'Existing underground services', name: 'Stormwater (' + (u === NOOSA_PIPE_ZIP ? 'pipes' : 'pits') + ')', by: 'Noosa Shire Council (data.gov.au)', lic: 'Open data (indicative only)' };
+  let host = u; try { host = new URL(u).host; } catch (e) { /* not a URL */ }
+  return { group: 'Other web services', name: host, by: '', lic: '' };
+}
 const LOC_SOURCES = {
   qld: qldSrc('QldBase_Colour', 'Queensland Base map (colour)'),
   qldpastel: qldSrc('QldBase_Pastel', 'Queensland Base map (pastel)'),
@@ -2347,7 +2392,7 @@ function buildLocalitySVG(model, o, px) {
 
 function buildSVG(model, o, px) {
   if (model && model.locality) return buildLocalitySVG(model, o || {}, px);
-  o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); applyOvCont(model, o.survey || null);
+  o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
   const pan = o.pan || [0, 0];
   const tf = makeTransform(Object.assign({}, model.plan, { panX: pan[0], panY: pan[1] }));
   const D = model.plan.D, thetaDeg = model.plan.theta * 180 / Math.PI;
@@ -3094,7 +3139,7 @@ let _noosaPipes = null;
 async function loadNoosaPipes(b, wkid) {
   if (wkid !== 7856) return [];
   if (!_noosaPipes) _noosaPipes = (async () => {
-    let r; try { r = await _fetch(NOOSA_PIPE_ZIP); } catch (e) { throw new Error('Could not reach data.gov.au (' + (e.message || e) + ')'); }
+    let r; try { r = await _fetch(NOOSA_PIPE_ZIP); logSrc(NOOSA_PIPE_ZIP, r.ok); } catch (e) { logSrc(NOOSA_PIPE_ZIP, false); throw new Error('Could not reach data.gov.au (' + (e.message || e) + ')'); }
     if (!r.ok) throw new Error('HTTP ' + r.status + ' from data.gov.au');
     const z = await zipEntries(new Uint8Array(await r.arrayBuffer())), shp = Object.keys(z).find(n => /\.shp$/.test(n)), dbf = Object.keys(z).find(n => /\.dbf$/.test(n));
     return readShapefile(z[shp], z[dbf]);
@@ -3104,7 +3149,7 @@ async function loadNoosaPipes(b, wkid) {
 async function loadNoosaPits(b, wkid) {
   if (wkid !== 7856) return [];
   const url = NOOSA_WFS + '?service=WFS&version=1.1.0&request=GetFeature&typeName=noosa-stormwater:ckan_6876de83_14ab_44d9_9594_85c34bf7c089&outputFormat=application/json&srsName=EPSG:7856&maxFeatures=5000&bbox=' + b.map(v => v.toFixed(1)).join(',') + ',EPSG:7856';
-  let r; try { r = await _fetch(url); } catch (e) { throw new Error('Could not reach data.gov.au (' + (e.message || e) + ')'); }
+  let r; try { r = await _fetch(url); logSrc(NOOSA_WFS, r.ok); } catch (e) { logSrc(NOOSA_WFS, false); throw new Error('Could not reach data.gov.au (' + (e.message || e) + ')'); }
   if (!r.ok) throw new Error('HTTP ' + r.status + ' from data.gov.au');
   const j = await r.json();
   return (j.features || []).filter(f => f.geometry && f.geometry.type === 'Point').map(f => ({ attributes: f.properties || {}, geometry: { x: f.geometry.coordinates[0], y: f.geometry.coordinates[1] } }));
@@ -4773,7 +4818,7 @@ function ovSiteCont(model, ov, pubOver) {   // pubOver: other GIS contours to me
     }
     const keep = paths.filter(p => p.length >= 2); if (keep.length) { feats.push({ attributes: f.attributes, geometry: { paths: keep } }); outside++; }
   }
-  const cont = { feats, interval: iv || (pub && pub.interval) || 1, imported: true, pubInterval: pub && pub.interval, extent: R };
+  const cont = { feats, interval: iv || (pub && pub.interval) || 1, imported: true, pubInterval: pub && pub.interval, extent: R, covers: (x, y) => { const l = ovToLocal(T, x, y); return inSurvey(l[0], l[1]); } };
   if (!pubOver) ov._sc = { key, doc: ov.doc, pub, cont }; return cont;
 }
 const ovList = o => (o && (Array.isArray(o.overlays) ? o.overlays : o.overlay ? [o.overlay] : [])).filter(v => v && v.doc);   // the overlays on the plan, bottom first
@@ -4782,6 +4827,209 @@ function applyOvCont(model, ov) {   // called before drawing and exporting: the 
   if (model._contPub === undefined) model._contPub = model.cont || null;
   const want = ov && ov.doc && ov.doc.cont ? ovSiteCont(model, ov) : null;   // ov: the overlay chosen as the survey, while survey contours are switched on
   model.cont = want || model._contPub;
+}
+// ---- surfaces: the ground can come from the GIS contours, survey contours (a DXF overlay), a DEM (GeoTIFF, ASCII grid or XYZ) or a TIN (3D faces in a DXF).
+// A DEM or TIN is kept as a grid of levels (NaN where it has none) and turned into contours at the plan's interval; the surfaces are then stacked in
+// the order the person sets: each one is used where it has levels, and anything below it shows only outside it. Everything downstream (contours on the
+// plan, fall arrows, levels, catchments, the DXF ground mesh) works from the merged contours.
+// grid: { x0, y0 (centre of the south-west cell, ground metres), cx, cy (cell size), W, H, Z: Float32Array, row 0 the southern row, NaN = no level }
+const gridAt = (g, x, y) => {   // bilinear level, or NaN outside the grid / where a corner has no level
+  const fx = (x - g.x0) / g.cx, fy = (y - g.y0) / g.cy, ix = Math.floor(fx), iy = Math.floor(fy);
+  if (ix < 0 || iy < 0 || ix >= g.W - 1 || iy >= g.H - 1) { const jx = Math.round(fx), jy = Math.round(fy); return jx >= 0 && jy >= 0 && jx < g.W && jy < g.H ? g.Z[jy * g.W + jx] : NaN; }
+  const tx = fx - ix, ty = fy - iy, i = iy * g.W + ix, a = g.Z[i], b = g.Z[i + 1], c = g.Z[i + g.W], d = g.Z[i + g.W + 1];
+  return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
+};
+const gridCovers = (g, x, y) => { const jx = Math.round((x - g.x0) / g.cx), jy = Math.round((y - g.y0) / g.cy); return jx >= 0 && jy >= 0 && jx < g.W && jy < g.H && g.Z[jy * g.W + jx] === g.Z[jy * g.W + jx]; };
+function gridStats(g) { let lo = Infinity, hi = -Infinity, n = 0; for (let i = 0; i < g.Z.length; i++) { const v = g.Z[i]; if (v === v) { if (v < lo) lo = v; if (v > hi) hi = v; n++; } } g.zmin = lo; g.zmax = hi; g.n = n; return g; }
+function gridCrop(g, box) {   // the part of a grid inside a box (ground), so a big DEM tile keeps only what is needed round the site
+  const i0 = Math.max(0, Math.floor((box[0] - g.x0) / g.cx)), i1 = Math.min(g.W - 1, Math.ceil((box[2] - g.x0) / g.cx)), j0 = Math.max(0, Math.floor((box[1] - g.y0) / g.cy)), j1 = Math.min(g.H - 1, Math.ceil((box[3] - g.y0) / g.cy));
+  if (i1 < i0 || j1 < j0) return null; if (i0 === 0 && j0 === 0 && i1 === g.W - 1 && j1 === g.H - 1) return g;
+  const W = i1 - i0 + 1, H = j1 - j0 + 1, Z = new Float32Array(W * H); for (let j = 0; j < H; j++) Z.set(g.Z.subarray((j + j0) * g.W + i0, (j + j0) * g.W + i0 + W), j * W);
+  return gridStats(Object.assign({}, g, { x0: g.x0 + i0 * g.cx, y0: g.y0 + j0 * g.cy, W, H, Z, _cc: null }));
+}
+// contours of a grid inside a box, at an interval (marching squares on the grid, resampled coarser when the box is big; lines joined, simplified and lightly smoothed)
+function gridContours(g, interval, box) {
+  const iv = +interval > 0 ? +interval : 1, key = (box ? box.map(v => Math.round(v)).join(',') : 'all') + '|' + iv; g._cc = g._cc || new Map(); if (g._cc.has(key)) return g._cc.get(key);
+  const bx = box || [g.x0, g.y0, g.x0 + (g.W - 1) * g.cx, g.y0 + (g.H - 1) * g.cy], x0 = Math.max(bx[0], g.x0), y0 = Math.max(bx[1], g.y0), x1 = Math.min(bx[2], g.x0 + (g.W - 1) * g.cx), y1 = Math.min(bx[3], g.y0 + (g.H - 1) * g.cy);
+  const out = { feats: [], interval: iv };
+  if (!(x1 > x0 && y1 > y0)) { g._cc.set(key, out); return out; }
+  const c = Math.max(Math.min(g.cx, g.cy), Math.sqrt((x1 - x0) * (y1 - y0) / 900000)), W = Math.max(2, Math.floor((x1 - x0) / c) + 1), H = Math.max(2, Math.floor((y1 - y0) / c) + 1), Z = new Float32Array(W * H);
+  const native = Math.abs(c - g.cx) < 1e-9 && Math.abs(c - g.cy) < 1e-9;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = x0 + i * c, y = y0 + j * c; Z[j * W + i] = native ? g.Z[Math.round((y - g.y0) / g.cy) * g.W + Math.round((x - g.x0) / g.cx)] : gridAt(g, x, y); }
+  const lv = new Map(), segs = (z) => { let a = lv.get(z); if (!a) lv.set(z, a = []); return a; };
+  // edge ids: 2*(j*W+i) the edge east from node (i,j), +1 the edge north from it
+  for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) {
+    const p = j * W + i, a = Z[p], b = Z[p + 1], d = Z[p + W], e = Z[p + W + 1]; if (a !== a || b !== b || d !== d || e !== e) continue;   // a corner with no level
+    const lo = Math.min(a, b, d, e), hi = Math.max(a, b, d, e); if (hi - lo < 1e-9) continue;
+    for (let k = Math.ceil(lo / iv); k * iv <= hi; k++) {
+      const z = Math.round(k * iv * 1000) / 1000; if (z <= lo || z > hi) continue;   // (a level exactly on a corner is taken just above it)
+      const ab = (a < z) !== (b < z), bd2 = (b < z) !== (e < z), dc = (d < z) !== (e < z), ad = (a < z) !== (d < z), S = [];
+      if (ab) S.push([2 * p, [x0 + (i + (z - a) / (b - a)) * c, y0 + j * c]]);
+      if (bd2) S.push([2 * (p + 1) + 1, [x0 + (i + 1) * c, y0 + (j + (z - b) / (e - b)) * c]]);
+      if (dc) S.push([2 * (p + W), [x0 + (i + (z - d) / (e - d)) * c, y0 + (j + 1) * c]]);
+      if (ad) S.push([2 * p + 1, [x0 + i * c, y0 + (j + (z - a) / (d - a)) * c]]);
+      const L = segs(z);
+      if (S.length === 2) L.push(S[0], S[1]);
+      else if (S.length === 4) { const ctr = (a + b + d + e) / 4, up = (a >= z); if ((ctr >= z) === up) L.push(S[0], S[1], S[2], S[3]); else L.push(S[0], S[3], S[1], S[2]); }   // a saddle: the middle decides which way the lines turn
+    }
+  }
+  const dp = (pts, tol) => { if (pts.length < 3) return pts; const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]]; while (st.length) { const [s0, s1] = st.pop(); let dm = 0, im = -1; const dx = pts[s1][0] - pts[s0][0], dy = pts[s1][1] - pts[s0][1], Ln = Math.hypot(dx, dy); for (let q = s0 + 1; q < s1; q++) { const dd = Ln < 1e-9 ? Math.hypot(pts[q][0] - pts[s0][0], pts[q][1] - pts[s0][1]) : Math.abs(dy * (pts[q][0] - pts[s0][0]) - dx * (pts[q][1] - pts[s0][1])) / Ln; if (dd > dm) { dm = dd; im = q; } } if (dm > tol && im > 0) { keep[im] = 1; st.push([s0, im], [im, s1]); } } return pts.filter((_, q) => keep[q]); };
+  for (const [z, L] of lv) {   // join the pieces end to end through the shared cell edges
+    const n = L.length / 2, at = new Map(), used = new Uint8Array(n);
+    for (let s = 0; s < n; s++) for (const e of [L[2 * s][0], L[2 * s + 1][0]]) { let v = at.get(e); if (!v) at.set(e, v = []); v.push(s); }
+    const paths = [];
+    for (let s = 0; s < n; s++) { if (used[s]) continue; used[s] = 1;
+      const fwd = [L[2 * s][1], L[2 * s + 1][1]]; let tail = L[2 * s + 1][0];
+      for (;;) { const nb = (at.get(tail) || []).find(t => !used[t]); if (nb == null) break; used[nb] = 1; const [ea, pa] = L[2 * nb], [eb, pb] = L[2 * nb + 1]; if (ea === tail) { fwd.push(pb); tail = eb; } else { fwd.push(pa); tail = ea; } }
+      let head = L[2 * s][0]; const back = [];
+      for (;;) { const nb = (at.get(head) || []).find(t => !used[t]); if (nb == null) break; used[nb] = 1; const [ea, pa] = L[2 * nb], [eb, pb] = L[2 * nb + 1]; if (ea === head) { back.push(pb); head = eb; } else { back.push(pa); head = ea; } }
+      let P = back.reverse().concat(fwd); if (P.length < 2) continue;
+      P = dp(P, c * 0.12);
+      if (P.length >= 4) { const sm = [P[0]]; for (let q = 1; q < P.length - 1; q++) sm.push([(P[q - 1][0] + 2 * P[q][0] + P[q + 1][0]) / 4, (P[q - 1][1] + 2 * P[q][1] + P[q + 1][1]) / 4]); sm.push(P[P.length - 1]); P = sm; }
+      paths.push(P);
+    }
+    if (paths.length) out.feats.push({ attributes: { elevation_m: z }, geometry: { paths }, imported: true });
+  }
+  if (g._cc.size > 6) g._cc.delete(g._cc.keys().next().value); g._cc.set(key, out); return out;
+}
+// the surfaces stacked: list = the surfaces in use, highest priority first: { kind: 'gis' } | { kind: 'survey', ov } | { kind: 'dem' | 'tin', grid }.
+// pub: the GIS contours to use (the plan's, or a wider set for a catchment); box: the ground area the contours are needed for
+function mergeSurfaces(model, list, pub, box) {
+  pub = pub || (model && model._contPub) || null; const feats = [], above = []; let iv = 0, any = false;
+  const ivPub = (pub && pub.interval) || 0, ivGen = ivPub > 0 ? ivPub : 0.5;
+  const step = 0.5;
+  const clip = (fs, covers) => {   // the parts of the lines not under a surface above (walked in short steps, so a line stops right at the edge)
+    if (!covers.length) return fs; const out = [];
+    for (const f of fs) { const paths = [];
+      for (const path of (f.geometry && f.geometry.paths) || []) { let cur = null;
+        for (let i = 0; i < path.length; i++) { const a = path[i], b = path[i + 1] || null, n = b ? Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)) : 1;
+          for (let j = 0; j < n; j++) { const q = b ? [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n] : a; if (covers.some(cv => cv(q[0], q[1]))) { cur = null; continue; } if (!cur) { cur = []; paths.push(cur); } cur.push(q); } } }
+      const keep = paths.filter(p => p.length >= 2); if (keep.length) out.push(Object.assign({}, f, { geometry: { paths: keep } })); }
+    return out;
+  };
+  for (const s of list || []) {
+    let own = null, cov = null, siv = 0;
+    if (s.kind === 'gis') { if (!pub || !pub.feats || !pub.feats.length) continue; own = pub.feats; siv = ivPub; cov = null; }   // (nothing below the GIS contours shows where they are: they cover everything)
+    else if (s.kind === 'survey') { const sc = s.ov && ovSiteCont(model, s.ov); if (!sc || !sc.covers) continue; own = sc.feats.filter(f => f.imported); siv = sc.interval; cov = sc.covers; }
+    else if (s.grid) { const gc = gridContours(s.grid, ivGen, box); own = gc.feats; siv = ivGen; const g = s.grid; cov = (x, y) => gridCovers(g, x, y); }
+    else continue;
+    any = true; for (const f of clip(own, above)) feats.push(f);
+    if (!iv && siv) iv = siv;
+    if (s.kind === 'gis') { above.push(() => true); break; } if (cov) above.push(cov);
+  }
+  if (!any) return { feats: [], interval: ivPub || 1, imported: true, none: true };
+  return { feats, interval: iv || ivPub || 1, imported: true, pubInterval: ivPub };
+}
+function applySurfaces(model, list) {   // called before drawing and exporting, in place of applyOvCont when surfaces are given
+  if (!model || model.locality) return;
+  if (model._contPub === undefined) model._contPub = model.cont || null;
+  const only = list.length === 1 && list[0].kind === 'gis';
+  if (only) { model.cont = model._contPub; return; }
+  const bb = groundBBox(model.plan), pad = 40, box = [bb[0] - pad, bb[1] - pad, bb[2] + pad, bb[3] + pad];
+  const key = list.map(s => s.kind + ':' + (s.ov ? s.ov.id + '/' + (s.ov.T ? [s.ov.T.s, s.ov.T.r, s.ov.T.tx, s.ov.T.ty].join(',') : '') : s.grid ? s.grid.id : '')).join(';') + '|' + box.map(v => Math.round(v)).join(',') + '|' + (model._contPub && model._contPub.feats ? model._contPub.feats.length : 0);
+  if (model._surfC && model._surfC.key === key && model._surfC.pub === model._contPub) { model.cont = model._surfC.cont; return; }
+  const cont = mergeSurfaces(model, list, model._contPub, box); model._surfC = { key, pub: model._contPub, cont }; model.cont = cont;
+}
+// ---- reading surfaces from files
+function surfAsciiGrid(txt) {   // ESRI ASCII grid (.asc): a header, then rows from north to south
+  const lines = txt.split(/\r?\n/); const H0 = {}; let k = 0;
+  for (; k < lines.length && k < 12; k++) { const m = /^\s*([a-zA-Z_]+)\s+([-+0-9.eE]+)\s*$/.exec(lines[k]); if (!m) break; H0[m[1].toLowerCase()] = +m[2]; }
+  const W = H0.ncols | 0, H = H0.nrows | 0, cs = H0.cellsize || H0.dx, cy0 = H0.cellsize || H0.dy || cs; if (!(W > 1 && H > 1 && cs > 0)) throw new Error('not an ASCII grid (no ncols / nrows / cellsize)');
+  const x0 = H0.xllcenter != null ? H0.xllcenter : H0.xllcorner + cs / 2, y0 = H0.yllcenter != null ? H0.yllcenter : H0.yllcorner + cy0 / 2, nd = H0.nodata_value;
+  const Z = new Float32Array(W * H).fill(NaN); let r = 0, col = 0;
+  for (; k < lines.length && r < H; k++) { const t = lines[k].trim(); if (!t) continue; for (const v of t.split(/\s+/)) { const z = +v; const row = H - 1 - r; Z[row * W + col] = (nd != null && Math.abs(z - nd) < 1e-6) || !isFinite(z) ? NaN : z; if (++col >= W) { col = 0; r++; if (r >= H) break; } } }
+  return gridStats({ x0, y0, cx: cs, cy: cy0, W, H, Z });
+}
+function surfXYZ(txt) {   // points x y z (space, comma or tab separated) on a regular grid; gaps stay without a level
+  const P = []; for (const line of txt.split(/\r?\n/)) { const v = line.trim().split(/[\s,;]+/); if (v.length < 3) continue; const x = +v[0], y = +v[1], z = +v[2]; if (isFinite(x) && isFinite(y) && isFinite(z)) P.push(x, y, z); }
+  const n = P.length / 3; if (n < 9) throw new Error('no x y z points found');
+  const step = (o) => { const vals = new Float64Array(n); for (let i = 0; i < n; i++) vals[i] = P[3 * i + o]; vals.sort(); const cnt = new Map(); for (let i = 1; i < n; i++) { const d = Math.round((vals[i] - vals[i - 1]) * 1000) / 1000; if (d > 0) cnt.set(d, (cnt.get(d) || 0) + 1); } let best = 0, bd = 0; for (const [d, c] of cnt) if (c > best) { best = c; bd = d; } return { lo: vals[0], hi: vals[n - 1], d: bd }; };
+  const sx = step(0), sy = step(1), c = Math.max(sx.d, sy.d) || 1, W = Math.round((sx.hi - sx.lo) / c) + 1, H = Math.round((sy.hi - sy.lo) / c) + 1;
+  if (W * H > 30e6) throw new Error('the points are too far apart or too many for a grid');
+  const Z = new Float32Array(W * H).fill(NaN); for (let i = 0; i < n; i++) { const gx = Math.round((P[3 * i] - sx.lo) / c), gy = Math.round((P[3 * i + 1] - sy.lo) / c); Z[gy * W + gx] = P[3 * i + 2]; }
+  return gridStats({ x0: sx.lo, y0: sy.lo, cx: c, cy: c, W, H, Z });
+}
+async function surfGeoTiff(bytes) {   // a GeoTIFF DEM: uncompressed, LZW or Deflate; strips or tiles; float or integer levels; georeferenced by tie point and pixel size
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), le = u8[0] === 0x49;
+  const g16 = o => dv.getUint16(o, le), g32 = o => dv.getUint32(o, le);
+  if (g16(2) === 43) throw new Error('BigTIFF files are not supported: save it as a standard GeoTIFF or an ASCII grid');
+  if (g16(2) !== 42) throw new Error('not a TIFF file');
+  const SZ = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8 }, T = {}, ifd = g32(4), nt = g16(ifd);
+  for (let i = 0; i < nt; i++) {
+    const e = ifd + 2 + i * 12, tag = g16(e), type = g16(e + 2), cnt = g32(e + 4), sz = (SZ[type] || 1) * cnt, off = sz <= 4 ? e + 8 : g32(e + 8), v = [];
+    if (type === 2) { let s = ''; for (let k = 0; k < cnt; k++) { const ch = u8[off + k]; if (!ch) break; s += String.fromCharCode(ch); } T[tag] = s; continue; }
+    for (let k = 0; k < cnt && k < 1e6; k++) { const o = off + k * (SZ[type] || 1); v.push(type === 3 ? g16(o) : type === 4 ? g32(o) : type === 8 ? dv.getInt16(o, le) : type === 9 ? dv.getInt32(o, le) : type === 11 ? dv.getFloat32(o, le) : type === 12 ? dv.getFloat64(o, le) : type === 5 ? g32(o) / g32(o + 4) : u8[o]); }
+    T[tag] = v;
+  }
+  const W = T[256][0], H = T[257][0], bps = (T[258] || [32])[0], comp = (T[259] || [1])[0], pred = (T[317] || [1])[0], spp = (T[277] || [1])[0], fmt = (T[339] || [bps === 32 || bps === 64 ? 3 : 1])[0], planar = (T[284] || [1])[0];
+  if (![1, 5, 8, 32946].includes(comp)) throw new Error('this GeoTIFF uses a compression that cannot be read here (code ' + comp + '): save it uncompressed, LZW or Deflate, or as an ASCII grid');
+  const B = bps / 8, tiled = !!T[322], tw = tiled ? T[322][0] : W, th = tiled ? T[323][0] : (T[278] ? T[278][0] : H), offs = tiled ? T[324] : T[273], cnts = tiled ? T[325] : T[279];
+  const nodata = T[42113] != null ? parseFloat(T[42113]) : null, Z = new Float32Array(W * H).fill(NaN);
+  const inflate = async (src) => new Uint8Array(await new Response(new Blob([src]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const lzw = (src, size) => {
+    const out = new Uint8Array(size), pre = new Int32Array(4096), suf = new Uint8Array(4096), len = new Int32Array(4096), fst = new Uint8Array(4096); for (let i = 0; i < 256; i++) { pre[i] = -1; suf[i] = i; len[i] = 1; fst[i] = i; }
+    let op = 0, bp = 0, next = 258, w = 9, old = -1; const nb = src.length * 8;
+    const emit = c => { const L = len[c]; let p = op + L - 1, k = c; while (k >= 0) { if (p < size) out[p] = suf[k]; p--; k = pre[k]; } op += L; };
+    while (bp + w <= nb && op < size) {
+      let cde = 0; for (let k = 0; k < w; k++) { cde = (cde << 1) | ((src[bp >> 3] >> (7 - (bp & 7))) & 1); bp++; }
+      if (cde === 257) break; if (cde === 256) { next = 258; w = 9; old = -1; continue; }
+      if (old < 0) { emit(cde); old = cde; continue; }
+      if (cde < next) { emit(cde); if (next < 4096) { pre[next] = old; suf[next] = fst[cde]; len[next] = len[old] + 1; fst[next] = fst[old]; next++; } }
+      else { if (next < 4096) { pre[next] = old; suf[next] = fst[old]; len[next] = len[old] + 1; fst[next] = fst[old]; next++; } emit(cde); }
+      old = cde; if (next + 1 >= (1 << w) && w < 12) w++;
+    }
+    return out;
+  };
+  const samples = planar === 2 ? 1 : spp;   // only the first band is used
+  for (let t = 0; t < offs.length; t++) {
+    if (planar === 2 && t >= offs.length / spp) break;
+    const tilesAcross = Math.ceil(W / tw), tx0 = tiled ? (t % tilesAcross) * tw : 0, ty0 = tiled ? Math.floor(t / tilesAcross) * th : t * th, rows = tiled ? th : Math.min(th, H - ty0), cols = tw, need = rows * cols * samples * B;
+    let raw = u8.subarray(offs[t], offs[t] + cnts[t]);
+    raw = comp === 1 ? raw : comp === 5 ? lzw(raw, need) : await inflate(raw);
+    let buf = new Uint8Array(need); buf.set(raw.subarray(0, Math.min(need, raw.length)));
+    const rowB = cols * samples * B; let bd = new DataView(buf.buffer), bigE = !le;
+    if (pred === 2) {   // horizontal differencing, sample by sample
+      for (let r = 0; r < rows; r++) { const o = r * rowB; for (let c2 = samples; c2 < cols * samples; c2++) { const a = o + c2 * B, b = a - samples * B;
+        if (B === 1) buf[a] = (buf[a] + buf[b]) & 255; else if (B === 2) bd.setUint16(a, (bd.getUint16(a, le) + bd.getUint16(b, le)) & 0xffff, le); else bd.setUint32(a, (bd.getUint32(a, le) + bd.getUint32(b, le)) >>> 0, le); } }
+    } else if (pred === 3) {   // floating point: bytes differenced along the row, then split by byte significance (most significant first)
+      const nb2 = new Uint8Array(need);
+      for (let r = 0; r < rows; r++) { const o = r * rowB; for (let k = 1; k < rowB; k++) buf[o + k] = (buf[o + k] + buf[o + k - 1]) & 255; const n2 = cols * samples; for (let s2 = 0; s2 < n2; s2++) for (let b = 0; b < B; b++) nb2[o + s2 * B + b] = buf[o + b * n2 + s2]; }
+      buf = nb2; bd = new DataView(buf.buffer); bigE = true;
+    }
+    const rd = o => fmt === 3 ? (B === 4 ? bd.getFloat32(o, !bigE) : bd.getFloat64(o, !bigE)) : fmt === 2 ? (B === 2 ? bd.getInt16(o, !bigE) : B === 4 ? bd.getInt32(o, !bigE) : (buf[o] << 24 >> 24)) : (B === 2 ? bd.getUint16(o, !bigE) : B === 4 ? bd.getUint32(o, !bigE) : buf[o]);
+    for (let r = 0; r < rows; r++) { const y = ty0 + r; if (y >= H) break; for (let c2 = 0; c2 < cols; c2++) { const x = tx0 + c2; if (x >= W) break; const z = rd(r * rowB + c2 * samples * B); Z[(H - 1 - y) * W + x] = !isFinite(z) || (nodata != null && Math.abs(z - nodata) < 1e-6) || z < -1000 ? NaN : z; } }
+  }
+  // georeference
+  let ox, oy, sx, sy; const keys = T[34735] || [], gk = {}; for (let i = 4; i + 3 < keys.length; i += 4) gk[keys[i]] = keys[i + 3];
+  const isPoint = gk[1025] === 2;
+  if (T[33550] && T[33922]) { const [px, py] = T[33550], tp = T[33922]; sx = px; sy = py; ox = tp[3] - tp[0] * px; oy = tp[4] + tp[1] * py; }
+  else if (T[34264]) { const m = T[34264]; sx = m[0]; sy = -m[5]; ox = m[3]; oy = m[7]; }
+  else throw new Error('this TIFF has no georeference (it is not a GeoTIFF)');
+  const half = isPoint ? 0 : 0.5, x0 = ox + half * sx, yTop = oy - half * sy;   // the centre of the top-left cell
+  return gridStats({ x0, y0: yTop - (H - 1) * sy, cx: sx, cy: sy, W, H, Z, epsg: gk[3072] || gk[2048] || null });
+}
+function surfTinDxf(txt, centre) {   // 3D faces in a DXF: a triangle mesh, laid onto a grid; centre: the site, to tell a mesh in millimetres
+  const L = txt.split(/\r?\n/), tris = []; let inEnt = false, sec = '';
+  const scan = (all) => { for (let i = 0; i + 1 < L.length; i += 2) { const code = L[i].trim(), val = L[i + 1].trim();
+      if (code === '0' && val === 'SECTION') { sec = ''; continue; } if (code === '2' && sec === '' && /^[A-Z]+$/.test(val) && L[i - 2] && L[i - 2].trim() === '0') { sec = val; continue; }
+      inEnt = all || sec === 'ENTITIES';
+      if (inEnt && code === '0' && val === '3DFACE') { const v = {}; let j = i + 2; for (; j + 1 < L.length; j += 2) { const cc = L[j].trim(); if (cc === '0') break; const n = +cc; if (n >= 10 && n <= 33) v[n] = +L[j + 1]; }
+        const p = k => [v[10 + k], v[20 + k], v[30 + k] || 0]; if ([10, 20, 11, 21, 12, 22].every(k => isFinite(v[k]))) { const a = p(0), b = p(1), c = p(2), d = isFinite(v[13]) ? p(3) : c; tris.push([a, b, c]); if (Math.hypot(d[0] - c[0], d[1] - c[1]) > 1e-9) tris.push([a, c, d]); } i = j - 2; } } };
+  scan(false); if (!tris.length) scan(true);
+  if (!tris.length) throw new Error('no 3D faces found in that DXF');
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, zh = -Infinity; for (const t of tris) for (const p of t) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; if (p[2] > zh) zh = p[2]; }
+  let k = 1; if (centre) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (Math.hypot(cx - centre[0], cy - centre[1]) > 50000 && Math.hypot(cx / 1000 - centre[0], cy / 1000 - centre[1]) < 50000) k = 0.001; }   // a mesh in millimetres
+  const kz = k === 0.001 || zh > 1700 ? 0.001 : 1;   // (no site in Queensland is higher than 1700 m)
+  if (k !== 1 || kz !== 1) { for (const t of tris) for (const p of t) { p[0] *= k; p[1] *= k; p[2] *= kz; } x0 *= k; y0 *= k; x1 *= k; y1 *= k; }
+  let A = 0; for (const t of tris) A += Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])) / 2;
+  const c = Math.max(0.25, Math.sqrt((x1 - x0) * (y1 - y0) / 4e6), Math.min(2, Math.sqrt(A / Math.max(1, tris.length)) / 3)), W = Math.floor((x1 - x0) / c) + 2, H = Math.floor((y1 - y0) / c) + 2, Z = new Float32Array(W * H).fill(NaN);
+  for (const [a, b, d] of tris) {
+    const den = (b[1] - d[1]) * (a[0] - d[0]) + (d[0] - b[0]) * (a[1] - d[1]); if (Math.abs(den) < 1e-12) continue;
+    const i0 = Math.max(0, Math.ceil((Math.min(a[0], b[0], d[0]) - x0) / c)), i1 = Math.min(W - 1, Math.floor((Math.max(a[0], b[0], d[0]) - x0) / c)), j0 = Math.max(0, Math.ceil((Math.min(a[1], b[1], d[1]) - y0) / c)), j1 = Math.min(H - 1, Math.floor((Math.max(a[1], b[1], d[1]) - y0) / c));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + i * c, y = y0 + j * c, l1 = ((b[1] - d[1]) * (x - d[0]) + (d[0] - b[0]) * (y - d[1])) / den, l2 = ((d[1] - a[1]) * (x - d[0]) + (a[0] - d[0]) * (y - d[1])) / den, l3 = 1 - l1 - l2;
+      if (l1 >= -1e-9 && l2 >= -1e-9 && l3 >= -1e-9) Z[j * W + i] = l1 * a[2] + l2 * b[2] + l3 * d[2]; }
+  }
+  return gridStats({ x0, y0, cx: c, cy: c, W, H, Z, tris: tris.length, mm: k !== 1 || kz !== 1 });
 }
 const contMajor = iv => iv === 1 ? 5 : iv === 5 ? 25 : iv > 0 && iv < 5 ? iv * 5 : 50;   // the interval between the heavier, labelled contours
 const isMajorLv = (e, idx) => Math.abs(e / idx - Math.round(e / idx)) < 1e-6;
@@ -5738,6 +5986,11 @@ function markupSvg(model, o, tf) {
 }
 const NOTE_BG = { white: '#ffffff', none: null, grey: '#e6e6e6', yellow: '#fff3a0', blue: '#d6ecff', green: '#dcf5d6', pink: '#ffdcec' };   // callout and text box backgrounds
 const noteBg = c => { const S = c && c.user ? c.st || {} : {}; if (S.fillOp != null && +S.fillOp <= 0) return null; return S.fill || '#ffffff'; };
+// the callout being placed, drawn exactly as it will be (same style, box, leader and arrowhead), for the preview while the box follows the pointer
+function calloutPreview(model, tf, u, text) {
+  const cp = { cat: 'user', user: true, id: 'tmp', key: 'utmp', tb: false, x: u.x, y: u.y, off: u.off, ww: +u.ww || 0, bg: u.bg || '', st: noteSt(u), lines: String(text || 'CALLOUT TEXT').toUpperCase().split('\n') };
+  try { const notes = placeConnNotes(model, tf, PG.map, [cp], [], [], null); return connNotesSvg(notes, false, null); } catch (e) { return ''; }
+}
 const connNotesSvg = (notes, editing, annots) => {
   if (!notes.length) return '';
   const g = [], lw = 0.25, f = v => (+v).toFixed(2);
@@ -6184,7 +6437,7 @@ function viewportClip(win, obst) {
   return best.filter((p, i) => { const a = best[(i + best.length - 1) % best.length], b = best[(i + 1) % best.length]; return (b[0] - p[0]) * (p[1] - a[1]) - (b[1] - p[1]) * (p[0] - a[0]) !== 0; });   // drop collinear points
 }
 function buildDXF(model, o) {
-  o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); applyOvCont(model, o.survey || null);
+  o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
   const plan = model.plan, D = plan.D, hs = mm => mm * D / 1000, f = v => (+v).toFixed(3), f5 = v => (+v).toFixed(5);
   const win = groundBBox(plan), rect = { x0: win[0], y0: win[1], x1: win[2], y1: win[3] };
   const inset = (r, d) => ({ x0: r.x0 + d, y0: r.y0 + d, x1: r.x1 - d, y1: r.y1 - d });
@@ -6542,11 +6795,14 @@ function buildDXF(model, o) {
   { const k = hs(4), fx = v => (+v).toFixed(3);
     for (const [cx, cy, tag, dy] of [[rect.x0, rect.y0, 'SW', 1], [rect.x1, rect.y1, 'NE', -1]]) {
       poly('GEOREF', [[cx - k, cy], [cx + k, cy]], false); poly('GEOREF', [[cx, cy - k], [cx, cy + k]], false);
-      text('GEOREF', cx + (tag === 'SW' ? 1 : -1) * hs(34), cy + dy * hs(3.5), hs(2.2), tag + ' corner  E ' + fx(cx) + '  N ' + fx(cy), 0);
+      const lc = o.localDatum && o.localDatum.T ? ovToLocal(o.localDatum.T, cx, cy) : null;
+      text('GEOREF', cx + (tag === 'SW' ? 1 : -1) * hs(34), cy + dy * hs(3.5), hs(2.2), tag + ' corner  E ' + fx(lc ? lc[0] : cx) + '  N ' + fx(lc ? lc[1] : cy), 0);
     }
-    text('GEOREF', (rect.x0 + rect.x1) / 2, rect.y0 + hs(3.5), hs(2.2), crs + ' - real-world eastings / northings in metres', 0);
+    text('GEOREF', (rect.x0 + rect.x1) / 2, rect.y0 + hs(3.5), hs(2.2), o.localDatum && o.localDatum.T ? 'Local coordinates of ' + String(o.localDatum.name || 'the overlay').toUpperCase() + ' (placed on ' + crs + ' by fitting it to the site)' : crs + ' - real-world eastings / northings in metres', 0);
   }
 
+  // ---- a local datum (an overlay's own coordinates, e.g. a survey plan's): the model is written in that drawing's coordinates instead of MGA
+  const LD = o.localDatum && o.localDatum.T && o.localDatum.T.s > 0 ? o.localDatum : null, LT = LD ? LD.T : null, toL = (x, y) => ovToLocal(LT, x, y), LDr = LD ? LT.r * 180 / Math.PI : 0, LDk = LD ? 1 / LT.s : 1;
   // ---- paper space: the title block, sheet border and north arrow, and one viewport looking at the model with the same extents as the web display
   const PS = '1B', SHEET_H = PG.H, P2 = [], P3 = [], BF = [], BLK = [], BREC = []; let PT = P2;   // P3 (north arrow, legend and their wipeouts) is written after the viewports so it draws on top of them
   const pf = v => (+v).toFixed(4);
@@ -6791,20 +7047,34 @@ function buildDXF(model, o) {
       for (const q of clip) P2.push('10', pf(q[0]), '20', pf(q[1]));
       vpFlags = ['90', '98304', '340', ch];   // 65536 = non-rectangular clip, 32768 always set; 340 = the clipping outline
     }
-    vp(2, 2, M.x + M.w / 2, SHEET_H - (M.y + M.h / 2), VW, VH, dflt([0, 0], [vcx, vcy], VH * D / 1000, twist).concat(vpFlags, ['1', '', '281', '0', '71', '0', '74', '0']));
+    const vt = LD ? toL(vcx, vcy) : [vcx, vcy];   // (in a local datum: the same view, looking at the local coordinates)
+    vp(2, 2, M.x + M.w / 2, SHEET_H - (M.y + M.h / 2), VW, VH, dflt([0, 0], vt, VH * D / 1000 * LDk, ((twist + LDr) % 360 + 360) % 360).concat(vpFlags, ['1', '', '281', '0', '71', '0', '74', '0']));
   }
 
+  if (LD) {   // every model-space point taken into the local datum: positions moved, angles turned, sizes scaled (a hatch's elevation point and a 3D polyline's header point stay as they are)
+    let ent = '', firstPt = false; const ff = v => (Math.abs(v) >= 1e5 ? v.toFixed(4) : v.toFixed(5));
+    for (let i = 0; i + 1 < E.length; i += 2) {
+      const c = E[i];
+      if (c === '0') { ent = E[i + 1]; firstPt = ent === 'HATCH' || ent === 'POLYLINE'; continue; }
+      const n = +c;
+      if (n >= 10 && n <= 18 && E[i + 2] === String(n + 10)) { if (firstPt) { firstPt = false; i += 2; continue; } const q = toL(+E[i + 1], +E[i + 3]); E[i + 1] = ff(q[0]); E[i + 3] = ff(q[1]); i += 2; continue; }
+      if ((c === '50' && (ent === 'TEXT' || ent === 'ARC' || ent === 'INSERT')) || (c === '51' && ent === 'ARC')) { E[i + 1] = (((+E[i + 1] - LDr) % 360 + 360) % 360).toFixed(6); continue; }   /* (an angle in the drawing's own coordinates is the MGA angle less its rotation) */
+      if (LDk !== 1 && ((c === '40' && (ent === 'TEXT' || ent === 'CIRCLE' || ent === 'ARC' || ent === 'LWPOLYLINE')) || ((c === '41' || c === '43') && ent === 'LWPOLYLINE') || ((c === '41' || c === '42' || c === '43') && ent === 'INSERT'))) E[i + 1] = (+E[i + 1] * LDk).toFixed(6);
+    }
+  }
   // assemble the file (AutoCAD R2000 ASCII, so that the linetypes can carry text)
   const layerNames = [...used.keys()];
   const LAYERS = [];
   const colOf = n => COLORS[n] != null ? COLORS[n] : /_3D_NODATA$/.test(n) ? 1 : catOfLayer(n) ? SVC_ACI[catOfLayer(n)] : /^E_SERV/.test(n) ? SERV_ACI : 7;
   const trueOf = n => COLORS[n] == null && !/_3D_NODATA$/.test(n) && catOfLayer(n) ? rgbInt(UG[catOfLayer(n)].color) : null;   // red for the no-3D-data lines, otherwise the service colour
   for (const n of layerNames) LAYERS.push('0', 'LAYER', '5', HD(), '330', '1', '100', 'AcDbSymbolTableRecord', '100', 'AcDbLayerTableRecord', '2', n, '70', '0', '62', String(layerOff(n) ? -colOf(n) : colOf(n)), ...(trueOf(n) != null ? ['420', String(trueOf(n))] : []), '6', LT_OF[n] || 'Continuous', ...(n === 'VIEWPORTS' ? ['290', '0'] : []), '370', String(LWT[n] ? snapLw(LWT[n]) : -3), '390', '13');
-  const tok = { '@EMINX': f(rect.x0), '@EMINY': f(rect.y0), '@EMAXX': f(rect.x1), '@EMAXY': f(rect.y1), '@HSEED': (hn + 16).toString(16).toUpperCase(), '@WIPEVARS': HD(), '@VPMAIN': vpMain, '@NLT': String(3 + LTYPES.length), '@NLAY': String(2 + layerNames.length), '@NBR': String(2 + BREC.length / 14) };
-  const sk = DXF_SKEL.replace('70\n2\n0\nBLOCK_RECORD', '70\n@NBR\n0\nBLOCK_RECORD').replace('*Paper_Space\n340\n1E\n0\nENDTAB', '*Paper_Space\n340\n1E\n@@\nBLOCKRECS\n0\nENDTAB').replace('0\nENDBLK\n5\n1D\n330\n1B\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n', '0\nENDBLK\n5\n1D\n330\n1B\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n@@\nBLOCKDEFS\n').split('\n'), out = ['999', 'Georeferenced: coordinates are real-world eastings / northings (metres) in ' + crs, '999', 'Units: metres. North is up (+Y). Drawing scale 1:' + D + ' at A1 landscape.'];
+  const ext = LD ? (() => { const P = [[rect.x0, rect.y0], [rect.x1, rect.y0], [rect.x1, rect.y1], [rect.x0, rect.y1]].map(q => toL(q[0], q[1])); return [Math.min(...P.map(q => q[0])), Math.min(...P.map(q => q[1])), Math.max(...P.map(q => q[0])), Math.max(...P.map(q => q[1]))]; })() : [rect.x0, rect.y0, rect.x1, rect.y1];
+  const tok = { '@EMINX': f(ext[0]), '@EMINY': f(ext[1]), '@EMAXX': f(ext[2]), '@EMAXY': f(ext[3]), '@HSEED': (hn + 16).toString(16).toUpperCase(), '@WIPEVARS': HD(), '@VPMAIN': vpMain, '@NLT': String(3 + LTYPES.length), '@NLAY': String(2 + layerNames.length), '@NBR': String(2 + BREC.length / 14) };
+  const sk = DXF_SKEL.replace('70\n2\n0\nBLOCK_RECORD', '70\n@NBR\n0\nBLOCK_RECORD').replace('*Paper_Space\n340\n1E\n0\nENDTAB', '*Paper_Space\n340\n1E\n@@\nBLOCKRECS\n0\nENDTAB').replace('0\nENDBLK\n5\n1D\n330\n1B\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n', '0\nENDBLK\n5\n1D\n330\n1B\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n@@\nBLOCKDEFS\n').split('\n'), out = LD ? ['999', 'Local coordinates: the drawing coordinates of ' + (LD.name || 'the overlay') + ' (its own datum), placed on ' + crs + ' by fitting it to the site boundary.', '999', 'Rotation from MGA ' + LDr.toFixed(4) + ' deg, scale ' + LDk.toPrecision(6) + ' drawing units per metre. Drawing scale 1:' + D + ' at A1 landscape.'] : ['999', 'Georeferenced: coordinates are real-world eastings / northings (metres) in ' + crs, '999', 'Units: metres. North is up (+Y). Drawing scale 1:' + D + ' at A1 landscape.'];
   for (let i = 0; i < sk.length; i += 2) {
     if (sk[i] === '@@') { const w = sk[i + 1], add = a => { for (let j = 0; j < a.length; j++) out.push(a[j]); };   // one at a time: a big site has far more entries than a function call can take at once
       if (w === 'LTYPES') for (const l of LTYPES) add(l); else if (w === 'LAYERS') add(LAYERS); else if (w === 'BLOCKRECS') add(BREC); else if (w === 'BLOCKDEFS') add(BLK); else { add(E); add(P2); add(P3); } }
+    else if (LD && sk[i] === '70' && sk[i - 1] === '$INSUNITS') out.push('70', Math.abs(LDk - 1000) < 200 ? '4' : '6');   // a drawing in millimetres says so
     else out.push(sk[i], Object.prototype.hasOwnProperty.call(tok, sk[i + 1]) ? tok[sk[i + 1]] : sk[i + 1]);
   }
   return out.concat(['0', 'EOF']).join('\n') + '\n';
@@ -6839,7 +7109,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -6952,7 +7222,7 @@ if (typeof document !== 'undefined') (() => {
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, buildings: $('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
-      drain: $('drainMode').checked, services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked }, svcLabels: $('svcLabels').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || x.cat || x.struct || mlOn(x.ml))), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
+      drain: $('drainMode').checked, services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked }, svcLabels: $('svcLabels').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || x.cat || x.struct || mlOn(x.ml))), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], surfaces: window.__surfOpts ? window.__surfOpts() || undefined : undefined, survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
   }
 
   async function fetchImagery(model, epoch, progress) {
@@ -6978,7 +7248,7 @@ if (typeof document !== 'undefined') (() => {
       let lastErr;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          const r = await fetch(SP.SVC.img + '/exportImage?' + q.toString());
+          const r = await fetch(SP.SVC.img + '/exportImage?' + q.toString()); SP.logSrc(SP.SVC.img, r.ok);
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const blob = await r.blob();
           const bm = await createImageBitmap(blob);
@@ -7052,7 +7322,7 @@ if (typeof document !== 'undefined') (() => {
       const ctl = new AbortController(), onAbort = () => ctl.abort(), to = setTimeout(() => ctl.abort(), 10000 + attempt * 4000);
       if (ac && ac.signal) ac.signal.addEventListener('abort', onAbort);
       try {
-        const r = await fetch(url, { signal: ctl.signal });
+        const r = await fetch(url, { signal: ctl.signal }); try { const U = new URL(url); SP.logSrc(U.origin + '/' + (U.pathname.split('/')[1] || ''), r.ok || r.status === 404); } catch (e) { /* ignore */ }
         if (r.status === 404 && !isJson) { ofmStat.ok[kind]++; return { data: new ArrayBuffer(0) }; }   // nothing mapped here: an empty tile / font range
         if (!r.ok) throw new Error('HTTP ' + r.status);
         if (isJson) { const j = await r.json(); if (j && j.tiles) j.tiles = j.tiles.map(t => t.replace('https://tiles.openfreemap.org/', 'ofm://')); ofmStat.ok[kind]++; return { data: j }; }
@@ -7126,7 +7396,7 @@ if (typeof document !== 'undefined') (() => {
       if (!bm) {
         for (let attempt = 0; attempt < 3 && !bm; attempt++) {
           const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000 + attempt * 6000);
-          try { const r = await fetch(src.url(P.z, t.x, t.y), { signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); bm = await createImageBitmap(await r.blob()); }
+          try { const r = await fetch(src.url(P.z, t.x, t.y), { signal: ctl.signal }); SP.logSrc(String(src.url(0, 0, 0)).replace(/\/tile\/0\/0\/0$/, '').replace(/\/0\/0\/0(\.\w+)?$/, ''), r.ok); if (!r.ok) throw new Error('HTTP ' + r.status); bm = await createImageBitmap(await r.blob()); }
           catch (e) { lastErr = ctl.signal.aborted ? new Error('no response') : e; await new Promise(res => setTimeout(res, 500 * (attempt + 1))); }
           finally { clearTimeout(to); }
         }
@@ -7509,7 +7779,7 @@ if (typeof document !== 'undefined') (() => {
   }
   window.__catPropsUi = () => catPropsUi();
   function render() {
-    syncUnits(); const m = state.model; if (!m) { markPreset(); return; }
+    syncUnits(); { const sb = $('srcBox'); if (sb && sb.offsetParent) setTimeout(srcRender, 0); } const m = state.model; if (!m) { markPreset(); return; }
     setTimeout(ensureHose, 0); setTimeout(ensureZone, 0);
     // the preview uses a short blob URL so panning stays fast
     m.imageHref = state.imageBlob || state.imageHref; m.titles = titles();
@@ -7578,6 +7848,7 @@ if (typeof document !== 'undefined') (() => {
       const keepSet = !!state.keepSettings; state.keepSettings = false;
       if (!state.clashLoop) state.zoomOut = 0; state.clashLoop = false;   // the automatic zoom-out steps start again unless this redraw is itself one of them   // a settings file has just been loaded: its drawings and boxes belong to this site
       if (!keepSet && !(state.model && state.model.rec === rec) && window.__ovClear) window.__ovClear();   // a proposed plan belongs to one site
+      if (!(state.model && state.model.rec === rec) && !(state.rec && rec && (state.rec.lotplan || state.rec.address) === (rec.lotplan || rec.address))) SP.srcReset();   // a new site: a new list of sources
       if (!keepSet && !(state.model && state.model.rec === rec)) { state.userNotes = []; state.details = []; state.sheet = 0; state.selNote = null; if (window.__undoClear) window.__undoClear(); state.boxOver = {}; state.noteOver = {}; state.noteText = {}; state.tipOver = {}; state.shapes = []; state.bldHide = false; state.hoseOv = {}; state.sel = null; if (window.__setTool) window.__setTool(null); }   // callouts belong to the site they were drawn on
       if (!keepSet && !(state.model && state.model.rec === rec)) { state.viewOff = [0, 0]; $('bx').value = 0; $('by').value = 0; $('bsc').value = 100; $('brot').value = 0; $('panx').value = 0; $('pany').value = 0; $('aerx').value = 0; $('aery').value = 0; updNudge(); }
       if (state.planType === 'locality') {
@@ -7689,7 +7960,7 @@ if (typeof document !== 'undefined') (() => {
     end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdLen, true); end.setUint32(16, off, true);
     return new Blob([...parts, ...cd, new Uint8Array(end.buffer)], { type: 'application/zip' });
   }
-  async function aerialFiles() {
+  async function aerialFiles(LT) {   // LT: an overlay's transform, for the aerial in that overlay's own coordinates (a rotated world file, no .prj)
     const m = state.model; if (!m || !state.imageHref) throw new Error('Load the aerial first (tick “Aerial photo”), then try again.');
     const bytes = new Uint8Array(await (await fetch(state.imageHref)).arrayBuffer());
     const bm = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' })), wpx = bm.width, hpx = bm.height; if (bm.close) bm.close();
@@ -7704,6 +7975,12 @@ if (typeof document !== 'undefined') (() => {
     const readme = 'Georeferenced aerial for ' + base + '\r\nCRS: GDA2020 / MGA zone ' + zone + ' (EPSG:' + (m.subject.wkid || 7856) + '), units metres, north up.\r\nPixel size: ' + A.toFixed(4) + ' m. The image is the full-colour aerial with no opacity applied.\r\n'
       + 'In AutoCAD / BricsCAD: IMAGEATTACH ' + base + '.jpg (keep the .jgw alongside; it is read automatically), insertion point 0,0, scale 1, rotation 0. Same coordinates as the DXF model space, so it lines up. Set the image transparency/fade in the image properties.\r\n'
       + 'Copyright: Aerial imagery © State of Queensland (Dept of Resources), CC BY.\r\n';
+    if (LT) {   // the same picture in the overlay's coordinates: the world file carries the rotation and scale
+      const C0 = b[0] + A / 2 + gx, F0 = b[3] + E / 2 + gy, cr = Math.cos(LT.r) / LT.s, sr = Math.sin(LT.r) / LT.s, o0 = SP.ovToLocal(LT, C0, F0);
+      const w2 = [cr * A, -sr * A, sr * E, cr * E, o0[0], o0[1]].map(v => v.toFixed(8)).join('\r\n') + '\r\n';
+      const rd2 = 'Aerial for ' + base + ' in the local coordinates of the overlay used for the DXF (its own datum, from fitting it to the site). The .jgw world file includes the rotation and scale, so use software that reads rotated world files (e.g. Civil 3D / Map 3D MAPIINSERT, QGIS). Plain AutoCAD IMAGEATTACH ignores world files.\r\nCopyright: Aerial imagery © State of Queensland (Dept of Resources), CC BY.\r\n';
+      return [{ name: base + '.jpg', data: bytes }, { name: base + '.jgw', data: enc.encode(w2) }, { name: 'README_aerial.txt', data: enc.encode(rd2) }];
+    }
     return [{ name: base + '.jpg', data: bytes }, { name: base + '.jgw', data: enc.encode(wld) }, { name: base + '.prj', data: enc.encode(prj) }, { name: 'README_aerial.txt', data: enc.encode(readme) }];
   }
 
@@ -7799,8 +8076,145 @@ if (typeof document !== 'undefined') (() => {
     }
     const syncAll = () => { for (const f of swatches) f(); for (const [c, b] of pairs) if (c.nextElementSibling !== b) c.insertAdjacentElement('afterend', b); }; syncAll(); setInterval(syncAll, 300);   // (a control moved by the workspace takes its button with it)
   }
+  // the user manual in a window of its own (so it can sit beside the plan while you work): bright, every section open, a contents list and a search box
+  let manWin = null;
+  function openManual() {
+    try { if (manWin && !manWin.closed) { manWin.focus(); return true; } } catch (e) { manWin = null; }
+    const w = window.open('', 'GroundworkManual', 'width=900,height=980,resizable=yes,scrollbars=yes'); if (!w) return false; manWin = w;
+    const box = $('manualBox').cloneNode(true); for (const b of box.querySelectorAll('.manBtns')) b.remove();
+    const secs = [...box.querySelectorAll(':scope > details')]; secs.forEach((d, i) => { d.setAttribute('open', ''); d.id = 'sec' + (i + 1); });
+    const toc = secs.map(d => '<a href="#' + d.id + '">' + (d.querySelector('summary') ? d.querySelector('summary').textContent : '').replace(/^\s*\d+\.\s*/, '') + '</a>').join('');
+    const css = `*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:120px}body{margin:0;background:#fff;color:#1d1d1f;font:14.5px/1.6 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+      header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e6e6e6;padding:14px 28px 10px}
+      .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand h1{margin:0;font-size:21px;letter-spacing:.06em;font-weight:800}.brand h1 span{color:#a4532c}.brand .sub{color:#6e6e73;font-size:13px}
+      .tools{margin-left:auto;display:flex;gap:8px;align-items:center}input[type=search]{width:220px;padding:7px 10px;border:1px solid #d2d2d7;border-radius:8px;font:inherit;font-size:13.5px}input[type=search]:focus{outline:2px solid #a4532c33;border-color:#a4532c}
+      button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid #d2d2d7;background:#fff;border-radius:8px;cursor:pointer}button:hover{border-color:#a4532c;color:#a4532c}
+      nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}nav a{font-size:12.5px;color:#1d1d1f;text-decoration:none;padding:3px 10px;border-radius:999px;background:#f2f2f4}nav a:hover{background:#f7e9e2;color:#a4532c}
+      main{max-width:860px;margin:0 auto;padding:18px 28px 60px}.manIntro{font-size:15px;color:#3a3a3c;background:#faf6f3;border-left:4px solid #a4532c;padding:12px 16px;border-radius:6px}
+      details{border:1px solid #ececec;border-radius:10px;margin:14px 0;padding:0 18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}summary{cursor:pointer;list-style:none;font-weight:700;font-size:16.5px;padding:12px 0;color:#a4532c}summary::-webkit-details-marker{display:none}summary::before{content:"▸";display:inline-block;width:18px;color:#c9c9cc;transition:transform .15s}details[open] summary::before{transform:rotate(90deg)}
+      ul{margin:0 0 14px 4px;padding-left:18px}li{margin:0 0 8px}li::marker{color:#a4532c}b{color:#111}i{color:#3a3a3c}kbd{display:inline-block;min-width:20px;padding:1px 6px;border:1px solid #c7c7cc;border-bottom-width:2px;border-radius:5px;background:#f8f8f8;font:600 12px/1.4 Helvetica,Arial,sans-serif;text-align:center}
+      mark{background:#ffe7a3;padding:0 1px}.hide{display:none!important}.none{color:#6e6e73;padding:20px 0}footer{color:#8e8e93;font-size:12px;text-align:center;padding:20px}
+      @media print{header{position:static}nav,.tools{display:none}details{box-shadow:none;break-inside:avoid-page}}`;
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><title>Groundwork – User manual</title><style>' + css + '</style></head><body><header><div class="brand"><h1>GROUND<span>WORK</span></h1><span class="sub">User manual</span><div class="tools"><input type="search" id="q" placeholder="Search the manual…"><button id="ex" type="button">Collapse all</button><button id="pr" type="button">Print</button></div></div><nav>' + toc + '</nav></header><main>' + box.innerHTML + '<div class="none hide" id="nores">Nothing in the manual matches that.</div></main><footer>Groundwork v1.0 · Developed by James Blyth using Claude.</footer></body></html>');
+    w.document.close();
+    const d = w.document, q = d.getElementById('q'), all = [...d.querySelectorAll('main details')], items = [...d.querySelectorAll('main li, main .manIntro')];
+    for (const el of items) el.dataset.t = el.innerHTML;
+    q.addEventListener('input', () => {
+      const t = q.value.trim().toLowerCase(), esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); let any = false;
+      for (const el of items) { el.innerHTML = el.dataset.t; const hit = !t || el.textContent.toLowerCase().includes(t); el.classList.toggle('hide', !hit); if (hit && t) el.innerHTML = el.innerHTML.replace(new RegExp('(?![^<]*>)(' + esc + ')', 'gi'), '<mark>$1</mark>'); }
+      for (const s2 of all) { const vis = !t || [...s2.querySelectorAll('li')].some(li => !li.classList.contains('hide')) || s2.querySelector('summary').textContent.toLowerCase().includes(t); s2.classList.toggle('hide', !vis); if (t && vis) s2.open = true; if (vis) any = true; }
+      d.getElementById('nores').classList.toggle('hide', any || !t);
+    });
+    d.getElementById('ex').onclick = () => { const open = all.some(x => x.open); for (const x of all) x.open = !open; d.getElementById('ex').textContent = open ? 'Expand all' : 'Collapse all'; };
+    d.getElementById('pr').onclick = () => { for (const x of all) x.open = true; w.print(); };
+    try { w.focus(); } catch (e) { /* ignore */ }
+    return true;
+  }
+  window.__openManual = openManual;
+  // ---- sources: every data source behind the current drawing (the web services it read, the files you brought in, what Groundwork worked out itself)
+  function sourcesList() {
+    const m = state.model, ep = m && !m.locality ? currentEpoch() : null, groups = new Map(), add = (g, it) => { if (!groups.has(g)) groups.set(g, []); groups.get(g).push(it); };
+    for (const e of SP.srcLog().sort((a, b) => a.first - b.first)) {
+      const d = SP.describeSrc(e.url);
+      if ((d.group === 'Existing underground services' || d.group === 'Planning') && !e.n) {   // layers asked but with nothing for this site: listed apart, briefly
+        add(e.ok ? 'Also checked – nothing found for this site' : 'Could not be reached', { name: d.name + (d.by ? ' – ' + d.by : ''), url: e.url, small: true, bad: !e.ok }); continue;
+      }
+      add(d.group, { name: d.name + (e.url === SP.SVC.img && ep ? ' – ' + ep.year + (ep.label && ep.label !== String(ep.year) ? ' (' + ep.label + ')' : '') : ''), by: d.by, lic: d.lic, url: e.url, st: e.fail && !e.ok ? 'Failed (' + e.fail + ' request' + (e.fail > 1 ? 's' : '') + ')' : e.calls + ' request' + (e.calls > 1 ? 's' : '') + (e.n ? ', ' + e.n.toLocaleString('en-AU') + ' feature' + (e.n > 1 ? 's' : '') : '') + (e.fail ? ', ' + e.fail + ' failed' : ''), bad: !!(e.fail && !e.ok) });
+    }
+    const own = [];
+    for (const v of state.ovs || []) if (v.doc) own.push({ name: (v.name || 'Overlay') + ' – overlay (' + (v.doc.src === 'dwg' ? 'DWG' : String(v.doc.type || '').toUpperCase() || 'file') + ')' + (state.survey && state.survey.id === v.id ? ', used for survey contours' : ''), by: 'Your file', url: '' });
+    for (const x of state.surfaces || []) if (x.grid) own.push({ name: (x.name || x.kind) + ' – ' + (x.kind === 'dem' ? 'DEM' : 'TIN') + ' surface' + (x.on ? '' : ' (switched off)'), by: 'Your file', url: '' });
+    if (state.customTB) own.push({ name: (state.customTB.name || 'Title block') + ' – title block (DXF)', by: 'Your file', url: '' });
+    if (own.length) groups.set('Your files', own);
+    if (m && !m.locality) {
+      const gen = [{ name: 'Contours, fall arrows, grades and surface levels', by: 'Worked out by Groundwork from ' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + ' (indicative only)' }];
+      if (state.shapes.some(x => x.cat)) gen.push({ name: 'Drainage catchments, areas and fraction impervious', by: 'Worked out by Groundwork from the surfaces above, the building outlines and your pavement areas (approximate)' });
+      if (m.kerbs || m.kerbLines) gen.push({ name: 'Kerb lines', by: 'Traced by Groundwork from the road parcels and the aerial (approximate only)' });
+      if ($('hydAn') && $('hydAn').checked) gen.push({ name: 'Fire hydrant hose reach', by: 'Worked out by Groundwork from the published hydrants and the road and lot layout (indicative)' });
+      groups.set('Worked out by Groundwork', gen);
+    }
+    return { groups, attr: m ? attribution(m, m.locality ? null : ep) : '', site: m ? ((state.rec && state.rec.address) || $('addr').value || '') : '', lot: m && m.subject ? (m.subject.lotplan || (state.rec && state.rec.lotplan) || '') : '' };
+  }
+  const SRC_ORDER = ['Queensland Government spatial data', 'Existing underground services', 'Planning', 'Locality plan', 'Other web services', 'Your files', 'Worked out by Groundwork', 'Also checked – nothing found for this site', 'Could not be reached'];
+  function srcRender() {
+    const box = $('srcBox'); if (!box) return; box.innerHTML = ''; const m = state.model;
+    if (!m) { box.innerHTML = '<p class="hint">Search an address: the data sources of the plan are listed here as they are used.</p>'; $('srcPdf').disabled = true; return; }
+    $('srcPdf').disabled = false; const L = sourcesList();
+    const meta = document.createElement('div'); meta.className = 'srcMeta'; meta.textContent = [L.site, L.lot ? 'Lot ' + L.lot.replace(/^(\d+)/, '$1 on ') : ''].filter(Boolean).join(' · '); box.appendChild(meta);
+    const keys = [...L.groups.keys()].sort((a, b) => (SRC_ORDER.indexOf(a) + 99) % 99 - (SRC_ORDER.indexOf(b) + 99) % 99);
+    for (const g of keys) {
+      const h = document.createElement('h5'); h.textContent = g; box.appendChild(h);
+      for (const it of L.groups.get(g)) {
+        const d = document.createElement('div'); d.className = 'srcIt';
+        const n = document.createElement('div'); n.className = 'srcNm'; n.textContent = it.name; d.appendChild(n);
+        if (it.by || it.lic) { const b = document.createElement('div'); b.className = 'srcBy'; b.textContent = [it.by, it.lic].filter(Boolean).join(' · '); d.appendChild(b); }
+        if (it.url) { const u = document.createElement('div'); u.className = 'srcUrl'; const a = document.createElement('a'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = it.url; u.appendChild(a); d.appendChild(u); }
+        if (it.st) { const st = document.createElement('div'); st.className = 'srcSt' + (it.bad ? ' bad' : ''); st.textContent = it.st; d.appendChild(st); }
+        box.appendChild(d);
+      }
+    }
+    if (L.attr) { const h = document.createElement('h5'); h.textContent = 'Attribution'; box.appendChild(h); const p2 = document.createElement('div'); p2.className = 'srcBy'; p2.textContent = L.attr; box.appendChild(p2); }
+  }
+  window.__srcRender = srcRender;
+  // a plain A4 PDF of the list (text only, Helvetica), written directly so it downloads as a file
+  function sourcesPdf() {
+    const L = sourcesList(), PW = 595.28, PH = 841.89, MX = 48, TOP = 64, BOT = 54, W = PW - 2 * MX, TERRA = '0.643 0.325 0.173 rg', pages = []; let ops = [], y = 0;
+    const WIN = { 0x2013: 0x96, 0x2014: 0x97, 0xa9: 0xa9, 0xb2: 0xb2, 0xb7: 0xb7, 0xb0: 0xb0, 0x2019: 0x92, 0x2018: 0x91, 0x201c: 0x93, 0x201d: 0x94, 0xd7: 0xd7, 0x2022: 0x95, 0xb3: 0xb3, 0xe9: 0xe9 };
+    const hex = t => { let o = ''; for (const ch of String(t)) { const c = ch.codePointAt(0), b = c < 128 ? c : (WIN[c] || 63); o += b.toString(16).padStart(2, '0'); } return '<' + o + '>'; };
+    const wd = (t, sz, bold) => SP.helvW(t, sz, bold);
+    const wrap = (t, sz, bold, w, anywhere) => { const out = []; let cur = '';
+      if (anywhere) { for (const ch of String(t)) { if (wd(cur + ch, sz, bold) > w && cur) { out.push(cur); cur = ''; } cur += ch; } if (cur) out.push(cur); return out; }
+      for (const word of String(t).split(/\s+/)) { const c2 = cur ? cur + ' ' + word : word; if (wd(c2, sz, bold) > w && cur) { out.push(cur); cur = word; } else cur = c2; } if (cur) out.push(cur); return out; };
+    const newPage = () => { if (ops.length) pages.push(ops); ops = []; y = PH - TOP; };
+    const need = h => { if (y - h < BOT) newPage(); };
+    const line = (t, sz, opt) => { opt = opt || {}; ops.push('BT ' + (opt.col || '0.12 0.12 0.12 rg') + ' /' + (opt.bold ? 'F2' : 'F1') + ' ' + sz + ' Tf ' + (MX + (opt.x || 0)).toFixed(2) + ' ' + y.toFixed(2) + ' Td ' + hex(t) + ' Tj ET'); };
+    const para = (t, sz, opt) => { opt = opt || {}; const lh = sz * 1.32; for (const ln of wrap(t, sz, opt.bold, W - (opt.x || 0), opt.any)) { need(lh); y -= lh; line(ln, sz, opt); } };
+    newPage();
+    y -= 4; ops.push('BT 0.1 0.1 0.1 rg /F2 18 Tf ' + MX + ' ' + y.toFixed(2) + ' Td ' + hex('GROUND') + ' Tj ' + TERRA + ' ' + hex('WORK') + ' Tj ET'); y -= 22; line('Data sources for this drawing', 12, { bold: true }); y -= 16;
+    para([L.site, L.lot ? 'Lot ' + L.lot.replace(/^(\d+)/, '$1 on ') : ''].filter(Boolean).join('  ·  '), 10);
+    para('Generated ' + new Date().toLocaleString('en-AU', { dateStyle: 'long', timeStyle: 'short' }) + ' by Groundwork v1.0', 9, { col: '0.42 0.42 0.45 rg' }); y -= 6;
+    ops.push('0.85 0.85 0.85 RG 0.6 w ' + MX + ' ' + y.toFixed(2) + ' m ' + (PW - MX) + ' ' + y.toFixed(2) + ' l S');
+    const keys = [...L.groups.keys()].sort((a, b) => (SRC_ORDER.indexOf(a) + 99) % 99 - (SRC_ORDER.indexOf(b) + 99) % 99);
+    for (const g of keys) {
+      need(40); y -= 18; line(g.toUpperCase(), 9.5, { bold: true, col: TERRA }); y -= 4;
+      for (const it of L.groups.get(g)) {
+        if (it.small) { need(22); y -= 1; para(it.name, 8.5, { bold: true, col: it.bad ? '0.75 0.15 0.15 rg' : '0.2 0.2 0.22 rg' }); para(it.url, 7.5, { any: true, col: '0.15 0.25 0.55 rg' }); y -= 2; continue; }
+        need(30); y -= 3; para(it.name, 10, { bold: true });
+        if (it.by || it.lic) para([it.by, it.lic].filter(Boolean).join('  ·  '), 9, { col: '0.3 0.3 0.32 rg' });
+        if (it.url) para(it.url, 8, { any: true, col: '0.15 0.25 0.55 rg' });
+        if (it.st) para(it.st, 8, { col: it.bad ? '0.75 0.15 0.15 rg' : '0.45 0.45 0.48 rg' });
+        y -= 4;
+      }
+    }
+    if (L.attr) { need(40); y -= 14; line('ATTRIBUTION', 9.5, { bold: true, col: TERRA }); y -= 2; para(L.attr, 9); }
+    y -= 10; para('Open data is indicative only and not survey: confirm services with Before You Dig Australia and boundaries with a registered surveyor before relying on them.', 8, { col: '0.45 0.45 0.48 rg' });
+    pages.push(ops);
+    // the file: catalog, pages, two fonts, one content stream per page (with the page number)
+    const objs = [], N = pages.length, enc = new TextEncoder();
+    const fontR = 3, fontB = 4, first = 5; objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[2] = '<< /Type /Pages /Kids [' + pages.map((_, i) => (first + 2 * i) + ' 0 R').join(' ') + '] /Count ' + N + ' >>';
+    objs[fontR] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'; objs[fontB] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    pages.forEach((o, i) => {
+      const foot = 'BT 0.55 0.55 0.58 rg /F1 8 Tf ' + MX + ' 30 Td ' + hex('Groundwork – data sources' + (L.site ? ' – ' + L.site : '')) + ' Tj ET BT 0.55 0.55 0.58 rg /F1 8 Tf ' + (PW - MX - wd('Page ' + (i + 1) + ' of ' + N, 8)).toFixed(2) + ' 30 Td ' + hex('Page ' + (i + 1) + ' of ' + N) + ' Tj ET';
+      const st = o.concat([foot]).join('\n');
+      objs[first + 2 * i] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /Font << /F1 ' + fontR + ' 0 R /F2 ' + fontB + ' 0 R >> >> /Contents ' + (first + 2 * i + 1) + ' 0 R >>';
+      objs[first + 2 * i + 1] = '<< /Length ' + st.length + ' >>\nstream\n' + st + '\nendstream';
+    });
+    let out = '%PDF-1.4\n%âãÏÓ\n'; const offs = [];
+    const head = out; let body = '';
+    for (let i = 1; i < objs.length; i++) { offs[i] = head.length + body.length; body += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
+    const xref = head.length + body.length; let xr = 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n'; for (let i = 1; i < objs.length; i++) xr += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    const all = head + body + xr + 'trailer\n<< /Size ' + objs.length + ' /Root 1 0 R /Info << /Title ' + hex('Groundwork data sources') + ' /Producer (Groundwork v1.0) >> >>\nstartxref\n' + xref + '\n%%EOF\n';
+    const bytes = new Uint8Array(all.length); for (let i = 0; i < all.length; i++) bytes[i] = all.charCodeAt(i) & 255;   // (every character above is single-byte)
+    return bytes;
+  }
+  window.__sourcesPdf = sourcesPdf;
   function init() {
     setTimeout(setupAciPicker, 0);
+    if ($('srcPane')) $('srcPane').hidden = false;
+    if ($('srcPdf')) $('srcPdf').onclick = () => { if (!state.model) return; try { download(new Blob([sourcesPdf()], { type: 'application/pdf' }), fileBase().replace(/^SitePlan_/, 'Sources_') + '.pdf'); setStatus('Sources saved as a PDF.', 'ok'); } catch (e) { setStatus('The sources PDF could not be made: ' + (e.message || e), 'err'); } };
+    if ($('manOpen')) $('manOpen').onclick = () => { if (!openManual()) setStatus('Allow pop-ups for this page to open the manual in its own window (it is also here in the panel).', 'warn'); };
     if ($('manPrint')) $('manPrint').onclick = () => {   // the manual on its own page, every section open, ready to print or save as a PDF
       const box = $('manualBox').cloneNode(true); for (const d of box.querySelectorAll('details')) d.setAttribute('open', ''); const b2 = box.querySelector('.manBtns'); if (b2) b2.remove();
       const w = window.open('', '_blank'); if (!w) { setStatus('Allow pop-ups for this page to print the manual.', 'warn'); return; }
@@ -8360,14 +8774,14 @@ if (typeof document !== 'undefined') (() => {
       async function catchmentFor(target) {
         const m = state.model; if (!m || catBusy) return; catBusy = true; showLoading(target.area ? 'Working out the external catchments…' : 'Working out the catchment…'); await new Promise(r => setTimeout(r, 30));
         try {
-          const sv = state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) : null;
+          const SL = window.__surfOpts ? window.__surfOpts() : null, sv = SL && !(SL.length === 1 && SL[0].kind === 'gis') ? SL : null;   // surfaces other than the GIS contours alone
           const P = target.pt ? [target.pt] : target.line ? target.line : [].concat(...target.area);
           let a0 = 1e300, b0 = 1e300, a1 = -1e300, b1 = -1e300; for (const q of P) { a0 = Math.min(a0, q[0]); b0 = Math.min(b0, q[1]); a1 = Math.max(a1, q[0]); b1 = Math.max(b1, q[1]); }
           const cx = (a0 + a1) / 2, cy = (b0 + b1) / 2, half = Math.max(a1 - a0, b1 - b0) / 2;
           let R = half + 260, res = null, src = null, fl = null;
           for (let tries = 0; tries < 3; tries++) {
             const bb = [cx - R, cy - R, cx + R, cy + R]; src = await contoursIn(bb); let feats = src.feats;
-            if (sv) { const merged = SP.ovSiteCont(m, sv, { feats, interval: src.iv }); if (merged && merged.feats) feats = merged.feats; }   // the survey's contours inside its outline, GIS round it
+            if (sv) { const merged = SP.mergeSurfaces(m, sv, { feats, interval: src.iv }, bb); if (merged && merged.feats) feats = merged.feats; }   // the surfaces in their order, the wider GIS contours where none of the others has levels   // the survey's contours inside its outline, GIS round it
             let bx = bb.slice();
             if (!src.wide) { let a = 1e300, b = 1e300, c = -1e300, d = -1e300; for (const f of feats) for (const p of f.geometry.paths || []) for (const q of p) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } bx = [Math.max(bx[0], a), Math.max(bx[1], b), Math.min(bx[2], c), Math.min(bx[3], d)]; }
             await new Promise(r => setTimeout(r, 10));
@@ -8388,7 +8802,7 @@ if (typeof document !== 'undefined') (() => {
           }
           const cb = commonBounds(added);   // where the new catchment overlaps one already there, they share a boundary down the middle of the overlap
           state.sel = added.length === 1 ? added[0].id : null; renderSoon('Drawing the catchment' + (added.length > 1 ? 's' : '') + '…');
-          const names = drain ? ' (added as catchment' + (added.length > 1 ? 's ' : ' ') + added.map(x => x.name).join(', ') + ')' : '', from = ', from ' + (sv ? 'the survey contours where the survey covers and GIS contours round it' : 'the GIS contours') + '.';
+          const names = drain ? ' (added as catchment' + (added.length > 1 ? 's ' : ' ') + added.map(x => x.name).join(', ') + ')' : '', from = ', from ' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + '.';
           let msg;
           if (target.area) msg = added.length + ' external catchment' + (added.length > 1 ? 's drain' : ' drains') + ' into the site: about ' + fmtHa(res.area) + ' in all' + (added.length > 1 ? ' (' + res.parts.map(p => fmtHa(p.area)).join(', ') + ')' : '') + names + from;
           else if (target.line) msg = 'Catchment draining to that line: about ' + fmtHa(res.area) + (added.length > 1 ? ' in ' + added.length + ' pieces' : '') + names + from;
@@ -8438,8 +8852,8 @@ if (typeof document !== 'undefined') (() => {
           $('dDone').hidden = true; $('dUndo').disabled = !state.shapes.length; return;
         }
         const n = draft ? draft.pts.length : 0; let msg;
-        if (t === 'catpt') msg = 'Click the point the water drains to (a pit, a low corner, a culvert, a creek): the area that drains to it is worked out from the contours' + (state.survey && state.survey.on ? ' (survey contours where the survey covers, GIS elsewhere)' : '') + '. Esc to finish.';
-        else if (t === 'catline') msg = (n ? 'Click the next point; double-click, Enter or right-click to finish the line' : 'Click the first point of the line the water drains to (a boundary, a kerb, a swale, a fence line)') + ': the area that drains to the line is worked out from the contours' + (state.survey && state.survey.on ? ' (survey contours where the survey covers, GIS elsewhere)' : '') + '. Esc to cancel.';
+        if (t === 'catpt') msg = 'Click the point the water drains to (a pit, a low corner, a culvert, a creek): the area that drains to it is worked out from the contours' + ' (' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + '). Esc to finish.';
+        else if (t === 'catline') msg = (n ? 'Click the next point; double-click, Enter or right-click to finish the line' : 'Click the first point of the line the water drains to (a boundary, a kerb, a swale, a fence line)') + ': the area that drains to the line is worked out from the contours' + ' (' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + '). Esc to cancel.';
         else if (t === 'catcut') msg = (n ? 'Click the next point; double-click, Enter or right-click to cut' : 'Draw a line right across the catchment (along a road, kerb or drain that cuts off the flow); click its first point') + ': each catchment it crosses is split into separate catchments, and you can delete the piece that no longer drains this way.' + (state.sel && shape(state.sel) && (shape(state.sel).cat || shape(state.sel).type === 'polygon') ? ' Only the selected one is cut.' : '') + ' Esc to cancel.';
         else if (t === 'textbox') msg = 'Click on the plan where the text box should go. Esc to cancel.';
         else if (t === 'callout') msg = draft ? 'Now click where the text box should go. Esc to cancel.' : 'Click on the plan where the callout arrowhead should point. Esc to cancel.';
@@ -8496,8 +8910,11 @@ if (typeof document !== 'undefined') (() => {
         if (draft && draft.type === 'measure') drawM(draft.pts, true);
         else if (draft && draft.type === 'callout') {   // the arrowhead is down: a leader and a box follow the pointer
           const tp = tf(draft.pts[0][0], draft.pts[0][1]);
-          if (cur) { add('line', { x1: tp[0], y1: tp[1], x2: cur[0], y2: cur[1], stroke: '#000', 'stroke-width': lw, 'stroke-dasharray': (3 / k) + ' ' + (2 / k) }); add('rect', { x: cur[0] - 20, y: cur[1] - 5, width: 40, height: 10, fill: '#ffff80', 'fill-opacity': 0.7, stroke: '#000', 'stroke-width': lw }); }
-          add('circle', { cx: tp[0], cy: tp[1], r: hr, fill: '#000' });
+          if (cur) {   // the callout as it will look: the default style, its box where the pointer is and its leader to the arrowhead
+            const u = Object.assign({ x: draft.pts[0][0], y: draft.pts[0][1], off: [cur[0] - tp[0], cur[1] - tp[1]] }, JSON.parse(JSON.stringify(state.noteDef || {})));
+            const pv = document.createElementNS(NS, 'g'); pv.setAttribute('pointer-events', 'none'); pv.setAttribute('opacity', '0.85'); pv.innerHTML = SP.calloutPreview(state.model, tf, u, 'CALLOUT TEXT').replace(/ id="[^"]*"/g, ''); g.appendChild(pv);
+            if (!pv.childNodes.length) add('line', { x1: tp[0], y1: tp[1], x2: cur[0], y2: cur[1], stroke: '#000', 'stroke-width': lw });
+          } else add('circle', { cx: tp[0], cy: tp[1], r: hr, fill: '#000' });
         } else if (draft) {
           const col = draft.cat ? '#0b4fd0' : draft.struct ? '#666' : draft.imp ? '#1668e8' : (COL[$('dCol').value] || COL.red), w = draft.cat ? 1 : draft.struct ? 0.5 : draft.imp ? 0.4 : (+$('dW').value || 0.5), P = draft.pts.map(p => tf(p[0], p[1]));
           if (draft.type === 'rect' && cur) { const x0 = Math.min(P[0][0], cur[0]), y0 = Math.min(P[0][1], cur[1]); add('rect', { x: x0, y: y0, width: Math.abs(cur[0] - P[0][0]), height: Math.abs(cur[1] - P[0][1]), fill: 'none', stroke: col, 'stroke-width': w }); }
@@ -9008,7 +9425,7 @@ if (typeof document !== 'undefined') (() => {
       return { app: 'Groundwork', format: 1, saved: new Date().toISOString(),
         site: { address: $('addr').value, rec: state.rec || null, extra: state.extra || [] },
         view: { scale: $('scale').value, customScale, epoch: $('epoch').value, preset: state.preset, frame: state.frame, planType: state.planType, sideTable: !!state.sideTable, ts: state.ts, viewOff: state.viewOff, addrEdited: !!state.addrEdited },
-        overlay: window.__ovSave ? window.__ovSave() : null,
+        overlay: window.__ovSave ? window.__ovSave() : null, surfaces: window.__surfSave ? window.__surfSave() : null,
         work: { mlayers: state.mlayers, curLayer: state.curLayer, markupsOn: state.markupsOn !== false, styleDef: state.styleDef || {}, noteDef: state.noteDef || {}, titleBlock: state.customTB || null, details: state.details, shapes: state.shapes, shapeSeq: state.shapeSeq, userNotes: state.userNotes, noteSeq: state.noteSeq, boxOver: state.boxOver, noteOver: state.noteOver, noteText: state.noteText, tipOver: state.tipOver, bldHide: !!state.bldHide, hoseOv: state.hoseOv },
         controls };
     }
@@ -9029,7 +9446,7 @@ if (typeof document !== 'undefined') (() => {
       state.mlayers = Array.isArray(W.mlayers) && W.mlayers.length ? W.mlayers : [{ id: 'm0', name: 'MARKUP', on: true }]; state.curLayer = state.mlayers.some(l => l.id === W.curLayer) ? W.curLayer : state.mlayers[0].id; state.markupsOn = W.markupsOn !== false; if (window.__renderMl) window.__renderMl(); if (W.noteDef && typeof W.noteDef === 'object') state.noteDef = W.noteDef; state.details = Array.isArray(W.details) ? W.details : []; state.sheet = 0; state.selNote = null; state.shapes = Array.isArray(W.shapes) ? W.shapes : []; state.shapeSeq = Math.max(+W.shapeSeq || 1, ...state.shapes.map(x => (+x.id || 0) + 1)); state.userNotes = Array.isArray(W.userNotes) ? W.userNotes : []; state.noteSeq = Math.max(+W.noteSeq || 1, ...state.userNotes.map(x => (+x.id || 0) + 1));
       state.boxOver = W.boxOver || {}; state.noteOver = W.noteOver || {}; state.noteText = W.noteText || {}; state.tipOver = W.tipOver || {}; state.bldHide = !!W.bldHide; state.hoseOv = W.hoseOv || {}; state.sel = null; state.tipIdx = 0;
       if (window.__undoClear) window.__undoClear(); if (window.__setTool) window.__setTool(null);
-      if (window.__ovLoad) await window.__ovLoad(d.overlay || null);   // the proposed site plan comes back with the project
+      if (window.__ovLoad) await window.__ovLoad(d.overlay || null); if (window.__surfLoad && d.surfaces) window.__surfLoad(d.surfaces);   // the proposed site plan comes back with the project
       $('opVal').textContent = $('opacity').value + '%'; $('dFaVal').textContent = $('dFa').value + '%'; if ($('setNorthVal')) $('setNorthVal').textContent = $('setNorthK').value + '%'; if ($('setFlowDVal')) $('setFlowDVal').textContent = $('setFlowD').value + '%'; syncSvcAll(); updNudge(); syncScaleUI(); markPreset();
       if (sameSite) {
         if ([...$('epoch').options].some(o => o.value === String(V.epoch))) $('epoch').value = String(V.epoch);
@@ -9269,7 +9686,19 @@ if (typeof document !== 'undefined') (() => {
       const pushUndo = () => { if (window.__undoPush) window.__undoPush(); };
       const apply = msg => { state.ov._vis = null; sync(); renderSoon(msg || 'Updating the proposed plan…'); };
       const scaleText = () => { const ov = state.ov; if (!ov) return ''; if (ov.doc.type === 'pdf') return '1:' + Math.round(ov.T.s / PT); const u = ov.doc.units || 1; return '×' + (+(ov.T.s / u).toPrecision(5)); };
+      // the coordinate systems on offer (coordinate readout, DXF export): MGA, and the local coordinates of each DXF overlay placed on the site
+      window.__fillCoordSel = sel => {
+        if (!sel) return; const cur = sel.value, L = (state.ovs || []).filter(v => v.doc && v.doc.type === 'dxf' && v.T);
+        const want = ['mga'].concat(L.map(v => String(v.id))).join('|'), have = [...sel.options].map(o => o.value).join('|');
+        if (want !== have || [...sel.options].some((o, i) => i && o.textContent !== 'Local: ' + (L[i - 1].name || 'DXF overlay'))) {
+          sel.innerHTML = ''; const o0 = document.createElement('option'); o0.value = 'mga'; o0.textContent = sel.dataset.mga || 'MGA (GDA2020)'; sel.appendChild(o0);
+          for (const v of L) { const o = document.createElement('option'); o.value = String(v.id); o.textContent = 'Local: ' + (v.name || 'DXF overlay'); sel.appendChild(o); }
+        }
+        sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'mga'; sel.disabled = sel.options.length < 2;
+        sel.title = sel.options.length < 2 ? 'MGA (GDA2020). Add a DXF overlay (e.g. a survey plan on its own datum) to show or export its local coordinates as well.' : 'MGA, or the local coordinates of a DXF overlay (worked out from where it sits on the site)';
+      };
       function sync() {
+        window.__fillCoordSel($('dxfCoords')); if ($('xySys')) window.__fillCoordSel($('xySys'));
         const ov = state.ov, has = !!ov;
         $('ovCtl').hidden = !has; $('ovName').textContent = has ? ov.name : ''; $('ovImport').textContent = has ? 'Add another overlay' : 'Import PDF, DXF or image';
         renderOvRows();
@@ -9498,20 +9927,91 @@ if (typeof document !== 'undefined') (() => {
       $('ovContUnit').onchange = () => { if (!state.ov) return; pushUndo(); state.ov.contUnit = $('ovContUnit').value; apply('Updating the contour levels…'); };
       $('ovContUse').onchange = () => { if (!state.ov) return; if ($('ovContUse').checked) setSurvey(state.ov); else if (state.survey) { state.survey.on = false; survUi(); renderSoon(); } };
       // ---- survey contours: the contours of a DXF overlay replace the GIS contours over the area the survey covers (Settings: Contours GIS / Survey)
-      function survUi() {
+      // ---- surfaces (Settings → Contours): GIS contours, survey contours (a DXF overlay), DEMs and TINs, in the order that decides which is used where they overlap
+      const surfs = () => state.surfaces || (state.surfaces = [{ kind: 'gis', on: true }]);
+      const SURF_TY = { gis: 'GIS contours', survey: 'Survey contours', dem: 'DEM', tin: 'TIN' };
+      function survUi() {   // (the survey contours are one of the surfaces: kept in step with state.survey)
         const sv = state.survey && state.ovs.find(v => v.id === state.survey.id); if (state.survey && !sv) state.survey = null;
-        $('survRow').hidden = !sv; if (sv) { $('setContSrc').value = state.survey.on ? 'survey' : 'gis'; $('setContSrc').options[0].textContent = 'Survey (' + (sv.name || 'DXF') + ')'; }
-        $('survPick').textContent = sv ? 'Use a different survey DXF…' : 'Survey contours from a DXF…';
+        const L = surfs(), si = L.findIndex(x => x.kind === 'survey');
+        if (sv && si < 0) L.unshift({ kind: 'survey', on: state.survey.on }); else if (!sv && si >= 0) L.splice(si, 1); else if (sv) L[si].on = !!state.survey.on;
+        $('survPick').textContent = sv ? 'Use a different survey DXF…' : '+ Survey contours (DXF/DWG)…';
         if ($('ovContUse')) $('ovContUse').checked = !!(sv && state.ov === sv && state.survey.on);
+        renderSurf();
       }
+      function renderSurf() {
+        const box = $('surfList'); if (!box) return; box.innerHTML = ''; const L = surfs(), sv = state.survey && state.ovs.find(v => v.id === state.survey.id);
+        L.forEach((x, i) => {
+          const r = document.createElement('div'); r.className = 'surfRow' + (x.on ? '' : ' off');
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!x.on; cb.title = 'Use this surface';
+          cb.onchange = () => { x.on = cb.checked; if (x.kind === 'survey' && state.survey) state.survey.on = x.on; survUi(); sync(); renderSoon(x.on ? 'Using ' + (x.name || SURF_TY[x.kind]) + '…' : 'Leaving out ' + (x.name || SURF_TY[x.kind]) + '…'); };
+          const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = x.kind === 'gis' ? 'GIS contours (Queensland open data)' : x.kind === 'survey' ? (sv && sv.name) || 'Survey DXF' : x.name || SURF_TY[x.kind];
+          const ty = document.createElement('span'); ty.className = 'ty'; ty.textContent = x.kind === 'gis' ? '' : SURF_TY[x.kind] + (x.grid ? ' · ' + (+x.grid.cx.toFixed(2)) + ' m' : '');
+          nm.title = nm.textContent + (x.grid ? ' – levels ' + x.grid.zmin.toFixed(2) + ' to ' + x.grid.zmax.toFixed(2) + ' m' : '');
+          const btn = (t, tip, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = t; b.title = tip; b.disabled = !!dis; b.onclick = fn; return b; };
+          const mv = d => { const j = i + d; if (j < 0 || j >= L.length) return; L.splice(j, 0, L.splice(i, 1)[0]); renderSurf(); renderSoon('Re-ordering the surfaces…'); };
+          r.append(cb, nm, ty, btn('▲', 'Higher priority', () => mv(-1), i === 0), btn('▼', 'Lower priority', () => mv(1), i === L.length - 1));
+          if (x.kind !== 'gis') r.append(btn('×', 'Remove this surface', () => { if (x.kind === 'survey') { const v = sv; state.survey = null; if (v) { v.contShow = true; v._vis = null; } } L.splice(L.indexOf(x), 1); survUi(); sync(); renderSoon('Removing the surface…'); setStatus((x.name || SURF_TY[x.kind]) + ' removed from the surfaces' + (x.kind === 'survey' ? ' (the DXF stays on the plan as an overlay).' : '.'), 'ok'); }));
+          box.appendChild(r);
+        });
+        if (!L.some(x => x.on)) { const n = document.createElement('div'); n.className = 'hint'; n.textContent = 'No surface is switched on, so there are no contours, fall arrows, levels or catchments.'; box.appendChild(n); }
+      }
+      window.__surfOpts = () => {   // the surfaces in use, highest priority first, for drawing and the catchments
+        if (!state.model || state.model.locality) return null; const sv = state.survey && state.ovs.find(v => v.id === state.survey.id), out = [];
+        for (const x of surfs()) { if (!x.on) continue; if (x.kind === 'gis') out.push({ kind: 'gis' }); else if (x.kind === 'survey') { if (sv && sv.doc && sv.doc.cont) out.push({ kind: 'survey', ov: sv }); } else if (x.grid) out.push({ kind: x.kind, grid: x.grid }); }
+        return out;
+      };
+      window.__surfDesc = () => { const sv = state.survey && state.ovs.find(v => v.id === state.survey.id), on = surfs().filter(x => x.on && (x.kind !== 'survey' || sv)); if (on.length === 1 && on[0].kind === 'gis') return 'the GIS contours'; return on.map(x => x.kind === 'gis' ? 'GIS contours' : x.kind === 'survey' ? 'survey contours' : (x.name || SURF_TY[x.kind])).join(', then ') + (on.length > 1 ? ' (in that order where they overlap)' : ''); };
+      async function dwgToText(bytes) {
+        const Lb = await loadDwg(), inF = 'in' + Date.now() + '.dwg', outF = inF.replace('.dwg', '.dxf'); try { Lb.FS.writeFile(inF, bytes); const r = Lb.dwg_write_dxf(inF, outF); let out = null; try { out = Lb.FS.readFile(outF); } catch (e) { /* none */ } if (!out || !out.length) throw new Error('that DWG could not be read (LibreDWG error ' + r + '). Save it as a DXF from CAD instead'); return new TextDecoder('utf-8').decode(out); }
+        finally { try { Lb.FS.unlink(inF); } catch (e) { /* ignore */ } try { Lb.FS.unlink(outF); } catch (e) { /* ignore */ } }
+      }
+      function addGridSurface(kind, name, g0) {
+        const m = state.model, z = m.subject.wkid % 100, ctr = (() => { let x = 0, y = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { x += p[0]; y += p[1]; n++; } return [x / n, y / n]; })();
+        const g = SP.gridCrop(g0, [ctr[0] - 2500, ctr[1] - 2500, ctr[0] + 2500, ctr[1] + 2500]);   // only what can matter round the site is kept
+        const bb = SP.groundBBox(m.plan);
+        if (!g || !g.n) { const gx = g0.x0 + g0.W * g0.cx / 2, gy = g0.y0 + g0.H * g0.cy / 2; setStatus('That ' + SURF_TY[kind] + ' is not near the site (its centre is about ' + Math.round(Math.hypot(gx - ctr[0], gy - ctr[1]) / 1000) + ' km away). It has to be in MGA zone ' + z + ' coordinates, the same as the site' + (g0.epsg ? ' – this one says EPSG ' + g0.epsg : '') + '.', 'err'); return; }
+        const covers = g.x0 <= bb[2] && g.x0 + g.W * g.cx >= bb[0] && g.y0 <= bb[3] && g.y0 + g.H * g.cy >= bb[1];
+        g.id = 'sf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const L = surfs(); L.unshift({ kind, on: true, name, grid: g }); renderSurf(); sync(); renderSoon('Using ' + name + '…');
+        const epsgZ = g0.epsg ? g0.epsg % 100 : null, zoneWarn = epsgZ && (g0.epsg >= 28348 && g0.epsg <= 28358 || g0.epsg >= 7846 && g0.epsg <= 7859) && epsgZ !== z ? ' Its coordinates say MGA zone ' + epsgZ + ' but the site is in zone ' + z + ': check it lines up.' : '';
+        const datumWarn = g0.epsg && m.subject.wkid !== g0.epsg && epsgZ === z ? ' (It is ' + (g0.epsg < 7000 ? 'GDA2020' : 'GDA94') + ' vs the plan\'s ' + (m.subject.wkid > 7000 ? 'GDA2020' : 'GDA94') + ': about 1.5 m apart.)' : '';
+        setStatus(name + ' added as a ' + SURF_TY[kind] + ' surface (' + g.W + ' × ' + g.H + ' cells at ' + (+g.cx.toFixed(2)) + ' m, levels ' + g.zmin.toFixed(2) + ' to ' + g.zmax.toFixed(2) + ' m' + (g0.mm ? ', read as millimetres' : '') + '), at the top of the surface list. It is used wherever it has levels' + (covers ? '' : ' – but it does not reach the plan area, so nothing on the plan changes') + '. Settings → Contours to re-order or switch surfaces.' + zoneWarn + datumWarn, covers && !zoneWarn ? 'ok' : 'warn');
+      }
+      $('surfDemBtn').onclick = () => { if (!state.model || state.model.locality) { setStatus('Draw a site plan first (search an address).', 'warn'); return; } $('surfDemFile').value = ''; $('surfDemFile').click(); };
+      $('surfTinBtn').onclick = () => { if (!state.model || state.model.locality) { setStatus('Draw a site plan first (search an address).', 'warn'); return; } $('surfTinFile').value = ''; $('surfTinFile').click(); };
+      $('surfDemFile').addEventListener('change', async () => {
+        const f = $('surfDemFile').files && $('surfDemFile').files[0]; if (!f) return; showLoading('Reading the DEM…');
+        try { const b = new Uint8Array(await f.arrayBuffer()), tif = (b[0] === 0x49 && b[1] === 0x49) || (b[0] === 0x4d && b[1] === 0x4d);
+          let g; if (tif) g = await SP.surfGeoTiff(b); else { const t = new TextDecoder('utf-8').decode(b); g = /^\s*ncols/i.test(t) ? SP.surfAsciiGrid(t) : SP.surfXYZ(t); }
+          addGridSurface('dem', f.name, g);
+        } catch (e) { setStatus('That DEM could not be read: ' + (e.message || e), 'err'); } finally { hideLoading(); }
+      });
+      $('surfTinFile').addEventListener('change', async () => {
+        const f = $('surfTinFile').files && $('surfTinFile').files[0]; if (!f) return; showLoading('Reading the 3D faces…');
+        try { const b = new Uint8Array(await f.arrayBuffer()), txt = isDwg(b, f.name) ? await dwgToText(b) : new TextDecoder('utf-8').decode(b), m = state.model;
+          let x = 0, y = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { x += p[0]; y += p[1]; n++; }
+          const g = SP.surfTinDxf(txt, [x / n, y / n]); addGridSurface('tin', f.name, g);
+        } catch (e) { setStatus('That TIN could not be read: ' + (e.message || e), 'err'); } finally { hideLoading(); }
+      });
+      window.__surfSave = () => (state.surfaces || []).map(x => x.grid ? { kind: x.kind, on: !!x.on, name: x.name, g: { x0: x.grid.x0, y0: x.grid.y0, cx: x.grid.cx, cy: x.grid.cy, W: x.grid.W, H: x.grid.H, epsg: x.grid.epsg || null, z: b64(new Uint8Array(x.grid.Z.buffer, x.grid.Z.byteOffset, x.grid.Z.byteLength)) } } : { kind: x.kind, on: !!x.on });
+      window.__surfLoad = d => {
+        state.surfaces = null; const L = surfs(); L.length = 0;
+        for (const x of Array.isArray(d) ? d : []) {
+          if (x.kind === 'gis') L.push({ kind: 'gis', on: x.on !== false });
+          else if (x.kind === 'survey') { if (state.survey) { state.survey.on = x.on !== false; L.push({ kind: 'survey', on: state.survey.on }); } }
+          else if (x.g && x.g.z) { try { const u = unb64(x.g.z), Z = new Float32Array(u.buffer, u.byteOffset, u.byteLength / 4); const g = { x0: x.g.x0, y0: x.g.y0, cx: x.g.cx, cy: x.g.cy, W: x.g.W, H: x.g.H, Z: new Float32Array(Z), epsg: x.g.epsg }; let lo = Infinity, hi = -Infinity, n = 0; for (const v of g.Z) if (v === v) { lo = Math.min(lo, v); hi = Math.max(hi, v); n++; } Object.assign(g, { zmin: lo, zmax: hi, n, id: 'sf' + Math.random().toString(36).slice(2, 8) }); L.push({ kind: x.kind, on: x.on !== false, name: x.name, grid: g }); } catch (e) { /* skipped */ } }
+        }
+        if (!L.some(x => x.kind === 'gis')) L.push({ kind: 'gis', on: true });
+        survUi();
+      };
       function setSurvey(v) {
         if (!v || !v.doc || v.doc.type !== 'dxf') { setStatus('Survey contours have to come from a DXF or DWG.', 'warn'); return; }
         if (!v.doc.cont) { setStatus('No contours were found in ' + (v.name || 'that DXF') + ' (contours are polylines at their level, or with level labels). It stays on the plan as an overlay.', 'warn'); survUi(); return; }
         state.survey = { id: v.id, on: true }; v.contShow = false; v._vis = null;   // its own copy of the contours is not drawn twice
         survUi(); sync(); renderSoon('Using the survey contours…');
-        setStatus('Survey contours from ' + (v.name || 'the DXF') + ' now replace the GIS contours over the area of the survey (with the fall arrows and levels worked out from them). Settings → Contours switches between Survey and GIS.', 'ok');
+        { const L = surfs(), si = L.findIndex(x => x.kind === 'survey'); if (si > 0) L.unshift(L.splice(si, 1)[0]); renderSurf(); }   // a newly chosen survey goes to the top of the surfaces
+        setStatus('Survey contours from ' + (v.name || 'the DXF') + ' now replace the GIS contours over the area of the survey (with the fall arrows and levels worked out from them). Settings → Contours → Surfaces switches them on and off and sets which surface wins where they overlap.', 'ok');
       }
-      $('setContSrc').addEventListener('change', () => { if (!state.survey) return; state.survey.on = $('setContSrc').value === 'survey'; survUi(); renderSoon(state.survey.on ? 'Using the survey contours…' : 'Using the GIS contours…'); });
       const survClose = () => { $('survDlg').hidden = true; };
       $('survPick').onclick = () => {
         if (!state.model || state.model.locality) { setStatus('Draw a site plan first (search an address).', 'warn'); return; }
@@ -9538,7 +10038,7 @@ if (typeof document !== 'undefined') (() => {
       };
       $('ovRemove').onclick = () => { if (!state.ov) return; clearOv(); renderSoon('Removing the proposed plan…'); setStatus('Proposed plan removed.', 'ok'); };
       function clearOv() { setMode(null); const i = state.ovs.indexOf(state.ov); if (i >= 0) state.ovs.splice(i, 1); state.ov = state.ovs[state.ovs.length - 1] || null; importTok++; sync(); }   // removes the current overlay
-      window.__ovClear = () => { setMode(null); state.ovs = []; state.ov = null; state.survey = null; importTok++; sync(); };   // a new site: no overlays
+      window.__ovClear = () => { setMode(null); state.ovs = []; state.ov = null; state.survey = null; state.surfaces = null; importTok++; sync(); if (typeof renderSurf === 'function') renderSurf(); };   // a new site: no overlays
       // rotation and scale typed in: about the middle of the proposed plan's frame
       function aboutCentre(newS, newR) {
         const ov = state.ov, T = ov.T, c = boxCentre(), g = SP.ovToGround(T, c[0], c[1]), s = newS == null ? T.s : newS, r = newR == null ? T.r : newR, cr = Math.cos(r) * s, sr = Math.sin(r) * s;
@@ -9746,11 +10246,14 @@ if (typeof document !== 'undefined') (() => {
     };
     $('dlDxf').onclick = async () => {
       try {
-        const dxf = SP.buildDXF(state.model, drawOpts());
-        if (!$('dxfAerial').checked) { download(new Blob([dxf], { type: 'application/dxf' }), fileBase() + '.dxf'); setStatus('DXF saved (georeferenced: GDA2020 MGA, real-world coordinates in metres, north up, no aerial).', 'ok'); return; }
+        const cs = $('dxfCoords') ? $('dxfCoords').value : 'mga', lov = cs !== 'mga' ? (state.ovs || []).find(v => String(v.id) === cs && v.T) : null;
+        if (cs !== 'mga' && !lov) { setStatus('That overlay is no longer on the plan: pick the coordinates again.', 'warn'); return; }
+        const o2 = drawOpts(); if (lov) o2.localDatum = { T: lov.T, name: lov.name || 'overlay' };
+        const dxf = SP.buildDXF(state.model, o2), tag = lov ? '_local' : '', how = lov ? 'in the local coordinates of ' + (lov.name || 'the overlay') + ' (its own datum, from fitting it to the site)' : 'georeferenced: GDA2020 MGA, real-world coordinates in metres, north up';
+        if (!$('dxfAerial').checked) { download(new Blob([dxf], { type: 'application/dxf' }), fileBase() + tag + '.dxf'); setStatus('DXF saved (' + how + ', no aerial).', 'ok'); return; }
         setStatus('Creating ZIP…');
-        const files = [{ name: fileBase() + '.dxf', data: new TextEncoder().encode(dxf) }, ...await aerialFiles()];
-        download(zipStore(files), fileBase() + '_dxf_aerial.zip'); setStatus('ZIP saved: DXF + georeferenced aerial (JPG, .jgw world file, .prj; GDA2020 MGA).', 'ok');
+        const files = [{ name: fileBase() + tag + '.dxf', data: new TextEncoder().encode(dxf) }, ...await aerialFiles(lov ? lov.T : null)];
+        download(zipStore(files), fileBase() + tag + '_dxf_aerial.zip'); setStatus('ZIP saved: DXF + aerial with its world file (' + how + ').', 'ok');
       } catch (e) { setStatus(e.message, 'err'); }
     };
   }
@@ -9762,7 +10265,7 @@ if (typeof document !== 'undefined') (() => {
 <script>document.getElementById('hdrLogo').src = window.SP_LOGO;</script>
 <details id="detManual" class="card"><summary>User manual</summary><div id="manualBox" class="manual">
 <p class="manIntro"><b>Groundwork</b> draws a true-to-scale site plan for any Queensland property from an address: the lot and the lots round it, the aerial photo, contours, buildings, kerbs, easements and the existing underground services. You can mark it up, add detail sheets, lay proposed plans and surveys over it, work out drainage catchments, and export it as PDF, JPG or DXF.</p>
-<p class="manBtns"><button class="btn sm" id="manPrint" type="button">Print / save the manual as a PDF</button></p>
+<p class="manBtns"><button class="btn sm" id="manOpen" type="button">Open in its own window</button> <button class="btn sm" id="manPrint" type="button">Print / save the manual as a PDF</button></p>
 
 <details open><summary>1. Getting started</summary>
 <ul>
@@ -9781,7 +10284,10 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Left rail</b>: the panels (below). Click an icon to open its panel; click it again (or ×) to close it.</li>
 <li><b>Right palette</b>: View (hand, zoom in, zoom out, fit sheet), Plan (move the layout, centre it), Markup tools, Sheets (detail plans), Edit, Drainage, Structures and Hydrant tools. Hover over a tool to see what it does and its shortcut key.</li>
 <li><b>Zoom box</b> (bottom right): zoom out, zoom level, zoom in and fit. The mouse wheel zooms the view; drag with the hand tool (or the middle button) to look around. This only changes the view, not the plan.</li>
-<li><b>Status bar</b>: messages, and the MGA coordinates of the pointer.</li>
+<li><b>Status bar</b>: messages on the left; bottom right, the <b>coordinates</b> of the pointer and the <b>SNAP ON / OFF</b> indicator (click it to switch snap). The coordinates are MGA by default; the menu beside them switches to the <b>local coordinates of a DXF overlay</b> (for example a survey plan drawn on its own datum), worked out from where that overlay sits on the site (so fit or place the overlay first).</li>
+<li><b>Cursor</b>: over the plan the pointer is a crosshair running right across the drawing area, with a small pick circle at the point (the hand tool keeps the hand).</li>
+<li><b>Sources</b> (left rail, database icon): every data source behind the current drawing – each Queensland Government layer, council and water-authority service and the planning zoning, with its full ArcGIS REST address, how many requests and features it gave, and its licence; layers that were checked but had nothing for the site, and any that could not be reached, are listed apart. Your own files (overlays, DEMs, TINs, title block) and what Groundwork worked out itself are listed too. <b>Download sources (PDF)</b> saves the list as an A4 PDF.</li>
+<li><b>User manual</b>: the rail button opens it in its own window, so it can sit beside the plan (allow pop-ups for the page). It has a contents list, a search box and Print.</li>
 </ul></details>
 
 <details><summary>3. The panels</summary>
@@ -9834,6 +10340,7 @@ if (typeof document !== 'undefined') (() => {
 <ul>
 <li>GIS contours come from the Queensland Government (1 m LiDAR where it exists, otherwise 5 m or 10 m). Choose the interval and which contours are labelled in Settings → Contours.</li>
 <li><b>Survey contours</b>: Settings → <i>Survey contours from a DXF or DWG…</i>, then pick an overlay (or import one). Its contours replace the GIS contours over the area the survey covers (its outline is shrink-wrapped round the contours), and the GIS contours carry on round it. Settings → Contours switches between Survey and GIS.</li>
+<li><b>Surfaces</b> (Settings → Contours): the ground the contours, fall arrows, levels and catchments come from. The list starts with the GIS contours; add <b>survey contours</b> (a DXF or DWG with contour polylines), a <b>DEM</b> (GeoTIFF – uncompressed, LZW or Deflate – an ESRI ASCII grid .asc, or x y z points on a grid) or a <b>TIN</b> (a DXF or DWG of 3D faces). DEMs and TINs must be in MGA coordinates in the site's zone (a TIN in millimetres is recognised); their contours are drawn at the plan's contour interval. Tick a surface to use it, and use ▲ ▼ to set the order: where surfaces overlap the one higher in the list wins, and those below show only outside it. × removes a surface (a survey DXF stays on the plan as an overlay). Imported surfaces are saved in the project file.</li>
 <li>Flow arrows (direction of fall), surface levels at the lot corners and catchments all use whichever contours are in use.</li>
 </ul></details>
 
@@ -9857,7 +10364,7 @@ if (typeof document !== 'undefined') (() => {
 <ul>
 <li><b>PDF</b>: every sheet (layout and detail plans) in one vector PDF with named layers (EX- for existing features). Tick <i>Editable markups</i> to get your drawings as Bluebeam-style markups.</li>
 <li><b>JPG</b>: the sheet on screen as a picture.</li>
-<li><b>DXF</b>: the plan in real-world MGA (GDA2020) coordinates, layers for every feature, and the title block and a viewport in paper space. Optionally include the aerial (ZIP).</li>
+<li><b>DXF</b>: the plan in real-world MGA (GDA2020) coordinates, layers for every feature, and the title block and a viewport in paper space. Optionally include the aerial (ZIP). <i>Coordinates</i> chooses MGA or the <b>local coordinates of a DXF overlay</b>: the whole plan (and the overlay itself, back on its original coordinates) is written in that drawing's datum, with the paper-space viewport turned to match, so it lines up with the survey in CAD. With the aerial, its world file is in the same local coordinates (rotated, so use software that reads rotated world files).</li>
 <li><b>Infrastructure maps</b>: all services, sewer, water and stormwater maps of the site in one ZIP.</li>
 <li><b>Locality plan</b> (Sheet layout): a street map round the site with the site called out.</li>
 </ul></details>
@@ -9893,6 +10400,7 @@ if (typeof document !== 'undefined') (() => {
 </ul></details>
 </div>
 </details>
+<div id="srcPane" hidden><p class="srcBtns"><button class="btn sm" id="srcPdf" type="button" title="Save this list as a PDF (A4)">Download sources (PDF)</button></p><div id="srcBox"></div></div>
 <footer id="appfoot"><p class="disc"><b>Disclaimer:</b> This tool builds its plans from publicly available open data (Queensland Government and council cadastre, services, zoning, contours, hydrant and aerial / base-map sources, and OpenStreetMap-based map data). That data is provided as is, may be incomplete, out of date or positioned inaccurately, and has not been verified by the author. Underground and overhead service locations are indicative only and are not a substitute for a Dial Before You Dig search, a survey, or confirmation from the asset owner. The hydrant, hose-reach, fall, drainage and site-area outputs are preliminary desktop estimates. Check all information against authoritative sources before relying on it for design, approvals, construction or any other decision. No warranty is given and no liability is accepted for any loss arising from its use.</p>Groundwork v1.0<br>Developed by James Blyth using Claude.<p class="disc">DWG files are read in the page with LibreDWG (libredwg-web, by MLight Lee, built on GNU LibreDWG), licensed under the GNU General Public License v3. Drawings are converted on your computer and are not uploaded.</p></footer>
 <script>
 (() => {   // workspace layout: the same controls as the page version, arranged in ribbons, side bars and a tool palette, with a deep view zoom on the plan
@@ -9964,6 +10472,7 @@ if (typeof document !== 'undefined') (() => {
     catcommon: S('<path d="M3 5h8v14H3zM13 5h8v14h-8z"/><path d="M12 3v18" stroke-dasharray="2 1.5"/>'),
     catpt: S('<path d="M12 3c-3 4.5-5 7.4-5 10a5 5 0 0010 0c0-2.6-2-5.5-5-10z"/><path d="M3 21h18" stroke-dasharray="2 2"/><path d="M12 13v5M10 16l2 2 2-2"/>'),
     manual: S('<path d="M4 4.5A1.5 1.5 0 015.5 3H11v17H5.5A1.5 1.5 0 014 18.5z"/><path d="M20 4.5A1.5 1.5 0 0018.5 3H13v17h5.5a1.5 1.5 0 001.5-1.5z"/><path d="M6.5 7h2.5M6.5 10h2.5M15 7h2.5M15 10h2.5"/>'),
+    sources: S('<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'),
     about: S('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
     close: S('<path d="M6 6l12 12M18 6L6 18"/>'),
     import: S('<path d="M4 14v5a1 1 0 001 1h14a1 1 0 001-1v-5"/><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/>'),
@@ -9998,7 +10507,7 @@ if (typeof document !== 'undefined') (() => {
   const expBox = el('div', { id: 'wsExpBox', class: 'needplan' }, [
     xrow('PDF', 'Every sheet (the layout and each detail plan) in one vector PDF, with named layers.', $('dlPdf'), $('pdfMarkLbl')),
     xrow('JPG', 'The sheet on screen, as a picture.', $('dlJpg')),
-    xrow('DXF', 'The plan in MGA coordinates, with the title block in paper space.', $('dlDxf'), $('dxfAerialLbl')),
+    xrow('DXF', 'The plan in MGA coordinates (or a DXF overlay\'s own coordinates), with the title block in paper space.', $('dlDxf'), $('dxfAerialLbl'), $('dxfCoordLbl')),
     xrow('Maps', 'All services, sewer, water and stormwater maps of this site, in one ZIP.', $('dlMaps'), $('mapsFmt'))]);
   { const strip = id => { const g = $(id) && $(id).closest('.dxfgrp'); if (g && !g.children.length) g.remove(); }; strip('dlDxf'); }
   const ibtn = (key, label, target, title) => { const b = el('button', { class: 'ib txt wsBig', type: 'button', title: title || label, html: I[key] + '<span>' + label + '</span>' }); b.onclick = () => { const t = $(target); if (t && !t.disabled) t.click(); }; return b; };
@@ -10058,6 +10567,7 @@ if (typeof document !== 'undefined') (() => {
     ['settings', 'Settings', 'Units, contours, the locality base map and other settings for the whole plan', [$('detSettings')]],
     ['import', 'Import', 'Load a project, a proposed site plan or your own title block', [impBox]],
     ['export', 'Export', 'PDF, JPG, DXF and the infrastructure maps', [expBox]],
+    ['sources', 'Sources', 'Every data source used in this drawing, with the web service addresses (and a PDF of the list)', [$('srcPane')]],
     ['manual', 'User manual', 'How to use Groundwork', [$('manualBox')]],
     ['about', 'About', 'Disclaimer and version', [null]]
   ];
@@ -10073,11 +10583,12 @@ if (typeof document !== 'undefined') (() => {
     for (const n of nodes) if (n) { p.appendChild(n); if (n.tagName === 'DETAILS') n.open = true; }
     b.onclick = () => openPane(cur === key && !panel.classList.contains('closed') ? null : key);
   }
+  { const mb = paneEl.manual.b; mb.title = 'User manual – opens in its own window, so it can sit beside the plan'; mb.onclick = () => { if (window.__openManual && window.__openManual()) return; openPane(cur === 'manual' && !panel.classList.contains('closed') ? null : 'manual'); { const st = $('status'); if (st) st.textContent = 'Allow pop-ups for this page to open the manual in its own window. It is shown in the panel meanwhile.'; } }; }
   { const ab = paneEl.about.p, f = $('appfoot'); ab.classList.add('wsAbout'); if (f) for (const c of [...f.childNodes]) ab.appendChild(c); }
   function openPane(key) {
     if (key && paneEl[key]) paneEl[key].b.classList.remove('ping');
     if (!key) { panel.classList.add('closed'); for (const k in paneEl) paneEl[k].b.classList.remove('on'); fitSoon(); return; }
-    cur = key; panel.classList.remove('closed'); pTitle.textContent = paneEl[key].name; if (key === 'sheets' && window.__sheetThumbs) window.__sheetThumbs();
+    cur = key; panel.classList.remove('closed'); pTitle.textContent = paneEl[key].name; if (key === 'sheets' && window.__sheetThumbs) window.__sheetThumbs(); if (key === 'sources' && window.__srcRender) window.__srcRender();
     for (const k in paneEl) { paneEl[k].b.classList.toggle('on', k === key); paneEl[k].p.classList.toggle('on', k === key); } fitSoon();
   }
   pClose.onclick = () => openPane(null);
@@ -10092,11 +10603,27 @@ if (typeof document !== 'undefined') (() => {
   { const det = $('detTypes'); if (det) det.addEventListener('toggle', () => { det.open = true; }); }
   for (const d of document.querySelectorAll('.wsPane details')) d.addEventListener('toggle', () => { if (!d.open) d.open = true; });
   // status bar
-  status.append($('status'), el('span', { class: 'wsSep' }), el('span', { id: 'wsXY', text: '' }), el('span', { class: 'wsSep' }), el('span', { id: 'wsFoot', text: 'Groundwork v1.0 · Developed by James Blyth using Claude.' }));
+  // bottom right: the coordinates under the pointer (MGA, or an overlay's own coordinates) and whether snap is on
+  const xySys = el('select', { id: 'xySys', title: 'Coordinate system for the readout' }); xySys.dataset.mga = 'MGA';
+  const snapInd = el('button', { id: 'wsSnap', type: 'button', title: 'Snap (F3): points snap to corners and edges. Click to switch it on or off.', text: 'SNAP OFF' });
+  snapInd.onclick = () => { const b = $('dSnap'); if (b) b.click(); };
+  status.append($('status'), el('span', { class: 'wsSep' }), el('span', { id: 'wsFoot', text: 'Groundwork v1.0 · Developed by James Blyth using Claude.' }), el('span', { class: 'wsSep' }), el('span', { id: 'wsCoord' }, [xySys, el('span', { id: 'wsXY', text: '' })]), el('span', { class: 'wsSep' }), snapInd);
+  xySys.addEventListener('mousedown', () => { if (window.__fillCoordSel) window.__fillCoordSel(xySys); });
+  setInterval(() => { const b = $('dSnap'), on = !!(b && b.classList.contains('on')); snapInd.textContent = on ? 'SNAP ON' : 'SNAP OFF'; snapInd.classList.toggle('on', on); if (window.__fillCoordSel && document.activeElement !== xySys) window.__fillCoordSel(xySys); }, 400);
   // canvas: tips, loading, plan, drawing bar, zoom box
   canvas.append($('loading'), $('plan'), $('drawBar'), $('tipBox'));
   for (const id of ['pgDlg', 'noteDlg', 'tbDlg', 'survDlg']) if ($(id)) body.appendChild($(id));
   const zb = el('div', { id: 'wsZoomBox' }); canvas.appendChild(zb);
+  // the cursor over the plan: CAD-style crosshairs right across the drawing area, with a small pick circle in the middle (the hand tool and panning keep the hand)
+  const xh = el('div', { id: 'wsXH' }, [el('i', { class: 'h' }), el('i', { class: 'v' }), el('b')]); canvas.appendChild(xh);
+  const xhOff = () => { xh.style.display = 'none'; canvas.classList.remove('xhOn'); };
+  canvas.addEventListener('pointermove', e => {
+    const t = e.target, plan = $('plan');
+    if (e.pointerType === 'touch' || canvas.classList.contains('hand') || canvas.classList.contains('panning') || (plan && plan.classList.contains('panmode')) || !t.closest || !t.closest('#plan') || t.closest('#drawBar, #tipBox, #wsZoomBox, #loading, .cn, .pbx') || !(t.closest('svg'))) { xhOff(); return; }
+    const r = canvas.getBoundingClientRect(), x = Math.round(e.clientX - r.left) + 0.5, y = Math.round(e.clientY - r.top) + 0.5;
+    xh.style.display = 'block'; xh.style.setProperty('--x', x + 'px'); xh.style.setProperty('--y', y + 'px'); canvas.classList.add('xhOn');
+  });
+  canvas.addEventListener('pointerleave', xhOff); window.addEventListener('blur', xhOff);
   // right tool palette
   const tg = (title, items) => { const g = el('div', { class: 'wsTg' }, [el('span', { class: 'wsTt', text: title })]); for (const [b, k, l] of items) if (b) g.appendChild(icon(b, k, l)); tools.appendChild(g); return g; };
   const vHand = el('button', { type: 'button', title: 'Hand: drag to move around the sheet (or hold the middle mouse button, or Space, with any tool)' }), vIn = el('button', { type: 'button', title: 'Zoom in (Ctrl + plus, or the mouse wheel)' }), vOut = el('button', { type: 'button', title: 'Zoom out (Ctrl + minus, or the mouse wheel)' }), vFit = el('button', { type: 'button', title: 'Fit the whole sheet in the window (Ctrl + 0)' });
@@ -10192,7 +10719,9 @@ if (typeof document !== 'undefined') (() => {
     const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, X = vb.x + (e.clientX - r.left) * vb.width / r.width, Y = vb.y + (e.clientY - r.top) * vb.height / r.height;
     if (st.model.locality || st.sheet > 0) { out.textContent = st.sheet > 0 ? 'Detail plan ' + st.sheet + ' (draw on the layout)' : 'Sheet ' + X.toFixed(1) + ', ' + Y.toFixed(1) + ' mm'; return; }
     const pan2 = [+$('panx').value || 0, -(+$('pany').value || 0)], g = SP.sheetToGround(st.model, { pan: pan2 }, X, Y);
-    out.textContent = 'E ' + g[0].toFixed(2) + '   N ' + g[1].toFixed(2) + '  (MGA, m)';
+    const ov = xySys.value !== 'mga' ? (st.ovs || []).find(v => String(v.id) === xySys.value && v.T) : null;
+    if (ov) { const l = SP.ovToLocal(ov.T, g[0], g[1]), mm = ov.T.s < 0.01, d = mm ? 1 : 3; out.textContent = 'E ' + l[0].toFixed(d) + '   N ' + l[1].toFixed(d) + (mm ? '  (mm)' : '  (m)'); }
+    else out.textContent = 'E ' + g[0].toFixed(3) + '   N ' + g[1].toFixed(3) + '  (m)';
   });
   canvas.addEventListener('pointerleave', () => { $('wsXY').textContent = ''; });
   // ---- phone: look at a plan only. The plan fills the screen; a menu button opens a drawer with the site, the view, the layers, the layout types and the downloads.
