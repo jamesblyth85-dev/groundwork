@@ -382,8 +382,8 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
   #wsCanvas.hand, #wsCanvas.hand #plan, #wsCanvas.hand #plan * { cursor:grab !important; }
   #wsCanvas.panning, #wsCanvas.panning #plan, #wsCanvas.panning #plan * { cursor:grabbing !important; }
   /* right palette */
-  #wsTools { width:78px; background:var(--c1); border-left:1px solid #111; overflow-y:auto; overflow-x:hidden; padding:4px 3px 10px; flex:none; }
-  .wsTg { display:grid; grid-template-columns:repeat(2, 34px); gap:2px 3px; justify-content:center; padding:5px 0 7px; border-bottom:1px solid var(--c4); }
+  #wsTools { width:116px; background:var(--c1); border-left:1px solid #111; overflow-y:auto; overflow-x:hidden; padding:4px 3px 10px; flex:none; }
+  .wsTg { display:grid; grid-template-columns:repeat(3, 34px); gap:2px 3px; justify-content:center; padding:5px 0 7px; border-bottom:1px solid var(--c4); }
   .wsTg .wsTt { grid-column:1 / -1; font-size:9.5px; color:var(--t2); text-transform:uppercase; letter-spacing:.05em; text-align:center; margin-bottom:1px; }
   .wsTg .ib { width:34px; height:32px; }
   /* status bar */
@@ -433,7 +433,7 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
   body.ws .wsPane .hint { font-size:13px; }
   .wsSub { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--t2); border-bottom:1px solid var(--c4); padding:4px 0 5px; margin:6px 0 8px; }
   .wsSub:first-child { margin-top:0; }
-  #wsTools { width:96px; } .wsTg { grid-template-columns:repeat(2, 42px); gap:3px 4px; } .wsTg .ib { width:42px; height:40px; } .wsTg .wsTt { font-size:10.5px; }
+  #wsTools { width:132px; padding-bottom:3px; } .wsTg { grid-template-columns:repeat(3, 38px); gap:2px 3px; padding:4px 0 5px; } .wsTg .ib { width:38px; height:34px; } .wsTg .ib svg { width:22px; height:22px; } .wsTg .wsTt { font-size:10px; margin-bottom:0; }
   #wsStatus { height:32px; font-size:13px; } #wsStatus #status { font-size:13px; }
   #wsZoomBox b { font-size:13px; min-width:58px; }
   body.ws #drawBar { font-size:13.5px; }
@@ -570,6 +570,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   body.wsNoTop #wsTop { display:none !important; }
   body.wsPhone #wsMenu { display:none !important; }
   .wsFlash { outline:2px solid #fff !important; outline-offset:2px; }
+  @media (max-height: 900px) { .wsTg .ib { height:30px; } .wsTg { padding:3px 0 3px; gap:1px 3px; } .wsTg .wsTt { font-size:9.5px; } }
 </style>
 </head>
 <body>
@@ -11353,7 +11354,7 @@ if (typeof document !== 'undefined') (() => {
 <details><summary>2. The workspace</summary>
 <ul>
 <li><b>Left rail</b>: the panels (below). Click an icon to open its panel; click it again (or ×) to close it.</li>
-<li><b>Right palette</b>: View (hand, zoom in, zoom out, fit sheet), Plan (move the layout, centre it), Markup tools, Sheets (detail plans), Edit, Drainage, Structures and Hydrant tools. Hover over a tool to see what it does and its shortcut key.</li>
+<li><b>Right palette</b>: three icons wide: View (hand, zoom in, zoom out, fit sheet, move the layout, centre it), Markup tools, Sheets (detail plans), Edit, Drainage, and Structures &amp; hose (structures and hydrant hose lays). Alt+2 hides it. Hover over a tool to see what it does and its shortcut key.</li>
 <li><b>Zoom box</b> (bottom right): zoom out, zoom level, zoom in and fit. The mouse wheel zooms the view; drag with the hand tool (or the middle button) to look around. This only changes the view, not the plan.</li>
 <li><b>Importing a DXF or DWG</b>: once it is placed you are asked whether it is the <b>survey plan</b>, and if so whether the project should use its <b>local survey datum</b> (the coordinate readout and the DXF export then use the survey's own coordinates; MGA stays one click away in either menu) and whether its contours should be used as a surface.</li>
 <li><b>Status bar</b>: messages on the left; bottom right, the <b>coordinates</b> of the pointer and the <b>SNAP ON / OFF</b> indicator (click it to switch snap). The coordinates are MGA by default; the menu beside them switches to the <b>local coordinates of a DXF overlay</b> (for example a survey plan drawn on its own datum), worked out from where that overlay sits on the site (so fit or place the overlay first).</li>
@@ -11739,15 +11740,13 @@ if (typeof document !== 'undefined') (() => {
   // right tool palette
   const pal = []; const tg = (title, items) => { const g = el('div', { class: 'wsTg' }, [el('span', { class: 'wsTt', text: title })]); for (const [b, k, l] of items) if (b) g.appendChild(icon(b, k, l)); tools.appendChild(g); pal.push({ title, items, g }); return g; };
   const vHand = el('button', { type: 'button', title: 'Hand: drag to move around the sheet (or hold the middle mouse button, or Space, with any tool)' }), vIn = el('button', { type: 'button', title: 'Zoom in (Ctrl + plus, or the mouse wheel)' }), vOut = el('button', { type: 'button', title: 'Zoom out (Ctrl + minus, or the mouse wheel)' }), vFit = el('button', { type: 'button', title: 'Fit the whole sheet in the window (Ctrl + 0)' });
-  tg('View', [[vHand, 'hand', 'Hand'], [vIn, 'zin', 'Zoom in'], [vOut, 'zout', 'Zoom out'], [vFit, 'zfit', 'Fit sheet']]);
-  tg('Plan', [[$('panMode'), 'planpan', 'Move the layout / change the plan scale with the wheel'], [$('panReset'), 'centre', 'Centre layout']]);
+  tg('View', [[vHand, 'hand', 'Hand'], [vIn, 'zin', 'Zoom in'], [vOut, 'zout', 'Zoom out'], [vFit, 'zfit', 'Fit sheet'], [$('panMode'), 'planpan', 'Move the layout / change the plan scale with the wheel'], [$('panReset'), 'centre', 'Centre layout']]);
   tg('Markup', [[$('dLine'), 'line', 'Line'], [$('dArrow'), 'arrow', 'Arrow'], [$('dArc'), 'arc', 'Arc'], [$('dPoly'), 'poly', 'Polyline'], [$('dDim'), 'dim', 'Dimension'], [$('dRect'), 'rect', 'Rectangle (Shift for a square)'], [$('dCircle'), 'circle', 'Circle'], [$('dPolygon'), 'polygon', 'Polygon'], [$('addNote'), 'callout', 'Callout'], [$('addText'), 'text', 'Text box'], [$('dSnap'), 'snap', 'Snap to corners and edges (F3)'], [$('dMeasure'), 'measure', 'Measure'], [$('dMeasClr'), 'measclr', 'Clear measurements']]);
   tg('Sheets', [[$('dDetail'), 'detail', 'Detail plan, full sheet'], [$('dDetailP'), 'detailp', 'Detail plan, part sheet']]);
   tg('Edit', [[$('dEdit'), 'edit', 'Edit objects'], [$('dDel'), 'del', 'Delete selected'], [$('dClr'), 'clear', 'Clear all drawings']]);
   tg('Drainage', [[$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dDrnCat'), 'drncat', 'Network catchments'], [$('dDrnSize'), 'drnsize', 'Size pipes (Rational Method)'], [$('dDrnXls'), 'drnxls', 'Drainage calcs spreadsheet (.xlsx)'], [$('dDrnXml'), 'drnxml', 'DRAINS XML (import into DRAINS)'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
-  tg('Structures', [[$('dStruct'), 'struct', 'New structure'], [$('dEditStruct'), 'editstruct', 'Edit structures'], [$('dStructRestore'), 'restore', 'Restore mapped buildings']]);
-  tg('Hydrant', [[$('dEditHose'), 'hose', 'Edit hose lays'], [$('dHoseReset'), 'hosereset', 'Reset hose lays']]);
-  for (const g of tools.querySelectorAll('.wsTg')) if (g.querySelector('.wsTt').textContent !== 'View') g.classList.add('needplan');
+  tg('Structures & hose', [[$('dStruct'), 'struct', 'New structure'], [$('dEditStruct'), 'editstruct', 'Edit structures'], [$('dStructRestore'), 'restore', 'Restore mapped buildings'], [$('dEditHose'), 'hose', 'Edit hose lays'], [$('dHoseReset'), 'hosereset', 'Reset hose lays']]);
+  for (const g of tools.querySelectorAll('.wsTg')) if (g.querySelector('.wsTt').textContent !== 'View') g.classList.add('needplan'); for (const id of ['panMode', 'panReset']) if ($(id)) $(id).classList.add('needplan');
   // what is left of the old page stays hidden (main is hidden by css)
   // ---- the plan is only there once a site is drawn
   const syncPlan = () => body.classList.toggle('noplan', $('actions').hidden);
@@ -11947,7 +11946,7 @@ if (typeof document !== 'undefined') (() => {
     const MENUS = [
       ['File', () => [btn($('saveSet'), 'save', 'Save project…'), btn($('loadSet'), 'open', 'Load project…'), { sep: true }, paneSub('import', 'Import'), paneSub('export', 'Export'), { sep: true }, ...['dlPdf', 'dlJpg', 'dlDxf', 'dlMaps', 'dlMapsLoc'].map(id => btn($(id), null, ($(id) && ({ dlPdf: 'Export PDF', dlJpg: 'Export JPG', dlDxf: 'Export DXF', dlMaps: 'Export infrastructure maps', dlMapsLoc: 'Export maps + locality plan (ZIP)' })[id])))]],
       ['Edit', () => [btn($('dUndo2'), 'undo', 'Undo'), btn($('dRedo'), 'redo', 'Redo'), { sep: true }, ...palItems('Edit')]],
-      ['View', () => [...palItems('View'), { sep: true }, ...palItems('Plan'), btn($('redraw'), 'redraw', 'Redraw the plan'), { sep: true },
+      ['View', () => [...palItems('View'), { sep: true }, btn($('redraw'), 'redraw', 'Redraw the plan'), { sep: true },
         { label: 'Scale', sub: () => harvest(gSc, 'settings') }, { label: 'Text size', sub: () => harvest(gTs, 'settings') }, { sep: true }, { head: 'Panels' },
         { label: 'Side panel and rail', checked: !hidden('left'), key: 'Alt+1', act: () => setHidden('left', !hidden('left')) },
         { label: 'Tool palette', checked: !hidden('right'), key: 'Alt+2', act: () => setHidden('right', !hidden('right')) },
@@ -11956,7 +11955,7 @@ if (typeof document !== 'undefined') (() => {
         { label: 'Open panel', sub: () => Object.keys(paneEl).filter(k => k !== 'view').map(k => ({ label: paneEl[k].name, icon: I[k], checked: (cur === k && !panel.classList.contains('closed') && !hidden('left')) || undefined, act: () => k === 'manual' ? paneEl.manual.b.click() : showPane(k) })) },
         { label: 'Close the side panel', disabled: panel.classList.contains('closed'), act: () => openPane(null) }]],
       ['Draw', () => [...palItems('Markup'), { sep: true }, ...palItems('Sheets')]],
-      ['Drainage', () => [...palItems('Drainage'), { sep: true }, grpSub('settings', 'Drainage design', 'Drainage design settings'), grpSub('settings', 'Rational method', 'Rational method and IFD'), grpSub('settings', 'DRAINS export', 'DRAINS export settings'), { sep: true }, ...palItems('Structures', 'Hydrant')]],
+      ['Drainage', () => [...palItems('Drainage'), { sep: true }, grpSub('settings', 'Drainage design', 'Drainage design settings'), grpSub('settings', 'Rational method', 'Rational method and IFD'), grpSub('settings', 'DRAINS export', 'DRAINS export settings'), { sep: true }, ...palItems('Structures & hose')]],
       ['Layers', () => [...paneItems('show').slice(0, -2), { sep: true }, paneSub('overlays', 'Overlays'), { sep: true }, { label: 'Open the Layers panel', icon: I.show, act: () => showPane('show') }]],
       ['Sheet', () => [paneSub('sheets', 'Sheets'), paneSub('presets', 'Sheet layout'), paneSub('layout', 'Layout & adjustments')]],
       ['Settings', () => paneItems('settings')],
