@@ -275,6 +275,12 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
 .aciHidden{display:none!important}.aciBtn{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:3px 8px 3px 4px;border:1px solid rgba(128,128,128,.6);border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;max-width:100%}
 .aciBtn i{display:inline-block;width:22px;height:16px;border:1px solid rgba(0,0,0,.5);border-radius:2px;flex:none}.aciBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aciBtn:disabled{opacity:.45;cursor:default}
 .sheetThumb{display:block;width:120px;height:auto;aspect-ratio:841/594;object-fit:contain;background:#fff;border:1px solid #999;margin:0 0 4px}.sheetThumb.none{background:#eee}
+.manual{font-size:13px;line-height:1.45}.manual details{margin:0 0 6px;border-bottom:1px solid rgba(128,128,128,.25);padding:0 0 6px}.manual summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:4px 0}
+.manual ul{margin:4px 0 4px 18px;padding:0}.manual li{margin:0 0 5px}.manual .manIntro{margin:0 0 8px}.manual .manBtns{margin:0 0 10px}
+.manual kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid rgba(128,128,128,.7);border-bottom-width:2px;border-radius:4px;font:600 11px/1.3 Helvetica,Arial,sans-serif;text-align:center}
+.manKeys{border-collapse:collapse;font-size:12.5px;width:100%}.manKeys td{padding:3px 6px 3px 0;vertical-align:top}
+.catTbl{border-collapse:collapse;width:100%;font-size:12.5px;margin:0 0 8px}.catTbl th{text-align:left;font-weight:600;opacity:.7;padding:3px 4px;border-bottom:1px solid rgba(128,128,128,.4)}.catTbl td{padding:4px;border-bottom:1px solid rgba(128,128,128,.2);cursor:pointer}.catTbl tr.on td{background:rgba(22,104,232,.25);font-weight:700}.catTbl tr:hover td{background:rgba(128,128,128,.15)}
+.catRow{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12.5px}.catRow>span:first-child{flex:0 0 120px;opacity:.8}.catRow input[type=text]{width:110px;text-transform:uppercase}.catFi{display:inline-flex;align-items:center;gap:8px}.catFi input{width:70px}
 
   /* ================= workspace layout (ribbons, side bars, tool palette, deep zoom) ================= */
   body.ws { --c0:#1b1b1b; --c1:#262626; --c2:#2f2f2f; --c3:#3a3a3a; --c4:#4a4a4a; --t0:#f2f2f2; --t1:#cfcfcf; --t2:#9a9a9a; --ac:#ffffff;
@@ -520,6 +526,7 @@ body.ws .sheetBtn{display:flex;flex-direction:column;align-items:flex-start;gap:
 .sheetThumb.none{background:repeating-linear-gradient(45deg,#2a2a2a 0 6px,#303030 6px 12px)}
 body.ws .sheetRow{align-items:flex-start}
 body.ws .sheetRow{flex-wrap:wrap;justify-content:flex-end}body.ws .sheetBtn{flex:1 1 100%;height:auto!important;min-height:0}body.ws .sheetRow .sheetSc{margin-left:0}
+body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{display:none!important}body.ws .manual summary{color:#fff}
 </style>
 </head>
 <body>
@@ -761,7 +768,8 @@ body.ws .sheetRow{flex-wrap:wrap;justify-content:flex-end}body.ws .sheetBtn{flex
         <div class="prow"><span class="plabel">Presets</span><span class="pbtns">
           <button class="preset" id="prDD" type="button" title="Due diligence plan: everything on the concept services plan, plus a table down the right-hand side with the full site details (zone, easements, fall, services, hydrant, buildings)">Due diligence</button>
           <button class="preset" id="prConcept" type="button" title="Concept services plan: every service, the property connection notes and the hydrant coverage check">Concept services plan</button>
-          <button class="preset" id="prDrain" type="button" title="Drainage analysis plan: stormwater network with all its detail, flow arrows, surface levels and the drainage catchments">Drainage analysis</button></span></div>
+          <button class="preset" id="prDrain" type="button" title="Drainage analysis plan: stormwater network with all its detail, flow arrows, surface levels and the drainage catchments">Drainage analysis</button>
+          <button class="preset" id="prExtC" type="button" title="External catchments: works out the ground outside the site that drains into it (if not done already), shows it with the stormwater and flow arrows, and zooms the plan out to show all of it">External catchments</button></span></div>
         <div class="prow"><span class="plabel">Display</span><span class="pbtns">
           <label class="switch" title="Adds the additional service data to any preset: invert levels, surface levels, pit details and asset numbers, where the council or water authority publishes them."><input type="checkbox" id="detailMode"><span class="sl"></span>Show detailed service information</label>
           <label class="switch" title="Shows the drainage catchments of the subject site: transparent colour over the roof areas (the buildings), the pavement areas (drawn by you, or a first pass from the aerial) and the ground (pervious balance), and a box under the legend with the catchment areas split into roof, pavement and ground, and the fraction impervious. Layout plans only."><input type="checkbox" id="drainMode"><span class="sl"></span>Drainage catchments</label></span></div>
@@ -822,6 +830,7 @@ body.ws .sheetRow{flex-wrap:wrap;justify-content:flex-end}body.ws .sheetBtn{flex
           <select id="dFc" title="Fill colour (can be different from the outline)"><option value="">Same as line</option><option value="red">Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="dkgreen">Dark green</option><option value="cyan">Cyan</option><option value="blue">Blue</option><option value="navy">Navy</option><option value="purple">Purple</option><option value="magenta">Magenta</option><option value="brown">Brown</option><option value="grey">Grey</option><option value="black">Black</option></select>
           <label class="chk" title="Write the area (m²) in the middle of a polygon, circle or pavement area"><input type="checkbox" id="dArea"> Show area</label>
           <label class="dfa" title="How solid the fill is: low is more transparent"><input type="range" id="dFa" min="5" max="100" step="5" value="30"><b id="dFaVal">30%</b></label></div>
+        <div class="drow" id="catPropsRow"><span class="plabel">Catchments</span><div id="catProps"></div></div>
         <div class="drow" id="noteProps"><span class="plabel">Callout / text box</span>
           <label class="np" title="Outline (and leader) colour">Line <input type="color" id="nCol" value="#000000"></label>
           <label class="np" title="Fill colour">Fill <input type="color" id="nFill" value="#ffffff"></label>
@@ -841,6 +850,12 @@ body.ws .sheetRow{flex-wrap:wrap;justify-content:flex-end}body.ws .sheetBtn{flex
           <button class="btn sm tgl dtool" id="dCat" data-tool="cat" type="button" disabled title="Drainage catchments only: draw a drainage catchment as a polygon. It gets a blue transparent hatch, a thick dashed blue outline, a name (PR01, PR02 ...) and its area, and is added to the catchment summary table with its fraction impervious. Double-click the name on the plan to rename it.">Catchment</button>
           <button class="btn sm tgl dtool" id="dEditImp" data-tool="editimp" type="button" disabled title="Drainage catchments only: click a pavement area to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit pavement area</button>
           <button class="btn sm tgl dtool" id="dEditCat" data-tool="editcat" type="button" disabled title="Drainage catchments only: click a catchment to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit catchment</button>
+          <button class="btn sm tgl dtool" id="dCatPt" data-tool="catpt" type="button" title="Catchment to a point: click where the water drains to (a pit, low corner, culvert or creek) and the area that drains to it is drawn from the contours (survey contours where there is a survey, GIS elsewhere). It becomes a drainage catchment when drainage catchments are on, otherwise a blue area with its size.">Catchment to a point</button>
+          <button class="btn sm tgl dtool" id="dCatLine" data-tool="catline" type="button" title="Catchment to a line: draw a line (a property boundary, a kerb, a swale, a fence) and the area that drains to it is drawn from the contours. Double-click, Enter or right-click finishes the line. Drawn along a site boundary, it shows the outside ground that drains onto the site there.">Catchment to a line</button>
+          <button class="btn sm" id="dCatExt" type="button" title="External catchments: works out the ground outside the subject site that drains into it, from the contours (survey contours where there is a survey), and adds each piece as a catchment (EXT01, EXT02 …, drawn in orange so they stand apart from the site catchments) when drainage catchments are on, otherwise as orange areas.">External catchments</button>
+          <button class="btn sm tgl dtool" id="dCatCut" data-tool="catcut" type="button" title="Slice catchment: draw a line right across a catchment (along a road, kerb or drain that takes the flow away) and it is split into separate catchments along the line. Delete the piece that no longer drains this way, or keep it as its own catchment. With a catchment selected, only that one is cut.">Slice catchment</button>
+          <button class="btn sm" id="dCatCommon" type="button" title="Common boundaries: where catchments overlap, both get one shared boundary down the middle of the overlap. (Done automatically for catchments from the catchment tools; use this for ones you drew or moved.) Ctrl + Z puts them back.">Common boundaries</button>
+          <button class="btn sm" id="dCatClr" type="button" title="Clear all catchments: removes every drainage catchment (and every area drawn by the catchment tools). Ctrl + Z brings them back.">Clear all catchments</button>
           <button class="btn sm" id="dPavAuto" type="button" disabled title="First pass at the pavement (driveways, carparks, paths) from the aerial photo. Only clear, well-defined hard surfaces on the site are drawn; if the photo is unclear, shaded or doubtful, nothing is drawn. Check the result and edit or delete shapes as needed. Replaces earlier automatic pavement you have not edited.">Pavement from aerial</button>
           <button class="btn sm" id="dCatReset" type="button" disabled title="Puts every catchment's fraction impervious back to the automatic value (worked out from the roofs and pavement inside it). Values you have typed into the catchment table are shown in blue italics until you do.">Reset all FI values</button></div>
         <div class="dsub"><span class="plabel">Structures</span>
@@ -2361,7 +2376,7 @@ function buildSVG(model, o, px) {
   }
 
   const flowSlot = R.length; R.push('');
-  const dc = o.drain && !model.locality && PG.mode !== 'map' ? drainCatch(model, o, tf, M) : null;   // drainage analysis: catchment hatching goes just above the flow arrows, under everything else
+  const dc = o.drain && !model.locality && PG.mode !== 'map' ? drainCatch(model, o, tf, M) : null; if (dc && !model.isDetail) model._cats = dc.cats || [];   // drainage analysis: catchment hatching goes just above the flow arrows, under everything else
   R.push(dc ? dc.svg : '');   // direction-of-fall arrows are filled in here later: above the aerial, under every other drawing object
 
   // contours
@@ -4089,6 +4104,9 @@ function detailRefSvg(o, tf) {   // on the layout: each detail's rectangle and a
 // Everything is worked out in sheet mm (the transform is a pure rotation / scale, so areas convert with one factor): a grid of sample points for the areas, scan lines for the hatching.
 const DR_COL = { bld: '#1668e8', imp: '#e07b0c', bal: '#1b9a4b' }, DR_ALPHA = { bld: 0.30, imp: 0.34, bal: 0.22 };   // bld: roof areas, imp: pavement areas, bal: ground (the pervious balance)
 const CAT = { line: '#0b4fd0', fill: '#1668e8', fa: 0.22, w: 1.0, dash: '5 2.4' };   // drawn drainage catchments: transparent blue hatch, thick dashed blue outline
+const CATX = { line: '#c2410c', fill: '#f97316', fa: 0.2, w: 1.0, dash: '5 2.4' };    // external catchments (outside the site, draining onto it): the same in orange
+const isExtCat = s => !!s && !!s.cat && (!!s.ext || /^EXT?\d/.test(s.name || ''));
+const catSty = s => isExtCat(s) ? CATX : CAT;
 const polyClip = () => (typeof polygonClipping !== 'undefined' ? polygonClipping : (typeof require !== 'undefined' ? require('./polyclip.min.js') : null));
 function drainCatch(model, o, tf, M) {
   const PC = polyClip(); if (!PC) return null;
@@ -4696,11 +4714,11 @@ function ovContInfo(ov) {
 }
 const ovNearAci = (hex, dflt) => { if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return dflt; const rgb = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)); let bd = 1e9, aci = dflt; for (const [n, c] of [[1, [255, 0, 0]], [2, [255, 255, 0]], [3, [0, 255, 0]], [4, [0, 255, 255]], [5, [0, 0, 255]], [6, [255, 0, 255]], [7, [0, 0, 0]], [30, [255, 127, 0]]]) { const d = (rgb[0] - c[0]) ** 2 + (rgb[1] - c[1]) ** 2 + (rgb[2] - c[2]) ** 2; if (d < bd) { bd = d; aci = n; } } return aci; };
 // the imported contours as the site contours, over the extent of the imported plan; the public contours stay outside it. Cached while nothing changes.
-function ovSiteCont(model, ov) {
+function ovSiteCont(model, ov, pubOver) {   // pubOver: other GIS contours to merge with (a wider area, for a catchment); not cached
   const c = ov.doc && ov.doc.cont; if (!c || !ov.doc.prims) return null;
-  const T = ov.T, k = ovContScale(ov), pub = model._contPub;
+  const T = ov.T, k = ovContScale(ov), pub = pubOver || model._contPub;
   const key = [T.s, T.r, T.tx, T.ty, k, ov.crop ? ov.crop.map(p => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(';') : '', ov.doc.prims.length, pub && pub.feats ? pub.feats.length : 0].join('|');
-  if (ov._sc && ov._sc.key === key && ov._sc.doc === ov.doc && ov._sc.pub === pub) return ov._sc.cont;
+  if (!pubOver && ov._sc && ov._sc.key === key && ov._sc.doc === ov.doc && ov._sc.pub === pub) return ov._sc.cont;
   const P = ov.doc.prims.filter(p => p.ct && p.k === 'p' && p.z != null);
   let x0 = 1e300, y0 = 1e300, x1 = -1e300, y1 = -1e300; for (const p of P) for (const q of p.P) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
   if (ov.crop && ov.crop.length >= 3) { const xs = ov.crop.map(p => p[0]), ys = ov.crop.map(p => p[1]); x0 = Math.max(x0, Math.min(...xs)); x1 = Math.min(x1, Math.max(...xs)); y0 = Math.max(y0, Math.min(...ys)); y1 = Math.min(y1, Math.max(...ys)); }
@@ -4746,7 +4764,7 @@ function ovSiteCont(model, ov) {
     const keep = paths.filter(p => p.length >= 2); if (keep.length) { feats.push({ attributes: f.attributes, geometry: { paths: keep } }); outside++; }
   }
   const cont = { feats, interval: iv || (pub && pub.interval) || 1, imported: true, pubInterval: pub && pub.interval, extent: R };
-  ov._sc = { key, doc: ov.doc, pub, cont }; return cont;
+  if (!pubOver) ov._sc = { key, doc: ov.doc, pub, cont }; return cont;
 }
 const ovList = o => (o && (Array.isArray(o.overlays) ? o.overlays : o.overlay ? [o.overlay] : [])).filter(v => v && v.doc);   // the overlays on the plan, bottom first
 function applyOvCont(model, ov) {   // called before drawing and exporting: the site contours are the imported ones while the person has chosen that
@@ -5149,6 +5167,208 @@ function ovRotGuess(doc, model, r0) {
   let bestR = r0, bd = 9; for (let k = -4; k <= 4; k++) { const r = pg.a - pi.a + k * Math.PI / 2, d = Math.abs(ovAng(r - r0)); if (d < bd) { bd = d; bestR = ovAng(r); } }
   return { r: bestR, aligned: true, share: pi.share };
 }
+// ---- catchments from contours. A surface is grown between the contours (each contour held at its level, the ground between them smoothed like a stretched
+// membrane, solved coarse then fine), hollows are filled so every cell drains (priority flood), and the flow from each cell is split between the two
+// neighbours its steepest downhill direction lies between (D-infinity), so flow lines can converge on a valley the way water does.
+// catchFlow builds that once for an area; catchTo then finds what drains to a point (moved onto the strongest flow line within a few metres), to a line,
+// or into an area from outside it (the external catchments of a site), and outlines it.
+// feats: [{ attributes: { elevation_m }, geometry: { paths } }] in ground metres; box: [x0, y0, x1, y1]
+function catchFlow(feats, box, opt) {
+  opt = opt || {};
+  const x0 = box[0], y0 = box[1], ext = Math.max(box[2] - box[0], box[3] - box[1]), cell = opt.cell || Math.max(0.5, ext / 330);
+  const W = Math.ceil((box[2] - x0) / cell) + 1, H = Math.ceil((box[3] - y0) / cell) + 1, N = W * H;
+  if (N > 400000) return { err: 'area too large' };
+  const zs = new Float64Array(N), cnt = new Uint16Array(N); let nSeg = 0;
+  for (const f of feats || []) { const z = +((f.attributes || {}).elevation_m); if (!isFinite(z) || !f.geometry) continue;
+    for (const p of f.geometry.paths || []) for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / (cell * 0.4))); nSeg++;
+      for (let j = 0; j <= k; j++) { const gx = Math.round((a[0] + (b[0] - a[0]) * j / k - x0) / cell), gy = Math.round((a[1] + (b[1] - a[1]) * j / k - y0) / cell); if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue; const id = gy * W + gx; zs[id] += z; cnt[id]++; } } }
+  if (!nSeg) return { err: 'no contours' };
+  const Z = new Float64Array(N), fixed = new Uint8Array(N); let nFix = 0;
+  for (let i = 0; i < N; i++) if (cnt[i]) { Z[i] = zs[i] / cnt[i]; fixed[i] = 1; nFix++; }
+  if (nFix < 10) return { err: 'no contours' };
+  const chamfer = (fx, W2, H2) => { const D = new Float32Array(W2 * H2); for (let i = 0; i < D.length; i++) D[i] = fx[i] ? 0 : 1e9;
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const i = y * W2 + x; let v = D[i]; if (!v) continue; if (x > 0) v = Math.min(v, D[i - 1] + 1); if (y > 0) { v = Math.min(v, D[i - W2] + 1); if (x > 0) v = Math.min(v, D[i - W2 - 1] + 1.414); if (x < W2 - 1) v = Math.min(v, D[i - W2 + 1] + 1.414); } D[i] = v; }
+    for (let y = H2 - 1; y >= 0; y--) for (let x = W2 - 1; x >= 0; x--) { const i = y * W2 + x; let v = D[i]; if (!v) continue; if (x < W2 - 1) v = Math.min(v, D[i + 1] + 1); if (y < H2 - 1) { v = Math.min(v, D[i + W2] + 1); if (x < W2 - 1) v = Math.min(v, D[i + W2 + 1] + 1.414); if (x > 0) v = Math.min(v, D[i + W2 - 1] + 1.414); } D[i] = v; } return D; };
+  const Dn = chamfer(fixed, W, H), gapMax = (opt.gap || 45) / cell, nod = new Uint8Array(N); for (let i = 0; i < N; i++) if (Dn[i] > gapMax) nod[i] = 1;   // far from any contour: no data
+  const sor = (Zg, fx, nd, W2, H2, iters) => { for (let k = 0; k < iters; k++) { let ch = 0;
+      for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const i = y * W2 + x; if (fx[i] || nd[i]) continue; let s = 0, n = 0;
+        if (x > 0 && !nd[i - 1]) { s += Zg[i - 1]; n++; } if (x < W2 - 1 && !nd[i + 1]) { s += Zg[i + 1]; n++; } if (y > 0 && !nd[i - W2]) { s += Zg[i - W2]; n++; } if (y < H2 - 1 && !nd[i + W2]) { s += Zg[i + W2]; n++; }
+        if (!n) continue; const v = Zg[i] + 1.9 * (s / n - Zg[i]); const d = Math.abs(v - Zg[i]); if (d > ch) ch = d; Zg[i] = v; }
+      if (ch < 2e-5) break; } };
+  { const f = 4, Wc = Math.ceil(W / f), Hc = Math.ceil(H / f), Zc = new Float64Array(Wc * Hc), fc = new Uint8Array(Wc * Hc), nc = new Uint8Array(Wc * Hc), sc = new Float64Array(Wc * Hc), cc = new Uint16Array(Wc * Hc);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, j = Math.floor(y / f) * Wc + Math.floor(x / f); if (fixed[i]) { sc[j] += Z[i]; cc[j]++; } }
+    let mean = 0, mn = 0; for (let j = 0; j < Zc.length; j++) if (cc[j]) { Zc[j] = sc[j] / cc[j]; fc[j] = 1; mean += Zc[j]; mn++; } mean /= mn || 1;
+    const Dc = chamfer(fc, Wc, Hc); for (let j = 0; j < Zc.length; j++) { if (Dc[j] > gapMax / f) nc[j] = 1; if (!fc[j]) Zc[j] = mean; }
+    sor(Zc, fc, nc, Wc, Hc, 1500);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (fixed[i] || nod[i]) continue; const gx = Math.min(Wc - 1.001, Math.max(0, (x + 0.5) / f - 0.5)), gy = Math.min(Hc - 1.001, Math.max(0, (y + 0.5) / f - 0.5)), ix = Math.floor(gx), iy = Math.floor(gy), tx = gx - ix, ty = gy - iy, ix1 = Math.min(Wc - 1, ix + 1), iy1 = Math.min(Hc - 1, iy + 1);
+      Z[i] = (Zc[iy * Wc + ix] * (1 - tx) + Zc[iy * Wc + ix1] * tx) * (1 - ty) + (Zc[iy1 * Wc + ix] * (1 - tx) + Zc[iy1 * Wc + ix1] * tx) * ty; }
+    sor(Z, fixed, nod, W, H, opt.iters || 220); }
+  const rt = catchRoute(Z, nod, W, H, cell, null);
+  return Object.assign({ W, H, N, cell, x0, y0, Z, nod }, rt);
+}
+// the routing on a grown surface: hollows filled from the edges (and from any sink cells: the target, so water that would pond against it drains into it),
+// then D-infinity directions and accumulated flow
+function catchRoute(Z, nod, W, H, cell, sink) {
+  const N = W * H;
+  const F = new Float64Array(N), done = new Uint8Array(N), edge = new Uint8Array(N), hk = new Float64Array(N + 8), hi = new Int32Array(N + 8); let hs = 0;
+  const push = (z, i) => { let c = hs++; hk[c] = z; hi[c] = i; while (c > 0) { const p = (c - 1) >> 1; if (hk[p] <= hk[c]) break; const tk = hk[p], ti = hi[p]; hk[p] = hk[c]; hi[p] = hi[c]; hk[c] = tk; hi[c] = ti; c = p; } };
+  const pop = () => { const id = hi[0]; hs--; if (hs > 0) { hk[0] = hk[hs]; hi[0] = hi[hs]; let c = 0; for (;;) { const l = 2 * c + 1, r = l + 1; let m = c; if (l < hs && hk[l] < hk[m]) m = l; if (r < hs && hk[r] < hk[m]) m = r; if (m === c) break; const tk = hk[m], ti = hi[m]; hk[m] = hk[c]; hi[m] = hi[c]; hk[c] = tk; hi[c] = ti; c = m; } } return id; };
+  const DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (nod[i]) { done[i] = 1; continue; }
+    let e = x === 0 || y === 0 || x === W - 1 || y === H - 1; if (!e) for (let k = 0; k < 8; k++) if (nod[(y + DY[k]) * W + x + DX[k]]) { e = true; break; }
+    if (e) edge[i] = 1; if (e || (sink && sink[i])) { F[i] = Z[i]; done[i] = 1; push(Z[i], i); } }
+  while (hs) { const i = pop(), x = i % W, y = (i - x) / W, z = F[i]; for (let k = 0; k < 8; k++) { const xx = x + DX[k], yy = y + DY[k]; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const j = yy * W + xx; if (done[j]) continue; done[j] = 1; F[j] = Math.max(Z[j], z + 1e-5); push(F[j], j); } }
+  const r1 = new Int32Array(N).fill(-1), r2 = new Int32Array(N).fill(-1), p1 = new Float32Array(N);
+  const FAC = [[0, 1], [2, 1], [2, 3], [4, 3], [4, 5], [6, 5], [6, 7], [0, 7]], AMAX = Math.PI / 4;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (nod[i] || edge[i] || (sink && sink[i])) continue; let best = 0, b1 = -1, b2 = -1, bp = 1;
+    for (const [c, d] of FAC) { const j1 = (y + DY[c]) * W + x + DX[c], j2 = (y + DY[d]) * W + x + DX[d]; if (nod[j1] || nod[j2]) continue;
+      const s1 = (F[i] - F[j1]) / cell, s2 = (F[j1] - F[j2]) / cell; let r = Math.atan2(s2, s1), s = Math.hypot(s1, s2);
+      if (r < 0) { r = 0; s = s1; } else if (r > AMAX) { r = AMAX; s = (F[i] - F[j2]) / (cell * Math.SQRT2); }
+      if (s > best) { best = s; b1 = j1; b2 = j2; bp = 1 - r / AMAX; } }
+    if (b1 < 0) { for (let k = 0; k < 8; k++) { const j = (y + DY[k]) * W + x + DX[k]; if (!nod[j] && F[j] < F[i] && (b1 < 0 || F[j] < F[b1])) b1 = j; } bp = 1; }
+    r1[i] = b1; r2[i] = bp < 0.999 ? b2 : -1; p1[i] = bp; }
+  const order = []; for (let i = 0; i < N; i++) if (!nod[i]) order.push(i); order.sort((a, b) => F[b] - F[a]);
+  const acc = new Float64Array(N); for (const i of order) { acc[i] += 1; if (r1[i] >= 0) acc[r1[i]] += acc[i] * p1[i]; if (r2[i] >= 0) acc[r2[i]] += acc[i] * (1 - p1[i]); }
+  return { F, r1, r2, p1, order, acc, edge };
+}
+// cut a polygon along a polyline (a road through a catchment): every stretch of the line that runs across the inside of the polygon splits it; returns the pieces
+function slicePoly(ring, line) {
+  const area = R => { let a = 0; for (let i = 0, j = R.length - 1; i < R.length; j = i++) a += (R[j][0] + R[i][0]) * (R[j][1] - R[i][1]); return Math.abs(a) / 2; };
+  const inside = (R, p) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const a = R[i], b = R[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const at = t => { const i = Math.min(line.length - 2, Math.floor(t)), f = t - i, a = line[i], b = line[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+  const used = [], out = [], queue = [ring.map(p => p.slice())];
+  if (ring.length && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) queue[0].pop();
+  for (let guard = 0; queue.length && guard < 200; guard++) {
+    const R = queue.pop(), n = R.length, hits = [];
+    for (let k = 0; k < line.length - 1; k++) { const p = line[k], r = [line[k + 1][0] - p[0], line[k + 1][1] - p[1]];
+      for (let e = 0; e < n; e++) { const q = R[e], q2 = R[(e + 1) % n], sv = [q2[0] - q[0], q2[1] - q[1]], den = r[0] * sv[1] - r[1] * sv[0]; if (Math.abs(den) < 1e-12) continue;
+        const t = ((q[0] - p[0]) * sv[1] - (q[1] - p[1]) * sv[0]) / den, u = ((q[0] - p[0]) * r[1] - (q[1] - p[1]) * r[0]) / den;
+        if (t >= -1e-9 && t <= 1 + 1e-9 && u >= -1e-9 && u < 1 - 1e-9) hits.push({ t: k + Math.min(1, Math.max(0, t)), pos: e + Math.min(0.999999, Math.max(0, u)), pt: [p[0] + r[0] * t, p[1] + r[1] * t] }); } }
+    hits.sort((a, b) => a.t - b.t);
+    let done = false;
+    for (let h = 0; h + 1 < hits.length && !done; h++) {
+      const A = hits[h], B = hits[h + 1], tm = (A.t + B.t) / 2; if (B.t - A.t < 1e-7) continue; if (used.some(u => tm > u[0] - 1e-9 && tm < u[1] + 1e-9)) continue;
+      if (!inside(R, at(tm))) continue;
+      const chord = []; for (let k = Math.floor(A.t) + 1; k <= B.t - 1e-9; k++) if (k > A.t + 1e-9) chord.push(line[k].slice());   // the line's own corners between the crossings
+      const dist = (a, b) => ((b - a) % n + n) % n, between = (p1, p2) => { const o = []; let i = (Math.floor(p1) + 1) % n; for (let g = 0; g < n && dist(p1, i) < dist(p1, p2); g++, i = (i + 1) % n) o.push(R[i].slice()); return o; };
+      const r1 = [A.pt].concat(between(A.pos, B.pos), [B.pt], chord.slice().reverse()), r2 = [B.pt].concat(between(B.pos, A.pos), [A.pt], chord);
+      used.push([A.t, B.t]);
+      if (area(r1) > 0.05 && area(r2) > 0.05) { queue.push(r1, r2); done = true; }
+    }
+    if (!done) out.push(R);
+  }
+  return out.concat(queue);
+}
+// where two catchments overlap, a common boundary down the middle of the overlap: each stretch of A's outline that runs inside B (between two crossings of
+// the outlines) and the stretch of B's outline inside A between the same crossings are both replaced by the line midway between them. Returns the new
+// outlines and how many overlaps were resolved; A or B wholly inside the other, or outlines that only touch, are left alone
+function commonEdge(A0, B0) {
+  const open = R => (R.length > 3 && R[0][0] === R[R.length - 1][0] && R[0][1] === R[R.length - 1][1]) ? R.slice(0, -1) : R.slice();
+  const A = open(A0), B = open(B0), nA = A.length, nB = B.length;
+  const inside = (R, p) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const a = R[i], b = R[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const ptAt = (R, pos) => { const n = R.length, i = Math.floor(pos) % n, f = pos - Math.floor(pos), a = R[i], b = R[(i + 1) % n]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+  const fd = (n, a, b) => ((b - a) % n + n) % n;   // forward distance along a ring of n sides, from position a to position b
+  const path = (R, p1, p2, q1, q2) => { const n = R.length, o = [q1]; let i = (Math.floor(p1) + 1) % n; const L = fd(n, p1, p2); for (let g = 0; g < n && fd(n, p1, i) < L; g++, i = (i + 1) % n) o.push(R[i].slice()); o.push(q2); return o; };
+  // every crossing of the two outlines
+  let xs = [];
+  for (let i = 0; i < nA; i++) { const p = A[i], r = [A[(i + 1) % nA][0] - p[0], A[(i + 1) % nA][1] - p[1]];
+    for (let j = 0; j < nB; j++) { const q = B[j], s = [B[(j + 1) % nB][0] - q[0], B[(j + 1) % nB][1] - q[1]], den = r[0] * s[1] - r[1] * s[0]; if (Math.abs(den) < 1e-12) continue;
+      const t = ((q[0] - p[0]) * s[1] - (q[1] - p[1]) * s[0]) / den, u = ((q[0] - p[0]) * r[1] - (q[1] - p[1]) * r[0]) / den;
+      if (t >= 0 && t < 1 && u >= 0 && u < 1) xs.push({ a: i + t, b: j + u, pt: [p[0] + r[0] * t, p[1] + r[1] * t] }); } }
+  xs.sort((x, y) => x.a - y.a); xs = xs.filter((x, k) => !k || x.a - xs[k - 1].a > 1e-9);
+  if (xs.length < 2) return { a: A0, b: B0, n: 0 };
+  const repA = [], repB = [], bOrder = xs.map((x, k) => k).sort((k1, k2) => xs[k1].b - xs[k2].b), bRank = new Array(xs.length); bOrder.forEach((k, r) => { bRank[k] = r; });
+  const resample = (P, K) => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const T = L[L.length - 1] || 1, o = []; let j = 0;
+    for (let k = 0; k <= K; k++) { const d = T * k / K; while (j < P.length - 2 && L[j + 1] < d) j++; const f = L[j + 1] > L[j] ? (d - L[j]) / (L[j + 1] - L[j]) : 0; o.push([P[j][0] + (P[j + 1][0] - P[j][0]) * f, P[j][1] + (P[j + 1][1] - P[j][1]) * f]); } return o; };
+  for (let k = 0; k < xs.length; k++) {
+    const I1 = xs[k], I2 = xs[(k + 1) % xs.length]; if (fd(nA, I1.a, I2.a) < 1e-9) continue;
+    if (!inside(B, ptAt(A, I1.a + fd(nA, I1.a, I2.a) / 2))) continue;   // this stretch of A is not inside B
+    // B's stretch between the same two crossings, inside A, with no other crossing on it
+    const r1 = bRank[k], r2 = bRank[(k + 1) % xs.length], m = xs.length; let fwd;
+    if ((r1 + 1) % m === r2 && inside(A, ptAt(B, I1.b + fd(nB, I1.b, I2.b) / 2))) fwd = true; else if ((r2 + 1) % m === r1 && inside(A, ptAt(B, I2.b + fd(nB, I2.b, I1.b) / 2))) fwd = false; else continue;
+    const sa = path(A, I1.a, I2.a, I1.pt, I2.pt), sb = fwd ? path(B, I1.b, I2.b, I1.pt, I2.pt) : path(B, I2.b, I1.b, I2.pt, I1.pt).reverse();
+    const K = Math.max(2, Math.min(400, Math.round(Math.max(sa.length, sb.length) * 1.5))), ra = resample(sa, K), rb = resample(sb, K), mid = ra.map((p, i) => [(p[0] + rb[i][0]) / 2, (p[1] + rb[i][1]) / 2]);
+    if (ra.every((p, i) => Math.hypot(p[0] - rb[i][0], p[1] - rb[i][1]) < 0.05)) continue;   // the two already run together here
+    mid[0] = I1.pt.slice(); mid[K] = I2.pt.slice();
+    repA.push({ s: I1.a, e: I2.a, pts: mid });
+    if (fwd) repB.push({ s: I1.b, e: I2.b, pts: mid.map(p => p.slice()) }); else repB.push({ s: I2.b, e: I1.b, pts: mid.map(p => p.slice()).reverse() });
+  }
+  if (!repA.length) return { a: A0, b: B0, n: 0 };
+  const apply = (R, reps) => { const n = R.length; reps.sort((x, y) => x.s - y.s); const o = [];
+    for (let i = 0; i < reps.length; i++) { const r = reps[i], nx = reps[(i + 1) % reps.length]; o.push(...r.pts); const between = path(R, r.e, nx.s, null, null).slice(1, -1); o.push(...between); }
+    const out = []; for (const p of o) { const q = out[out.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6) out.push(p); } if (out.length > 1 && Math.hypot(out[0][0] - out[out.length - 1][0], out[0][1] - out[out.length - 1][1]) < 1e-6) out.pop(); return out; };
+  return { a: apply(A, repA), b: apply(B, repB), n: repA.length };
+}
+// what drains to a target: { pt: [x, y] } (moved onto the strongest flow line within snap metres), { line: [[x, y] ...] }, or { area: ring } (the ground
+// outside the ring that drains into it: external catchments). Returns { parts: [{ ring, area, edge }], pour, area, edge } or { err }
+function catchTo(fl, target, opt) {
+  opt = opt || {}; const { W, H, N, cell, x0, y0, acc, edge, nod } = fl, tgt = new Uint8Array(N), cellOf = (x, y) => { const gx = Math.round((x - x0) / cell), gy = Math.round((y - y0) / cell); return gx < 0 || gy < 0 || gx >= W || gy >= H ? -1 : gy * W + gx; };
+  let pour = null;
+  if (target.pt) {
+    const c0 = cellOf(target.pt[0], target.pt[1]); if (c0 < 0) return { err: 'point outside' }; if (nod[c0]) return { err: 'no contours here' };
+    let pi = c0, bestA = acc[c0]; const px = c0 % W, py = (c0 - px) / W, sr = Math.max(1, Math.round((opt.snap == null ? 3 : opt.snap) / cell));
+    for (let dy = -sr; dy <= sr; dy++) for (let dx = -sr; dx <= sr; dx++) { if (dx * dx + dy * dy > sr * sr) continue; const xx = px + dx, yy = py + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const j = yy * W + xx; if (!nod[j] && acc[j] > bestA) { bestA = acc[j]; pi = j; } }
+    tgt[pi] = 1; pour = [x0 + (pi % W) * cell, y0 + Math.floor(pi / W) * cell];
+  } else if (target.line) {   // every cell the line passes through (no diagonal steps, so the line is one piece)
+    const L = target.line; let n = 0;
+    for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (cell * 0.3))); let prev = -1;
+      for (let j = 0; j <= k; j++) { const c = cellOf(a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k); if (c < 0 || nod[c]) { prev = -1; continue; } if (prev >= 0 && c !== prev && (c % W) !== (prev % W) && Math.floor(c / W) !== Math.floor(prev / W)) tgt[Math.floor(prev / W) * W + (c % W)] = 1; tgt[c] = 1; n++; prev = c; } }
+    if (!n) return { err: 'no contours here' };
+  } else if (target.area) {
+    const RS = Array.isArray(target.area[0][0]) ? target.area : [target.area]; let n = 0;   // one ring, or several (a site of more than one lot)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const gx = x0 + x * cell, gy = y0 + y * cell; let c = false; for (const R of RS) for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const a = R[i], b = R[j]; if ((a[1] > gy) !== (b[1] > gy) && gx < (b[0] - a[0]) * (gy - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } if (c) { tgt[y * W + x] = 1; n++; } }
+    if (!n) return { err: 'area outside' };
+  }
+  // the target takes the water that reaches it, including what would pond against it, so the routing is worked again with it as an outlet
+  const { r1, r2, p1, order } = opt.noSink ? fl : catchRoute(fl.Z, nod, W, H, cell, tgt);
+  // the share of each cell's water that reaches the target, worked upstream in order of rising level
+  const share = new Float64Array(N), thr = opt.share || 0.3, inC = new Uint8Array(N); let cnt = 0, touch = false;
+  for (let k = order.length - 1; k >= 0; k--) { const c = order[k]; if (tgt[c]) { share[c] = 1; if (!target.area) { inC[c] = 1; cnt++; if (edge[c]) touch = true; } continue; }
+    const a = r1[c] >= 0 ? share[r1[c]] * p1[c] : 0, b = r2[c] >= 0 ? share[r2[c]] * (1 - p1[c]) : 0; share[c] = a + b; if (share[c] >= thr) { inC[c] = 1; cnt++; if (edge[c]) touch = true; } }
+  // outlines: each separate piece (4-connected), its outer loop of cell sides, simplified and smoothed
+  const lab = new Int32Array(N), comps = [];
+  const label = () => { lab.fill(-1); comps.length = 0;
+    for (let i = 0; i < N; i++) if (inC[i] && lab[i] < 0) { const st = [i], cells = []; lab[i] = comps.length; let e2 = false;
+      while (st.length) { const c = st.pop(); cells.push(c); if (edge[c]) e2 = true; const x = c % W; for (const j of [x > 0 ? c - 1 : -1, x < W - 1 ? c + 1 : -1, c - W, c + W]) if (j >= 0 && j < N && inC[j] && lab[j] < 0) { lab[j] = comps.length; st.push(j); } }
+      comps.push({ cells, edge: e2 }); } };
+  label();
+  if (target.area) {   // a piece that rings the whole site (the site in a hollow) is cut once, straight down from the site, so its outline does not cover the site
+    let t0 = -1; for (let i = 0; i < N; i++) if (tgt[i]) { t0 = i; break; }
+    let cut = false;
+    for (let ci = 0; ci < comps.length && t0 >= 0; ci++) { if (comps[ci].cells.length < 8) continue;
+      const seen = new Uint8Array(N), st = []; for (let x = 0; x < W; x++) for (const y of [0, H - 1]) { const i = y * W + x; if (lab[i] !== ci && !seen[i]) { seen[i] = 1; st.push(i); } } for (let y = 0; y < H; y++) for (const x of [0, W - 1]) { const i = y * W + x; if (lab[i] !== ci && !seen[i]) { seen[i] = 1; st.push(i); } }
+      while (st.length) { const c = st.pop(), x = c % W; for (const j of [x > 0 ? c - 1 : -1, x < W - 1 ? c + 1 : -1, c - W, c + W]) if (j >= 0 && j < N && !seen[j] && lab[j] !== ci) { seen[j] = 1; st.push(j); } }
+      if (seen[t0]) continue;
+      for (let c = t0 - W; c >= 0; c -= W) if (lab[c] === ci) inC[c] = 0; cut = true; }
+    if (cut) label();
+  }
+  const minCells = Math.max(2, Math.round((opt.minArea || 0) / (cell * cell)));
+  const dp = (pts, tol) => { const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const s2 = [[0, pts.length - 1]]; while (s2.length) { const [a, b] = s2.pop(); let dm = 0, im = -1; const dx = pts[b][0] - pts[a][0], dy = pts[b][1] - pts[a][1], L = Math.hypot(dx, dy);
+      for (let i = a + 1; i < b; i++) { const d = L < 1e-6 ? Math.hypot(pts[i][0] - pts[a][0], pts[i][1] - pts[a][1]) : Math.abs(dy * (pts[i][0] - pts[a][0]) - dx * (pts[i][1] - pts[a][1])) / L; if (d > dm) { dm = d; im = i; } } if (dm > tol && im > 0) { keep[im] = 1; s2.push([a, im], [im, b]); } } return pts.filter((_, i) => keep[i]); };
+  const parts = [];
+  comps.forEach((cp, ci) => {
+    if (cp.cells.length < minCells) return;
+    const key = (x, y) => y * (W + 1) + x, out = new Map(), add = (ax, ay, bx, by) => { const k = key(ax, ay); let a = out.get(k); if (!a) out.set(k, a = []); a.push(key(bx, by)); };
+    for (const i of cp.cells) { const x = i % W, y = (i - x) / W, my = j => j >= 0 && j < N && lab[j] === ci;
+      if (y === 0 || !my(i - W)) add(x, y, x + 1, y); if (x === W - 1 || !my(i + 1)) add(x + 1, y, x + 1, y + 1); if (y === H - 1 || !my(i + W)) add(x + 1, y + 1, x, y + 1); if (x === 0 || !my(i - 1)) add(x, y + 1, x, y); }
+    let best = [];
+    while (out.size) { const k0 = out.keys().next().value, loop = []; let k = k0; for (let g = 0; g < 4 * N && out.has(k); g++) { const a = out.get(k), nk2 = a.pop(); if (!a.length) out.delete(k); loop.push(k); k = nk2; if (k === k0) break; } if (loop.length > best.length) best = loop; }
+    let ring = best.map(k => { const x = k % (W + 1), y = (k - x) / (W + 1); return [x0 + (x - 0.5) * cell, y0 + (y - 0.5) * cell]; });
+    if (ring.length < 4) return;
+    ring = dp(ring.concat([ring[0]]), cell * 0.7); ring.pop();
+    for (let r = 0; r < 2 && ring.length >= 4; r++) { const o = []; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; o.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]); } ring = o; }
+    ring = dp(ring.concat([ring[0]]), cell * 0.2); ring.pop();
+    if (ring.length >= 3) parts.push({ ring, area: cp.cells.length * cell * cell, edge: cp.edge });
+  });
+  parts.sort((a, b) => b.area - a.area);
+  if (!parts.length) return { err: 'too small', pour };
+  return { parts, pour, area: parts.reduce((s, p) => s + p.area, 0), edge: parts.some(p => p.edge), cell };
+}
+function pointCatchment(feats, pour, box, opt) {   // (the point version, as one call)
+  const fl = catchFlow(feats, box, opt); if (fl.err) return fl; const r = catchTo(fl, { pt: pour }, opt); if (r.err) return r;
+  return { ring: r.parts[0].ring, area: r.parts[0].area, edge: r.parts[0].edge, pour: r.pour, cell: r.cell };
+}
 const STD_N = [20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500, 3000, 5000];   // standard drawing scales (1:N)
 function ovRegister(doc, model, opt) {
   opt = opt || {};
@@ -5466,9 +5686,9 @@ function markupSvg(model, o, tf) {
   const D = model.plan.D, g = [];
   if (o.annots) {   // PDF with editable markups: each drawing becomes an annotation (line, polyline, polygon or ellipse) instead of page content
     for (const s of list) {
-      const isC = !!s.cat, isS = !!s.struct, gm = markupGeom(s, tf, D), col = isC ? CAT.line : isS ? '#666666' : s.imp ? DR_COL.imp : (MARK_COL[s.col] || MARK_COL.red), w = isC ? CAT.w : isS ? 0.35 : s.imp ? 0.4 : (+s.w || 0.5), fa = isC ? CAT.fa : markupFillA(s);
+      const isC = !!s.cat, isS = !!s.struct, gm = markupGeom(s, tf, D), col = isC ? catSty(s).line : isS ? '#666666' : s.imp ? DR_COL.imp : (MARK_COL[s.col] || MARK_COL.red), w = isC ? catSty(s).w : isS ? 0.35 : s.imp ? 0.4 : (+s.w || 0.5), fa = isC ? catSty(s).fa : markupFillA(s);
       const base = { id: 's' + s.id, layer: isC ? 'PR-DRAIN-CATCHMENTS' : isS ? 'PR-STRUCTURES' : s.imp ? 'PR-DRAIN-PAVEMENT' : 'PR-MARKUP' + (mlName(s, o) ? ' ' + mlName(s, o) : ''), subj: isC ? 'Catchment' : isS ? 'Structure' : s.imp ? 'Pavement area' : ({ line: 'Line', poly: 'PolyLine', polygon: 'Polygon', circle: 'Ellipse' })[s.type] || 'Polygon',
-        stroke: col, sw: w, dash: s.imp ? [2.4, 1.2] : isC ? CAT.dash.split(' ').map(Number) : null, fill: fa ? (isC ? CAT.fill : (s.fc && MARK_COL[s.fc]) || col) : null, fillOp: fa || 0, op: 1 };
+        stroke: col, sw: w, dash: s.imp ? [2.4, 1.2] : isC ? catSty(s).dash.split(' ').map(Number) : null, fill: fa ? (isC ? catSty(s).fill : (s.fc && MARK_COL[s.fc]) || col) : null, fillOp: fa || 0, op: 1 };
       if (!isC && !isS && !s.imp && lineOp(s) < 0.999) { base.op = Math.max(0.05, lineOp(s)); base.fillOp = Math.min(1, (fa || 0) / base.op); }
       if (!isC && !isS && !s.imp) base.subj = ({ line: 'Line', arrow: 'Arrow', arc: 'Arc', poly: 'PolyLine', polygon: 'Polygon', rect: 'Rectangle', circle: 'Ellipse', dim: 'Length' })[s.type] || 'Polygon';
       const SP0 = s.pts.map(p => tf(p[0], p[1])), SPE = hasFil(s) ? effPts(s).map(p => tf(p[0], p[1])) : SP0;
@@ -5486,13 +5706,13 @@ function markupSvg(model, o, tf) {
   }
   for (const s of list) {
     const gi = g.length, lyr = mlName(s, o);
-    const isC = !!s.cat, isS = !!s.struct, gm = markupGeom(s, tf, D), col = isC ? CAT.line : isS ? '#666' : s.imp ? DR_COL.imp : (MARK_COL[s.col] || MARK_COL.red), w = isC ? CAT.w : isS ? 0.35 : s.imp ? 0.4 : (+s.w || 0.5), id = esc(String(s.id)), fa = isC ? CAT.fa : markupFillA(s);
+    const isC = !!s.cat, isS = !!s.struct, gm = markupGeom(s, tf, D), col = isC ? catSty(s).line : isS ? '#666' : s.imp ? DR_COL.imp : (MARK_COL[s.col] || MARK_COL.red), w = isC ? catSty(s).w : isS ? 0.35 : s.imp ? 0.4 : (+s.w || 0.5), id = esc(String(s.id)), fa = isC ? catSty(s).fa : markupFillA(s);
     const at = gm.d != null ? `d="${gm.d}"` : `cx="${gm.cx.toFixed(2)}" cy="${gm.cy.toFixed(2)}" r="${gm.r.toFixed(2)}"`, tag = gm.d != null ? 'path' : 'circle';
-    if (fa) g.push(`<${tag} class="shf" data-sid="${id}" ${at} fill="${isC ? CAT.fill : (s.fc && MARK_COL[s.fc]) || col}" fill-opacity="${fa}" stroke="none"/>`);   // the transparent solid fill, under its outline
+    if (fa) g.push(`<${tag} class="shf" data-sid="${id}" ${at} fill="${isC ? catSty(s).fill : (s.fc && MARK_COL[s.fc]) || col}" fill-opacity="${fa}" stroke="none"/>`);   // the transparent solid fill, under its outline
     if (isS) g.push(`<${tag} class="shs" data-sid="${id}" ${at} fill="none" stroke="#fff" stroke-opacity="0.65" stroke-width="0.9"/>`);   // a structure: grey outline with a white halo, like the mapped buildings
     const lo = !isC && !isS && !s.imp && lineOp(s) < 0.999 ? Math.max(0.05, lineOp(s)) : 1;   // line transparency (fill transparency is its own)
     if (gm.hd) g.push(`<path class="shx" data-hid="${id}" d="${gm.hd}" fill="${col}"${lo < 1 ? ` fill-opacity="${lo}"` : ''} stroke="none"/>`);   // filled arrowheads and dots
-    g.push(`<${tag} class="shp" data-sid="${id}" ${at} fill="none" stroke="${col}" stroke-width="${w}"${lo < 1 ? ` stroke-opacity="${lo}"` : ''}${s.imp ? ' stroke-dasharray="2.4 1.2"' : isC ? ` stroke-dasharray="${CAT.dash}" stroke-linecap="butt"` : ''}/>`);
+    g.push(`<${tag} class="shp" data-sid="${id}" ${at} fill="none" stroke="${col}" stroke-width="${w}"${lo < 1 ? ` stroke-opacity="${lo}"` : ''}${s.imp ? ' stroke-dasharray="2.4 1.2"' : isC ? ` stroke-dasharray="${catSty(s).dash}" stroke-linecap="butt"` : ''}/>`);
     if (isC) {   // the catchment name (double-click to edit) and its area, at the middle of the catchment
       const lp = markupLabel(s, tf), t1 = (extra) => `text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#000" stroke="#fff" stroke-width="${f2(1.3 * TS)}" stroke-linejoin="round" paint-order="stroke"${extra}`;
       g.push(`<g class="catl" data-lid="${id}" data-cid="${id}" transform="translate(${lp[0].toFixed(2)} ${lp[1].toFixed(2)})" pointer-events="none"><text class="catn" y="${f2(s.area ? -0.5 * TS : 1.6 * TS)}" font-size="${f2(4.8 * TS)}" font-weight="700" ${t1('')}>${esc(s.name || '')}</text>`
@@ -5966,8 +6186,8 @@ function buildDXF(model, o) {
   const SVC_ACI = { storm: 3, sewer: 32, water: 5, power: 1, ohpower: 6 };   // fallback index colours; the true colours are the same as on the web plan
   const COLORS = { 'WIPEOUT': 7, 'LEGEND': 7, 'TITLEBLOCK': 7, 'SHEET-BORDER': 7, 'NORTH-ARROW': 7, 'VIEWPORTS': 7, 'GEOREF': 5, 'SUBJECT-SITE-LABEL': 2,
     'E_BLDG': 251, 'E_CONTS': 251, 'E_CONTS_MAJOR': 251, 'E_LOT_BDY': 251, 'E_LOT_BDY SITE': 3, 'E_LOT No.': 251, 'E_ROAD NAMES': 2, 'E_ROAD_KERB': 251,
-    'E_SERVICES INFO': 251, 'E_SERV_WAT_HYD_COVERAGE': 30, 'E_EASEMENT': 7, 'E_SERV_NOTES': 7, 'E_DRAIN NOTES': 5, 'E_DRAIN ROOF': 5, 'E_DRAIN PAVE': 30, 'E_DRAIN CATCH': 5, 'E_DRAIN GROUND': 3, ...Object.fromEntries(Object.keys(MARK_ACI).map(k => ['E_MARKUP ' + k.toUpperCase(), MARK_ACI[k]])), 'E_SURV INFO': 7, 'E_SURV_FLOW': 5, 'E_SURV_FLOW SLOPE': 5, 'E_EXIST SURFACE TRIANGLES': 6 };
-  const LWT = { 'E_DRAIN CATCH': 100, 'E_DRAIN NOTES': 35, ...Object.fromEntries(Object.keys(MARK_ACI).map(k => ['E_MARKUP ' + k.toUpperCase(), 35])), 'E_SERV_NOTES': 35, 'E_CONTS': 13, 'E_CONTS_MAJOR': 25, 'E_LOT_BDY SITE': 50 };   // layer lineweights (1/100 mm); everything else is the layer default
+    'E_SERVICES INFO': 251, 'E_SERV_WAT_HYD_COVERAGE': 30, 'E_EASEMENT': 7, 'E_SERV_NOTES': 7, 'E_DRAIN NOTES': 5, 'E_DRAIN ROOF': 5, 'E_DRAIN PAVE': 30, 'E_DRAIN CATCH': 5, 'E_DRAIN CATCH EXT': 30, 'E_DRAIN GROUND': 3, ...Object.fromEntries(Object.keys(MARK_ACI).map(k => ['E_MARKUP ' + k.toUpperCase(), MARK_ACI[k]])), 'E_SURV INFO': 7, 'E_SURV_FLOW': 5, 'E_SURV_FLOW SLOPE': 5, 'E_EXIST SURFACE TRIANGLES': 6 };
+  const LWT = { 'E_DRAIN CATCH': 100, 'E_DRAIN CATCH EXT': 100, 'E_DRAIN NOTES': 35, ...Object.fromEntries(Object.keys(MARK_ACI).map(k => ['E_MARKUP ' + k.toUpperCase(), 35])), 'E_SERV_NOTES': 35, 'E_CONTS': 13, 'E_CONTS_MAJOR': 25, 'E_LOT_BDY SITE': 50 };   // layer lineweights (1/100 mm); everything else is the layer default
   const layerOff = n => /_3D(_NODATA)?$/.test(n) || n === 'E_EXIST SURFACE TRIANGLES';   // the 3D layers are switched off when the file opens
   // linetypes: contours are dashed; each service has a "solid line - letter - solid line" linetype made for this plan scale
   const LTYPES = [];
@@ -6377,7 +6597,7 @@ function buildDXF(model, o) {
       continue;
     }
     if (s.cat) {   // drainage catchment: transparent blue hatch, thick dashed outline, the name and the area
-      const L = 'E_DRAIN CATCH'; mHatch(L, [s.pts], CAT.fa); polyLT(L, s.pts, dashed('CATCHMENT-DASH', 'Drainage catchment boundary', [5, -2.4], false));
+      const L = isExtCat(s) ? 'E_DRAIN CATCH EXT' : 'E_DRAIN CATCH'; mHatch(L, [s.pts], catSty(s).fa); polyLT(L, s.pts, dashed('CATCHMENT-DASH', 'Drainage catchment boundary', [5, -2.4], false));
       const lp = shapeLabelPt(s), cT = Math.cos(plan.theta), sT = Math.sin(plan.theta), hh = hs(4.8 * TS), up = [-sT, cT], two = !!s.area;
       text(L, lp[0] + up[0] * (two ? hh * 0.3 : -hh * 0.3), lp[1] + up[1] * (two ? hh * 0.3 : -hh * 0.3), hh, s.name || '', thdG);
       if (two) text(L, lp[0] - up[0] * hh * 1.0, lp[1] - up[1] * hh * 1.0, hs(4.0 * TS), areaLabel(shapeArea(s), s.au), thdG);
@@ -6600,7 +6820,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { isExtCat, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -6974,8 +7194,8 @@ if (typeof document !== 'undefined') (() => {
     if (r.n) return 'Pavement from the aerial: ' + r.n + ' area' + (r.n === 1 ? '' : 's') + ' drawn (' + Math.round(r.area) + ' m²). It is only a first pass: check it against the photo, and use Edit pavement area to adjust or delete.';
     return 'No pavement drawn: ' + (r.reason || 'nothing on the aerial was clear enough') + '. Use the Pavement area tool to draw it.';
   }
-  function pavAutoMaybe() {   // the first pass runs by itself once per site, when drainage is on and nothing has been drawn as pavement
-    const m = state.model; if (!m || m.locality || m._pavDone || !$('drainMode').checked || state.shapes.some(x => x.imp)) return false;
+  function pavAutoMaybe() {   // (pavement from the aerial is no longer drawn by itself: it was too unreliable. The Pavement from aerial tool still runs it on request)
+    return false; const m = state.model; if (!m || m.locality || m._pavDone || !$('drainMode').checked || state.shapes.some(x => x.imp)) return false;
     const r = pavRun(); setStatus(pavMsg(r)); return r.n > 0;
   }
   async function ensureAerial() {
@@ -6996,6 +7216,7 @@ if (typeof document !== 'undefined') (() => {
   const ALL_SVC = ['sewer', 'water', 'storm', 'power', 'ohpower'];
   const CFG_CONCEPT = { svc: ALL_SVC, conn: true, hyd: false, flow: false, lev: false, drain: false, ext: false };
   const CFG_DRAIN = { svc: ['storm'], conn: false, hyd: false, flow: true, lev: true, drain: true, ext: true };
+  const CFG_EXTC = { svc: ['storm'], conn: false, hyd: false, flow: true, lev: false, drain: true, ext: false };
   const PRESETS = {
     dd: { type: 'layout', side: true, cfg: CFG_CONCEPT },                                      // concept services plan plus the site details table
     loc: { type: 'locality', loc: true },                                                     // locality plan: street map, subject site called out
@@ -7004,9 +7225,10 @@ if (typeof document !== 'undefined') (() => {
     water: { type: 'map', svc: ['water'] },
     storm: { type: 'map', svc: ['storm'] },
     concept: { type: 'layout', cfg: CFG_CONCEPT },
-    drain: { type: 'layout', cfg: CFG_DRAIN }
+    drain: { type: 'layout', cfg: CFG_DRAIN },
+    extc: { type: 'layout', cfg: CFG_EXTC, extFit: true }                                     // external catchments: worked out if there are none yet, and the plan zoomed out to show them all
   };
-  const PRESET_IDS = { dd: 'prDD', loc: 'prLoc', all: 'prAll', sewer: 'prSewer', water: 'prWater', storm: 'prStorm', concept: 'prConcept', drain: 'prDrain' };
+  const PRESET_IDS = { dd: 'prDD', loc: 'prLoc', all: 'prAll', sewer: 'prSewer', water: 'prWater', storm: 'prStorm', concept: 'prConcept', drain: 'prDrain', extc: 'prExtC' };
   const FRAME_IDS = { pbg: 'frPbg', simple: 'frSimple', none: 'frNone' };
   const isLayout = () => state.planType === 'sketch' || state.planType === 'clean';
   function markPreset() {
@@ -7056,13 +7278,30 @@ if (typeof document !== 'undefined') (() => {
   const catOf = p => p.type === 'layout' ? '' : p.loc ? 'loc' : 'svc';   // '' = a layout plan
   const planTypeOf = p => p.type === 'layout' ? (state.frame === 'pbg' ? 'sketch' : 'clean') : p.type;
   // the drawing title in the PBG title block follows the layout preset, unless the person has typed their own
-  const PRESET_TITLE = { dd: 'DUE DILIGENCE PLAN', concept: 'CONCEPT SERVICES PLAN', drain: 'DRAINAGE ANALYSIS PLAN' };
+  const PRESET_TITLE = { dd: 'DUE DILIGENCE PLAN', concept: 'CONCEPT SERVICES PLAN', drain: 'DRAINAGE ANALYSIS PLAN', extc: 'EXTERNAL CATCHMENT PLAN' };
   function syncTitle(prevKey, key) {
     const nt = PRESET_TITLE[key]; if (!nt) return; const cur = $('t_title').value.trim();
     if (!cur || cur === 'EXISTING SITE PLAN' || cur === PRESET_TITLE[prevKey]) $('t_title').value = nt;
   }
+  // the external catchments preset: the external catchments (worked out first if there are none), and the plan zoomed out to the standard scale that shows
+  // them and the site, centred on them
+  const extShapes = () => state.shapes.filter(x => x.pts && x.pts.length >= 3 && (x.from && x.from.catext || (x.cat && (x.ext || /^EXT?\d/.test(x.name || '')))));
+  async function extFit() {
+    const m = state.model; if (!m || m.locality) return;
+    if (!extShapes().length && window.__extCatch) { await window.__extCatch(); for (let i = 0; i < 100 && state.busy; i++) await new Promise(r => setTimeout(r, 100)); }
+    const mm = state.model; if (!mm || mm.locality) return; const ex = extShapes();
+    if (!ex.length) return;
+    const th = mm.plan.theta, c = Math.cos(th), s = Math.sin(th); let u0 = 1e18, u1 = -1e18, v0 = 1e18, v1 = -1e18;
+    const add = q => { const u = c * q[0] + s * q[1], v = -s * q[0] + c * q[1]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); };
+    for (const x of ex) x.pts.forEach(add); for (const r of mm.subject.rings || []) r.forEach(add);
+    const W = SP.planWindow(), du = (u1 - u0) * 1.1 + 4, dv = (v1 - v0) * 1.1 + 4, need = Math.max(du / W[2], dv / W[3]) * 1000;
+    const D = SP.SCALES.find(n => n >= need) || Math.ceil(need / 500) * 500;
+    const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2, G = [c * uc - s * vc, s * uc + c * vc], X = W[0] + W[2] / 2, Y = W[1] + W[3] / 2, k1 = 1000 / D, u = (X - SP.PG.cx) / k1, v = (SP.PG.cy - Y) / k1;
+    state.viewOff = [G[0] - (c * u - s * v) - mm.plan.cx0, G[1] - (s * u + c * v) - mm.plan.cy0]; $('panx').value = 0; $('pany').value = 0; updNudge();
+    $('scale').value = SP.SCALES.includes(D) ? String(D) : 'custom'; setCustom(D); setStatus('External catchments at 1:' + D + ', zoomed out to show them all…'); commitScale();
+  }
   function applyPreset(key, init) {
-    const p = PRESETS[key]; if (!p || (!init && state.preset === key)) return;
+    const p = PRESETS[key]; if (!p || (!init && state.preset === key)) { if (p && p.extFit && !init) extFit(); return; }
     syncTitle(state.preset, key);
     const prev = PRESETS[state.preset] || PRESETS.concept, pc = catOf(prev), nc = catOf(p), wasLay = pc === '', isLay = nc === '';
     if (isLay) {
@@ -7078,6 +7317,7 @@ if (typeof document !== 'undefined') (() => {
     const sameExtent = isLay && wasLay && !!prev.side === !!p.side;
     state.preset = key; state.planType = planTypeOf(p); state.sideTable = !!p.side; state.tipIdx = 0; markPreset();
     if (init) return;
+    if (p.extFit) { render(); extFit(); return; }
     if (sameExtent) { setStatus('Updating…'); render(); const r = boxFit(); if (r !== 'redraw') setStatus(r ? 'Some of the information boxes cover part of the site at this scale: move them, or zoom out with the scale – button.' : 'Done.', r ? 'warn' : 'ok'); return; }
     if (state.rec) { setStatus('Redrawing…'); queueRedraw(0); } else render();
   }
@@ -7200,6 +7440,35 @@ if (typeof document !== 'undefined') (() => {
   if ($('setFlowD')) { $('setFlowD').addEventListener('input', () => { $('setFlowDVal').textContent = $('setFlowD').value + '%'; }); $('setFlowD').addEventListener('change', () => { syncUnits(); if (state.model && $('showFlow').checked) renderSoon('Spacing the flow arrows…'); }); }
   if ($('setNorthK')) { $('setNorthK').addEventListener('input', () => { $('setNorthVal').textContent = $('setNorthK').value + '%'; }); $('setNorthK').addEventListener('change', () => { $('setNorthVal').textContent = $('setNorthK').value + '%'; syncUnits(); if (state.model) renderSoon('Resizing the north arrow…'); }); }
   for (const id of ['setLen', 'setArea']) if ($(id)) $(id).addEventListener('change', () => { syncUnits(); if (state.model) renderSoon('Changing units…'); if (window.__syncUnitUi) window.__syncUnitUi(); });
+  // ---- catchment properties: every catchment listed (click one to select it), and the selected one's name and fraction impervious, which can be changed
+  function catPropsUi() {
+    const box = $('catProps'); if (!box) return; const m = state.model; box.innerHTML = '';
+    const cs = (state.shapes || []).filter(x => x.cat), figs = new Map(((m && m._cats) || []).map(c => [c.id, c]));
+    if (!cs.length) { box.textContent = $('drainMode').checked ? 'No catchments yet: draw one with Catchment, or click a point with Catchment to a point.' : 'Turn on Drainage catchments (Sheet layout) to work with catchments.'; box.className = 'hint'; return; }
+    box.className = 'catProps';
+    const ha = a => a >= 10000 ? (a / 10000).toFixed(3) + ' ha' : Math.round(a).toLocaleString('en-AU') + ' m²';
+    const tbl = document.createElement('table'); tbl.className = 'catTbl'; tbl.innerHTML = '<tr><th>Name</th><th>Area</th><th>FI</th></tr>';
+    for (const s of cs) { const f = figs.get(s.id), tr = document.createElement('tr'); if (String(state.sel) === String(s.id)) tr.className = 'on';
+      tr.innerHTML = '<td></td><td></td><td></td>'; tr.children[0].textContent = s.name || '-'; tr.children[1].textContent = ha(f ? f.area : SP.shapeArea ? SP.shapeArea(s) : 0); tr.children[2].textContent = f ? f.fi.toFixed(2) + (f.manual ? ' *' : '') : '-';
+      tr.title = 'Select ' + (s.name || 'this catchment'); tr.onclick = () => { if (window.__selectShape) window.__selectShape(s.id); catPropsUi(); }; tbl.appendChild(tr); }
+    box.appendChild(tbl);
+    const note = document.createElement('div'); note.className = 'hint'; note.textContent = '* FI typed in (the rest are worked out from the roofs and pavement inside each catchment).'; if (cs.some(s => s.fi != null)) box.appendChild(note);
+    const s = cs.find(x => String(x.id) === String(state.sel)); if (!s) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'Select a catchment (click it on the plan or in the list) to change its name or fraction impervious.'; box.appendChild(h); return; }
+    const f = figs.get(s.id), row = (lab, el) => { const r = document.createElement('div'); r.className = 'catRow'; const l = document.createElement('span'); l.textContent = lab; r.append(l, el); box.appendChild(r); return r; };
+    const nm = document.createElement('input'); nm.type = 'text'; nm.value = s.name || ''; nm.maxLength = 16;
+    nm.onchange = () => { const t = nm.value.trim().toUpperCase(); if (!t || t === s.name) { nm.value = s.name || ''; return; } if (cs.some(x => x !== s && x.name === t)) { setStatus('Another catchment is already called ' + t + '.', 'warn'); nm.value = s.name || ''; return; } window.__catSet(s.id, x => { x.name = t; }); };
+    nm.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') nm.blur(); }; row('Name', nm);
+    const txt = v => { const e = document.createElement('b'); e.textContent = v; return e; };
+    if (f) { row('Area', txt(ha(f.area))); row('Roof', txt(ha(f.roof))); row('Pavement', txt(ha(f.pav))); row('Pervious', txt(ha(f.gnd))); }
+    const fiW = document.createElement('span'), fi = document.createElement('input'), au = document.createElement('label'), cb = document.createElement('input'); fiW.className = 'catFi';
+    fi.type = 'number'; fi.min = '0'; fi.max = '1'; fi.step = '0.01'; cb.type = 'checkbox'; cb.checked = s.fi == null; au.append(cb, ' Auto' + (f ? ' (' + f.fiAuto.toFixed(2) + ')' : ''));
+    fi.value = f ? f.fi.toFixed(2) : (s.fi != null ? (+s.fi).toFixed(2) : ''); fi.disabled = cb.checked;
+    fi.onchange = () => { let n = parseFloat(fi.value); if (n > 1 && n <= 100) n /= 100; if (!isFinite(n) || n < 0 || n > 1) { setStatus('Type a fraction impervious between 0 and 1.', 'warn'); fi.value = f ? f.fi.toFixed(2) : ''; return; } window.__catSet(s.id, x => { x.fi = +n.toFixed(3); }); };
+    fi.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') fi.blur(); };
+    cb.onchange = () => { if (cb.checked) window.__catSet(s.id, x => { delete x.fi; }); else { fi.disabled = false; fi.focus(); fi.select(); } };
+    fiW.append(fi, au); row('Fraction impervious', fiW);
+  }
+  window.__catPropsUi = () => catPropsUi();
   function render() {
     syncUnits(); const m = state.model; if (!m) { markPreset(); return; }
     setTimeout(ensureHose, 0); setTimeout(ensureZone, 0);
@@ -7225,7 +7494,7 @@ if (typeof document !== 'undefined') (() => {
     $('panReset').disabled = !!det;
     if (state.selCnKey != null) { const g = $('plan').querySelector('.cn[data-key="' + state.selCnKey + '"]'); if (g) g.classList.add('sel'); else { state.selCnKey = null; state.selNote = null; } }
     if (state.selBox != null) { const g = $('plan').querySelector('.pbx[data-pbox="' + state.selBox + '"]'); if (g) g.classList.add('sel'); else state.selBox = null; }
-    renderSheets();
+    renderSheets(); catPropsUi();
     if (window.__markupRefresh) window.__markupRefresh(m);
     if (window.__ovRefresh) window.__ovRefresh();
     $('actions').hidden = false; $('dlbar').hidden = false;
@@ -7492,6 +7761,12 @@ if (typeof document !== 'undefined') (() => {
   }
   function init() {
     setTimeout(setupAciPicker, 0);
+    if ($('manPrint')) $('manPrint').onclick = () => {   // the manual on its own page, every section open, ready to print or save as a PDF
+      const box = $('manualBox').cloneNode(true); for (const d of box.querySelectorAll('details')) d.setAttribute('open', ''); const b2 = box.querySelector('.manBtns'); if (b2) b2.remove();
+      const w = window.open('', '_blank'); if (!w) { setStatus('Allow pop-ups for this page to print the manual.', 'warn'); return; }
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Groundwork - User manual</title><style>body{font:12.5px/1.5 Helvetica,Arial,sans-serif;max-width:760px;margin:24px auto;color:#111}h1{font-size:22px;margin:0 0 4px}h1 span{color:#a4532c}summary{font-weight:700;font-size:15px;margin:14px 0 4px;list-style:none;color:#a4532c}summary::-webkit-details-marker{display:none}ul{margin:4px 0 4px 18px;padding:0}li{margin:0 0 4px}kbd{border:1px solid #888;border-bottom-width:2px;border-radius:3px;padding:0 4px;font:600 11px Helvetica,Arial,sans-serif}table{border-collapse:collapse}td{padding:2px 10px 2px 0}@media print{body{margin:0}}</style></head><body><h1>GROUND<span>WORK</span> &ndash; User manual</h1><p style="color:#555;margin:0 0 12px">Groundwork v1.0 &middot; Developed by James Blyth using Claude.</p>' + box.innerHTML + '</body></html>');
+      w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* the page is open to print from */ } }, 400);
+    };
     $('t_title').value = store.get('pbg_title', 'EXISTING SITE PLAN');
     $('t_by').value = store.get('pbg_by', ''); $('t_designed').value = store.get('pbg_designed', ''); $('t_checked').value = store.get('pbg_checked', ''); $('t_approved').value = store.get('pbg_approved', '');
     $('t_disc').value = store.get('pbg_disc', 'CIVIL');
@@ -7925,7 +8200,7 @@ if (typeof document !== 'undefined') (() => {
     // drawing tools: line, polyline, polygon and circle. Click to place points (a line and a circle take two clicks; a polyline or polygon is ended with a double-click, Enter or the Finish button).
     // With Edit objects picked, click a drawing to select it: drag it to move it (Ctrl copies it, Shift keeps the move straight), drag its round handles to reshape it, double-click a corner to remove it or an edge to add one, press Delete to remove it.
     (function () {
-      const plan = $('plan'), NS = 'http://www.w3.org/2000/svg', COL = SP.MARK_COL, tools = { line: $('dLine'), arrow: $('dArrow'), arc: $('dArc'), dim: $('dDim'), rect: $('dRect'), poly: $('dPoly'), polygon: $('dPolygon'), circle: $('dCircle'), imp: $('dImp'), cat: $('dCat'), callout: $('addNote'), textbox: $('addText'), edit: $('dEdit'), editimp: $('dEditImp'), editcat: $('dEditCat'), struct: $('dStruct'), editstruct: $('dEditStruct'), edithose: $('dEditHose'), measure: $('dMeasure'), detail: $('dDetail'), detailp: $('dDetailP') };
+      const plan = $('plan'), NS = 'http://www.w3.org/2000/svg', COL = SP.MARK_COL, tools = { catpt: $('dCatPt'), catline: $('dCatLine'), catcut: $('dCatCut'), line: $('dLine'), arrow: $('dArrow'), arc: $('dArc'), dim: $('dDim'), rect: $('dRect'), poly: $('dPoly'), polygon: $('dPolygon'), circle: $('dCircle'), imp: $('dImp'), cat: $('dCat'), callout: $('addNote'), textbox: $('addText'), edit: $('dEdit'), editimp: $('dEditImp'), editcat: $('dEditCat'), struct: $('dStruct'), editstruct: $('dEditStruct'), edithose: $('dEditHose'), measure: $('dMeasure'), detail: $('dDetail'), detailp: $('dDetailP') };
       let filPick = false, filPickSet = () => {}; let draft = null, cur = null, press = null, mv = null, rd = null, lastC = null, rq = false;
       let meas = [], measKey = '', snapPts = null, snapHit = null, snapOn = false, snapSkip = null;   // snapOn: the Snap button (F3) - drawing tools and grips snap to corners and edges   // the measuring tool: finished measurements (ground points, kept only on screen), where the snap marker is
       // undo / redo of everything done with the drawing tools (drawings and your own callouts): a snapshot is kept before each change
@@ -8027,7 +8302,95 @@ if (typeof document !== 'undefined') (() => {
       document.addEventListener('keydown', e => { if (e.key === 'F3') { e.preventDefault(); setSnap(!snapOn); } });
       const fmt = v => v < 100 ? v.toFixed(2) : v.toFixed(1);
       const isEdit = () => state.tool === 'edit' || state.tool === 'editimp' || state.tool === 'editcat' || state.tool === 'editstruct' || state.tool === 'edithose';
-      const catName = () => { const used = new Set(state.shapes.filter(x => x.cat).map(x => x.name)); let n = 1; while (used.has('PR' + String(n).padStart(2, '0'))) n++; return 'PR' + String(n).padStart(2, '0'); };
+      const catName = (pre = 'PR') => { const used = new Set(state.shapes.filter(x => x.cat).map(x => x.name)); let n = 1; while (used.has(pre + String(n).padStart(2, '0'))) n++; return pre + String(n).padStart(2, '0'); };   /* PR01 … for catchments, EXT01 … for external ones */
+      // ---- catchment to a point: the contours round the point (fetched wider than the plan when the catchment needs it; survey contours where there is a survey),
+      // a surface grown between them, and the area that drains through the point drawn as a catchment (drainage catchments on) or a blue area (otherwise)
+      const catCache = new Map(); let catBusy = false;
+      async function contoursIn(bb) {   // GIS contours for a box on the ground (cached), or the ones already on the plan when they cannot be fetched
+        const m = state.model, iv = (m._contPub || m.cont || {}).interval, R = Math.max(bb[2] - bb[0], bb[3] - bb[1]) / 2, key = bb.map(v => Math.round(v / 25)).concat([iv]).join(','); if (catCache.has(key)) return catCache.get(key);
+        let feats = null, ivOut = iv;
+        try { const r = await SP.getContours(bb, m.subject.wkid, m.plan.D, iv && R <= 300 ? String(iv) : 'auto'); /* wider areas: 1 m contours only where there are not too many, else 5 m */ if (r && r.feats && r.feats.length) { feats = r.feats; ivOut = r.interval; } } catch (e) { /* offline or refused: the contours already on the plan */ }
+        const res = { feats: feats || ((m._contPub || m.cont || {}).feats) || [], wide: !!feats, iv: ivOut }; catCache.set(key, res); return res;
+      }
+      const siteRings = () => { const m = state.model, so = m.subject && m.subject.outline; return ((so && so.outer) || m.subject.rings || []).filter(r => r && r.length >= 3); };
+      const fmtHa = a => a >= 10000 ? (a / 10000).toFixed(2) + ' ha' : Math.round(a).toLocaleString('en-AU') + ' m²';
+      // the catchment draining to a point, to a line, or into the site from outside it (external catchments): contours round the target (fetched wider while the
+      // catchment runs to the edge of what was fetched; survey contours where there is a survey), a surface grown between them, and what drains to the target
+      // drawn as drainage catchments (drainage catchments on) or blue areas (otherwise)
+      async function catchmentFor(target) {
+        const m = state.model; if (!m || catBusy) return; catBusy = true; showLoading(target.area ? 'Working out the external catchments…' : 'Working out the catchment…'); await new Promise(r => setTimeout(r, 30));
+        try {
+          const sv = state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) : null;
+          const P = target.pt ? [target.pt] : target.line ? target.line : [].concat(...target.area);
+          let a0 = 1e300, b0 = 1e300, a1 = -1e300, b1 = -1e300; for (const q of P) { a0 = Math.min(a0, q[0]); b0 = Math.min(b0, q[1]); a1 = Math.max(a1, q[0]); b1 = Math.max(b1, q[1]); }
+          const cx = (a0 + a1) / 2, cy = (b0 + b1) / 2, half = Math.max(a1 - a0, b1 - b0) / 2;
+          let R = half + 260, res = null, src = null, fl = null;
+          for (let tries = 0; tries < 3; tries++) {
+            const bb = [cx - R, cy - R, cx + R, cy + R]; src = await contoursIn(bb); let feats = src.feats;
+            if (sv) { const merged = SP.ovSiteCont(m, sv, { feats, interval: src.iv }); if (merged && merged.feats) feats = merged.feats; }   // the survey's contours inside its outline, GIS round it
+            let bx = bb.slice();
+            if (!src.wide) { let a = 1e300, b = 1e300, c = -1e300, d = -1e300; for (const f of feats) for (const p of f.geometry.paths || []) for (const q of p) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } bx = [Math.max(bx[0], a), Math.max(bx[1], b), Math.min(bx[2], c), Math.min(bx[3], d)]; }
+            await new Promise(r => setTimeout(r, 10));
+            fl = SP.catchFlow(feats, bx, {}); if (fl.err) { res = fl; break; }
+            res = SP.catchTo(fl, target, { minArea: target.area ? 40 : target.line ? 20 : 0 });
+            if (res.err || !res.edge || !src.wide) break; R = half + (R - half) * 2.3;   // it runs to the edge of the contours fetched: look wider
+          }
+          const what = target.area ? 'the site' : target.line ? 'that line' : 'that point';
+          if (res.err) { setStatus(res.err === 'no contours' || res.err === 'no contours here' ? 'There are no contours at ' + what + ' to work the catchment out from.' : res.err === 'too small' ? (target.area ? 'No outside ground drains into the site that the contours show (it sits higher than the land round it, or the land falls away from it).' : 'Hardly anything drains to ' + what + ' (it is on a ridge or a slope). Try a low point or a drainage line.') : res.err === 'area too large' ? 'That is too big an area to work out a catchment for here.' : 'The catchment could not be worked out there (' + res.err + ').', 'warn'); return; }
+          const drain = $('drainMode').checked, added = [];
+          undoPush();
+          for (const part of res.parts) {
+            const s = { id: state.shapeSeq++, type: 'polygon', pts: part.ring, col: 'red', w: 0.5 };
+            if (drain) { s.cat = true; s.name = catName(target.area ? 'EXT' : 'PR'); s.area = true; if (target.area) s.ext = true; }
+            else { s.ml = state.curLayer || 'm0'; s.col = target.area ? 'aci30' : 'aci5'; s.w = 0.5; s.fill = true; s.fa = 0.15; s.area = true; }
+            s.from = target.pt ? { catpt: res.pour.map(v => +v.toFixed(2)) } : target.line ? { catline: target.line.map(q => q.map(v => +v.toFixed(2))) } : { catext: true };
+            state.shapes.push(s); added.push(s);
+          }
+          const cb = commonBounds(added);   // where the new catchment overlaps one already there, they share a boundary down the middle of the overlap
+          state.sel = added.length === 1 ? added[0].id : null; renderSoon('Drawing the catchment' + (added.length > 1 ? 's' : '') + '…');
+          const names = drain ? ' (added as catchment' + (added.length > 1 ? 's ' : ' ') + added.map(x => x.name).join(', ') + ')' : '', from = ', from ' + (sv ? 'the survey contours where the survey covers and GIS contours round it' : 'the GIS contours') + '.';
+          let msg;
+          if (target.area) msg = added.length + ' external catchment' + (added.length > 1 ? 's drain' : ' drains') + ' into the site: about ' + fmtHa(res.area) + ' in all' + (added.length > 1 ? ' (' + res.parts.map(p => fmtHa(p.area)).join(', ') + ')' : '') + names + from;
+          else if (target.line) msg = 'Catchment draining to that line: about ' + fmtHa(res.area) + (added.length > 1 ? ' in ' + added.length + ' pieces' : '') + names + from;
+          else msg = 'Catchment to that point: about ' + fmtHa(res.area) + names + from + (Math.hypot(res.pour[0] - target.pt[0], res.pour[1] - target.pt[1]) > 0.8 ? ' The point was moved ' + Math.hypot(res.pour[0] - target.pt[0], res.pour[1] - target.pt[1]).toFixed(1) + ' m onto the flow line.' : '') + (res.area < 60 ? ' Very little drains there: it is on an even slope or a ridge. Click on a low point or a drainage line for its catchment.' : '');
+          if (cb.n) msg += ' Where it overlapped ' + cb.names.filter(x => !added.some(a => (a.name || a.id) === x)).join(', ') + ', they now share a boundary down the middle of the overlap.';
+          setStatus(msg + (res.edge ? ' It runs to the edge of the contour data, so the real catchment may be bigger.' : '') + ' Approximate: from contours, not a survey of the drainage paths.', res.edge || (target.pt && res.area < 60) ? 'warn' : 'ok');
+        } catch (e) { setStatus('The catchment could not be worked out: ' + (e.message || e), 'err'); }
+        finally { catBusy = false; hideLoading(); }
+      }
+      const catchmentAt = g => catchmentFor({ pt: g });
+      $('dCatClr').onclick = () => { const n = state.shapes.filter(isCatch).length; if (!n) return; undoPush(); state.shapes = state.shapes.filter(x => !isCatch(x)); state.sel = null; renderSoon('Clearing the catchments…'); setStatus('Cleared ' + n + ' catchment' + (n > 1 ? 's' : '') + '. Ctrl + Z brings them back.', 'ok'); };
+      window.__extCatch = () => { const rs = state.model ? siteRings() : []; return rs.length ? catchmentFor({ area: rs }) : Promise.resolve(); };
+      // cut catchments along a line (a road or kerb that takes the flow away): each one the line runs right across becomes separate pieces; the largest keeps
+      // the name, the others are new catchments (or blue areas) that can be renamed, given their own fraction impervious, or deleted
+      const isCatch = x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext || x.from.slice));
+      // overlapping catchments share one boundary down the middle of the overlap (only = the catchments to check against all the others; none = every pair)
+      function commonBounds(only) {
+        const L = state.shapes.filter(x => isCatch(x) && x.pts && x.pts.length >= 3 && !(x.fr && x.fr.some(v => v))), bb = x => { let a = 1e18, b = 1e18, c = -1e18, d = -1e18; for (const p of x.pts) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return [a, b, c, d]; };
+        let n = 0; const pairs = new Set();
+        for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+          const A = L[i], B = L[j]; if (only && !only.includes(A) && !only.includes(B)) continue;
+          const a = bb(A), b = bb(B); if (a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1]) continue;
+          const r = SP.commonEdge(A.pts, B.pts); if (!r.n) continue; A.pts = r.a; B.pts = r.b; A.touched = B.touched = true; n += r.n; pairs.add(A.name || A.id); pairs.add(B.name || B.id);
+        }
+        return { n, names: [...pairs] };
+      }
+      $('dCatCommon').onclick = () => { if (!state.shapes.some(isCatch)) return; const snap0 = snap(), r = commonBounds(null); if (!r.n) { setStatus('No catchments overlap, so there is nothing to change.', 'ok'); return; } undoPushRaw(snap0); renderSoon('Joining the catchment boundaries…'); setStatus('Overlaps resolved: ' + r.n + ' overlap' + (r.n > 1 ? 's' : '') + ' between ' + r.names.join(', ') + ' now share a boundary down the middle. Ctrl + Z puts them back.', 'ok'); };
+      function sliceCatch(line) {
+        const sel = state.sel != null && shape(state.sel), targets = sel && isCatch(sel) ? [sel] : state.shapes.filter(isCatch);
+        const ringA = R => { let a = 0; for (let i = 0, j = R.length - 1; i < R.length; j = i++) a += (R[j][0] + R[i][0]) * (R[j][1] - R[i][1]); return Math.abs(a) / 2; };
+        const plan = [];
+        for (const s of targets) { if (!s.pts || s.pts.length < 3 || (s.fr && s.fr.some(v => v))) continue; const parts = SP.slicePoly(s.pts, line).filter(r => r.length >= 3 && ringA(r) >= 1); if (parts.length > 1) plan.push([s, parts.sort((a, b) => ringA(b) - ringA(a))]); }
+        if (!plan.length) { setStatus('The line does not run right across ' + (sel && isCatch(sel) ? 'the selected catchment' : 'any catchment') + ': draw it from outside, across, and out the other side.', 'warn'); return; }
+        undoPush(); const made = [];
+        for (const [s, parts] of plan) {
+          s.pts = parts[0]; delete s.lo; delete s.rot; s.touched = true;
+          for (const r of parts.slice(1)) { const c = JSON.parse(JSON.stringify(s)); c.id = state.shapeSeq++; c.pts = r; delete c.lo; delete c.auto; c.from = { slice: true }; if (c.cat) c.name = catName(SP.isExtCat(s) ? 'EXT' : 'PR'); state.shapes.push(c); made.push(c); }
+        }
+        state.sel = null; renderSoon('Cutting the catchment' + (plan.length > 1 ? 's' : '') + '…');
+        setStatus('Cut ' + plan.length + ' catchment' + (plan.length > 1 ? 's' : '') + ' along the line' + (made.some(x => x.cat) ? ': new catchment' + (made.length > 1 ? 's ' : ' ') + made.map(x => x.name).join(', ') : ' into ' + (made.length + plan.length) + ' pieces') + '. Select a piece that no longer drains this way and press Delete, or rename it and set its fraction impervious in Properties.', 'ok');
+      }
+      $('dCatExt').onclick = () => { if (!state.model) return; const rs = siteRings(); if (!rs.length) { setStatus('There is no site boundary to work the external catchments out for.', 'warn'); return; } if (state.tool) setTool(null); catchmentFor({ area: rs }); };
       function hint() {
         const t = state.tool, el = $('drawHint'); if (!t) { el.textContent = ''; return; }
         if (isEdit()) {
@@ -8035,7 +8398,10 @@ if (typeof document !== 'undefined') (() => {
           $('dDone').hidden = true; $('dUndo').disabled = !state.shapes.length; return;
         }
         const n = draft ? draft.pts.length : 0; let msg;
-        if (t === 'textbox') msg = 'Click on the plan where the text box should go. Esc to cancel.';
+        if (t === 'catpt') msg = 'Click the point the water drains to (a pit, a low corner, a culvert, a creek): the area that drains to it is worked out from the contours' + (state.survey && state.survey.on ? ' (survey contours where the survey covers, GIS elsewhere)' : '') + '. Esc to finish.';
+        else if (t === 'catline') msg = (n ? 'Click the next point; double-click, Enter or right-click to finish the line' : 'Click the first point of the line the water drains to (a boundary, a kerb, a swale, a fence line)') + ': the area that drains to the line is worked out from the contours' + (state.survey && state.survey.on ? ' (survey contours where the survey covers, GIS elsewhere)' : '') + '. Esc to cancel.';
+        else if (t === 'catcut') msg = (n ? 'Click the next point; double-click, Enter or right-click to cut' : 'Draw a line right across the catchment (along a road, kerb or drain that cuts off the flow); click its first point') + ': each catchment it crosses is split into separate catchments, and you can delete the piece that no longer drains this way.' + (state.sel && shape(state.sel) && (shape(state.sel).cat || shape(state.sel).type === 'polygon') ? ' Only the selected one is cut.' : '') + ' Esc to cancel.';
+        else if (t === 'textbox') msg = 'Click on the plan where the text box should go. Esc to cancel.';
         else if (t === 'callout') msg = draft ? 'Now click where the text box should go. Esc to cancel.' : 'Click on the plan where the callout arrowhead should point. Esc to cancel.';
         else if (t === 'measure') {
           msg = n ? 'Click the next point; double-click or press Finish to end this measurement. Shift keeps it straight.' : 'Click the point to measure from. It snaps to corners and edges (hold Alt to turn that off). Esc leaves the tool.';
@@ -8061,7 +8427,7 @@ if (typeof document !== 'undefined') (() => {
         }
         if (snapOn && t !== 'textbox') msg += '  Snap on (Alt: free point).';
         if ((MARK_T[t] || t === 'callout' || t === 'textbox') && state.mlayers.length > 1) msg += '  Layer: ' + mlName2(state.curLayer) + '.';
-        el.textContent = msg; $('dDone').hidden = !(t === 'poly' || t === 'polygon' || t === 'imp' || t === 'cat' || t === 'struct'); $('dDone').disabled = !(draft && draft.pts.length >= (t === 'polygon' || t === 'imp' || t === 'cat' || t === 'struct' ? 3 : 2)); $('dUndo').disabled = !draft && !state.shapes.length;
+        el.textContent = msg; $('dDone').hidden = !(t === 'poly' || t === 'catline' || t === 'catcut' || t === 'polygon' || t === 'imp' || t === 'cat' || t === 'struct'); $('dDone').disabled = !(draft && draft.pts.length >= (t === 'polygon' || t === 'imp' || t === 'cat' || t === 'struct' ? 3 : 2)); $('dUndo').disabled = !draft && !state.shapes.length;
       }
       function refresh() {   // the overlay on the plan: what is being drawn, and the handles of the selected drawing (never exported)
         const svg = svgEl(); if (!svg) return; const old = svg.querySelector('#drawov'); if (old) old.remove(); if (state.sheet > 0) return;
@@ -8178,7 +8544,8 @@ if (typeof document !== 'undefined') (() => {
         for (const n in tools) { tools[n].classList.toggle('on', n === t); tools[n].setAttribute('aria-pressed', n === t ? 'true' : 'false'); }
         const ed = t === 'edit' || t === 'editimp' || t === 'editcat' || t === 'editstruct' || t === 'edithose';
         plan.classList.toggle('drawing', !!t && !ed); plan.classList.toggle('editmode', ed); $('drawBar').hidden = !t; fillUi();
-        if (t && window.__setPanMode) window.__setPanMode(false); if (t && window.__setAerMode) window.__setAerMode(false); if (t && window.__setOvMode) window.__setOvMode(null); select(null);
+        if (t && window.__setPanMode) window.__setPanMode(false); if (t && window.__setAerMode) window.__setAerMode(false); if (t && window.__setOvMode) window.__setOvMode(null);
+        { const ks = t === 'catcut' && state.sel != null ? shape(state.sel) : null; select(ks && isCatch(ks) ? ks.id : null); }   /* slicing keeps a selected catchment: only it is cut */
         refresh(); hint();
       }
       window.__setTool = setTool; window.__selectShape = id => select(id);
@@ -8200,6 +8567,8 @@ if (typeof document !== 'undefined') (() => {
       function finish() {
         const d = draft; draft = null; cur = null; if (!d) return;
         if (d.type === 'measure') { if (d.pts.length >= 2) meas.push(d.pts); refresh(); hint(); return; }
+        if (d.catcut) { refresh(); hint(); if (d.pts.length < 2) { setStatus('Draw the cut line with at least two points, right across the catchment.', 'warn'); return; } sliceCatch(d.pts); return; }
+        if (d.catline) { refresh(); hint(); if (d.pts.length < 2 || Math.hypot(d.pts[d.pts.length - 1][0] - d.pts[0][0], d.pts[d.pts.length - 1][1] - d.pts[0][1]) < 0.3) { setStatus('Draw a line of at least two different points for its catchment.', 'warn'); return; } catchmentFor({ line: d.pts }); return; }
         if (d.type === 'detail') {   // a detail plan: the standard scale that best matches the rectangle, centred on it; its outline on the layout is exactly what its sheet shows
           const tf = tfNow(), a = tf(d.pts[0][0], d.pts[0][1]), b = tf(d.pts[1][0], d.pts[1][1]), D = state.model.plan.D, w = Math.abs(b[0] - a[0]) * D / 1000, h = Math.abs(b[1] - a[1]) * D / 1000;
           if (w < 0.5 || h < 0.5) { setStatus('Drag a bigger rectangle for the detail plan.', 'warn'); refresh(); hint(); return; }
@@ -8221,7 +8590,7 @@ if (typeof document !== 'undefined') (() => {
         undoPush(); state.shapes.push(s); state.sel = null; renderSoon('Adding drawing…');
       }
       function addPoint(g, q) {
-        if (!draft) { draft = { type: state.tool === 'detailp' ? 'detail' : state.tool === 'imp' || state.tool === 'cat' || state.tool === 'struct' ? 'polygon' : state.tool, imp: state.tool === 'imp', cat: state.tool === 'cat', struct: state.tool === 'struct', part: state.tool === 'detailp', pts: [g] }; cur = q; refresh(); hint(); return; }
+        if (!draft) { draft = { type: state.tool === 'detailp' ? 'detail' : state.tool === 'catline' || state.tool === 'catcut' ? 'poly' : state.tool === 'imp' || state.tool === 'cat' || state.tool === 'struct' ? 'polygon' : state.tool, imp: state.tool === 'imp', cat: state.tool === 'cat', struct: state.tool === 'struct', catline: state.tool === 'catline', catcut: state.tool === 'catcut', part: state.tool === 'detailp', pts: [g] }; cur = q; refresh(); hint(); return; }
         const two = draft.type === 'line' || draft.type === 'arrow' || draft.type === 'circle' || draft.type === 'rect' || draft.type === 'detail';
         if (!two && draft.type !== 'dim') {
           const last = svgEl() && tfNow()(draft.pts[draft.pts.length - 1][0], draft.pts[draft.pts.length - 1][1]); const svg = svgEl(), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
@@ -8285,6 +8654,30 @@ if (typeof document !== 'undefined') (() => {
       });
       plan.addEventListener('pointerup', () => { if (!lm) return; const was = lm; lm = null; if (was.moved) { undoPushRaw(was.snap); renderSoon(); } });
       plan.addEventListener('pointercancel', () => { lm = null; });
+      // Shift + drag on a catchment (with no drawing tool on) moves the whole catchment, its label with it; without Shift a drag pans or selects as before
+      let cmv = null;
+      const inRing = (R, p) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const a = R[i], b = R[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+      const ringArea = R => { let a = 0; for (let i = 0, j = R.length - 1; i < R.length; j = i++) a += (R[j][0] + R[i][0]) * (R[j][1] - R[i][1]); return Math.abs(a) / 2; };
+      plan.addEventListener('pointerdown', e => {
+        if (!e.shiftKey || state.tool || state.busy || !ok() || (e.button && e.button !== 0) || !svgEl() || draft || state.sheet > 0) return;
+        if (e.target.closest && e.target.closest('.catlh, .vh, .rh, .cn, .pbx')) return;
+        const q = toSheet(e); if (!q) return; const g = toGround(q);
+        let best = null, ba = Infinity;   // the smallest catchment under the pointer (so one drawn inside another can be picked)
+        for (const x of state.shapes) { if (!(x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext || x.from.slice)))) continue; if (!x.pts || x.pts.length < 3) continue;
+          const P = SP.effPts ? SP.effPts(x) : x.pts; if (!inRing(P, g)) continue; const a = ringArea(P); if (a < ba) { ba = a; best = x; } }
+        if (!best) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        cmv = { s: best, snap: snap(), g0: g, orig: best.pts.map(p => p.slice()), c0: [e.clientX, e.clientY], moved: false };
+        try { plan.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+        if (state.sel !== best.id) select(best.id);
+      }, true);
+      plan.addEventListener('pointermove', e => {
+        if (!cmv) return; if (!cmv.moved && Math.hypot(e.clientX - cmv.c0[0], e.clientY - cmv.c0[1]) < 3) return; cmv.moved = true; e.stopImmediatePropagation();
+        const q = toSheet(e); if (!q) return; const g = toGround(q), dx = g[0] - cmv.g0[0], dy = g[1] - cmv.g0[1];
+        setPts(cmv.s, cmv.orig.map(p => [p[0] + dx, p[1] + dy])); liveUpdate(cmv.s); refresh();
+      }, true);
+      plan.addEventListener('pointerup', e => { if (!cmv) return; e.stopImmediatePropagation(); const was = cmv; cmv = null; if (was.moved) { was.s.touched = true; undoPushRaw(was.snap); renderSoon('Moving the catchment…'); setStatus('Moved ' + (was.s.name ? 'catchment ' + was.s.name : 'the catchment') + '. Ctrl + Z puts it back.', 'ok'); } }, true);
+      plan.addEventListener('pointercancel', () => { if (cmv) { setPts(cmv.s, cmv.orig); cmv = null; renderSoon(); } });
       plan.addEventListener('pointerdown', e => {
         if (state.busy || !okFor() || (e.button && e.button !== 0) || !svgEl()) return;
         if (state.tool && !isEdit()) {
@@ -8372,12 +8765,13 @@ if (typeof document !== 'undefined') (() => {
           const tp = tfNow()(draft.pts[0][0], draft.pts[0][1]), u = { id: state.noteSeq++, text: '', x: draft.pts[0][0], y: draft.pts[0][1], off: [q[0] - tp[0], q[1] - tp[1]] }; Object.assign(u, JSON.parse(JSON.stringify(state.noteDef))); u.ml = state.curLayer || 'm0';
           draft = null; cur = null; undoPush(); state.userNotes.push(u); setTool(null); renderSoon('Adding callout…'); openNote(u); return;
         }
+        if (state.tool === 'catpt') { catchmentAt(toGround(q)); return; }
         if (state.tool === 'measure') { const sp = mSnap(q, e); addPoint(sp.g, sp.q); return; }
         const sh = dSnap(q, e), qc = sh ? sh.q : constrain(q, e); addPoint(sh ? sh.g : toGround(qc), qc);
       };
       plan.addEventListener('pointerup', up); plan.addEventListener('pointercancel', () => { mv = null; press = null; if (rd) { const was = rd; rd = null; plan.classList.remove('rotating'); SP.rotateShape(was.s, 0, was.c, was.base); renderSoon(); } });
       plan.addEventListener('dblclick', e => {
-        if (state.tool === 'poly' || state.tool === 'polygon' || state.tool === 'imp' || state.tool === 'cat' || state.tool === 'struct' || state.tool === 'measure') { e.preventDefault(); finish(); return; }
+        if (state.tool === 'poly' || state.tool === 'catline' || state.tool === 'catcut' || state.tool === 'polygon' || state.tool === 'imp' || state.tool === 'cat' || state.tool === 'struct' || state.tool === 'measure') { e.preventDefault(); finish(); return; }
         if (!isEdit() || state.busy || !ok()) return; const s = state.sel && shape(state.sel); if (!s || fixedPts(s)) return;
         let vhi = -1;   // (the pointer is captured by the plan, so the corner under the pointer is found by position)
         for (const h of plan.querySelectorAll('.vh')) { const r = h.getBoundingClientRect(); if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= Math.max(10, r.width)) { vhi = +h.getAttribute('data-i'); break; } }
@@ -8562,7 +8956,7 @@ if (typeof document !== 'undefined') (() => {
         const hoseOn = !!(m && !m.locality && $('hydAn').checked && $('svcWater').checked && m.hose && m.hose.ha && m.hose.ha.lays && m.hose.ha.lays.length);
         if (!hoseOn && state.tool === 'edithose') setTool(null);
         { const sh = state.sel && shape(state.sel); if (sh && (sh.imp || sh.cat) && !$('drainMode').checked) state.sel = null; }
-        for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !$('drainMode').checked) || ((n === 'struct' || n === 'editstruct') && !$('buildings').checked)); $('dPavAuto').disabled = off || !m || !!m.locality || !$('drainMode').checked || !fetchImagery.last || fetchImagery.lastFor !== m; $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
+        for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'catpt' || n === 'catline' ? off || !m || !!m.locality : n === 'catcut' ? off || !m || !state.shapes.some(x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext))) : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !$('drainMode').checked) || ((n === 'struct' || n === 'editstruct') && !$('buildings').checked)); $('dPavAuto').disabled = off || !m || !!m.locality || !$('drainMode').checked || !fetchImagery.last || fetchImagery.lastFor !== m; $('dCatExt').disabled = off || !m || !!m.locality || catBusy; $('dCatClr').disabled = $('dCatCommon').disabled = off || !state.shapes.some(isCatch); $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
         if (state.sel && !shape(state.sel)) state.sel = null; $('dDel').disabled = off || !state.sel; if (window.__aerBtn) window.__aerBtn(m); refresh(); hint();
       };
     })();
@@ -9326,6 +9720,138 @@ if (typeof document !== 'undefined') (() => {
 
 </script>
 <script>document.getElementById('hdrLogo').src = window.SP_LOGO;</script>
+<details id="detManual" class="card"><summary>User manual</summary><div id="manualBox" class="manual">
+<p class="manIntro"><b>Groundwork</b> draws a true-to-scale site plan for any Queensland property from an address: the lot and the lots round it, the aerial photo, contours, buildings, kerbs, easements and the existing underground services. You can mark it up, add detail sheets, lay proposed plans and surveys over it, work out drainage catchments, and export it as PDF, JPG or DXF.</p>
+<p class="manBtns"><button class="btn sm" id="manPrint" type="button">Print / save the manual as a PDF</button></p>
+
+<details open><summary>1. Getting started</summary>
+<ul>
+<li>Type an address in the bar at the top and press <b>Go</b> (or Enter). Pick the right match if more than one is offered. A lot can also be found by lot on plan, e.g. <i>103SP283372</i>.</li>
+<li>The plan is drawn in a minute or so. The status bar at the bottom says what is happening and what was found.</li>
+<li>If the site covers more than one lot, add the other lots in <b>Site</b> → <i>Add lot</i>.</li>
+<li><b>Scale</b> (top bar): <i>Auto (fit lot)</i> picks the largest standard scale that fits the lot, or choose one, type your own (1 : …), or step it with − and +.</li>
+<li><b>Text</b> (top bar): makes all the plan's text and symbols bigger or smaller.</li>
+<li><b>Redraw</b> fetches everything again (e.g. after changing the contour interval).</li>
+<li><b>Save project</b> / <b>Load project</b> (top right) keep everything in one file on your computer: the site, layout, drawings, overlays, title block and settings. Groundwork remembers nothing between visits otherwise.</li>
+<li><b>Undo / Redo</b>: the arrows top right, or Ctrl+Z and Ctrl+Y.</li>
+</ul></details>
+
+<details><summary>2. The workspace</summary>
+<ul>
+<li><b>Left rail</b>: the panels (below). Click an icon to open its panel; click it again (or ×) to close it.</li>
+<li><b>Right palette</b>: View (hand, zoom in, zoom out, fit sheet), Plan (move the layout, centre it), Markup tools, Sheets (detail plans), Edit, Drainage, Structures and Hydrant tools. Hover over a tool to see what it does and its shortcut key.</li>
+<li><b>Zoom box</b> (bottom right): zoom out, zoom level, zoom in and fit. The mouse wheel zooms the view; drag with the hand tool (or the middle button) to look around. This only changes the view, not the plan.</li>
+<li><b>Status bar</b>: messages, and the MGA coordinates of the pointer.</li>
+</ul></details>
+
+<details><summary>3. The panels</summary>
+<ul>
+<li><b>Site</b>: the lot, area, scale and rotation, and Add lot.</li>
+<li><b>Sheets</b>: a preview of the layout and each detail plan. Click one to show it; change a detail's scale or delete it here.</li>
+<li><b>Properties</b>: the settings of the selected drawing, callout or text box (or of the tool in use). Only what applies to that kind of object is shown.</li>
+<li><b>Sheet layout</b>: the title block (PBG, simple frame or none, or upload your own as a DXF), the locality plan, infrastructure maps, the presets (Due diligence, Concept services plan, Drainage analysis, External catchments) and the display switches.</li>
+<li><b>Layers</b>: what is drawn (aerial, road names, contours, flow arrows, levels, buildings, kerbs, easements, house numbers, legend, site details box, drainage catchments box), the existing underground services, and the markup layers.</li>
+<li><b>Overlays</b>: proposed plans, surveys and pictures laid over the site (section 6).</li>
+<li><b>Layout &amp; adjustments</b>: aerial imagery date, orientation and rotation of the plan, moving the aerial on its own, and adjusting the building outlines.</li>
+<li><b>Settings</b>: units, contours (interval, labels, survey contours), flow arrow density, locality base map, north arrow size, red site highlight and aerial visibility.</li>
+<li><b>Import</b>: load a project, add an overlay, paste a picture, upload a title block.</li>
+<li><b>Export</b>: PDF, JPG, DXF and infrastructure maps (section 9).</li>
+<li><b>User manual</b>: this manual. <b>About</b>: disclaimer, data sources, version and licences.</li>
+</ul></details>
+
+<details><summary>4. Drawing and marking up</summary>
+<ul>
+<li><b>Tools</b>: line, arrow, arc, polyline, dimension, rectangle, circle, polygon, callout and text box. Click the points; polylines and polygons finish with a double-click, Enter, the Finish button or a right-click. Rectangles and circles can also be dragged out.</li>
+<li><b>Dimensions</b>: click the two points to measure, then a third click places the dimension line and figure (pull it away from the object).</li>
+<li><b>Measure</b>: click points to measure distances (with a running total). Measurements stay on screen only; Clear measurements removes them.</li>
+<li><b>Snap</b> (F3 or the magnet): points snap to corners and edges of boundaries, lots, buildings, services, kerbs, easements, hose lays, overlays and your own drawings. Hold Alt to place a point freely; hold Shift to keep a line horizontal or vertical on the sheet.</li>
+<li><b>Selecting and editing</b>: click a drawing to select it. Drag it to move it (Ctrl + drag makes a copy, Shift keeps the move straight). Drag a round grip to move a corner; Shift + click on a side adds a corner; Shift + click on a corner deletes it. Delete removes the selected drawing.</li>
+<li><b>Rotating</b>: drag the round handle above the selected drawing (Shift snaps to 15°), or use Properties → Rotation (− / + buttons, or type an angle). The drawing turns about its centre.</li>
+<li><b>Right-click menu</b> on a drawing: insert or delete a corner, fillet a corner or all corners (round them off to a radius), rotate 90°, units, draw order, convert to another kind, move to another markup layer, make its style the default for its kind, duplicate, delete.</li>
+<li><b>Styles</b>: colour (AutoCAD index colours), line width (− / +), line opacity, arrowheads (type and size), fill and fill colour, fill opacity, area label. A change applies to the selected drawing only; use <i>Make style default</i> to make new drawings look the same.</li>
+<li><b>Callouts and text boxes</b>: double-click to edit the text. Small, Medium or Large scales the text and arrowhead; you can also set the outline, fill, font colour, alignment and bold/italic/underline. Drag the box to move it, its corner to resize it.</li>
+<li><b>Markup layers</b> (Layers panel): add, rename and delete layers, show or hide each, and set the current layer that new markups go on.</li>
+<li><b>Units</b>: Settings → Units sets lengths (m, mm, cm, ft) and areas (m², ha, ft²) for the whole plan; right-click a dimension or area label to give it its own units, or right-click an empty part of the plan to change the plan's units.</li>
+</ul></details>
+
+<details><summary>5. Detail plans</summary>
+<ul>
+<li><b>Detail plan, full sheet</b>: drag a rectangle on the layout; a new sheet shows that area at the largest standard scale that fits the sheet.</li>
+<li><b>Detail plan, part sheet</b>: the detail is drawn in a viewport the shape of your rectangle.</li>
+<li>The layout shows each detail's extent as a magenta box with REFER TO DETAIL SHEET n. Change a detail's scale in Sheets, or turn on Move the layout on the detail sheet and drag it or use the wheel to step through the scales.</li>
+</ul></details>
+
+<details><summary>6. Overlays: proposed plans, surveys and pictures</summary>
+<ul>
+<li>Add a PDF, DXF, DWG or picture with <b>Add overlay</b> (Overlays or Import panel), by dragging the files onto the page, or by copying a picture and pressing Ctrl+V. Several overlays can be added; each has its own settings.</li>
+<li><b>Placement</b>: a DXF or DWG in MGA coordinates goes straight into place. Otherwise Groundwork looks for the site boundary on the drawing (a matching outline, or lines, neighbouring lots, road edges, lot numbers, street names and the drawing scale) and fits it to the site. A picture with no close match is laid over the middle of the site, about the size of the plan, turned to line up with the roads. The status bar says how it was placed; always check it.</li>
+<li><b>Settings</b> (the Settings button on an overlay's row): Move / rotate / scale on screen; Locate with 3 points (click a point on the overlay, then where it belongs, three times); Fit to site boundary; Crop to area; remove all hatches; remove all text; draw it all in one colour; transparency; rotation and scale boxes; which page of a PDF.</li>
+<li>Tick or untick an overlay to show or hide it; × removes it. Markup snaps to the overlays' linework.</li>
+<li>DWG files are converted on your computer (nothing is uploaded). Civil 3D objects (surfaces, pipe networks) need EXPORTTOAUTOCAD first.</li>
+</ul></details>
+
+<details><summary>7. Contours and survey contours</summary>
+<ul>
+<li>GIS contours come from the Queensland Government (1 m LiDAR where it exists, otherwise 5 m or 10 m). Choose the interval and which contours are labelled in Settings → Contours.</li>
+<li><b>Survey contours</b>: Settings → <i>Survey contours from a DXF or DWG…</i>, then pick an overlay (or import one). Its contours replace the GIS contours over the area the survey covers (its outline is shrink-wrapped round the contours), and the GIS contours carry on round it. Settings → Contours switches between Survey and GIS.</li>
+<li>Flow arrows (direction of fall), surface levels at the lot corners and catchments all use whichever contours are in use.</li>
+</ul></details>
+
+<details><summary>8. Drainage</summary>
+<ul>
+<li>Turn on <b>Drainage catchments</b> (Sheet layout → Display) or choose the Drainage analysis preset. Roofs come from the buildings; pavement is not drawn by itself (it was unreliable): draw pavement areas, or press <b>Pavement from aerial</b> in the Drainage markups for a first pass to check. The rest is pervious ground. The drainage box and catchment table show the areas and fraction impervious.</li>
+<li><b>Catchment</b>: draw a catchment as a polygon. Each is named (PR01, PR02 …) with its area and fraction impervious; values typed into the table can be reset with Reset all FI values.</li>
+<li><b>Catchment to a point</b>: click where the water drains to (a pit, a low corner, a culvert or a creek). The area that drains to that point is worked out from the contours (survey contours where there is a survey) and drawn as a catchment when drainage catchments are on, otherwise as a blue area with its size. The point is moved onto the nearest flow line, and contours are fetched wider than the plan when the catchment needs them. It is an approximation from contours: check it on site and against the drainage network.</li>
+<li><b>Catchment to a line</b>: draw a line (double-click, Enter or right-click to finish) and the area that drains to it is drawn the same way. Draw it along a property boundary to see what outside ground drains onto the site along that boundary.</li>
+<li><b>External catchments</b>: one press works out all the ground outside the subject site that drains into it and adds each piece as an external catchment (EXT01, EXT02 …), drawn in orange to stand apart from the site catchments (blue, PR01 …), or as orange areas when drainage catchments are off. In the DXF they are on their own layer, E_DRAIN CATCH EXT. Very small slivers (under about 40 m²) are left out. The <b>External catchments</b> preset (Sheet layout) does the same if it has not been done yet, and zooms the plan out to the standard scale that shows them all with the site.</li>
+<li><b>Moving a catchment</b>: hold Shift, then click inside a catchment and drag it (with no drawing tool on). Its label moves with it; Ctrl + Z puts it back. Drag just the label (no Shift) to move only the name and area.</li>
+<li><b>Slice catchment</b>: draw a line right across one or more catchments (for example along a road or kerb that intercepts the flow). Each catchment it crosses is split along the line: the largest piece keeps its name, the others become new catchments. Delete a piece that no longer drains this way, or keep it with its own fraction impervious. Select a catchment first to cut only that one.</li>
+<li><b>Common boundaries</b>: where two catchments overlap, the overlap is split down its middle so both share one boundary. Catchments from the catchment tools get this automatically against the ones already there; press Common boundaries to apply it to all catchments (for example after drawing or moving one).</li>
+<li><b>Clear all catchments</b> removes every catchment (and the blue areas from the catchment tools) in one go; Ctrl + Z brings them back.</li>
+<li><b>Catchment properties</b>: with drainage catchments on, Properties lists every catchment (click one to select it). For the selected catchment you can rename it and set its fraction impervious, or tick Auto to go back to the value worked out from roofs and pavement.</li>
+<li>Flow arrow density: Settings → Flow arrows.</li>
+</ul></details>
+
+<details><summary>9. Exporting</summary>
+<ul>
+<li><b>PDF</b>: every sheet (layout and detail plans) in one vector PDF with named layers (EX- for existing features). Tick <i>Editable markups</i> to get your drawings as Bluebeam-style markups.</li>
+<li><b>JPG</b>: the sheet on screen as a picture.</li>
+<li><b>DXF</b>: the plan in real-world MGA (GDA2020) coordinates, layers for every feature, and the title block and a viewport in paper space. Optionally include the aerial (ZIP).</li>
+<li><b>Infrastructure maps</b>: all services, sewer, water and stormwater maps of the site in one ZIP.</li>
+<li><b>Locality plan</b> (Sheet layout): a street map round the site with the site called out.</li>
+</ul></details>
+
+<details><summary>10. Services and hydrant coverage</summary>
+<ul>
+<li>Layers → Existing underground services: sewer, water, stormwater, electricity (underground and overhead) from council, water authority and Energex open data, with pipe size labels, property connection notes and extended information (levels and asset numbers) where published.</li>
+<li><b>Hydrant coverage check</b>: hose lay routes from the nearest hydrants (within 200 m) to the site. Edit hose lays to adjust a route.</li>
+<li>Gas and telecommunications are not published as open data: use a Before You Dig Australia (BYDA) enquiry.</li>
+</ul></details>
+
+<details><summary>11. Keyboard shortcuts</summary>
+<table class="manKeys">
+<tr><td><kbd>P</kbd></td><td>Polyline</td><td><kbd>L</kbd></td><td>Line</td></tr>
+<tr><td><kbd>T</kbd></td><td>Text box</td><td><kbd>D</kbd></td><td>Dimension</td></tr>
+<tr><td><kbd>M</kbd></td><td>Measure</td><td><kbd>F</kbd></td><td>Fillet a corner</td></tr>
+<tr><td><kbd>F3</kbd></td><td>Snap on / off</td><td><kbd>Esc</kbd></td><td>Cancel / finish the tool</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Finish a polyline</td><td><kbd>Del</kbd></td><td>Delete the selection</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd></td><td>Undo</td><td><kbd>Ctrl+Y</kbd></td><td>Redo</td></tr>
+<tr><td><kbd>Ctrl+V</kbd></td><td>Paste a picture as an overlay</td><td><kbd>Alt</kbd></td><td>Place a point without snapping</td></tr>
+<tr><td><kbd>Shift</kbd></td><td>Straight lines, 15° turns, square rectangles</td><td><kbd>Ctrl</kbd> + drag</td><td>Copy a drawing</td></tr>
+</table></details>
+
+<details><summary>12. On a phone</summary>
+<ul>
+<li>The plan fills the screen; the Menu button at the top opens Site, View, Layers, Sheet layout, Settings, Download and About. Markup and importing are not available on a phone.</li>
+</ul></details>
+
+<details><summary>13. Data and limitations</summary>
+<ul>
+<li>Everything comes from public open data (Queensland Government cadastre, imagery and contours; council, water authority and Energex services; OpenStreetMap). It is indicative only and not a survey: confirm boundaries on title and services with the authorities and a BYDA enquiry.</li>
+<li>Your drawings and imported files stay on your computer; only map and GIS data is fetched from the publishers.</li>
+</ul></details>
+</div>
+</details>
 <footer id="appfoot"><p class="disc"><b>Disclaimer:</b> This tool builds its plans from publicly available open data (Queensland Government and council cadastre, services, zoning, contours, hydrant and aerial / base-map sources, and OpenStreetMap-based map data). That data is provided as is, may be incomplete, out of date or positioned inaccurately, and has not been verified by the author. Underground and overhead service locations are indicative only and are not a substitute for a Dial Before You Dig search, a survey, or confirmation from the asset owner. The hydrant, hose-reach, fall, drainage and site-area outputs are preliminary desktop estimates. Check all information against authoritative sources before relying on it for design, approvals, construction or any other decision. No warranty is given and no liability is accepted for any loss arising from its use.</p>Groundwork v1.0<br>Developed by James Blyth using Claude.<p class="disc">DWG files are read in the page with LibreDWG (libredwg-web, by MLight Lee, built on GNU LibreDWG), licensed under the GNU General Public License v3. Drawings are converted on your computer and are not uploaded.</p></footer>
 <script>
 (() => {   // workspace layout: the same controls as the page version, arranged in ribbons, side bars and a tool palette, with a deep view zoom on the plan
@@ -9390,6 +9916,13 @@ if (typeof document !== 'undefined') (() => {
     title: S('<rect x="2" y="5" width="20" height="14" rx="1"/><path d="M2 15h20M12 15v4M7 15v4"/>'),
     settings: S('<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 000-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 00-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 007 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 000 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 002.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 002.6-1.5l2.4 1 2-3.5z"/>'),
     overlays: S('<path d="M12 3l9 5-9 5-9-5z" stroke-dasharray="2.2 1.6"/><path d="M3 13l9 5 9-5"/><path d="M17 15.5v6M14 18.5h6"/>'),
+    catline: S('<path d="M3 18l6-3 6 2 6-4"/><path d="M8 4v6M6 8l2 2 2-2M16 3v7M14 8l2 2 2-2"/>'),
+    catext: S('<rect x="8" y="10" width="8" height="8"/><path d="M4 3l3 5M12 2v6M20 3l-3 5"/><path d="M6 7l1 1 1-1.5M11 6.5l1 1.5 1-1.5M16 6.5l1 1.5 1-1"/>'),
+    catcut: S('<path d="M4 6c4-3 12-3 16 1v10c-4 3-12 3-16 0z"/><path d="M2 15L22 9" stroke-dasharray="3 2"/>'),
+    catclr: S('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 10c-1.5 2.2-2.5 3.6-2.5 4.8a2.5 2.5 0 005 0c0-1.2-1-2.6-2.5-4.8z"/>'),
+    catcommon: S('<path d="M3 5h8v14H3zM13 5h8v14h-8z"/><path d="M12 3v18" stroke-dasharray="2 1.5"/>'),
+    catpt: S('<path d="M12 3c-3 4.5-5 7.4-5 10a5 5 0 0010 0c0-2.6-2-5.5-5-10z"/><path d="M3 21h18" stroke-dasharray="2 2"/><path d="M12 13v5M10 16l2 2 2-2"/>'),
+    manual: S('<path d="M4 4.5A1.5 1.5 0 015.5 3H11v17H5.5A1.5 1.5 0 014 18.5z"/><path d="M20 4.5A1.5 1.5 0 0018.5 3H13v17h5.5a1.5 1.5 0 001.5-1.5z"/><path d="M6.5 7h2.5M6.5 10h2.5M15 7h2.5M15 10h2.5"/>'),
     about: S('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
     close: S('<path d="M6 6l12 12M18 6L6 18"/>'),
     import: S('<path d="M4 14v5a1 1 0 001 1h14a1 1 0 001-1v-5"/><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/>'),
@@ -9430,7 +9963,7 @@ if (typeof document !== 'undefined') (() => {
   const ibtn = (key, label, target, title) => { const b = el('button', { class: 'ib txt wsBig', type: 'button', title: title || label, html: I[key] + '<span>' + label + '</span>' }); b.onclick = () => { const t = $(target); if (t && !t.disabled) t.click(); }; return b; };
   const impBox = el('div', { id: 'wsImpBox' }, [
     xrow('Project', 'Open a project file saved earlier: the site, layout, drawings and title block come back as they were.', ibtn('open', 'Load project', 'loadSet')),
-    xrow('Proposed plan', 'A proposed site plan to lay over the site: a PDF, a DXF or a picture. Once added, it is listed in the Overlays panel, where its Settings button opens its position, scale and colour settings.', ibtn('proposed', 'Add overlay', 'ovImport', 'Add an overlay: a proposed site plan as a PDF, DXF or picture')),
+    xrow('Proposed plan', 'A proposed site plan or survey to lay over the site: a PDF, DXF, DWG or picture. Once added, it is listed in the Overlays panel, where its Settings button opens its position, scale and colour settings.', ibtn('proposed', 'Add overlay', 'ovImport', 'Add an overlay: a proposed site plan as a PDF, DXF or picture')),
     xrow('', 'Or copy a picture and press Ctrl+V on the page.', ibtn('jpg', 'Paste picture', 'ovPaste')),
     xrow('Title block', 'Your own title block as a DXF. It is used on every sheet.', ibtn('title', 'Upload title block (DXF)', 'tbLoad'))]);
   const gPlan = grp(top, '', 'needplan'); gPlan.append(iconTxt($('redraw'), 'redraw'));
@@ -9447,7 +9980,8 @@ if (typeof document !== 'undefined') (() => {
     if (c.id === '' && c.querySelector('#nFszAuto')) { c.append(' Auto'); const last = gNote.lastChild; if (last && last.classList.contains('wsPRow')) { last.appendChild(c); continue; } }
     gNote.appendChild(prow(({ Line: 'Line colour', Fill: 'Fill colour', Font: 'Font colour' })[t] || t, c));
   }
-  propsBox.append(propsNone, gSty, gNote);
+  const gCat = el('div', { class: 'wsPGrp' }, [el('div', { class: 'wsSub', text: 'Catchments' }), $('catProps')]);
+  propsBox.append(propsNone, gSty, gNote, gCat);
   // drawing scale and text scale: always on show, in the top ribbon
   const gSc = grp(top, 'Scale', 'needplan'); gSc.append($('scale'), el('span', { class: 'wsl', text: '1 :' }), $('scaleCustom'), $('scDown'), $('scUp'), $('scaleVal'));
   const gTs = grp(top, 'Text', 'needplan'); gTs.append($('tsDown'), $('tsVal'), $('tsUp'));
@@ -9460,10 +9994,10 @@ if (typeof document !== 'undefined') (() => {
       const sh = st.sel != null && !String(st.sel).startsWith('hose:') ? (st.shapes || []).find(x => String(x.id) === String(st.sel)) : null;
       const mk = SHAPE_T.includes(st.tool) || !!(sh && !sh.imp && !sh.cat && !sh.struct), nt = NOTE_T.includes(st.tool) || st.selNote != null;
       const other = sh && (sh.imp || sh.cat || sh.struct) ? (sh.imp ? 'Pavement area' : sh.cat ? 'Catchment ' + (sh.name || '') : 'Structure') : st.selBox ? ({ legend: 'Legend box', info: 'Site details box', drain: 'Drainage catchments box', cat: 'Catchment summary box' })[st.selBox] || 'Box' : st.selCnKey && st.selNote == null ? 'Property connection note' : '';
-      const key = (mk ? 1 : 0) + '' + (nt ? 1 : 0) + '|' + other;
-      if (key === last) return; last = key; gSty.hidden = !mk; gNote.hidden = !nt; propsNone.hidden = mk || nt;
+      const ct = !!(sh && sh.cat) || ['cat', 'editcat', 'catpt', 'catline', 'catcut'].includes(st.tool) || (!mk && !nt && !other && (st.shapes || []).some(x => x.cat)), key = (mk ? 1 : 0) + '' + (nt ? 1 : 0) + (ct ? 1 : 0) + '|' + other + '|' + st.sel;
+      if (key === last) return; last = key; gSty.hidden = !mk; gNote.hidden = !nt; gCat.hidden = !ct; if (ct && window.__catPropsUi) window.__catPropsUi(); propsNone.hidden = mk || nt || !!(sh && sh.cat);
       propsNone.textContent = other ? other + ' selected: drag it to move it' + (st.selBox ? ', drag its corner to resize it, or double-click it to put it back where it was.' : st.selCnKey ? ' (or its arrowhead), double-click it to change its wording.' : ', drag a round grip to move a corner; Ctrl + drag copies it, Shift keeps the move straight. Its colours are fixed.') : 'Select a drawing, callout or text box (or pick a drawing tool) to see its properties here.';
-      const any = mk || nt || !!other;
+      const any = mk || nt || !!other || !!(sh && sh.cat);
       paneEl.props.b.classList.toggle('ping', any && (panel.classList.contains('closed') || cur !== 'props'));
       if (any) { if (!panel.classList.contains('closed') && cur !== 'props') { back = cur; openPane('props'); } }
       else if (back && cur === 'props' && !panel.classList.contains('closed')) { const b = back; back = null; openPane(b); }
@@ -9483,6 +10017,7 @@ if (typeof document !== 'undefined') (() => {
     ['settings', 'Settings', 'Units, contours, the locality base map and other settings for the whole plan', [$('detSettings')]],
     ['import', 'Import', 'Load a project, a proposed site plan or your own title block', [impBox]],
     ['export', 'Export', 'PDF, JPG, DXF and the infrastructure maps', [expBox]],
+    ['manual', 'User manual', 'How to use Groundwork', [$('manualBox')]],
     ['about', 'About', 'Disclaimer and version', [null]]
   ];
   for (const h of $('detSvc').querySelectorAll('p.hint')) h.remove(); $('svcStatus').hidden = true;   // the Layers panel keeps to the switches: no notes
@@ -9529,7 +10064,7 @@ if (typeof document !== 'undefined') (() => {
   tg('Markup', [[$('dLine'), 'line', 'Line'], [$('dArrow'), 'arrow', 'Arrow'], [$('dArc'), 'arc', 'Arc'], [$('dPoly'), 'poly', 'Polyline'], [$('dDim'), 'dim', 'Dimension'], [$('dRect'), 'rect', 'Rectangle (Shift for a square)'], [$('dCircle'), 'circle', 'Circle'], [$('dPolygon'), 'polygon', 'Polygon'], [$('addNote'), 'callout', 'Callout'], [$('addText'), 'text', 'Text box'], [$('dSnap'), 'snap', 'Snap to corners and edges (F3)'], [$('dMeasure'), 'measure', 'Measure'], [$('dMeasClr'), 'measclr', 'Clear measurements']]);
   tg('Sheets', [[$('dDetail'), 'detail', 'Detail plan, full sheet'], [$('dDetailP'), 'detailp', 'Detail plan, part sheet']]);
   tg('Edit', [[$('dEdit'), 'edit', 'Edit objects'], [$('dDel'), 'del', 'Delete selected'], [$('dClr'), 'clear', 'Clear all drawings']]);
-  tg('Drainage', [[$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
+  tg('Drainage', [[$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
   tg('Structures', [[$('dStruct'), 'struct', 'New structure'], [$('dEditStruct'), 'editstruct', 'Edit structures'], [$('dStructRestore'), 'restore', 'Restore mapped buildings']]);
   tg('Hydrant', [[$('dEditHose'), 'hose', 'Edit hose lays'], [$('dHoseReset'), 'hosereset', 'Reset hose lays']]);
   for (const g of tools.querySelectorAll('.wsTg')) if (g.querySelector('.wsTt').textContent !== 'View') g.classList.add('needplan');
@@ -9630,7 +10165,7 @@ if (typeof document !== 'undefined') (() => {
     const viewBox = el('div', { id: 'wsPhView' }, [el('div', { class: 'wsSub', text: 'Scale' }), gSc, el('div', { class: 'wsSub', text: 'Text size' }), gTs, gPlan]);
     const vp = el('div', { class: 'wsPane', 'data-k': 'view' }); vp.appendChild(viewBox); pBd.appendChild(vp);
     paneEl.view = { b: el('button'), p: vp, name: 'View' };
-    const KEEP = ['site', 'view', 'show', 'presets', 'settings', 'export', 'about'], LBL = { site: 'Site', view: 'View', show: 'Layers', presets: 'Sheet layout', settings: 'Settings', export: 'Download', about: 'About' };
+    const KEEP = ['site', 'view', 'show', 'presets', 'settings', 'export', 'manual', 'about'], LBL = { site: 'Site', view: 'View', show: 'Layers', presets: 'Sheet layout', settings: 'Settings', export: 'Download', manual: 'Manual', about: 'About' };
     const IC = { view: I.zfit };
     const tabs = el('div', { id: 'wsPhTabs' });
     for (const k of KEEP) { const t = el('button', { type: 'button', class: 'wsPhTab', 'data-k': k, html: (IC[k] || I[k]) + '<span>' + LBL[k] + '</span>' }); t.onclick = () => openPane(k); tabs.appendChild(t); }
