@@ -5067,6 +5067,54 @@ async function surfGeoTiff(bytes) {   // a GeoTIFF DEM: uncompressed, LZW or Def
   const half = isPoint ? 0 : 0.5, x0 = ox + half * sx, yTop = oy - half * sy;   // the centre of the top-left cell
   return gridStats({ x0, y0: yTop - (H - 1) * sy, cx: sx, cy: sy, W, H, Z, epsg: gk[3072] || gk[2048] || null });
 }
+// ---- coordinate systems for imported surfaces: MGA zones on GDA94 or GDA2020 (and latitude / longitude), converted exactly (Krüger series for the
+// transverse Mercator projection, and the published 7-parameter transformation between GDA94 and GDA2020). crs: { d: '94' | '20', z: zone } or { d, geo: true }
+const TM = (() => { const a = 6378137, f = 1 / 298.257222101, n = f / (2 - f), n2 = n * n, n3 = n2 * n, A = a / (1 + n) * (1 + n2 / 4 + n2 * n2 / 64);
+  return { a, f, e2: f * (2 - f), n, A, k0: 0.9996, al: [n / 2 - 2 * n2 / 3 + 5 * n3 / 16, 13 * n2 / 48 - 3 * n3 / 5, 61 * n3 / 240], be: [n / 2 - 2 * n2 / 3 + 37 * n3 / 96, n2 / 48 + n3 / 15, 17 * n3 / 480], de: [2 * n - 2 * n2 / 3 - 2 * n3, 7 * n2 / 3 - 8 * n3 / 5, 56 * n3 / 15] }; })();
+function tmFwd(lat, lon, zone) {   // degrees -> MGA easting, northing
+  const p = lat * Math.PI / 180, dl = (lon - (zone * 6 - 183)) * Math.PI / 180, c = 2 * Math.sqrt(TM.n) / (1 + TM.n);
+  const t = Math.sinh(Math.atanh(Math.sin(p)) - c * Math.atanh(c * Math.sin(p))), xi = Math.atan(t / Math.cos(dl)), eta = Math.atanh(Math.sin(dl) / Math.sqrt(1 + t * t));
+  let E = eta, N = xi; for (let j = 1; j <= 3; j++) { E += TM.al[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); N += TM.al[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); }
+  return [500000 + TM.k0 * TM.A * E, 10000000 + TM.k0 * TM.A * N];
+}
+function tmInv(E, N, zone) {   // MGA easting, northing -> degrees
+  const xi = (N - 10000000) / (TM.k0 * TM.A), eta = (E - 500000) / (TM.k0 * TM.A); let xp = xi, ep = eta;
+  for (let j = 1; j <= 3; j++) { xp -= TM.be[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); ep -= TM.be[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+  const chi = Math.asin(Math.sin(xp) / Math.cosh(ep)); let p = chi; for (let j = 1; j <= 3; j++) p += TM.de[j - 1] * Math.sin(2 * j * chi);
+  return [p * 180 / Math.PI, zone * 6 - 183 + Math.atan(Math.sinh(ep) / Math.cos(xp)) * 180 / Math.PI];
+}
+function gda94to20(lat, lon, back) {   // the GDA94 -> GDA2020 transformation (ICSM, 7 parameters, coordinate frame rotations); back: the other way
+  const p = lat * Math.PI / 180, l = lon * Math.PI / 180, a = TM.a, e2 = TM.e2, Nn = a / Math.sqrt(1 - e2 * Math.sin(p) ** 2);
+  const X = Nn * Math.cos(p) * Math.cos(l), Y = Nn * Math.cos(p) * Math.sin(l), Z = Nn * (1 - e2) * Math.sin(p), sg = back ? -1 : 1, as = Math.PI / 648000;
+  const tx = 0.06155 * sg, ty = -0.01087 * sg, tz = -0.04019 * sg, s = -0.009994e-6 * sg, rx = -0.0394924 * as * sg, ry = -0.0327221 * as * sg, rz = -0.0328979 * as * sg;
+  const X2 = tx + (1 + s) * (X + rz * Y - ry * Z), Y2 = ty + (1 + s) * (-rz * X + Y + rx * Z), Z2 = tz + (1 + s) * (ry * X - rx * Y + Z);
+  const pr = Math.hypot(X2, Y2); let p2 = Math.atan2(Z2, pr * (1 - e2)); for (let i = 0; i < 6; i++) { const N2 = a / Math.sqrt(1 - e2 * Math.sin(p2) ** 2); p2 = Math.atan2(Z2 + e2 * N2 * Math.sin(p2), pr); }
+  return [p2 * 180 / Math.PI, Math.atan2(Y2, X2) * 180 / Math.PI];
+}
+function crsConv(x, y, from, to) {   // a point from one coordinate system to another
+  if (from.d === to.d && !!from.geo === !!to.geo && (from.geo || from.z === to.z)) return [x, y];
+  let ll = from.geo ? [y, x] : tmInv(x, y, from.z);
+  if (from.d !== to.d) ll = gda94to20(ll[0], ll[1], from.d === '20');
+  return to.geo ? [ll[1], ll[0]] : tmFwd(ll[0], ll[1], to.z);
+}
+const crsOfEpsg = e => { e = +e; if (e >= 28348 && e <= 28358) return { d: '94', z: e - 28300 }; if (e >= 7846 && e <= 7859) return { d: '20', z: e - 7800 }; if (e === 4283) return { d: '94', geo: true }; if (e === 7844 || e === 4326) return { d: '20', geo: true }; return null; };
+const crsName = c => c ? (c.d === '94' ? 'GDA94' : 'GDA2020') + (c.geo ? ' latitude / longitude' : ' / MGA zone ' + c.z) : '';
+const crsSame = (a, b) => !!a && !!b && a.d === b.d && !!a.geo === !!b.geo && (a.geo || a.z === b.z);
+// a grid from its own coordinate system onto the project's: every cell of a new grid (square to the project's axes) looks up its level in the old one.
+// The conversion is worked exactly on a coarse lattice and interpolated between (it is smooth), so a big DEM is quick.
+function gridReproject(g, from, to) {
+  const xs = [g.x0, g.x0 + (g.W - 1) * g.cx], ys = [g.y0, g.y0 + (g.H - 1) * g.cy], cs = []; for (const x of xs) for (const y of ys) cs.push(crsConv(x, y, from, to));
+  const mx = g.x0 + (g.W - 1) * g.cx / 2, my = g.y0 + (g.H - 1) * g.cy / 2, p0 = crsConv(mx, my, from, to), p1 = crsConv(mx + g.cx, my, from, to), p2 = crsConv(mx, my + g.cy, from, to);
+  let c = Math.max(0.1, Math.min(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), Math.hypot(p2[0] - p0[0], p2[1] - p0[1])));   // the source cell size, in the new system
+  const x0 = Math.min(...cs.map(q => q[0])), y0 = Math.min(...cs.map(q => q[1])), x1 = Math.max(...cs.map(q => q[0])), y1 = Math.max(...cs.map(q => q[1])), n0 = ((x1 - x0) / c + 1) * ((y1 - y0) / c + 1); if (n0 > 16e6) c *= Math.sqrt(n0 / 16e6);
+  const W = Math.floor((x1 - x0) / c) + 1, H = Math.floor((y1 - y0) / c) + 1, Z = new Float32Array(W * H), S = 16, LW = Math.ceil((W - 1) / S) + 1, LH = Math.ceil((H - 1) / S) + 1, LX = new Float64Array(LW * LH), LY = new Float64Array(LW * LH);
+  for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) { const q = crsConv(x0 + Math.min(W - 1, i * S) * c, y0 + Math.min(H - 1, j * S) * c, to, from); LX[j * LW + i] = q[0]; LY[j * LW + i] = q[1]; }
+  for (let j = 0; j < H; j++) { const lj = Math.min(LH - 2, Math.floor(j / S)), j0 = lj * S, j1 = Math.min(H - 1, (lj + 1) * S), ty = j1 > j0 ? (j - j0) / (j1 - j0) : 0;
+    for (let i = 0; i < W; i++) { const li = Math.min(LW - 2, Math.floor(i / S)), i0 = li * S, i1 = Math.min(W - 1, (li + 1) * S), tx = i1 > i0 ? (i - i0) / (i1 - i0) : 0, k00 = lj * LW + li, k10 = k00 + 1, k01 = k00 + LW, k11 = k01 + 1;
+      const sx = (LX[k00] * (1 - tx) + LX[k10] * tx) * (1 - ty) + (LX[k01] * (1 - tx) + LX[k11] * tx) * ty, sy = (LY[k00] * (1 - tx) + LY[k10] * tx) * (1 - ty) + (LY[k01] * (1 - tx) + LY[k11] * tx) * ty;
+      Z[j * W + i] = gridAt(g, sx, sy); } }
+  return gridStats({ x0, y0, cx: c, cy: c, W, H, Z, epsg: null });
+}
 // a grid in a local survey datum, laid onto MGA through an overlay's transform T (rotation, scale, shift): resampled onto a grid square to MGA
 function gridToGround(g, T) {
   const cs = [[g.x0, g.y0], [g.x0 + (g.W - 1) * g.cx, g.y0], [g.x0, g.y0 + (g.H - 1) * g.cy], [g.x0 + (g.W - 1) * g.cx, g.y0 + (g.H - 1) * g.cy]].map(q => ovToGround(T, q[0], q[1]));
@@ -5091,9 +5139,9 @@ function surfTinDxf(txt, centre, T) {   // T: the faces are in a local survey da
   scan(false); if (!tris.length) scan(true);
   if (!tris.length) throw new Error('no 3D faces found in that DXF');
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, zh = -Infinity; for (const t of tris) for (const p of t) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; if (p[2] > zh) zh = p[2]; }
-  if (T) {   // local datum: every vertex onto MGA (levels in millimetres when the survey is in millimetres)
-    const kz0 = T.s < 0.01 && zh > 1700 ? 0.001 : 1; x0 = y0 = Infinity; x1 = y1 = -Infinity; zh = -Infinity;
-    for (const t of tris) for (const p of t) { const q = ovToGround(T, p[0], p[1]); p[0] = q[0]; p[1] = q[1]; p[2] *= kz0; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; if (p[2] > zh) zh = p[2]; }
+  if (T) {   // local datum (an overlay's transform) or another coordinate system (a function): every vertex onto the project's coordinates (levels in millimetres when the survey is in millimetres)
+    const fx = typeof T === 'function' ? T : (x, y) => ovToGround(T, x, y), kz0 = typeof T !== 'function' && T.s < 0.01 && zh > 1700 ? 0.001 : 1; x0 = y0 = Infinity; x1 = y1 = -Infinity; zh = -Infinity;
+    for (const t of tris) for (const p of t) { const q = fx(p[0], p[1]); p[0] = q[0]; p[1] = q[1]; p[2] *= kz0; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; if (p[2] > zh) zh = p[2]; }
     centre = null;
   }
   let k = 1; if (centre) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (Math.hypot(cx - centre[0], cy - centre[1]) > 50000 && Math.hypot(cx / 1000 - centre[0], cy / 1000 - centre[1]) < 50000) k = 0.001; }   // a mesh in millimetres
@@ -7197,7 +7245,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -10038,17 +10086,28 @@ if (typeof document !== 'undefined') (() => {
         sync(); renderSoon();
         setStatus(nm + ' is the survey plan. ' + (r.value === 'local' ? 'Project coordinates are now its local survey datum: the readout (bottom right) and the DXF export use them. Switch back to MGA in either menu.' : 'Project coordinates stay in MGA; its local coordinates are in the coordinate menus.') + (r.checked && ct && !isSurvey ? ' Its contours are used as a surface (Settings → Contours).' : ''), 'ok');
       }
-      // which coordinates an imported DEM or TIN is in: MGA, or the local datum of a DXF overlay (the survey's), placed on MGA through that overlay
-      async function askGridDatum(name, bbox) {
-        const m = state.model, z = m.subject.wkid % 100, L = state.ovs.filter(v => v.doc && v.doc.type === 'dxf' && v.T); let cx = 0, cy = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { cx += p[0]; cy += p[1]; n++; } cx /= n; cy /= n;
+      // which coordinate system an imported DEM or TIN is in (MGA on GDA2020 or GDA94, any Queensland zone; latitude / longitude; or the local datum of a DXF
+      // overlay already on the site), and, when that is not the project's, whether to reproject it. Returns { xf (source -> project, or null), T, label } or null
+      async function askGridCrs(name, bbox, epsg) {
+        const m = state.model, P = SP.crsOfEpsg(m.subject.wkid) || { d: '20', z: m.subject.wkid % 100 }, L = state.ovs.filter(v => v.doc && v.doc.type === 'dxf' && v.T); let cx = 0, cy = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { cx += p[0]; cy += p[1]; n++; } cx /= n; cy /= n;
         const mid = bbox ? [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2] : null, away = g => g ? Math.hypot(g[0] - cx, g[1] - cy) : null, lab = d => d == null ? '' : d < 300 ? 'lands on the site' : 'lands about ' + (d >= 1000 ? (d / 1000).toFixed(d < 10000 ? 1 : 0) + ' km' : Math.round(d) + ' m') + ' from the site';
-        const dM = away(mid), opts = [{ label: 'MGA (zone ' + z + ')', value: 'mga', note: lab(dM) }];
-        for (const v of L) { const d = away(mid ? SP.ovToGround(v.T, mid[0], mid[1]) : null); opts.push({ label: 'Local survey datum of ' + (v.name || 'DXF overlay') + (v.isSurvey ? ' (survey)' : ''), value: v.id, note: lab(d) + (d != null && v.T.s < 0.01 ? '; millimetres' : '') }); }
-        const best = opts.reduce((a, o2) => { const d = o2.value === 'mga' ? dM : away(mid ? SP.ovToGround(L.find(v => v.id === o2.value).T, mid[0], mid[1]) : null); return d != null && (a.d == null || d < a.d) ? { v: o2.value, d } : a; }, { v: state.projDatum && state.projDatum !== 'mga' && L.some(v => v.id === state.projDatum) ? state.projDatum : 'mga', d: null });
-        for (const o2 of opts) o2.primary = o2.value === best.v;
+        const det = SP.crsOfEpsg(epsg), geoLike = mid && Math.abs(mid[0]) <= 180 && Math.abs(mid[1]) <= 90, list = [];
+        const addC = (c, tag) => { if (list.some(o => o.crs && SP.crsSame(o.crs, c))) return; const d = mid ? away(SP.crsConv(mid[0], mid[1], c, P)) : null; list.push({ label: SP.crsName(c) + (tag || ''), crs: c, d, value: 'c' + list.length }); };
+        if (det) addC(det, ' – from the file' + (epsg ? ' (EPSG ' + epsg + ')' : ''));
+        addC(P, ' – the project');
+        if (geoLike) { addC({ d: '20', geo: true }); addC({ d: '94', geo: true }); }
+        for (const z of [56, 55, 54]) for (const d of ['20', '94']) addC({ d, z });
+        for (const v of L) { const d = mid ? away(SP.ovToGround(v.T, mid[0], mid[1])) : null; list.push({ label: 'Local survey datum of ' + (v.name || 'DXF overlay') + (v.isSurvey ? ' (survey)' : ''), T: v.T, tname: v.name, d, value: 'l' + list.length }); }
+        const best = det ? list[0] : list.reduce((a, o) => o.d != null && (!a || a.d == null || o.d < a.d - 1) ? o : a, null) || list[0];
+        const opts = list.map(o => ({ label: o.label, value: o.value, note: lab(o.d) + (o.T && o.T.s < 0.01 ? '; millimetres' : ''), primary: o === best }));
         if (!L.length) opts.push({ label: 'Local survey datum', value: 'none', disabled: true, note: 'Import the survey DXF (and place it) first to use its local datum.' });
-        const r = await ask('Coordinates of ' + name, 'Is ' + name + ' in MGA coordinates, or in the local datum of a survey plan already on the site?', opts);
-        if (!r) return null; return r.value === 'mga' ? { T: null } : { T: L.find(v => v.id === r.value).T, name: (L.find(v => v.id === r.value) || {}).name };
+        const r = await ask('Coordinate system of ' + name, 'What coordinate system is ' + name + ' in?' + (det ? ' The file says ' + SP.crsName(det) + '.' : ' The file does not say.') + ' The project is ' + SP.crsName(P) + '.', opts);
+        if (!r) return null; const o = list.find(x => x.value === r.value); if (!o) return null;
+        if (o.T) return { T: o.T, label: 'the local survey datum of ' + (o.tname || 'the survey') };
+        if (SP.crsSame(o.crs, P)) return { xf: null, label: SP.crsName(P) };
+        const r2 = await ask('Reproject to ' + SP.crsName(P) + '?', name + ' is in ' + SP.crsName(o.crs) + ', but the project is ' + SP.crsName(P) + '. Reproject it so it lines up' + (o.crs.d !== P.d ? ' (GDA94 and GDA2020 coordinates are about 1.5 m apart here)' : '') + '?', [{ label: 'Yes – reproject it to ' + SP.crsName(P), value: 'yes', primary: true, note: 'Recommended: exact zone and datum conversion.' }, { label: 'No – use its coordinates as they are', value: 'no', note: mid ? 'Used as they are, it ' + lab(away(mid)) + '.' : '' }]);
+        if (!r2) return null; if (r2.value === 'no') return { xf: null, label: SP.crsName(o.crs) + ' coordinates, used as they are' };
+        return { from: o.crs, to: P, xf: (x, y) => SP.crsConv(x, y, o.crs, P), label: SP.crsName(o.crs) + ', reprojected to ' + SP.crsName(P) };
       }
       async function importFile(file, page, opt) {
         const m = state.model; if (!m || m.locality) { setStatus('Draw a site plan first (search an address), then import the proposed plan.', 'warn'); return; }
@@ -10098,7 +10157,8 @@ if (typeof document !== 'undefined') (() => {
       };
       $('ovFile').onchange = () => { const f = $('ovFile').files[0]; $('ovFile').value = ''; if (f) importFile(f); };
       { // drag and drop: PDF, DXF and picture files dropped anywhere on the page become overlays (several at once, one after another)
-        const okF = f => /\.(pdf|dxf|dwg|png|jpe?g|gif|bmp|webp)$/i.test(f.name) || /^image\/|pdf/.test(f.type || '');
+        const okF = f => /\.(pdf|dxf|dwg|png|jpe?g|gif|bmp|webp|tiff?|asc|xyz)$/i.test(f.name) || /^image\/|pdf/.test(f.type || '');
+        const isDem = f => /\.(tiff?|asc|xyz)$/i.test(f.name) || /tiff/.test(f.type || '');
         const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
         let depth = 0; const on = v => document.body.classList.toggle('ovDrop', !!v);
         document.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); depth++; on(true); });
@@ -10106,10 +10166,10 @@ if (typeof document !== 'undefined') (() => {
         document.addEventListener('dragleave', e => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) on(false); });
         document.addEventListener('drop', async e => {
           if (!hasFiles(e)) return; e.preventDefault(); depth = 0; on(false);
-          const fs = [...e.dataTransfer.files], good = fs.filter(okF); if (!good.length) { setStatus('Drop a PDF, DXF, DWG or picture to add it as an overlay.', 'warn'); return; }
+          const fs = [...e.dataTransfer.files], good = fs.filter(okF); if (!good.length) { setStatus('Drop a PDF, DXF, DWG or picture to add it as an overlay, or a GeoTIFF / ASCII grid DEM to add it as a surface.', 'warn'); return; }
           if (!state.model || state.model.locality) { setStatus('Draw a site plan first (search an address), then drop the overlay on it.', 'warn'); return; }
-          for (const f of good) await importFile(f);
-          if (good.length < fs.length) setStatus((fs.length - good.length) + ' file(s) skipped: only PDF, DXF, DWG and pictures can be overlays.', 'warn');
+          for (const f of good) { if (isDem(f)) await importDem(f); else await importFile(f); }   // a GeoTIFF, ASCII grid or XYZ is a DEM surface; anything else an overlay
+          if (good.length < fs.length) setStatus((fs.length - good.length) + ' file(s) skipped: only PDF, DXF, DWG and pictures can be overlays, and GeoTIFF, ASCII grid or XYZ files DEM surfaces.', 'warn');
         });
       }
       $('ovPage').onchange = async () => {
@@ -10173,28 +10233,38 @@ if (typeof document !== 'undefined') (() => {
         const covers = g.x0 <= bb[2] && g.x0 + g.W * g.cx >= bb[0] && g.y0 <= bb[3] && g.y0 + g.H * g.cy >= bb[1];
         g.id = 'sf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
         const L = surfs(); L.unshift({ kind, on: true, name, grid: g }); renderSurf(); sync(); renderSoon('Using ' + name + '…');
-        const epsgZ = g0.epsg ? g0.epsg % 100 : null, zoneWarn = epsgZ && (g0.epsg >= 28348 && g0.epsg <= 28358 || g0.epsg >= 7846 && g0.epsg <= 7859) && epsgZ !== z ? ' Its coordinates say MGA zone ' + epsgZ + ' but the site is in zone ' + z + ': check it lines up.' : '';
+        const epsgZ = g0.epsg && !g0.reproj && !g0.localOf ? g0.epsg % 100 : null, zoneWarn = epsgZ && (g0.epsg >= 28348 && g0.epsg <= 28358 || g0.epsg >= 7846 && g0.epsg <= 7859) && epsgZ !== z ? ' Its coordinates say MGA zone ' + epsgZ + ' but the site is in zone ' + z + ': check it lines up.' : '';
         const datumWarn = g0.epsg && m.subject.wkid !== g0.epsg && epsgZ === z ? ' (It is ' + (g0.epsg < 7000 ? 'GDA2020' : 'GDA94') + ' vs the plan\'s ' + (m.subject.wkid > 7000 ? 'GDA2020' : 'GDA94') + ': about 1.5 m apart.)' : '';
-        setStatus(name + ' added as a ' + SURF_TY[kind] + ' surface' + (g0.localOf ? ' (from the local survey datum of ' + g0.localOf + ', placed on MGA through that survey)' : '') + ' (' + g.W + ' × ' + g.H + ' cells at ' + (+g.cx.toFixed(2)) + ' m, levels ' + g.zmin.toFixed(2) + ' to ' + g.zmax.toFixed(2) + ' m' + (g0.mm ? ', read as millimetres' : '') + '), at the top of the surface list. It is used wherever it has levels' + (covers ? '' : ' – but it does not reach the plan area, so nothing on the plan changes') + '. Settings → Contours to re-order or switch surfaces.' + zoneWarn + datumWarn, covers && !zoneWarn ? 'ok' : 'warn');
+        setStatus(name + ' added as a ' + SURF_TY[kind] + ' surface' + (g0.localOf && g0.reproj ? ' (' + g0.localOf + ')' : '') + ' (' + g.W + ' × ' + g.H + ' cells at ' + (+g.cx.toFixed(2)) + ' m, levels ' + g.zmin.toFixed(2) + ' to ' + g.zmax.toFixed(2) + ' m' + (g0.mm ? ', read as millimetres' : '') + '), at the top of the surface list. It is used wherever it has levels' + (covers ? '' : ' – but it does not reach the plan area, so nothing on the plan changes') + '. Settings → Contours to re-order or switch surfaces.' + zoneWarn + datumWarn, covers && !zoneWarn ? 'ok' : 'warn');
       }
       $('surfDemBtn').onclick = () => { if (!state.model || state.model.locality) { setStatus('Draw a site plan first (search an address).', 'warn'); return; } $('surfDemFile').value = ''; $('surfDemFile').click(); };
       $('surfTinBtn').onclick = () => { if (!state.model || state.model.locality) { setStatus('Draw a site plan first (search an address).', 'warn'); return; } $('surfTinFile').value = ''; $('surfTinFile').click(); };
-      $('surfDemFile').addEventListener('change', async () => {
-        const f = $('surfDemFile').files && $('surfDemFile').files[0]; if (!f) return; showLoading('Reading the DEM…');
+      async function importDem(f) {
+        if (!state.model || state.model.locality) { setStatus('Draw a site plan first (search an address), then add the DEM.', 'warn'); return; }
+        showLoading('Reading the DEM…');
         try { const b = new Uint8Array(await f.arrayBuffer()), tif = (b[0] === 0x49 && b[1] === 0x49) || (b[0] === 0x4d && b[1] === 0x4d);
           let g; if (tif) g = await SP.surfGeoTiff(b); else { const t = new TextDecoder('utf-8').decode(b); g = /^\s*ncols/i.test(t) ? SP.surfAsciiGrid(t) : SP.surfXYZ(t); }
-          hideLoading(); const dt = await askGridDatum(f.name, [g.x0, g.y0, g.x0 + (g.W - 1) * g.cx, g.y0 + (g.H - 1) * g.cy]); if (!dt) { setStatus('DEM import cancelled.'); return; }
-          if (dt.T) { showLoading('Placing the DEM on the survey datum…'); await new Promise(r => setTimeout(r, 20)); g = SP.gridToGround(g, dt.T); g.localOf = dt.name; }
-          addGridSurface('dem', f.name, g);
+          hideLoading(); const dt = await askGridCrs(f.name, [g.x0, g.y0, g.x0 + (g.W - 1) * g.cx, g.y0 + (g.H - 1) * g.cy], g.epsg); if (!dt) { setStatus('DEM import cancelled.'); return; }
+          if (dt.T) { showLoading('Placing the DEM on the survey datum…'); await new Promise(r => setTimeout(r, 20)); g = SP.gridToGround(g, dt.T); }
+          else if (dt.from) {   // reprojected: only the part round the site, then onto the project's system
+            showLoading('Reprojecting the DEM…'); await new Promise(r => setTimeout(r, 20)); const m = state.model; let x = 0, y = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { x += p[0]; y += p[1]; n++; } x /= n; y /= n;
+            const cs = [[x - 2600, y - 2600], [x + 2600, y - 2600], [x - 2600, y + 2600], [x + 2600, y + 2600]].map(q => SP.crsConv(q[0], q[1], dt.to, dt.from)), ep = g.epsg;
+            const gc = SP.gridCrop(g, [Math.min(...cs.map(q => q[0])), Math.min(...cs.map(q => q[1])), Math.max(...cs.map(q => q[0])), Math.max(...cs.map(q => q[1]))]);
+            if (!gc || !gc.n) { hideLoading(); setStatus('Even reprojected, ' + f.name + ' does not reach the site: check its coordinate system.', 'err'); return; }
+            g = SP.gridReproject(gc, dt.from, dt.to); g.epsg = ep;
+          }
+          g.localOf = dt.label; g.reproj = !!dt.from || !!dt.T; addGridSurface('dem', f.name, g);
         } catch (e) { setStatus('That DEM could not be read: ' + (e.message || e), 'err'); } finally { hideLoading(); }
-      });
+      }
+      window.__importDem = importDem;
+      $('surfDemFile').addEventListener('change', async () => { const f = $('surfDemFile').files && $('surfDemFile').files[0]; if (f) await importDem(f); });
       $('surfTinFile').addEventListener('change', async () => {
         const f = $('surfTinFile').files && $('surfTinFile').files[0]; if (!f) return; showLoading('Reading the 3D faces…');
         try { const b = new Uint8Array(await f.arrayBuffer()), txt = isDwg(b, f.name) ? await dwgToText(b) : new TextDecoder('utf-8').decode(b), m = state.model;
           let x = 0, y = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { x += p[0]; y += p[1]; n++; }
-          const bb = SP.tinBBox(txt); hideLoading(); const dt = await askGridDatum(f.name, bb); if (!dt) { setStatus('TIN import cancelled.'); return; }
+          const bb = SP.tinBBox(txt); hideLoading(); const dt = await askGridCrs(f.name, bb, null); if (!dt) { setStatus('TIN import cancelled.'); return; }
           showLoading('Building the TIN surface…'); await new Promise(r => setTimeout(r, 20));
-          const g = SP.surfTinDxf(txt, [x / n, y / n], dt.T); if (dt.T) g.localOf = dt.name; addGridSurface('tin', f.name, g);
+          const g = SP.surfTinDxf(txt, [x / n, y / n], dt.T || dt.xf || null); g.localOf = dt.label; g.reproj = !!dt.from || !!dt.T; addGridSurface('tin', f.name, g);
         } catch (e) { setStatus('That TIN could not be read: ' + (e.message || e), 'err'); } finally { hideLoading(); }
       });
       window.__surfSave = () => (state.surfaces || []).map(x => x.grid ? { kind: x.kind, on: !!x.on, name: x.name, g: { x0: x.grid.x0, y0: x.grid.y0, cx: x.grid.cx, cy: x.grid.cy, W: x.grid.W, H: x.grid.H, epsg: x.grid.epsg || null, z: b64(new Uint8Array(x.grid.Z.buffer, x.grid.Z.byteOffset, x.grid.Z.byteLength)) } } : { kind: x.kind, on: !!x.on });
@@ -10547,7 +10617,7 @@ if (typeof document !== 'undefined') (() => {
 <ul>
 <li>GIS contours come from the Queensland Government (1 m LiDAR where it exists, otherwise 5 m or 10 m). Choose the interval and which contours are labelled in Settings → Contours.</li>
 <li><b>Survey contours</b>: Settings → <i>Survey contours from a DXF or DWG…</i>, then pick an overlay (or import one). Its contours replace the GIS contours over the area the survey covers (its outline is shrink-wrapped round the contours), and the GIS contours carry on round it. Settings → Contours switches between Survey and GIS.</li>
-<li><b>Surfaces</b> (Settings → Contours): the ground the contours, fall arrows, levels and catchments come from. The list starts with the GIS contours; add <b>survey contours</b> (a DXF or DWG with contour polylines), a <b>DEM</b> (GeoTIFF – uncompressed, LZW or Deflate – an ESRI ASCII grid .asc, or x y z points on a grid) or a <b>TIN</b> (a DXF or DWG of 3D faces). When you add a DEM or TIN you are asked whether it is in MGA (the site's zone) or in the <b>local survey datum</b> of a DXF overlay already on the site; each choice shows where the surface would land, and the likely one is highlighted. A local surface is placed on MGA through that survey's placement (a TIN in millimetres is recognised); their contours are drawn at the plan's contour interval. Tick a surface to use it, and use ▲ ▼ to set the order: where surfaces overlap the one higher in the list wins, and those below show only outside it. × removes a surface (a survey DXF stays on the plan as an overlay). Imported surfaces are saved in the project file.</li>
+<li><b>Surfaces</b> (Settings → Contours): the ground the contours, fall arrows, levels and catchments come from. The list starts with the GIS contours; add <b>survey contours</b> (a DXF or DWG with contour polylines), a <b>DEM</b> (GeoTIFF – uncompressed, LZW or Deflate – an ESRI ASCII grid .asc, or x y z points on a grid) or a <b>TIN</b> (a DXF or DWG of 3D faces). When you add a DEM or TIN (from the button, or by dragging a GeoTIFF, ASCII grid or XYZ file onto the page) you are asked what <b>coordinate system</b> it is in: MGA on GDA2020 or GDA94 in any Queensland zone, latitude / longitude, or the <b>local survey datum</b> of a DXF overlay already on the site (a GeoTIFF's own coordinate system is offered first). If it is in a different system from the project (for example GDA94 MGA56 when the project is GDA2020 MGA56, or another zone) you are asked whether to <b>reproject</b> it: an exact zone and GDA94 → GDA2020 conversion. each choice shows where the surface would land, and the likely one is highlighted. A local surface is placed on MGA through that survey's placement (a TIN in millimetres is recognised); their contours are drawn at the plan's contour interval. Tick a surface to use it, and use ▲ ▼ to set the order: where surfaces overlap the one higher in the list wins, and those below show only outside it. × removes a surface (a survey DXF stays on the plan as an overlay). Imported surfaces are saved in the project file.</li>
 <li>Flow arrows (direction of fall), surface levels at the lot corners and catchments all use whichever contours are in use.</li>
 </ul></details>
 
