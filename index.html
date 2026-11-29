@@ -342,7 +342,7 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
   body.ws .wsPane, body.ws .wsPane label, body.ws .wsPane .hint, body.ws .wsPane span { color:var(--t0); }
   body.ws .wsPane .hint, body.ws .wsPane .plabel, body.ws .wsPane .dhelp { color:var(--t2); }
   body.ws .wsPane .grp { border-color:var(--c4) !important; }
-  body.ws .wsPane .grid { grid-template-columns:1fr !important; gap:4px 8px; }
+  body.ws .wsPane .grid { grid-template-columns:minmax(0, 1fr) !important; gap:4px 8px; }
   body.ws .wsPane .grid label.wide, body.ws .wsPane .grid .wide { grid-column:auto !important; }
   body.ws .wsPane .preset { background:var(--c3); color:var(--t0); border:1px solid #5c5c5c; border-radius:5px; font-size:12px; padding:5px 9px; margin:2px 3px 2px 0; }
   body.ws .wsPane .preset:hover { background:var(--c4); }
@@ -571,6 +571,12 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   body.wsPhone #wsMenu { display:none !important; }
   .wsFlash { outline:2px solid #fff !important; outline-offset:2px; }
   @media (max-height: 900px) { .wsTg .ib { height:30px; } .wsTg { padding:3px 0 3px; gap:1px 3px; } .wsTg .wsTt { font-size:9.5px; } }
+  /* long names (overlays, surfaces) wrap instead of widening the side panel */
+  body.ws .wsPane .grid > *, body.ws .wsPane .grp, body.ws .surfBox, body.ws #surfList, body.ws .surfRow, body.ws .mlBox, body.ws .mlRow { min-width:0; }
+  body.ws .surfRow .nm, body.ws .mlBox .mlName, body.ws #detProp.wsOvSet #ovName, body.ws #tbInfo { white-space:normal; overflow-wrap:anywhere; word-break:break-word; text-overflow:clip; }
+  body.ws .surfRow .nm { flex:1 1 0; } body.ws .surfRow .ty { white-space:normal; text-align:right; max-width:70px; } body.ws .surfRow button { flex:none; }
+  body.ws .surfBtns .btn { white-space:normal; text-align:left; max-width:100%; }
+  body.ws #wsPanelBd { overflow-x:hidden; }
 </style>
 </head>
 <body>
