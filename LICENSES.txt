@@ -1,0 +1,11 @@
+Groundwork v1.0 - developed by James Blyth using Claude.
+
+Third-party components bundled in index.html:
+- LibreDWG / libredwg-web (DWG reading) - GNU General Public License v3 (https://www.gnu.org/licenses/gpl-3.0.html)
+  Source: https://github.com/mlightcad/libredwg-web and https://www.gnu.org/software/libredwg/
+- pdf.js (PDF reading) - Apache License 2.0 (https://github.com/mozilla/pdf.js)
+- MapLibre GL JS (locality base map) - BSD 3-Clause (https://github.com/maplibre/maplibre-gl-js)
+- polygon-clipping - MIT
+
+Map and GIS data are fetched live from their publishers (Queensland Government, councils, water authorities,
+Energex, OpenStreetMap / OpenFreeMap) and remain under their own licences and attribution requirements.
