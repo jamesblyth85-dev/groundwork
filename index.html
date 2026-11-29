@@ -791,6 +791,9 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <button class="preset" id="prConcept" type="button" title="Concept services plan: every service, the property connection notes and the hydrant coverage check">Concept services plan</button>
           <button class="preset" id="prDrain" type="button" title="Drainage analysis plan: stormwater network with all its detail, flow arrows, surface levels and the drainage catchments">Drainage analysis</button>
           <button class="preset" id="prExtC" type="button" title="External catchments: works out the ground outside the site that drains into it (if not done already), shows it with the stormwater and flow arrows, and zooms the plan out to show all of it">External catchments</button></span></div>
+        <div class="prow"><span class="plabel">Legend &amp; details</span><span class="pbtns">
+          <select id="colSide" style="width:auto" title="Where the legend and site details column sits (or right-click it on the plan)"><option value="left">Left side</option><option value="right">Right side</option><option value="top">Along the top</option><option value="bottom">Along the bottom</option></select>
+          <label class="wide" id="colWLbl" title="How wide (or tall, along the top or bottom) the legend and site details column is; or drag its inner edge on the plan">Width <b id="colWVal">136 mm</b><input type="range" id="colW" min="60" max="260" step="2" value="136"></label></span></div>
         <div class="prow"><span class="plabel">Display</span><span class="pbtns">
           <label class="switch" title="Adds the additional service data to any preset: invert levels, surface levels, pit details and asset numbers, where the council or water authority publishes them."><input type="checkbox" id="detailMode"><span class="sl"></span>Show detailed service information</label>
           <label class="switch" title="Shows the drainage catchments of the subject site: transparent colour over the roof areas (the buildings), the pavement areas (drawn by you, or a first pass from the aerial) and the ground (pervious balance), and a box under the legend with the catchment areas split into roof, pavement and ground, and the fraction impervious. Layout plans only."><input type="checkbox" id="drainMode"><span class="sl"></span>Drainage catchments</label></span></div>
@@ -851,7 +854,8 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <select id="dFc" title="Fill colour (can be different from the outline)"><option value="">Same as line</option><option value="red">Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="dkgreen">Dark green</option><option value="cyan">Cyan</option><option value="blue">Blue</option><option value="navy">Navy</option><option value="purple">Purple</option><option value="magenta">Magenta</option><option value="brown">Brown</option><option value="grey">Grey</option><option value="black">Black</option></select>
           <label class="chk" title="Write the area (m²) in the middle of a polygon, circle or pavement area"><input type="checkbox" id="dArea"> Show area</label>
           <label class="dfa" title="How solid the fill is: low is more transparent"><input type="range" id="dFa" min="5" max="100" step="5" value="30"><b id="dFaVal">30%</b></label></div>
-        <div class="drow" id="catPropsRow"><span class="plabel">Catchments</span><div id="catProps"></div></div>
+        <div class="drow" id="detRefRow"><span class="plabel">Detail reference</span><div id="detRefProps"></div></div>
+<div class="drow" id="catPropsRow"><span class="plabel">Catchments</span><div id="catProps"></div></div>
         <div class="drow" id="noteProps"><span class="plabel">Callout / text box</span>
           <label class="np" title="Outline (and leader) colour">Line <input type="color" id="nCol" value="#000000"></label>
           <label class="np" title="Fill colour">Fill <input type="color" id="nFill" value="#ffffff"></label>
@@ -1105,7 +1109,7 @@ PG.modes = {
   locality: { outer: { x: 5, y: 5, w: 831, h: 584 }, map: { x: 5, y: 5, w: 831, h: 584 } }   // locality plan: street map all over the frame
 };
 PG.SIDE_W = 112;
-PG.COL_W = 136;    // layout plans: the column down the left of the sheet that holds the legend, site details and drainage boxes (the plan is cropped there); its boxes are COL_W - 6 wide
+PG.COL_W = 136; PG.colSide = 'left';    // layout plans: the column down the left of the sheet that holds the legend, site details and drainage boxes (the plan is cropped there); its boxes are COL_W - 6 wide
 PG.BAND_H = 18;    // height of the site information band along the bottom of the simple frame   // width of the side table on the due diligence plan
 // m: sketch (PBG title block) | clean (full frame) | map | locality. frame: 'pbg' | 'simple' | 'none' - the furniture drawn on a layout plan. The geometry of a layout plan (centre, fitted scale, data extent)
 // does not depend on the frame, so switching frames only redraws the picture: the plan always covers the whole sheet area and the frame just masks / adds around it.
@@ -1115,10 +1119,15 @@ PG.setMode = function (m, frame, side) {
   PG.frame = lay ? (m === 'sketch' ? 'pbg' : frame === 'simple' ? 'simple' : 'none') : null; PG.side = lay && !!side;
   PG.outer = PG.modes[m].outer; PG.map = PG.modes[m].map; const CT = PG.customTB && m === 'sketch' ? PG.customTB : null; if (CT) { PG.outer = CT.outer; PG.map = CT.map; }
   if (PG.frame === 'simple') PG.map = { x: PG.map.x, y: PG.map.y, w: PG.map.w, h: PG.map.h - PG.BAND_H };   // the band along the bottom of the simple frame takes the foot of the window
-  PG.col = lay ? { x: PG.map.x, y: PG.map.y, w: PG.COL_W, h: PG.map.h } : null;   // the information column: the plan starts to the right of it
-  if (lay) PG.map = { x: PG.map.x + PG.COL_W, y: PG.map.y, w: PG.map.w - PG.COL_W, h: PG.map.h };
+  // the information column (legend, site details, drainage boxes): down the left (default) or right of the plan, or a band along its top or bottom; the plan is cropped there
+  const cs = PG.colSide || 'left', W0 = PG.COL_W, cut = (B, t) => cs === 'right' ? { col: { x: B.x + B.w - t, y: B.y, w: t, h: B.h }, map: { x: B.x, y: B.y, w: B.w - t, h: B.h } }
+    : cs === 'top' ? { col: { x: B.x, y: B.y, w: B.w, h: t }, map: { x: B.x, y: B.y + t, w: B.w, h: B.h - t } }
+    : cs === 'bottom' ? { col: { x: B.x, y: B.y + B.h - t, w: B.w, h: t }, map: { x: B.x, y: B.y, w: B.w, h: B.h - t } }
+    : { col: { x: B.x, y: B.y, w: t, h: B.h }, map: { x: B.x + t, y: B.y, w: B.w - t, h: B.h } };
+  const band = cs === 'top' || cs === 'bottom', T0 = band ? Math.min(W0, PG.map.h * 0.45) : Math.min(W0, PG.map.w * 0.45);
+  if (lay) { const c = cut(PG.map, T0); PG.col = Object.assign(c.col, { side: cs, band }); PG.map = c.map; } else PG.col = null;
   const S = CT ? CT.map : PG.modes.sketch.map;
-  PG.fit = lay ? { x: S.x + PG.COL_W, y: S.y, w: S.w - PG.COL_W, h: S.h } : PG.map;   // (the due diligence plan's site details are in the information column too)   // the window the lot is fitted to and centred in
+  PG.fit = lay ? cut(S, T0).map : PG.map;   // (the due diligence plan's site details are in the information column too)   // the window the lot is fitted to and centred in
   PG.canvas = lay ? { x: 5, y: 5, w: 831, h: 584 } : PG.map;                                                  // the area of ground that is fetched
   PG.cx = PG.fit.x + PG.fit.w / 2; PG.cy = PG.fit.y + PG.fit.h / 2;
   const nk = PG.nScale > 0 ? PG.nScale : 1, nr = 18.9 * nk;   // the north arrow's size (Settings)
@@ -2498,7 +2507,7 @@ function buildSVG(model, o, px) {
   const siteR = PG.mode === 'map' ? null : (subjOut(model).outer || []).filter(r => r.length >= 3).map(r => r.map(q => tf(q[0], q[1]))), placedB = [];   // outside the infrastructure maps the boxes keep off the subject site
   model.boxClash = false;   // set when a box that was not placed by the person still has to cover part of the subject site (the app then zooms out a step when the scale is automatic)
   const putBox = (r, ov, def) => { const pb = placeBox(r, ov, autoBoxPos(r, ov, def, M, placedB, siteR), M); if (pb.box.w > 0) { placedB.push(pb.box); if (siteR && !(ov && isFinite(ov.x)) && rectHitsRings(pb.box, siteR)) model.boxClash = true; } return pb; };
-  const COL = PG.col, CG = 3, BW = COL ? COL.w - 2 * CG : 0, COLM = COL ? { x: COL.x, y: COL.y, w: COL.w, h: COL.h } : null;
+  const COL = PG.col, CG = 3, BW = COL ? (COL.band ? 132 : COL.w - 2 * CG) : 0, COLM = COL ? { x: COL.x, y: COL.y, w: COL.w, h: COL.h } : null;
   const legR = o.legend === false ? null : drawLegend(sv.legend, M, Object.assign({}, o, { hasCont: hasContours(model), contInt: model.cont && model.cont.interval, hasEase: ease.length > 0, boxW: BW }), D);
   let LG = !legR ? NOBOX : COL ? NOBOX : putBox(legR, BO.legend, [legR.box.x, legR.box.y]); const SF = PG.frame === 'simple' ? drawSimpleFrame(model, M, D, o) : null;
   let IB = NOBOX, colBoxes = null;
@@ -2507,9 +2516,15 @@ function buildSVG(model, o, px) {
     if (legR) list.push(['legend', legR]);
     const drR = dcx && o.drainBox !== false ? drainBoxSvg(drainBoxGeom(dcx, BW)) : null, ctR = dcx && o.drainBox !== false && dcx.cats && dcx.cats.length ? catBoxBuild(dcx.cats, !!o.editing, BW) : null;
     const hOf = r => r.box.h * Math.min(1, BW / r.box.w), used = list.reduce((a, q) => a + hOf(q[1]) + CG, CG) + (drR ? hOf(drR) + CG : 0) + (ctR ? hOf(ctR) + CG : 0);
-    if (PG.side || o.infoBox !== false) list.push(['info', drawSiteBox(model, o, drainCatch(model, Object.assign({}, o, { shapes: (o.shapes || []).filter(x => x && x.struct), buildings: o.buildings }), tf, M), M, Math.max(40, COL.h - used - CG), BW)]);
+    if (PG.side || o.infoBox !== false) list.push(['info', drawSiteBox(model, o, drainCatch(model, Object.assign({}, o, { shapes: (o.shapes || []).filter(x => x && x.struct), buildings: o.buildings }), tf, M), M, COL.band ? COL.h - 2 * CG : Math.max(40, COL.h - used - CG), BW)]);
     if (drR) list.push(['drain', drR]); if (ctR) list.push(['cat', ctR]);
     let yy = COL.y + CG; colBoxes = {};
+    if (COL.band) {   // a band along the top or bottom: the boxes side by side, each scaled to the band's height (all smaller still if they would not fit across)
+      const Hb = COL.h - 2 * CG, ks = list.map(([, r]) => Math.min(1.25, Hb / r.box.h)), tot = list.reduce((a, [, r], i) => a + r.box.w * ks[i], 0) + CG * (list.length - 1), fx = Math.min(1, (COL.w - 2 * CG) / Math.max(1, tot));
+      let xx = COL.x + CG;
+      list.forEach(([key, r], i) => { const k = ks[i] * fx, pb = placeBox(r, { x: xx, y: COL.y + CG, k }, [xx, COL.y + CG], { x: COLM.x - 1e4, y: COLM.y, w: COLM.w + 2e4, h: COLM.h }); colBoxes[key] = pb; xx += pb.box.w + CG; if (r.hits) pb.hits = bakeBox(r.hits, pb.k, pb.box.x - pb.k * r.box.x, pb.box.y - pb.k * r.box.y); });
+      list.length = 0;
+    }
     for (const [key, r] of list) { const k = Math.min(1, BW / r.box.w), pb = placeBox(r, { x: COL.x + CG, y: yy, k }, [COL.x + CG, yy], { x: COLM.x, y: COLM.y - 1e4, w: COLM.w, h: COLM.h + 2e4 }); colBoxes[key] = pb; yy += pb.box.h + CG; if (r.hits) pb.hits = bakeBox(r.hits, pb.k, pb.box.x - pb.k * r.box.x, pb.box.y - pb.k * r.box.y); }
     if (colBoxes.legend) LG = colBoxes.legend; if (colBoxes.info) IB = colBoxes.info;
   }
@@ -2663,6 +2678,7 @@ function buildSVG(model, o, px) {
     const cx = catBoxBuild(dc.cats, !!o.editing), def = DB ? [DB.box.x, DB.box.y + DB.box.h + 3] : LG.box.w > 0 ? [LG.box.x, LG.box.y + LG.box.h + 3] : [M.x + 4, M.y + 4];
     CB = putBox(cx, BO.cat, def); R.push(CB.svg); CB.hits = cx.hits ? bakeBox(cx.hits, CB.k, CB.box.x, CB.box.y) : '';
   }
+  if (o.editing && COL && PG.mode !== 'map') { const t = 3, hx = COL.side === 'right' ? [COL.x - t / 2, COL.y, t, COL.h] : COL.side === 'top' ? [COL.x, COL.y + COL.h - t / 2, COL.w, t] : COL.side === 'bottom' ? [COL.x, COL.y - t / 2, COL.w, t] : [COL.x + COL.w - t / 2, COL.y, t, COL.h]; R.push(`<rect class="colh" x="${f2(hx[0])}" y="${f2(hx[1])}" width="${f2(hx[2])}" height="${f2(hx[3])}" fill="#000" fill-opacity="0" pointer-events="all" style="cursor:${COL.band ? 'ns-resize' : 'ew-resize'}"><title>Drag to resize the legend and site details; right-click the column to move it</title></rect>`); }
   if (o.editing) { if (!COL) R.push(boxHandles('legend', LG.box.w > 0 ? LG : null), boxHandles('info', IB.box.w > 0 ? IB : null), boxHandles('drain', DB), boxHandles('cat', CB)); if (CB && CB.hits) R.push(`<g class="cbh">${CB.hits}</g>`); }   // the boxes in the information column stay where they are
 
   // ---- north arrow (top right of the map; turns with the plan) and the PBG title block
@@ -4134,16 +4150,29 @@ function detailModel(model, det, i, n) {   // the same site seen through the det
 }
 function detailOpts(o) { return Object.assign({}, o, { pan: [0, 0], details: null, infoBox: false, boxOver: {}, editing: false }); }
 const DET_COL = '#d4006a';   // detail plan references stand out from the black linework: magenta, heavier, long dash-dot, a light tint inside
-function detailRefSvg(o, tf) {   // on the layout: each detail's rectangle and a note pointing to its sheet
+// a detail reference's look (d.ref, set in Properties): line colour, weight, line type, tint, its text, text size and where the text sits (offset in ground metres)
+const DET_LT = { dashdot: [8, 2, 1.5, 2], dash: [5, 2.5], solid: null };
+function detRefSty(d, i) {
+  const r = d.ref || {}, col = (r.col && MARK_COL[r.col]) || DET_COL, lines = String(r.text != null && r.text !== '' ? r.text : 'REFER TO DETAIL SHEET ' + (i + 1)).toUpperCase().split('\n');
+  return { col, w: +r.w > 0 ? +r.w : 0.7, dash: DET_LT[r.lt || 'dashdot'] === undefined ? DET_LT.dashdot : DET_LT[r.lt || 'dashdot'], fa: r.fa != null && isFinite(+r.fa) ? Math.max(0, Math.min(1, +r.fa)) : 0.07, lines, k: +r.tsz > 0 ? +r.tsz : 1, toff: Array.isArray(r.toff) ? r.toff : [0, 0] };
+}
+function detRefText(d, i, tf) {   // where the text goes on the sheet: above the rectangle's top left corner, moved by the person's offset
+  const G = detailCorners(d), P = G.map(q => tf(q[0], q[1])), x0 = Math.min(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), st = detRefSty(d, i), fs = 3.5 * TS * st.k;
+  const a = tf(G[0][0], G[0][1]), b = tf(G[0][0] + st.toff[0], G[0][1] + st.toff[1]), dx = b[0] - a[0], dy = b[1] - a[1];
+  return { P, st, fs, x: x0 + dx, y: y0 - 1.6 * TS - (st.lines.length - 1) * fs * 1.2 + dy };
+}
+function detailRefSvg(o, tf) {   // on the layout: each detail's rectangle and a note pointing to its sheet (click to select it in the editor; Shift + drag its text to move the text)
   const L = o.details || []; if (!L.length) return '';
-  if (o.annots) { L.forEach((d, i) => { const P = detailCorners(d).map(q => tf(q[0], q[1])), x0 = Math.min(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), fs = 3.5 * TS, str = 'REFER TO DETAIL SHEET ' + (i + 1), W = helvW(str, fs, true) + fs * 0.6;
-    o.annots.push({ kind: 'polygon', id: 'd' + i, layer: 'PR-DETAIL-REF', subj: 'Detail reference', pts: P, stroke: DET_COL, sw: 0.7, dash: [8, 2, 1.5, 2], fill: DET_COL, fillOp: 0.07, op: 1 });
-    o.annots.push({ kind: 'text', id: 'dt' + i, layer: 'PR-DETAIL-REF', subj: 'Text Box', rect: [x0, y0 - 1.6 * TS - fs * 1.3, x0 + W, y0 - 1.6 * TS + fs * 0.4], lines: [str], fs, lh: fs * 1.25, pad: fs * 0.3, align: 'l', bold: true, fcol: DET_COL, stroke: null, sw: 0, fill: null, fillOp: 0, op: 1 }); }); return ''; }
-  const g = ['<g data-layer="PR-DETAIL-REF" font-family="Helvetica, Arial, sans-serif">'], fs = 3.5 * TS;
+  if (o.annots) { L.forEach((d, i) => { const t = detRefText(d, i, tf), st = t.st, W = Math.max(...st.lines.map(l => helvW(l, t.fs, true))) + t.fs * 0.6;
+    o.annots.push({ kind: 'polygon', id: 'd' + i, layer: 'PR-DETAIL-REF', subj: 'Detail reference', pts: t.P, stroke: st.col, sw: st.w, dash: st.dash, fill: st.col, fillOp: st.fa, op: 1 });
+    o.annots.push({ kind: 'text', id: 'dt' + i, layer: 'PR-DETAIL-REF', subj: 'Text Box', rect: [t.x, t.y - t.fs * 1.3, t.x + W, t.y - t.fs * 1.3 + st.lines.length * t.fs * 1.2 + t.fs * 0.4], lines: st.lines, fs: t.fs, lh: t.fs * 1.2, pad: t.fs * 0.3, align: 'l', bold: true, fcol: st.col, stroke: null, sw: 0, fill: null, fillOp: 0, op: 1 }); }); return ''; }
+  const g = ['<g data-layer="PR-DETAIL-REF" font-family="Helvetica, Arial, sans-serif">'];
   L.forEach((d, i) => {
-    const P = detailCorners(d).map(q => tf(q[0], q[1])), x0 = Math.min(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1]));
-    g.push(`<path d="M${P.map(p => f2(p[0]) + ' ' + f2(p[1])).join('L')}Z" fill="${DET_COL}" fill-opacity="0.07" stroke="${DET_COL}" stroke-width="0.7" stroke-dasharray="8 2 1.5 2"/>`);
-    g.push(`<text x="${f2(x0)}" y="${f2(y0 - 1.6 * TS)}" font-size="${f2(fs)}" font-weight="700" fill="${DET_COL}" stroke="#fff" stroke-width="${f2(1.1 * TS)}" stroke-linejoin="round" paint-order="stroke">REFER TO DETAIL SHEET ${i + 1}</text>`);
+    const t = detRefText(d, i, tf), st = t.st, pd = 'M' + t.P.map(p => f2(p[0]) + ' ' + f2(p[1])).join('L') + 'Z';
+    if (o.editing && o.selDet === i) g.push(`<path d="${pd}" fill="none" stroke="#2b7cff" stroke-opacity="0.35" stroke-width="${f2(st.w + 2.4)}" pointer-events="none"/>`);
+    g.push(`<path d="${pd}" fill="${st.col}" fill-opacity="${st.fa}" stroke="${st.col}" stroke-width="${f2(st.w)}"${st.dash ? ` stroke-dasharray="${st.dash.join(' ')}"` : ''}/>`);
+    g.push(`<text class="dett" data-di="${i}" x="${f2(t.x)}" y="${f2(t.y)}" font-size="${f2(t.fs)}" font-weight="700" fill="${st.col}" stroke="#fff" stroke-width="${f2(1.1 * TS)}" stroke-linejoin="round" paint-order="stroke"${o.editing ? ' pointer-events="all" style="cursor:pointer"' : ''}>${st.lines.map((l, k) => `<tspan x="${f2(t.x)}" dy="${k ? f2(t.fs * 1.2) : 0}">${esc(l)}</tspan>`).join('')}</text>`);
+    if (o.editing) g.push(`<path class="detr" data-di="${i}" d="${pd}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="3" pointer-events="stroke" style="cursor:pointer"/>`);
   });
   g.push('</g>'); return g.join('');
 }
@@ -6854,8 +6883,10 @@ function buildDXF(model, o) {
   if (o.details && o.details.length && !model.locality) {   // detail plan references: the rectangle and a note pointing to its sheet
     const LD = 'P_DETAIL REF'; COLORS[LD] = 6;
     o.details.forEach((d, k) => {
-      const P = detailCorners(d), c = Math.cos(d.theta), sn = Math.sin(d.theta), hh = hs(3.5 * TS), str = 'REFER TO DETAIL SHEET ' + (k + 1), tw = helvW(str, hh, true), up = hs(1.6 * TS);
-      poly(LD, P, true); text(LD, P[0][0] + c * tw / 2 - sn * up, P[0][1] + sn * tw / 2 + c * up, hh, str, d.theta * 180 / Math.PI);
+      const st = detRefSty(d, k), P = detailCorners(d), c = Math.cos(d.theta), sn = Math.sin(d.theta), hh = hs(3.5 * TS * st.k), up = hs(1.6 * TS), aci = d.ref && d.ref.col ? (MARK_ACI[d.ref.col] || null) : null;
+      if (!aci && !(d.ref && (d.ref.w || d.ref.lt))) poly(LD, P, true);
+      else { used.set(LD, 1); E.push('0', 'LWPOLYLINE', '5', HD(), '330', MS, '100', 'AcDbEntity', '8', LD, ...(st.dash ? [] : ['6', 'CONTINUOUS']), ...(aci ? ['62', String(aci)] : []), '370', String(Math.min(211, Math.max(5, Math.round(st.w * 20) * 5))), '100', 'AcDbPolyline', '90', String(P.length), '70', '1'); for (const p of P) E.push('10', f(p[0]), '20', f(p[1])); }
+      st.lines.forEach((ln, j) => { const tw = helvW(ln, hh, true), dn = (st.lines.length - 1 - j) * hh * 1.2; text(LD, P[0][0] + st.toff[0] + c * tw / 2 - sn * (up + dn), P[0][1] + st.toff[1] + sn * tw / 2 + c * (up + dn), hh, ln, d.theta * 180 / Math.PI, 0, aci ? rgbInt(aciTrue(aci)) : null); });
     });
   }
   for (const s of o.shapes || []) {   // drawn markup: lines, polylines, polygons and circles, on a layer for each colour (impervious areas, in drainage mode, on the drainage layer)
@@ -7109,7 +7140,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { PG.colSide = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left'; PG.COL_W = Math.min(300, Math.max(60, +w || 136)); }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -7218,7 +7249,7 @@ if (typeof document !== 'undefined') (() => {
       const m = state.model, st = (state.shapes || []).filter(x => x && x.struct), sig = JSON.stringify([!!state.bldHide, st.map(x => x.pts)]);
       if (m.structSig !== sig) { const first = m.structSig === undefined; m.structSig = sig; m.effBlds = !state.bldHide && !st.length ? null : (state.bldHide ? [] : (m.buildings || []).map(b => b.rings)).concat(st.map(x => [x.pts])); if (!first && m.hose && !m.hose.failed) m.hose = null; }
     }
-    return { details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
+    return { selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, buildings: $('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
@@ -7725,7 +7756,7 @@ if (typeof document !== 'undefined') (() => {
     if (state.sheet > 0) { const p = document.createElement('div'); p.className = 'hint'; p.textContent = 'Turn on Move the layout to drag this detail around, and use the wheel to step through the standard scales. Its rectangle on the layout follows.'; box.appendChild(p); }
     if (!state.details.length) { const p = document.createElement('div'); p.className = 'hint'; p.textContent = 'No detail plans yet: pick Detail plan in the drawing tools and drag a rectangle on the layout.'; box.appendChild(p); }
   }
-  function syncUnits() { if ($('setFlowG')) SP.setFlowGrades($('setFlowG').checked); if ($('setLen')) SP.setUnits({ len: $('setLen').value, area: $('setArea').value }); if ($('setNorthK')) SP.setNorthScale(0.75 * (+$('setNorthK').value || 100) / 100); /* 100 % on the slider is three quarters of the original arrow */ if ($('setFlowD')) SP.setFlowDensity((+$('setFlowD').value || 100) / 100); }
+  function syncUnits() { if ($('colSide') && $('colW')) SP.setColumn($('colSide').value, $('colW').value); if ($('setFlowG')) SP.setFlowGrades($('setFlowG').checked); if ($('setLen')) SP.setUnits({ len: $('setLen').value, area: $('setArea').value }); if ($('setNorthK')) SP.setNorthScale(0.75 * (+$('setNorthK').value || 100) / 100); /* 100 % on the slider is three quarters of the original arrow */ if ($('setFlowD')) SP.setFlowDensity((+$('setFlowD').value || 100) / 100); }
   if ($('setFlowG')) $('setFlowG').addEventListener('change', () => { syncUnits(); if (state.model && $('showFlow').checked) renderSoon($('setFlowG').checked ? 'Adding the grades…' : 'Taking the grades off…'); });
   if ($('setFlowD')) { $('setFlowD').addEventListener('input', () => { $('setFlowDVal').textContent = $('setFlowD').value + '%'; }); $('setFlowD').addEventListener('change', () => { syncUnits(); if (state.model && $('showFlow').checked) renderSoon('Spacing the flow arrows…'); }); }
   if ($('setNorthK')) { $('setNorthK').addEventListener('input', () => { $('setNorthVal').textContent = $('setNorthK').value + '%'; }); $('setNorthK').addEventListener('change', () => { $('setNorthVal').textContent = $('setNorthK').value + '%'; syncUnits(); if (state.model) renderSoon('Resizing the north arrow…'); }); }
@@ -8213,6 +8244,66 @@ if (typeof document !== 'undefined') (() => {
   function init() {
     setTimeout(setupAciPicker, 0);
     if ($('srcPane')) $('srcPane').hidden = false;
+    // ---- detail references on the layout: click one to select it (Properties: its look and text); Shift + drag its text to move the text
+    { const plan = $('plan'); let dd = null;
+      const detSet = (i, fn, msg) => { const d = state.details[i]; if (!d) return; if (window.__undoPush) window.__undoPush(); d.ref = Object.assign({}, d.ref || {}); fn(d.ref); for (const k of Object.keys(d.ref)) if (d.ref[k] == null || d.ref[k] === '') delete d.ref[k]; renderSoon(msg); };
+      window.__detSet = detSet;
+      plan.addEventListener('pointerdown', e => {
+        if (e.button || state.sheet > 0 || !state.model || state.model.locality) return; const t = e.target.closest && e.target.closest('.detr, .dett'), canvasHand = $('wsCanvas') && $('wsCanvas').classList.contains('hand');
+        if (!t) { if (state.selDet != null && !state.tool) { state.selDet = null; renderSoon(); } return; }
+        if (canvasHand || (state.tool && !/^edit/.test(state.tool))) return;
+        const i = +t.dataset.di; e.preventDefault(); e.stopImmediatePropagation();
+        if (window.__clearObjSel) window.__clearObjSel('det'); if (state.selDet !== i) { state.selDet = i; renderSoon(); }
+        if (e.shiftKey && t.classList.contains('dett')) { const svg = plan.querySelector('svg'); try { plan.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } dd = { i, svg, el: t, c0: [e.clientX, e.clientY], moved: false }; }
+        else setStatus('Detail reference ' + (i + 1) + ' selected: change its look and text in Properties. Hold Shift and drag its text to move the text.', 'ok');
+      }, true);
+      const sheetPt = (svg, e) => { const m = svg.getScreenCTM(), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; };
+      plan.addEventListener('pointermove', e => { if (!dd) return; e.stopImmediatePropagation(); const a = sheetPt(dd.svg, { clientX: dd.c0[0], clientY: dd.c0[1] }), b = sheetPt(dd.svg, e); dd.moved = dd.moved || Math.hypot(e.clientX - dd.c0[0], e.clientY - dd.c0[1]) > 2; dd.el.setAttribute('transform', 'translate(' + (b[0] - a[0]).toFixed(2) + ' ' + (b[1] - a[1]).toFixed(2) + ')'); }, true);
+      plan.addEventListener('pointerup', e => { if (!dd) return; e.stopImmediatePropagation(); const was = dd; dd = null; if (!was.moved) return;
+        const pan = [+$('panx').value || 0, -(+$('pany').value || 0)], a = sheetPt(was.svg, { clientX: was.c0[0], clientY: was.c0[1] }), b = sheetPt(was.svg, e), ga = SP.sheetToGround(state.model, { pan }, a[0], a[1]), gb = SP.sheetToGround(state.model, { pan }, b[0], b[1]);
+        detSet(was.i, r => { const o0 = Array.isArray(r.toff) ? r.toff : [0, 0]; r.toff = [+(o0[0] + gb[0] - ga[0]).toFixed(3), +(o0[1] + gb[1] - ga[1]).toFixed(3)]; }, 'Moving the text…'); }, true);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.selDet != null && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) { state.selDet = null; renderSoon(); } });
+    }
+    window.__detRefUi = () => {
+      const box = $('detRefProps'); if (!box) return; box.innerHTML = ''; const i = state.selDet, d = i != null ? state.details[i] : null; if (!d) return;
+      const st = SP.detRefSty(d, i), r = d.ref || {}, row = (lab, el) => { const w = document.createElement('div'); w.className = 'catRow'; const l = document.createElement('span'); l.textContent = lab; w.append(l, el); box.appendChild(w); return w; };
+      const hd = document.createElement('div'); hd.className = 'catSub'; hd.style.marginTop = '0'; hd.textContent = 'Detail ' + (i + 1) + ' at 1:' + d.D; box.appendChild(hd);
+      const ta = document.createElement('textarea'); ta.rows = 2; ta.style.cssText = 'width:100%;min-width:150px;text-transform:uppercase;font:inherit'; ta.value = r.text || ''; ta.placeholder = 'REFER TO DETAIL SHEET ' + (i + 1);
+      ta.onchange = () => window.__detSet(i, x => { x.text = ta.value.trim(); }, 'Changing the text…'); ta.onkeydown = e => e.stopPropagation(); row('Text', ta);
+      const sz = document.createElement('select'); sz.innerHTML = '<option value="0.75">Small</option><option value="1">Medium</option><option value="1.5">Large</option><option value="2">Extra large</option>'; sz.value = String(st.k); if (sz.value !== String(st.k)) { const o = document.createElement('option'); o.value = String(st.k); o.textContent = '×' + st.k; sz.appendChild(o); sz.value = String(st.k); }
+      sz.onchange = () => window.__detSet(i, x => { x.tsz = +sz.value === 1 ? null : +sz.value; }, 'Resizing the text…'); row('Text size', sz);
+      const swb = document.createElement('button'); swb.type = 'button'; swb.className = 'aciBtn catSw'; swb.innerHTML = '<i></i><span></span>'; swb.querySelector('i').style.background = st.col; swb.querySelector('span').textContent = st.col.toUpperCase();
+      swb.onclick = () => { const m = /^aci(\d+)$/.exec(r.col || ''); if (window.__aciOpen) window.__aciOpen(swb, m ? +m[1] : null, [['Default', '']], v => window.__detSet(i, x => { x.col = typeof v === 'number' ? 'aci' + v : null; }, 'Colouring the detail reference…')); }; row('Colour', swb);
+      { const w = document.createElement('span'), n = document.createElement('input'); w.className = 'catW'; n.type = 'number'; n.min = '0.1'; n.max = '3'; n.step = '0.05'; n.value = st.w; n.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') n.blur(); };
+        n.onchange = () => { const v = +n.value; if (v > 0) window.__detSet(i, x => { x.w = Math.abs(v - 0.7) < 1e-6 ? null : Math.min(3, v); }); }; w.append(n, ' mm'); row('Line weight', w); }
+      const lt = document.createElement('select'); lt.innerHTML = '<option value="dashdot">Dash-dot</option><option value="dash">Dashed</option><option value="solid">Solid</option>'; lt.value = r.lt || 'dashdot'; lt.onchange = () => window.__detSet(i, x => { x.lt = lt.value === 'dashdot' ? null : lt.value; }); row('Line type', lt);
+      { const w = document.createElement('span'), rg = document.createElement('input'), v = document.createElement('b'); w.className = 'catFa'; rg.type = 'range'; rg.min = '0'; rg.max = '50'; rg.step = '1'; rg.value = Math.round(st.fa * 100); v.textContent = rg.value + '%';
+        rg.oninput = () => { v.textContent = rg.value + '%'; }; rg.onchange = () => window.__detSet(i, x => { const f = +rg.value / 100; x.fa = Math.abs(f - 0.07) < 0.001 ? null : f; }); w.append(rg, v); row('Tint', w); }
+      { const w = document.createElement('span'); w.className = 'catBtns'; const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn sm'; b1.textContent = 'Reset text position'; b1.disabled = !r.toff; b1.onclick = () => window.__detSet(i, x => { x.toff = null; });
+        const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn sm'; b2.textContent = 'Default look'; b2.disabled = !Object.keys(r).length; b2.onclick = () => window.__detSet(i, x => { for (const k of Object.keys(x)) delete x[k]; });
+        const b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'btn sm'; b3.textContent = 'Open detail sheet'; b3.onclick = () => { state.sheet = i + 1; state.selDet = null; renderSoon('Showing detail plan ' + (i + 1) + '…'); };
+        w.append(b1, b2, b3); row('', w); }
+      const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'Hold Shift and drag the text on the plan to move it.'; box.appendChild(h);
+    };
+    // the legend / site details column: where it sits and how wide (or tall) it is; a drag on its inner edge resizes it
+    const colApply = msg => { syncUnits(); if (!state.model || state.model.locality) return; if (!scaleValue() && state.rec) { setStatus(msg || 'Redrawing…'); queueRedraw(0); } else renderSoon(msg); };
+    const colLbl = () => { const band = $('colSide').value === 'top' || $('colSide').value === 'bottom'; $('colWVal').textContent = $('colW').value + ' mm'; $('colWLbl').firstChild.textContent = band ? 'Height ' : 'Width '; };
+    $('colSide').addEventListener('change', () => { colLbl(); colApply('Moving the legend and site details…'); });
+    $('colW').addEventListener('input', colLbl); $('colW').addEventListener('change', () => colApply('Resizing the legend and site details…')); colLbl();
+    { const plan = $('plan'); let cd = null;
+      plan.addEventListener('pointerdown', e => {
+        const h = e.target.closest && e.target.closest('.colh'); if (!h || e.button) return; const svg = plan.querySelector('svg'), C = SP.PG.col; if (!svg || !C) return;
+        e.preventDefault(); e.stopImmediatePropagation(); try { plan.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+        const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('stroke', '#a4532c'); ln.setAttribute('stroke-width', '0.8'); ln.setAttribute('stroke-dasharray', '3 2'); ln.setAttribute('pointer-events', 'none'); svg.appendChild(ln);
+        cd = { svg, C, ln, t: +$('colW').value }; }, true);
+      plan.addEventListener('pointermove', e => {
+        if (!cd) return; const m = cd.svg.getScreenCTM(); if (!m) return; const pt = cd.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()), C = cd.C;
+        const t = C.side === 'right' ? C.x + C.w - q.x : C.side === 'top' ? q.y - C.y : C.side === 'bottom' ? C.y + C.h - q.y : q.x - C.x; cd.t = Math.round(Math.min(260, Math.max(60, t)) / 2) * 2;
+        const L = C.side === 'right' ? [C.x + C.w - cd.t, C.y, C.x + C.w - cd.t, C.y + C.h] : C.side === 'top' ? [C.x, C.y + cd.t, C.x + C.w, C.y + cd.t] : C.side === 'bottom' ? [C.x, C.y + C.h - cd.t, C.x + C.w, C.y + C.h - cd.t] : [C.x + cd.t, C.y, C.x + cd.t, C.y + C.h];
+        cd.ln.setAttribute('x1', L[0]); cd.ln.setAttribute('y1', L[1]); cd.ln.setAttribute('x2', L[2]); cd.ln.setAttribute('y2', L[3]); $('colWVal').textContent = cd.t + ' mm'; setStatus((C.band ? 'Height ' : 'Width ') + cd.t + ' mm');
+      }, true);
+      plan.addEventListener('pointerup', () => { if (!cd) return; const was = cd; cd = null; was.ln.remove(); if (was.t === +$('colW').value) return; $('colW').value = was.t; colLbl(); colApply('Resizing the legend and site details…'); }, true);
+    }
     if ($('srcPdf')) $('srcPdf').onclick = () => { if (!state.model) return; try { download(new Blob([sourcesPdf()], { type: 'application/pdf' }), fileBase().replace(/^SitePlan_/, 'Sources_') + '.pdf'); setStatus('Sources saved as a PDF.', 'ok'); } catch (e) { setStatus('The sources PDF could not be made: ' + (e.message || e), 'err'); } };
     if ($('manOpen')) $('manOpen').onclick = () => { if (!openManual()) setStatus('Allow pop-ups for this page to open the manual in its own window (it is also here in the panel).', 'warn'); };
     if ($('manPrint')) $('manPrint').onclick = () => {   // the manual on its own page, every section open, ready to print or save as a PDF
@@ -8573,6 +8664,7 @@ if (typeof document !== 'undefined') (() => {
       plan.addEventListener('pointerdown', e => { if (state.selCnKey != null && !(e.target.closest && e.target.closest('.cn'))) selectNote(null); }, true);
       // one selection at a time: shapes, callouts and the info boxes
       window.__clearObjSel = except => {
+        if (except !== 'det' && state.selDet != null) { state.selDet = null; renderSoon(); }
         if (except !== 'shape' && state.sel != null && window.__selectShape) window.__selectShape(null);
         if (except !== 'note' && state.selCnKey != null) selectNote(null);
         if (except !== 'box' && window.__selectBox) window.__selectBox(null);
@@ -9019,7 +9111,7 @@ if (typeof document !== 'undefined') (() => {
       $('dPavAuto').onclick = () => { undoPush(); const r = pavRun(); renderSoon(r.n ? 'Drawing the pavement…' : 'Updating…'); setStatus(pavMsg(r), r.n ? undefined : 'warn'); };
       $('dHoseReset').onclick = () => { if (!Object.keys(state.hoseOv).length) return; undoPush(); state.hoseOv = {}; state.sel = null; renderSoon('Putting the hose lays back…'); };
       $('dStructRestore').onclick = () => { if (!state.bldHide) return; undoPush(); state.shapes = state.shapes.filter(x => !(x.struct && x.from)); state.bldHide = false; state.sel = null; renderSoon('Putting back the mapped building outlines…'); };
-      { const KEYS = { poly: 'P', line: 'L', textbox: 'T', dim: 'D', measure: 'M' }; for (const n in KEYS) if (tools[n]) tools[n].title = (tools[n].title || '') + ' (shortcut: ' + KEYS[n] + ')'; }
+      { const KEYS = { poly: 'P', line: 'L', textbox: 'T', dim: 'D', measure: 'M', arrow: 'A', rect: 'R', circle: 'C', callout: 'Q' }; for (const n in KEYS) if (tools[n]) tools[n].title = (tools[n].title || '') + ' (shortcut: ' + KEYS[n] + ')'; }
       for (const n in tools) tools[n].onclick = () => { if (n === 'editstruct' && state.tool !== n) convertBuildings(); setTool(state.tool === n ? null : n); tools[n].blur(); };
       function finish() {
         const d = draft; draft = null; cur = null; if (!d) return;
@@ -9244,10 +9336,10 @@ if (typeof document !== 'undefined') (() => {
         if ((e.ctrlKey || e.metaKey) && /^z$/i.test(e.key) && !e.shiftKey && ok()) { e.preventDefault(); undoStep(); }
         else if ((e.ctrlKey || e.metaKey) && (/^y$/i.test(e.key) || (/^z$/i.test(e.key) && e.shiftKey)) && ok()) { e.preventDefault(); redo(); }
         else if (e.key === 'Escape' && filPick) { filPickSet(false); setStatus('', ''); }
-        else if (!e.ctrlKey && !e.metaKey && !e.altKey && !draft && /^[pltdmf]$/i.test(e.key) && ok() && !document.body.classList.contains('wsPhone')) {   // one-key tools: P polyline, L line, T text box, D dimension, M measure, F fillet a corner
+        else if (!e.ctrlKey && !e.metaKey && !e.altKey && !draft && /^[pltdmfarcq]$/i.test(e.key) && ok() && !document.body.classList.contains('wsPhone')) {   // one-key tools: P polyline, L line, T text box, D dimension, M measure, F fillet a corner, A arrow, R rectangle, C circle, Q callout
           const k = e.key.toLowerCase(); e.preventDefault();
           if (k === 'f') { if (state.tool) setTool(null); filPickSet(true); return; }
-          const n = { p: 'poly', l: 'line', t: 'textbox', d: 'dim', m: 'measure' }[k], b = tools[n]; if (!b || b.disabled) return; if (state.tool !== n) setTool(n);
+          const n = { p: 'poly', l: 'line', t: 'textbox', d: 'dim', m: 'measure', a: 'arrow', r: 'rect', c: 'circle', q: 'callout' }[k], b = tools[n]; if (!b || b.disabled) return; if (state.tool !== n) setTool(n);
         }
         else if (e.key === 'Escape') { if (draft) { draft = null; cur = null; refresh(); hint(); } else if (isEdit() && state.sel) select(null); else if (state.tool) setTool(null); else if (state.sel) select(null); }
         else if (e.key === 'Enter' && draft && (draft.type === 'poly' || draft.type === 'polygon' || draft.type === 'measure' || draft.imp || draft.cat || draft.struct)) { e.preventDefault(); finish(); }
@@ -9336,6 +9428,11 @@ if (typeof document !== 'undefined') (() => {
         }
         if (!ok()) return;
         const t = e.target, q = toSheet(e); if (!q) return;
+        { const C = SP.PG.col; if (C && !state.model.locality && q[0] >= C.x && q[0] <= C.x + C.w && q[1] >= C.y && q[1] <= C.y + C.h && !(t.closest && t.closest('.cn[data-uid]'))) {   // the legend / site details column: where it sits
+          e.preventDefault(); const cur0 = $('colSide').value, pick = v => { if (cur0 === v) return; $('colSide').value = v; $('colSide').dispatchEvent(new Event('change')); };
+          cmShow(e.clientX, e.clientY, [{ head: 'Legend and site details' }, ...[['left', 'Left side'], ['right', 'Right side'], ['top', 'Along the top'], ['bottom', 'Along the bottom']].map(([v, l]) => ({ label: (cur0 === v ? '✓ ' : '\u2003 ') + l, fn: () => pick(v) })), '-',
+            { label: 'Default width', fn: () => { $('colW').value = 136; $('colW').dispatchEvent(new Event('input')); $('colW').dispatchEvent(new Event('change')); } }]);
+          return; } }
         const cn = t.closest && t.closest('.cn[data-uid]');
         if (cn) {   // a callout or text box
           const u = state.userNotes.find(x => String(x.id) === String(cn.dataset.uid)); if (!u) return; e.preventDefault(); if (window.__selectNote) window.__selectNote(u.id);
@@ -10310,6 +10407,8 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Tools</b>: line, arrow, arc, polyline, dimension, rectangle, circle, polygon, callout and text box. Click the points; polylines and polygons finish with a double-click, Enter, the Finish button or a right-click. Rectangles and circles can also be dragged out.</li>
 <li><b>Dimensions</b>: click the two points to measure, then a third click places the dimension line and figure (pull it away from the object).</li>
 <li><b>Measure</b>: click points to measure distances (with a running total). Measurements stay on screen only; Clear measurements removes them.</li>
+<li><b>Detail references</b> (the rectangle and REFER TO DETAIL SHEET note on the layout): click one to select it; Properties then sets its text (several lines allowed), text size, colour, line weight, line type and tint, and can open its sheet. Hold Shift and drag the text to move it; <i>Reset text position</i> puts it back. The changes carry into the PDF and DXF.</li>
+<li><b>Legend and site details column</b>: drag its inner edge on the plan to make it wider or narrower (or taller along the top or bottom) – the legend, site details and drainage boxes reflow to suit. Right-click it to move it to the left or right side, or along the top or bottom. The same settings are in Sheet layout → Legend &amp; details.</li>
 <li><b>Snap</b> (F3 or the magnet): points snap to corners and edges of boundaries, lots, buildings, services, kerbs, easements, hose lays, overlays and your own drawings. Hold Alt to place a point freely; hold Shift to keep a line horizontal or vertical on the sheet.</li>
 <li><b>Selecting and editing</b>: click a drawing to select it. Drag it to move it (Ctrl + drag makes a copy, Shift keeps the move straight). Drag a round grip to move a corner; Shift + click on a side adds a corner; Shift + click on a corner deletes it. Delete removes the selected drawing.</li>
 <li><b>Rotating</b>: drag the round handle above the selected drawing (Shift snaps to 15°), or use Properties → Rotation (− / + buttons, or type an angle). The drawing turns about its centre.</li>
@@ -10381,6 +10480,8 @@ if (typeof document !== 'undefined') (() => {
 <tr><td><kbd>P</kbd></td><td>Polyline</td><td><kbd>L</kbd></td><td>Line</td></tr>
 <tr><td><kbd>T</kbd></td><td>Text box</td><td><kbd>D</kbd></td><td>Dimension</td></tr>
 <tr><td><kbd>M</kbd></td><td>Measure</td><td><kbd>F</kbd></td><td>Fillet a corner</td></tr>
+<tr><td><kbd>A</kbd></td><td>Arrow</td><td><kbd>R</kbd></td><td>Rectangle</td></tr>
+<tr><td><kbd>C</kbd></td><td>Circle</td><td><kbd>Q</kbd></td><td>Callout</td></tr>
 <tr><td><kbd>F3</kbd></td><td>Snap on / off</td><td><kbd>Esc</kbd></td><td>Cancel / finish the tool</td></tr>
 <tr><td><kbd>Enter</kbd></td><td>Finish a polyline</td><td><kbd>Del</kbd></td><td>Delete the selection</td></tr>
 <tr><td><kbd>Ctrl+Z</kbd></td><td>Undo</td><td><kbd>Ctrl+Y</kbd></td><td>Redo</td></tr>
@@ -10531,7 +10632,8 @@ if (typeof document !== 'undefined') (() => {
     gNote.appendChild(prow(({ Line: 'Line colour', Fill: 'Fill colour', Font: 'Font colour' })[t] || t, c));
   }
   const gCat = el('div', { class: 'wsPGrp' }, [el('div', { class: 'wsSub', text: 'Catchments' }), $('catProps')]);
-  propsBox.append(propsNone, gSty, gNote, gCat);
+  const gDet = el('div', { class: 'wsPGrp' }, [el('div', { class: 'wsSub', text: 'Detail reference' }), $('detRefProps')]);
+  propsBox.append(propsNone, gSty, gNote, gCat, gDet);
   // drawing scale and text scale: always on show, in the top ribbon
   const gSc = grp(top, 'Scale', 'needplan'); gSc.append($('scale'), el('span', { class: 'wsl', text: '1 :' }), $('scaleCustom'), $('scDown'), $('scUp'), $('scaleVal'));
   const gTs = grp(top, 'Text', 'needplan'); gTs.append($('tsDown'), $('tsVal'), $('tsUp'));
@@ -10544,10 +10646,10 @@ if (typeof document !== 'undefined') (() => {
       const sh = st.sel != null && !String(st.sel).startsWith('hose:') ? (st.shapes || []).find(x => String(x.id) === String(st.sel)) : null;
       const mk = SHAPE_T.includes(st.tool) || !!(sh && !sh.imp && !sh.cat && !sh.struct), nt = NOTE_T.includes(st.tool) || st.selNote != null;
       const other = sh && (sh.imp || sh.cat || sh.struct) ? (sh.imp ? 'Pavement area' : sh.cat ? 'Catchment ' + (sh.name || '') : 'Structure') : st.selBox ? ({ legend: 'Legend box', info: 'Site details box', drain: 'Drainage catchments box', cat: 'Catchment summary box' })[st.selBox] || 'Box' : st.selCnKey && st.selNote == null ? 'Property connection note' : '';
-      const ct = !!(sh && sh.cat) || ['cat', 'editcat', 'catpt', 'catline', 'catcut'].includes(st.tool) || (!mk && !nt && !other && (st.shapes || []).some(x => x.cat)), key = (mk ? 1 : 0) + '' + (nt ? 1 : 0) + (ct ? 1 : 0) + '|' + other + '|' + st.sel;
-      if (key === last) return; last = key; gSty.hidden = !mk; gNote.hidden = !nt; gCat.hidden = !ct; if (ct && window.__catPropsUi) window.__catPropsUi(); propsNone.hidden = mk || nt || !!(sh && sh.cat);
+      const ct = !!(sh && sh.cat) || ['cat', 'editcat', 'catpt', 'catline', 'catcut'].includes(st.tool) || (!mk && !nt && !other && (st.shapes || []).some(x => x.cat)), dt = st.selDet != null && st.sheet === 0, key = (mk ? 1 : 0) + '' + (nt ? 1 : 0) + (ct ? 1 : 0) + '|' + other + '|' + st.sel + '|' + (dt ? 'd' + st.selDet + JSON.stringify((st.details[st.selDet] || {}).ref || {}) : '');
+      if (key === last) return; last = key; gSty.hidden = !mk; gNote.hidden = !nt; gCat.hidden = !ct || dt; if (ct && window.__catPropsUi) window.__catPropsUi(); gDet.hidden = !dt; if (dt && window.__detRefUi) window.__detRefUi(); propsNone.hidden = mk || nt || !!(sh && sh.cat) || dt;
       propsNone.textContent = other ? other + ' selected: drag it to move it' + (st.selBox ? ', drag its corner to resize it, or double-click it to put it back where it was.' : st.selCnKey ? ' (or its arrowhead), double-click it to change its wording.' : ', drag a round grip to move a corner; Ctrl + drag copies it, Shift keeps the move straight. Its colours are fixed.') : 'Select a drawing, callout or text box (or pick a drawing tool) to see its properties here.';
-      const any = mk || nt || !!other || !!(sh && sh.cat);
+      const any = mk || nt || !!other || !!(sh && sh.cat) || dt;
       paneEl.props.b.classList.toggle('ping', any && (panel.classList.contains('closed') || cur !== 'props'));
       if (any) { if (!panel.classList.contains('closed') && cur !== 'props') { back = cur; openPane('props'); } }
       else if (back && cur === 'props' && !panel.classList.contains('closed')) { const b = back; back = null; openPane(b); }
@@ -10619,7 +10721,7 @@ if (typeof document !== 'undefined') (() => {
   const xhOff = () => { xh.style.display = 'none'; canvas.classList.remove('xhOn'); };
   canvas.addEventListener('pointermove', e => {
     const t = e.target, plan = $('plan');
-    if (e.pointerType === 'touch' || canvas.classList.contains('hand') || canvas.classList.contains('panning') || (plan && plan.classList.contains('panmode')) || !t.closest || !t.closest('#plan') || t.closest('#drawBar, #tipBox, #wsZoomBox, #loading, .cn, .pbx') || !(t.closest('svg'))) { xhOff(); return; }
+    if (e.pointerType === 'touch' || canvas.classList.contains('hand') || canvas.classList.contains('panning') || (plan && plan.classList.contains('panmode')) || !t.closest || !t.closest('#plan') || t.closest('#drawBar, #tipBox, #wsZoomBox, #loading, .cn, .pbx, .colh, .dett, .detr') || !(t.closest('svg'))) { xhOff(); return; }
     const r = canvas.getBoundingClientRect(), x = Math.round(e.clientX - r.left) + 0.5, y = Math.round(e.clientY - r.top) + 0.5;
     xh.style.display = 'block'; xh.style.setProperty('--x', x + 'px'); xh.style.setProperty('--y', y + 'px'); canvas.classList.add('xhOn');
   });
