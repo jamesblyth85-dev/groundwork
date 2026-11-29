@@ -280,7 +280,8 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
 .manual kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid rgba(128,128,128,.7);border-bottom-width:2px;border-radius:4px;font:600 11px/1.3 Helvetica,Arial,sans-serif;text-align:center}
 .manKeys{border-collapse:collapse;font-size:12.5px;width:100%}.manKeys td{padding:3px 6px 3px 0;vertical-align:top}
 .catTbl{border-collapse:collapse;width:100%;font-size:12.5px;margin:0 0 8px}.catTbl th{text-align:left;font-weight:600;opacity:.7;padding:3px 4px;border-bottom:1px solid rgba(128,128,128,.4)}.catTbl td{padding:4px;border-bottom:1px solid rgba(128,128,128,.2);cursor:pointer}.catTbl tr.on td{background:rgba(22,104,232,.25);font-weight:700}.catTbl tr:hover td{background:rgba(128,128,128,.15)}
-.catRow{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12.5px}.catRow>span:first-child{flex:0 0 120px;opacity:.8}.catRow input[type=text]{width:110px;text-transform:uppercase}.catFi{display:inline-flex;align-items:center;gap:8px}.catFi input{width:70px}
+.catRow{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12.5px}.catRow>span:first-child{flex:0 0 120px;opacity:.8}.catRow input[type=text]{width:110px;text-transform:uppercase}.catFi{display:inline-flex;align-items:center;gap:8px}.catFi input[type=number]{width:70px}.catRow input[type=checkbox]{width:auto!important}
+.catRow label{display:inline-flex!important;justify-content:flex-start!important;width:auto!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;gap:6px;margin:0!important;white-space:nowrap}.catRow label input{margin:0}.catSub{margin:12px 0 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.7}.catChk{display:inline-flex;align-items:center;gap:6px}.catFa{display:inline-flex;align-items:center;gap:8px}.catFa input{width:110px}.catW{display:inline-flex;align-items:center;gap:4px}.catW input{width:58px}.catBtns{display:inline-flex;gap:6px;flex-wrap:wrap}.catRow select{width:auto}.catSw{min-width:110px}
 
   /* ================= workspace layout (ribbons, side bars, tool palette, deep zoom) ================= */
   body.ws { --c0:#1b1b1b; --c1:#262626; --c2:#2f2f2f; --c3:#3a3a3a; --c4:#4a4a4a; --t0:#f2f2f2; --t1:#cfcfcf; --t2:#9a9a9a; --ac:#ffffff;
@@ -596,6 +597,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
       <div class="grp"><h4>Flow arrows</h4><div class="grid">
           <label class="wide" title="How many flow arrows are drawn (100% is the standard spacing)">Density: <b id="setFlowDVal">100%</b>
             <input type="range" id="setFlowD" min="25" max="400" step="25" value="100"></label>
+          <label class="chk wide" title="Show the grade on every flow arrow, as a percentage. Off: no grades on the arrows."><input type="checkbox" id="setFlowG"> Show grades on flow arrows (%)</label>
       </div></div>
       <div class="grp"><h4>Locality plan</h4><div class="grid">
           <label>Base map <select id="locBase"><option value="gstyle">Google-style (clean, no business icons)</option><option value="qld">Queensland Base map (colour)</option><option value="qldpastel">Queensland Base map (pastel)</option><option value="qldgrey">Queensland Base map (grey)</option><option value="osm">OpenStreetMap</option></select></label>
@@ -852,7 +854,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <button class="btn sm tgl dtool" id="dEditCat" data-tool="editcat" type="button" disabled title="Drainage catchments only: click a catchment to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit catchment</button>
           <button class="btn sm tgl dtool" id="dCatPt" data-tool="catpt" type="button" title="Catchment to a point: click where the water drains to (a pit, low corner, culvert or creek) and the area that drains to it is drawn from the contours (survey contours where there is a survey, GIS elsewhere). It becomes a drainage catchment when drainage catchments are on, otherwise a blue area with its size.">Catchment to a point</button>
           <button class="btn sm tgl dtool" id="dCatLine" data-tool="catline" type="button" title="Catchment to a line: draw a line (a property boundary, a kerb, a swale, a fence) and the area that drains to it is drawn from the contours. Double-click, Enter or right-click finishes the line. Drawn along a site boundary, it shows the outside ground that drains onto the site there.">Catchment to a line</button>
-          <button class="btn sm" id="dCatExt" type="button" title="External catchments: works out the ground outside the subject site that drains into it, from the contours (survey contours where there is a survey), and adds each piece as a catchment (EXT01, EXT02 …, drawn in orange so they stand apart from the site catchments) when drainage catchments are on, otherwise as orange areas.">External catchments</button>
+          <button class="btn sm" id="dCatExt" type="button" title="External catchments: works out the ground outside the subject site that drains into it, from the contours (survey contours where there is a survey), and adds each piece as a catchment (EXT01, EXT02 …, drawn in purple so they stand apart from the site catchments and pavement) when drainage catchments are on, otherwise as purple areas.">External catchments</button>
           <button class="btn sm tgl dtool" id="dCatCut" data-tool="catcut" type="button" title="Slice catchment: draw a line right across a catchment (along a road, kerb or drain that takes the flow away) and it is split into separate catchments along the line. Delete the piece that no longer drains this way, or keep it as its own catchment. With a catchment selected, only that one is cut.">Slice catchment</button>
           <button class="btn sm" id="dCatCommon" type="button" title="Common boundaries: where catchments overlap, both get one shared boundary down the middle of the overlap. (Done automatically for catchments from the catchment tools; use this for ones you drew or moved.) Ctrl + Z puts them back.">Common boundaries</button>
           <button class="btn sm" id="dCatClr" type="button" title="Clear all catchments: removes every drainage catchment (and every area drawn by the catchment tools). Ctrl + Z brings them back.">Clear all catchments</button>
@@ -2376,7 +2378,7 @@ function buildSVG(model, o, px) {
   }
 
   const flowSlot = R.length; R.push('');
-  const dc = o.drain && !model.locality && PG.mode !== 'map' ? drainCatch(model, o, tf, M) : null; if (dc && !model.isDetail) model._cats = dc.cats || [];   // drainage analysis: catchment hatching goes just above the flow arrows, under everything else
+  const dc = o.drain && !model.locality && PG.mode !== 'map' ? drainCatch(model, o, tf, M) : null; if (dc && !model.isDetail) model._cats = dc.cats || []; if (dc) o._catFi = new Map((dc.cats || []).map(c => [String(c.id), c.fi]));   // drainage analysis: catchment hatching goes just above the flow arrows, under everything else
   R.push(dc ? dc.svg : '');   // direction-of-fall arrows are filled in here later: above the aerial, under every other drawing object
 
   // contours
@@ -4104,9 +4106,17 @@ function detailRefSvg(o, tf) {   // on the layout: each detail's rectangle and a
 // Everything is worked out in sheet mm (the transform is a pure rotation / scale, so areas convert with one factor): a grid of sample points for the areas, scan lines for the hatching.
 const DR_COL = { bld: '#1668e8', imp: '#e07b0c', bal: '#1b9a4b' }, DR_ALPHA = { bld: 0.30, imp: 0.34, bal: 0.22 };   // bld: roof areas, imp: pavement areas, bal: ground (the pervious balance)
 const CAT = { line: '#0b4fd0', fill: '#1668e8', fa: 0.22, w: 1.0, dash: '5 2.4' };   // drawn drainage catchments: transparent blue hatch, thick dashed blue outline
-const CATX = { line: '#c2410c', fill: '#f97316', fa: 0.2, w: 1.0, dash: '5 2.4' };    // external catchments (outside the site, draining onto it): the same in orange
+const CATX = { line: '#7a1fd6', fill: '#a855f7', fa: 0.2, w: 1.0, dash: '5 2.4', aci: 190 };    // external catchments (outside the site, draining onto it): the same in purple (pavement areas are orange)
 const isExtCat = s => !!s && !!s.cat && (!!s.ext || /^EXT?\d/.test(s.name || ''));
-const catSty = s => isExtCat(s) ? CATX : CAT;
+// a catchment's look: the default (blue, or purple for an external one) with whatever the person changed in Properties: line colour (s.cl), fill colour
+// (s.cfc: an index colour, or 'line'; a changed line colour carries to the fill unless the fill has its own), fill opacity (s.cfa), line weight (s.cw), solid line (s.clt)
+const catSty = s => {
+  const b = isExtCat(s) ? CATX : CAT; if (!s || (!s.cl && !s.cfc && s.cfa == null && !s.cw && !s.clt)) return b;
+  const line = (s.cl && MARK_COL[s.cl]) || b.line, fill = s.cfc === 'line' ? line : (s.cfc && MARK_COL[s.cfc]) || (s.cl ? line : b.fill);
+  return { line, fill, fa: s.cfa != null && isFinite(+s.cfa) ? Math.min(1, Math.max(0, +s.cfa)) : b.fa, w: +s.cw > 0 ? +s.cw : b.w, dash: s.clt === 'solid' ? '' : b.dash, custom: true };
+};
+// the fraction impervious shown under a catchment's area (when ticked for it): the typed value, or the one worked out from the roofs and pavement
+const catFiOf = (model, o, s) => { if (s.fi != null && s.fi !== '' && isFinite(+s.fi)) return +s.fi; const v = o && o._catFi && o._catFi.get(String(s.id)); if (v != null) return v; const c = ((model && model._cats) || []).find(x => String(x.id) === String(s.id)); return c ? c.fi : null; };
 const polyClip = () => (typeof polygonClipping !== 'undefined' ? polygonClipping : (typeof require !== 'undefined' ? require('./polyclip.min.js') : null));
 function drainCatch(model, o, tf, M) {
   const PC = polyClip(); if (!PC) return null;
@@ -5688,7 +5698,7 @@ function markupSvg(model, o, tf) {
     for (const s of list) {
       const isC = !!s.cat, isS = !!s.struct, gm = markupGeom(s, tf, D), col = isC ? catSty(s).line : isS ? '#666666' : s.imp ? DR_COL.imp : (MARK_COL[s.col] || MARK_COL.red), w = isC ? catSty(s).w : isS ? 0.35 : s.imp ? 0.4 : (+s.w || 0.5), fa = isC ? catSty(s).fa : markupFillA(s);
       const base = { id: 's' + s.id, layer: isC ? 'PR-DRAIN-CATCHMENTS' : isS ? 'PR-STRUCTURES' : s.imp ? 'PR-DRAIN-PAVEMENT' : 'PR-MARKUP' + (mlName(s, o) ? ' ' + mlName(s, o) : ''), subj: isC ? 'Catchment' : isS ? 'Structure' : s.imp ? 'Pavement area' : ({ line: 'Line', poly: 'PolyLine', polygon: 'Polygon', circle: 'Ellipse' })[s.type] || 'Polygon',
-        stroke: col, sw: w, dash: s.imp ? [2.4, 1.2] : isC ? catSty(s).dash.split(' ').map(Number) : null, fill: fa ? (isC ? catSty(s).fill : (s.fc && MARK_COL[s.fc]) || col) : null, fillOp: fa || 0, op: 1 };
+        stroke: col, sw: w, dash: s.imp ? [2.4, 1.2] : isC ? (catSty(s).dash ? catSty(s).dash.split(' ').map(Number) : null) : null, fill: fa ? (isC ? catSty(s).fill : (s.fc && MARK_COL[s.fc]) || col) : null, fillOp: fa || 0, op: 1 };
       if (!isC && !isS && !s.imp && lineOp(s) < 0.999) { base.op = Math.max(0.05, lineOp(s)); base.fillOp = Math.min(1, (fa || 0) / base.op); }
       if (!isC && !isS && !s.imp) base.subj = ({ line: 'Line', arrow: 'Arrow', arc: 'Arc', poly: 'PolyLine', polygon: 'Polygon', rect: 'Rectangle', circle: 'Ellipse', dim: 'Length' })[s.type] || 'Polygon';
       const SP0 = s.pts.map(p => tf(p[0], p[1])), SPE = hasFil(s) ? effPts(s).map(p => tf(p[0], p[1])) : SP0;
@@ -5712,15 +5722,16 @@ function markupSvg(model, o, tf) {
     if (isS) g.push(`<${tag} class="shs" data-sid="${id}" ${at} fill="none" stroke="#fff" stroke-opacity="0.65" stroke-width="0.9"/>`);   // a structure: grey outline with a white halo, like the mapped buildings
     const lo = !isC && !isS && !s.imp && lineOp(s) < 0.999 ? Math.max(0.05, lineOp(s)) : 1;   // line transparency (fill transparency is its own)
     if (gm.hd) g.push(`<path class="shx" data-hid="${id}" d="${gm.hd}" fill="${col}"${lo < 1 ? ` fill-opacity="${lo}"` : ''} stroke="none"/>`);   // filled arrowheads and dots
-    g.push(`<${tag} class="shp" data-sid="${id}" ${at} fill="none" stroke="${col}" stroke-width="${w}"${lo < 1 ? ` stroke-opacity="${lo}"` : ''}${s.imp ? ' stroke-dasharray="2.4 1.2"' : isC ? ` stroke-dasharray="${catSty(s).dash}" stroke-linecap="butt"` : ''}/>`);
+    g.push(`<${tag} class="shp" data-sid="${id}" ${at} fill="none" stroke="${col}" stroke-width="${w}"${lo < 1 ? ` stroke-opacity="${lo}"` : ''}${s.imp ? ' stroke-dasharray="2.4 1.2"' : isC ? (catSty(s).dash ? ` stroke-dasharray="${catSty(s).dash}" stroke-linecap="butt"` : '') : ''}/>`);
     if (isC) {   // the catchment name (double-click to edit) and its area, at the middle of the catchment
       const lp = markupLabel(s, tf), t1 = (extra) => `text-anchor="middle" font-family="Helvetica, Arial, sans-serif" fill="#000" stroke="#fff" stroke-width="${f2(1.3 * TS)}" stroke-linejoin="round" paint-order="stroke"${extra}`;
       g.push(`<g class="catl" data-lid="${id}" data-cid="${id}" transform="translate(${lp[0].toFixed(2)} ${lp[1].toFixed(2)})" pointer-events="none"><text class="catn" y="${f2(s.area ? -0.5 * TS : 1.6 * TS)}" font-size="${f2(4.8 * TS)}" font-weight="700" ${t1('')}>${esc(s.name || '')}</text>`
-        + (s.area ? `<text y="${f2(4.3 * TS)}" font-size="${f2(4.0 * TS)}" font-weight="400" ${t1('')}>${areaLabel(shapeArea(s), s.au)}</text>` : '') + `</g>`);
+        + (s.area ? `<text y="${f2(4.3 * TS)}" font-size="${f2(4.0 * TS)}" font-weight="400" ${t1('')}>${areaLabel(shapeArea(s), s.au)}</text>` : '')
+        + (s.showFi && catFiOf(model, o, s) != null ? `<text class="catfi" y="${f2((s.area ? 8.9 : 6.2) * TS)}" font-size="${f2(4.0 * TS)}" font-weight="400" ${t1('')}>FI ${catFiOf(model, o, s).toFixed(2)}</text>` : '') + `</g>`);
     } else if (s.type === 'dim') { const dl = dimLabel(s, tf); g.push(`<text class="shd" data-lid="${id}" transform="translate(${f2(dl.x)} ${f2(dl.y)}) rotate(${f2(dl.ang)})" text-anchor="middle" font-size="${f2(dl.fs)}" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="${col}"${lineOp(s) < 0.999 ? ` fill-opacity="${Math.max(0.05, lineOp(s))}"` : ''} stroke="#fff" stroke-width="${f2(0.9 * TS)}" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${esc(dl.text)}</text>`);
     } else if (hasAreaLbl(s)) { const lp = markupLabel(s, tf); g.push(`<text class="sha" data-lid="${id}" x="${lp[0].toFixed(2)}" y="${(lp[1] + 1.5 * TS).toFixed(2)}" text-anchor="middle" font-size="${f2(4.2 * TS)}" font-weight="700" font-family="Helvetica, Arial, sans-serif" fill="#000" stroke="#fff" stroke-width="${f2(1.3 * TS)}" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${areaLabel(shapeArea(s), s.au)}</text>`); }
     if (o.editing) g.push(`<${tag} class="shph" data-sid="${id}" ${at} ${fa || s.imp || isC || isS ? 'fill="#000" fill-opacity="0" pointer-events="all"' : 'fill="none" pointer-events="stroke"'} stroke="#000" stroke-opacity="0" stroke-width="3.5"/>`);   // a wide invisible line (and the inside of a filled shape) to grab
-    if (isC && o.editing) { const lp = markupLabel(s, tf), w = Math.max(helvW(String(s.name || ''), 4.8 * TS, true), s.area ? helvW(areaLabel(shapeArea(s), s.au), 4 * TS) : 0) + 2.4; g.push(`<g class="catlh" data-cid="${id}" transform="translate(${lp[0].toFixed(2)} ${lp[1].toFixed(2)})"><rect x="${f2(-w / 2)}" y="${f2(-4.4 * TS)}" width="${f2(w)}" height="${f2(10.2 * TS)}" fill="#000" fill-opacity="0" pointer-events="all"/></g>`); }   // the catchment label can be dragged to a new place (never exported)
+    if (isC && o.editing) { const lp = markupLabel(s, tf), w = Math.max(helvW(String(s.name || ''), 4.8 * TS, true), s.area ? helvW(areaLabel(shapeArea(s), s.au), 4 * TS) : 0) + 2.4; g.push(`<g class="catlh" data-cid="${id}" transform="translate(${lp[0].toFixed(2)} ${lp[1].toFixed(2)})"><rect x="${f2(-w / 2)}" y="${f2(-4.4 * TS)}" width="${f2(w)}" height="${f2((s.showFi ? 14.8 : 10.2) * TS)}" fill="#000" fill-opacity="0" pointer-events="all"/></g>`); }   // the catchment label can be dragged to a new place (never exported)
     if (lyr) { const part = g.splice(gi).join(''); g.push(`<g data-layer="EX-MARKUP ${esc(lyr)}">${part}</g>`); }   // a drawing on its own markup layer: its own PDF layer
   }
   return `<g data-layer="EX-MARKUP" stroke-linejoin="round" stroke-linecap="round">${g.join('')}</g>`;
@@ -5976,7 +5987,8 @@ function flowSlopePick(cands, plan) {
   }
   return out;
 }
-// direction of fall arrows (with a few slope labels). Drawn first, underneath everything else on the plan.
+const gradePct = g => { const p = (+g || 0) * 100; return (p < 10 ? p.toFixed(1) : Math.round(p)) + '%'; };   // a grade as a percentage
+// direction of fall arrows (each with its grade in %, when that is switched on in Settings). Drawn first, underneath everything else on the plan.
 function drawFlow(model, o, tf, M, blocked) {
   if (!o.flow || !hasContours(model)) return '';
   const plan = model.plan, out = [], cands = [];
@@ -5989,11 +6001,11 @@ function drawFlow(model, o, tf, M, blocked) {
     const tx = q[0] - ux * FLOW_LEN / 2, ty = q[1] - uy * FLOW_LEN / 2, hx = q[0] + ux * FLOW_LEN / 2, hy = q[1] + uy * FLOW_LEN / 2, hl = 2.4, ca = Math.cos(0.45), sa = Math.sin(0.45);
     const b1 = [hx - hl * (ux * ca - uy * sa), hy - hl * (uy * ca + ux * sa)], b2 = [hx - hl * (ux * ca + uy * sa), hy - hl * (uy * ca - ux * sa)];
     d += `M${f2(tx)} ${f2(ty)}L${f2(hx)} ${f2(hy)}`; dh += `M${f2(b1[0])} ${f2(b1[1])}L${f2(hx)} ${f2(hy)}L${f2(b2[0])} ${f2(b2[1])}`;
-    if (!hit(q, 16) && q[0] > M.x + 16 && q[0] < M.x + M.w - 16 && q[1] > M.y + 16 && q[1] < M.y + M.h - 16) cands.push({ x, y, fd, q, u: [ux, uy] });
+    if (!hit(q, 9) && q[0] > M.x + 9 && q[0] < M.x + M.w - 9 && q[1] > M.y + 9 && q[1] < M.y + M.h - 9) cands.push({ x, y, fd, q, u: [ux, uy] });
   }
-  for (const c of flowSlopePick(cands, plan)) {
-    const cc = cands.find(z => z.x === c.x && z.y === c.y); let a = Math.atan2(cc.u[1], cc.u[0]) * 180 / Math.PI; if (a > 90 || a < -90) a += 180;   // along the arrow, reading upright, just above it
-    lbl += `<text transform="translate(${f2(c.q[0])} ${f2(c.q[1])}) rotate(${f2(a)})" x="0" y="${f2(-1.5 * TS)}" text-anchor="middle" font-size="${f2(3.4 * TS)}" fill="${FLOW_BLUE}" stroke="#fff" stroke-width="${f2(1.1 * TS)}" stroke-linejoin="round" paint-order="stroke">${esc(c.txt)}</text>`;
+  if (PG.flowGrades) for (const c of cands) {   // grades (Settings): every arrow, in % only
+    let a = Math.atan2(c.u[1], c.u[0]) * 180 / Math.PI; if (a > 90 || a < -90) a += 180;   // along the arrow, reading upright, just above it
+    lbl += `<text transform="translate(${f2(c.q[0])} ${f2(c.q[1])}) rotate(${f2(a)})" x="0" y="${f2(-1.4 * TS)}" text-anchor="middle" font-size="${f2(2.9 * TS)}" fill="${FLOW_BLUE}" stroke="#fff" stroke-width="${f2(1.0 * TS)}" stroke-linejoin="round" paint-order="stroke">${esc(gradePct(c.fd[2]))}</text>`;
   }
   if (d) out.push(`<g data-layer="EX-FLOW-ARROWS" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}${dh}" stroke="#fff" stroke-opacity="0.75" stroke-width="1.5"/><path d="${d}${dh}" stroke="${FLOW_BLUE}" stroke-width="0.45"/></g>`);
   if (lbl) out.push(`<g data-layer="EX-FLOW-SLOPE" font-family="Helvetica, Arial, sans-serif">${lbl}</g>`);
@@ -6186,7 +6198,7 @@ function buildDXF(model, o) {
   const SVC_ACI = { storm: 3, sewer: 32, water: 5, power: 1, ohpower: 6 };   // fallback index colours; the true colours are the same as on the web plan
   const COLORS = { 'WIPEOUT': 7, 'LEGEND': 7, 'TITLEBLOCK': 7, 'SHEET-BORDER': 7, 'NORTH-ARROW': 7, 'VIEWPORTS': 7, 'GEOREF': 5, 'SUBJECT-SITE-LABEL': 2,
     'E_BLDG': 251, 'E_CONTS': 251, 'E_CONTS_MAJOR': 251, 'E_LOT_BDY': 251, 'E_LOT_BDY SITE': 3, 'E_LOT No.': 251, 'E_ROAD NAMES': 2, 'E_ROAD_KERB': 251,
-    'E_SERVICES INFO': 251, 'E_SERV_WAT_HYD_COVERAGE': 30, 'E_EASEMENT': 7, 'E_SERV_NOTES': 7, 'E_DRAIN NOTES': 5, 'E_DRAIN ROOF': 5, 'E_DRAIN PAVE': 30, 'E_DRAIN CATCH': 5, 'E_DRAIN CATCH EXT': 30, 'E_DRAIN GROUND': 3, ...Object.fromEntries(Object.keys(MARK_ACI).map(k => ['E_MARKUP ' + k.toUpperCase(), MARK_ACI[k]])), 'E_SURV INFO': 7, 'E_SURV_FLOW': 5, 'E_SURV_FLOW SLOPE': 5, 'E_EXIST SURFACE TRIANGLES': 6 };
+    'E_SERVICES INFO': 251, 'E_SERV_WAT_HYD_COVERAGE': 30, 'E_EASEMENT': 7, 'E_SERV_NOTES': 7, 'E_DRAIN NOTES': 5, 'E_DRAIN ROOF': 5, 'E_DRAIN PAVE': 30, 'E_DRAIN CATCH': 5, 'E_DRAIN CATCH EXT': 190, 'E_DRAIN GROUND': 3, ...Object.fromEntries(Object.keys(MARK_ACI).map(k => ['E_MARKUP ' + k.toUpperCase(), MARK_ACI[k]])), 'E_SURV INFO': 7, 'E_SURV_FLOW': 5, 'E_SURV_FLOW SLOPE': 5, 'E_EXIST SURFACE TRIANGLES': 6 };
   const LWT = { 'E_DRAIN CATCH': 100, 'E_DRAIN CATCH EXT': 100, 'E_DRAIN NOTES': 35, ...Object.fromEntries(Object.keys(MARK_ACI).map(k => ['E_MARKUP ' + k.toUpperCase(), 35])), 'E_SERV_NOTES': 35, 'E_CONTS': 13, 'E_CONTS_MAJOR': 25, 'E_LOT_BDY SITE': 50 };   // layer lineweights (1/100 mm); everything else is the layer default
   const layerOff = n => /_3D(_NODATA)?$/.test(n) || n === 'E_EXIST SURFACE TRIANGLES';   // the 3D layers are switched off when the file opens
   // linetypes: contours are dashed; each service has a "solid line - letter - solid line" linetype made for this plan scale
@@ -6468,12 +6480,12 @@ function buildDXF(model, o) {
         const tx = x - fd[0] * L / 2, ty = y - fd[1] * L / 2, hx = x + fd[0] * L / 2, hy = y + fd[1] * L / 2;
         poly('E_SURV_FLOW', [[tx, ty], [hx, hy]], false);
         poly('E_SURV_FLOW', [[hx - hl * (fd[0] * ca - fd[1] * sa), hy - hl * (fd[1] * ca + fd[0] * sa)], [hx, hy], [hx - hl * (fd[0] * ca + fd[1] * sa), hy - hl * (fd[1] * ca - fd[0] * sa)]], false, 0, null, false, 25);
-        { const q = tfv(x, y); if (q[0] > MP.x + 16 && q[0] < MP.x + MP.w - 16 && q[1] > MP.y + 16 && q[1] < MP.y + MP.h - 16) placedFlow.push({ x, y, fd, q }); }   // candidates for the few slope labels
+        { const q = tfv(x, y); if (q[0] > MP.x + 9 && q[0] < MP.x + MP.w - 9 && q[1] > MP.y + 9 && q[1] < MP.y + MP.h - 9) placedFlow.push({ x, y, fd, q }); }   // the arrows that get a grade
       }
     }
-    if (o.flow) for (const c of flowSlopePick(placedFlow, plan)) {   // a few slope labels, as on the web plan
+    if (o.flow && PG.flowGrades) for (const c of placedFlow) {   // the grade on every arrow, in %, as on the web plan
       let r = Math.atan2(c.fd[1], c.fd[0]) * 180 / Math.PI; const sa2 = (((r - thdG) % 360) + 360) % 360; if (sa2 > 90 && sa2 < 270) r += 180;   // along the arrow, reading upright
-      const rr = r * Math.PI / 180; text('E_SURV_FLOW SLOPE', c.x - Math.sin(rr) * hs(1.5), c.y + Math.cos(rr) * hs(1.5), hs(2.4), c.txt, r);
+      const rr = r * Math.PI / 180; text('E_SURV_FLOW SLOPE', c.x - Math.sin(rr) * hs(1.4), c.y + Math.cos(rr) * hs(1.4), hs(2.2), gradePct(c.fd[2]), r);
     }
     if (o.levels) {
       const ri = inset(rect, hs(4)), k = D / 1000;
@@ -6597,10 +6609,17 @@ function buildDXF(model, o) {
       continue;
     }
     if (s.cat) {   // drainage catchment: transparent blue hatch, thick dashed outline, the name and the area
-      const L = isExtCat(s) ? 'E_DRAIN CATCH EXT' : 'E_DRAIN CATCH'; mHatch(L, [s.pts], catSty(s).fa); polyLT(L, s.pts, dashed('CATCHMENT-DASH', 'Drainage catchment boundary', [5, -2.4], false));
+      const L = isExtCat(s) ? 'E_DRAIN CATCH EXT' : 'E_DRAIN CATCH', cs = catSty(s);
+      if (!cs.custom) { mHatch(L, [s.pts], cs.fa); polyLT(L, s.pts, dashed('CATCHMENT-DASH', 'Drainage catchment boundary', [5, -2.4], false)); }
+      else {   // changed in Properties: the fill in its own true colour, the outline in its own index colour, weight and line type
+        mHatch(L, [s.pts], cs.fa, cs.fill); used.set(L, 1); const aci = s.cl ? (MARK_ACI[s.cl] || 7) : null, lw = Math.round(cs.w * 100 / 5) * 5;
+        E.push('0', 'LWPOLYLINE', '5', HD(), '330', MS, '100', 'AcDbEntity', '8', L, '6', cs.dash ? dashed('CATCHMENT-DASH', 'Drainage catchment boundary', [5, -2.4], false) : 'CONTINUOUS', ...(aci ? ['62', String(aci)] : []), '370', String(Math.min(211, Math.max(5, lw))), '100', 'AcDbPolyline', '90', String(s.pts.length), '70', '1');
+        for (const p of s.pts) E.push('10', f(p[0]), '20', f(p[1]));
+      }
       const lp = shapeLabelPt(s), cT = Math.cos(plan.theta), sT = Math.sin(plan.theta), hh = hs(4.8 * TS), up = [-sT, cT], two = !!s.area;
       text(L, lp[0] + up[0] * (two ? hh * 0.3 : -hh * 0.3), lp[1] + up[1] * (two ? hh * 0.3 : -hh * 0.3), hh, s.name || '', thdG);
       if (two) text(L, lp[0] - up[0] * hh * 1.0, lp[1] - up[1] * hh * 1.0, hs(4.0 * TS), areaLabel(shapeArea(s), s.au), thdG);
+      if (s.showFi && catFiOf(model, o, s) != null) { const dn = two ? 2.0 : 1.2; text(L, lp[0] - up[0] * hh * dn, lp[1] - up[1] * hh * dn, hs(4.0 * TS), 'FI ' + catFiOf(model, o, s).toFixed(2), thdG); }
       continue;
     }
     const cKey = String(s.col in MARK_COL ? s.col : 'red'), L = s.imp ? 'E_DRAIN PAVE' : 'E_MARKUP ' + (mlName(s, o) ? mlName(s, o) + ' ' : '') + cKey.toUpperCase();   // a markup layer of its own: E_MARKUP <LAYER> <COLOUR>
@@ -6820,7 +6839,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { isExtCat, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -7436,7 +7455,8 @@ if (typeof document !== 'undefined') (() => {
     if (state.sheet > 0) { const p = document.createElement('div'); p.className = 'hint'; p.textContent = 'Turn on Move the layout to drag this detail around, and use the wheel to step through the standard scales. Its rectangle on the layout follows.'; box.appendChild(p); }
     if (!state.details.length) { const p = document.createElement('div'); p.className = 'hint'; p.textContent = 'No detail plans yet: pick Detail plan in the drawing tools and drag a rectangle on the layout.'; box.appendChild(p); }
   }
-  function syncUnits() { if ($('setLen')) SP.setUnits({ len: $('setLen').value, area: $('setArea').value }); if ($('setNorthK')) SP.setNorthScale(0.75 * (+$('setNorthK').value || 100) / 100); /* 100 % on the slider is three quarters of the original arrow */ if ($('setFlowD')) SP.setFlowDensity((+$('setFlowD').value || 100) / 100); }
+  function syncUnits() { if ($('setFlowG')) SP.setFlowGrades($('setFlowG').checked); if ($('setLen')) SP.setUnits({ len: $('setLen').value, area: $('setArea').value }); if ($('setNorthK')) SP.setNorthScale(0.75 * (+$('setNorthK').value || 100) / 100); /* 100 % on the slider is three quarters of the original arrow */ if ($('setFlowD')) SP.setFlowDensity((+$('setFlowD').value || 100) / 100); }
+  if ($('setFlowG')) $('setFlowG').addEventListener('change', () => { syncUnits(); if (state.model && $('showFlow').checked) renderSoon($('setFlowG').checked ? 'Adding the grades…' : 'Taking the grades off…'); });
   if ($('setFlowD')) { $('setFlowD').addEventListener('input', () => { $('setFlowDVal').textContent = $('setFlowD').value + '%'; }); $('setFlowD').addEventListener('change', () => { syncUnits(); if (state.model && $('showFlow').checked) renderSoon('Spacing the flow arrows…'); }); }
   if ($('setNorthK')) { $('setNorthK').addEventListener('input', () => { $('setNorthVal').textContent = $('setNorthK').value + '%'; }); $('setNorthK').addEventListener('change', () => { $('setNorthVal').textContent = $('setNorthK').value + '%'; syncUnits(); if (state.model) renderSoon('Resizing the north arrow…'); }); }
   for (const id of ['setLen', 'setArea']) if ($(id)) $(id).addEventListener('change', () => { syncUnits(); if (state.model) renderSoon('Changing units…'); if (window.__syncUnitUi) window.__syncUnitUi(); });
@@ -7467,6 +7487,25 @@ if (typeof document !== 'undefined') (() => {
     fi.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') fi.blur(); };
     cb.onchange = () => { if (cb.checked) window.__catSet(s.id, x => { delete x.fi; }); else { fi.disabled = false; fi.focus(); fi.select(); } };
     fiW.append(fi, au); row('Fraction impervious', fiW);
+    { const c2 = document.createElement('input'); c2.type = 'checkbox'; c2.checked = !!s.showFi; const lb = document.createElement('label'); lb.className = 'catChk'; lb.append(c2, ' Show FI under the area'); c2.onchange = () => window.__catSet(s.id, x => { if (c2.checked) x.showFi = true; else delete x.showFi; }); row('FI on plan', lb); }
+    // appearance: line colour, fill colour, fill opacity, line weight and line type (each back to the default with Default)
+    const hd = document.createElement('div'); hd.className = 'catSub'; hd.textContent = 'Appearance'; box.appendChild(hd);
+    const sty = SP.catSty(s), base = SP.catSty({ cat: true, name: s.name, ext: s.ext }), aciN = k => { const mm = /^aci(\d+)$/.exec(k || ''); return mm ? +mm[1] : (SP.MARK_ACI[k] || null); };
+    const swBtn = (hex, title, onOpen) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'aciBtn catSw'; b.innerHTML = '<i></i><span></span>'; b.querySelector('i').style.background = hex; b.querySelector('span').textContent = hex.toUpperCase(); b.title = title; b.onclick = () => onOpen(b); return b; };
+    row('Line colour', swBtn(sty.line, 'Line colour of ' + (s.name || 'this catchment'), b => window.__aciOpen && window.__aciOpen(b, aciN(s.cl), [['Default', '']], v => window.__catSet(s.id, x => { if (typeof v === 'number') x.cl = 'aci' + v; else delete x.cl; }))));
+    row('Fill colour', swBtn(sty.fill, 'Fill colour of ' + (s.name || 'this catchment'), b => window.__aciOpen && window.__aciOpen(b, aciN(s.cfc), [['Same as line', 'line'], ['Default', '']], v => window.__catSet(s.id, x => { if (typeof v === 'number') x.cfc = 'aci' + v; else if (v === 'line') x.cfc = 'line'; else delete x.cfc; }))));
+    { const w = document.createElement('span'), r = document.createElement('input'), v = document.createElement('b'); w.className = 'catFa'; r.type = 'range'; r.min = '0'; r.max = '100'; r.step = '5'; r.value = Math.round(sty.fa * 100); v.textContent = r.value + '%';
+      r.oninput = () => { v.textContent = r.value + '%'; }; r.onchange = () => window.__catSet(s.id, x => { const n = +r.value / 100; if (Math.abs(n - base.fa) < 0.001) delete x.cfa; else x.cfa = n; }); w.append(r, v); row('Fill opacity', w); }
+    { const w = document.createElement('span'), n = document.createElement('input'), mk = (t, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = t; b.onclick = () => { const val = Math.max(0.1, Math.min(3, Math.round(((+n.value || sty.w) + d) * 100) / 100)); n.value = val; n.onchange(); }; return b; };
+      w.className = 'catW'; n.type = 'number'; n.min = '0.1'; n.max = '3'; n.step = '0.05'; n.value = sty.w;
+      n.onchange = () => { const val = +n.value; if (!(val > 0)) { n.value = sty.w; return; } window.__catSet(s.id, x => { if (Math.abs(val - base.w) < 0.001) delete x.cw; else x.cw = Math.min(3, val); }); };
+      n.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') n.blur(); }; w.append(mk('−', -0.1), n, mk('+', 0.1), ' mm'); row('Line weight', w); }
+    { const sel = document.createElement('select'); sel.innerHTML = '<option value="">Dashed</option><option value="solid">Solid</option>'; sel.value = s.clt === 'solid' ? 'solid' : ''; sel.onchange = () => window.__catSet(s.id, x => { if (sel.value) x.clt = sel.value; else delete x.clt; }); row('Line type', sel); }
+    { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = 'Default look'; b.disabled = !sty.custom; b.title = 'Back to the default colours, opacity, weight and line type';
+      b.onclick = () => window.__catSet(s.id, x => { for (const k of ['cl', 'cfc', 'cfa', 'cw', 'clt']) delete x[k]; });
+      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn sm'; b2.textContent = 'Apply look to all'; b2.title = 'Give every ' + (SP.isExtCat(s) ? 'external ' : 'site ') + 'catchment this look';
+      b2.onclick = () => { const keys = ['cl', 'cfc', 'cfa', 'cw', 'clt'], ext = SP.isExtCat(s); for (const x of cs) if (x !== s && SP.isExtCat(x) === ext) window.__catSet(x.id, y => { for (const k of keys) { if (s[k] != null) y[k] = s[k]; else delete y[k]; } }); };
+      const w = document.createElement('span'); w.className = 'catBtns'; w.append(b, b2); row('', w); }
   }
   window.__catPropsUi = () => catPropsUi();
   function render() {
@@ -7741,6 +7780,7 @@ if (typeof document !== 'undefined') (() => {
       pop.style.left = Math.max(6, Math.min(r.left, innerWidth - W - 6)) + 'px'; pop.style.top = (r.bottom + H + 6 < innerHeight ? r.bottom + 4 : Math.max(6, r.top - H - 4)) + 'px';
       setTimeout(() => { document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc, true); }, 0);
     }
+    window.__aciOpen = open;   // (the catchment properties use the same picker)
     const aciOfHex = h => { h = String(h || '').toLowerCase(); for (let n = 1; n <= 255; n++) if (hexOf(n) === h) return n; return null; };
     const swatches = [], pairs = [];
     const mkBtn = (ctrl, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'aciBtn'; b.innerHTML = '<i></i><span></span>'; b.title = ctrl.title || label || 'Colour'; ctrl.insertAdjacentElement('afterend', b); ctrl.classList.add('aciHidden'); pairs.push([ctrl, b]); return b; };
@@ -8342,7 +8382,7 @@ if (typeof document !== 'undefined') (() => {
           for (const part of res.parts) {
             const s = { id: state.shapeSeq++, type: 'polygon', pts: part.ring, col: 'red', w: 0.5 };
             if (drain) { s.cat = true; s.name = catName(target.area ? 'EXT' : 'PR'); s.area = true; if (target.area) s.ext = true; }
-            else { s.ml = state.curLayer || 'm0'; s.col = target.area ? 'aci30' : 'aci5'; s.w = 0.5; s.fill = true; s.fa = 0.15; s.area = true; }
+            else { s.ml = state.curLayer || 'm0'; s.col = target.area ? 'aci190' : 'aci5'; s.w = 0.5; s.fill = true; s.fa = 0.15; s.area = true; }
             s.from = target.pt ? { catpt: res.pour.map(v => +v.toFixed(2)) } : target.line ? { catline: target.line.map(q => q.map(v => +v.toFixed(2))) } : { catext: true };
             state.shapes.push(s); added.push(s);
           }
@@ -9803,13 +9843,14 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Catchment</b>: draw a catchment as a polygon. Each is named (PR01, PR02 …) with its area and fraction impervious; values typed into the table can be reset with Reset all FI values.</li>
 <li><b>Catchment to a point</b>: click where the water drains to (a pit, a low corner, a culvert or a creek). The area that drains to that point is worked out from the contours (survey contours where there is a survey) and drawn as a catchment when drainage catchments are on, otherwise as a blue area with its size. The point is moved onto the nearest flow line, and contours are fetched wider than the plan when the catchment needs them. It is an approximation from contours: check it on site and against the drainage network.</li>
 <li><b>Catchment to a line</b>: draw a line (double-click, Enter or right-click to finish) and the area that drains to it is drawn the same way. Draw it along a property boundary to see what outside ground drains onto the site along that boundary.</li>
-<li><b>External catchments</b>: one press works out all the ground outside the subject site that drains into it and adds each piece as an external catchment (EXT01, EXT02 …), drawn in orange to stand apart from the site catchments (blue, PR01 …), or as orange areas when drainage catchments are off. In the DXF they are on their own layer, E_DRAIN CATCH EXT. Very small slivers (under about 40 m²) are left out. The <b>External catchments</b> preset (Sheet layout) does the same if it has not been done yet, and zooms the plan out to the standard scale that shows them all with the site.</li>
+<li><b>External catchments</b>: one press works out all the ground outside the subject site that drains into it and adds each piece as an external catchment (EXT01, EXT02 …), drawn in purple to stand apart from the site catchments (blue, PR01 …) and the pavement areas (orange), or as purple areas when drainage catchments are off. In the DXF they are on their own layer, E_DRAIN CATCH EXT. Very small slivers (under about 40 m²) are left out. The <b>External catchments</b> preset (Sheet layout) does the same if it has not been done yet, and zooms the plan out to the standard scale that shows them all with the site.</li>
 <li><b>Moving a catchment</b>: hold Shift, then click inside a catchment and drag it (with no drawing tool on). Its label moves with it; Ctrl + Z puts it back. Drag just the label (no Shift) to move only the name and area.</li>
 <li><b>Slice catchment</b>: draw a line right across one or more catchments (for example along a road or kerb that intercepts the flow). Each catchment it crosses is split along the line: the largest piece keeps its name, the others become new catchments. Delete a piece that no longer drains this way, or keep it with its own fraction impervious. Select a catchment first to cut only that one.</li>
 <li><b>Common boundaries</b>: where two catchments overlap, the overlap is split down its middle so both share one boundary. Catchments from the catchment tools get this automatically against the ones already there; press Common boundaries to apply it to all catchments (for example after drawing or moving one).</li>
 <li><b>Clear all catchments</b> removes every catchment (and the blue areas from the catchment tools) in one go; Ctrl + Z brings them back.</li>
+<li><b>Catchment properties</b> also has <i>FI on plan</i> (shows the fraction impervious under the catchment's area on the plan; off by default) and <i>Appearance</i>: line colour, fill colour, fill opacity, line weight and dashed or solid line, each catchment on its own. <i>Default look</i> puts it back; <i>Apply look to all</i> copies it to every site (or every external) catchment. Site catchments are blue and external catchments purple by default.</li>
 <li><b>Catchment properties</b>: with drainage catchments on, Properties lists every catchment (click one to select it). For the selected catchment you can rename it and set its fraction impervious, or tick Auto to go back to the value worked out from roofs and pavement.</li>
-<li>Flow arrow density: Settings → Flow arrows.</li>
+<li>Flow arrows (Settings → Flow arrows): the density, and <i>Show grades on flow arrows</i>, which labels every arrow with its grade in % (off by default: no grades).</li>
 </ul></details>
 
 <details><summary>9. Exporting</summary>
