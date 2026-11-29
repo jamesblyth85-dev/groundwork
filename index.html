@@ -1124,7 +1124,7 @@ PG.setMode = function (m, frame, side) {
     : cs === 'top' ? { col: { x: B.x, y: B.y, w: B.w, h: t }, map: { x: B.x, y: B.y + t, w: B.w, h: B.h - t } }
     : cs === 'bottom' ? { col: { x: B.x, y: B.y + B.h - t, w: B.w, h: t }, map: { x: B.x, y: B.y, w: B.w, h: B.h - t } }
     : { col: { x: B.x, y: B.y, w: t, h: B.h }, map: { x: B.x + t, y: B.y, w: B.w - t, h: B.h } };
-  const band = cs === 'top' || cs === 'bottom', T0 = band ? Math.min(W0, PG.map.h * 0.45) : Math.min(W0, PG.map.w * 0.45);
+  const band = cs === 'top' || cs === 'bottom', T0 = band ? Math.min(Math.max(W0, PG.bandMin || 0), PG.map.h * 0.6) : Math.min(W0, PG.map.w * 0.45);   // (a band grows past the chosen height when that is too small for what it holds)
   if (lay) { const c = cut(PG.map, T0); PG.col = Object.assign(c.col, { side: cs, band }); PG.map = c.map; } else PG.col = null;
   const S = CT ? CT.map : PG.modes.sketch.map;
   PG.fit = lay ? cut(S, T0).map : PG.map;   // (the due diligence plan's site details are in the information column too)   // the window the lot is fitted to and centred in
@@ -2519,10 +2519,16 @@ function buildSVG(model, o, px) {
     if (PG.side || o.infoBox !== false) list.push(['info', drawSiteBox(model, o, drainCatch(model, Object.assign({}, o, { shapes: (o.shapes || []).filter(x => x && x.struct), buildings: o.buildings }), tf, M), M, COL.band ? COL.h - 2 * CG : Math.max(40, COL.h - used - CG), BW)]);
     if (drR) list.push(['drain', drR]); if (ctR) list.push(['cat', ctR]);
     let yy = COL.y + CG; colBoxes = {};
-    if (COL.band) {   // a band along the top or bottom: the boxes side by side, each scaled to the band's height (all smaller still if they would not fit across)
-      const Hb = COL.h - 2 * CG, ks = list.map(([, r]) => Math.min(1.25, Hb / r.box.h)), tot = list.reduce((a, [, r], i) => a + r.box.w * ks[i], 0) + CG * (list.length - 1), fx = Math.min(1, (COL.w - 2 * CG) / Math.max(1, tot));
-      let xx = COL.x + CG;
-      list.forEach(([key, r], i) => { const k = ks[i] * fx, pb = placeBox(r, { x: xx, y: COL.y + CG, k }, [xx, COL.y + CG], { x: COLM.x - 1e4, y: COLM.y, w: COLM.w + 2e4, h: COLM.h }); colBoxes[key] = pb; xx += pb.box.w + CG; if (r.hits) pb.hits = bakeBox(r.hits, pb.k, pb.box.x - pb.k * r.box.x, pb.box.y - pb.k * r.box.y); });
+    if (COL.band) {   // a band along the top or bottom: the boxes side by side at full size; a box too tall for the band runs on into more columns; if they still do not fit, the band is made as low as it can be while everything fits
+      const legO = Object.assign({}, o, { hasCont: hasContours(model), contInt: model.cont && model.cont.interval, hasEase: ease.length > 0, boxW: BW }), siteDc = (PG.side || o.infoBox !== false) ? drainCatch(model, Object.assign({}, o, { shapes: (o.shapes || []).filter(x => x && x.struct), buildings: o.buildings }), tf, M) : null;
+      const mk = Hb => { const L = []; if (legR) L.push(['legend', drawLegend(sv.legend, M, Object.assign({}, legO, { maxH: Hb }), D)]); if (PG.side || o.infoBox !== false) L.push(['info', drawSiteBox(model, o, siteDc, M, Hb, BW, true)]); if (drR) L.push(['drain', drR]); if (ctR) L.push(['cat', ctR]); return L; };
+      const fits = (L, Hb) => L.every(([, r]) => r.box.h <= Hb + 0.05) && L.reduce((a, [, r]) => a + r.box.w, 0) + CG * Math.max(0, L.length - 1) <= COL.w - 2 * CG + 0.05;
+      const Hsel = Math.min(PG.COL_W, PG.map.h + COL.h) - 2 * CG; let need = Hsel;   // the smallest band, from the height chosen upwards, that holds everything
+      if (!fits(mk(Hsel), Hsel)) { need = null; for (let h2 = Hsel + 2; h2 <= 400; h2 += 2) if (fits(mk(h2), h2)) { need = h2; break; } if (need == null) need = 400; }
+      const needT = need + 2 * CG;
+      if (Math.abs(needT - COL.h) > 0.6 && !o._bandRetry && (needT > COL.h || PG.bandMin)) { PG.bandMin = needT > PG.COL_W + 0.5 ? needT : 0; if (o.annots) o.annots.length = 0; return buildSVG(model, Object.assign({}, o, { _bandRetry: true }), px); }   // drawn again with the band at that height
+      const L = mk(COL.h - 2 * CG); let xx = COL.x + CG;
+      for (const [key, r] of L) { const pb = placeBox(r, { x: xx, y: COL.y + CG, k: 1 }, [xx, COL.y + CG], { x: COLM.x - 1e4, y: COLM.y - 1e4, w: COLM.w + 2e4, h: COLM.h + 2e4 }); colBoxes[key] = pb; xx += pb.box.w + CG; if (r.hits) pb.hits = bakeBox(r.hits, pb.k, pb.box.x - pb.k * r.box.x, pb.box.y - pb.k * r.box.y); }
       list.length = 0;
     }
     for (const [key, r] of list) { const k = Math.min(1, BW / r.box.w), pb = placeBox(r, { x: COL.x + CG, y: yy, k }, [COL.x + CG, yy], { x: COLM.x, y: COLM.y - 1e4, w: COLM.w, h: COLM.h + 2e4 }); colBoxes[key] = pb; yy += pb.box.h + CG; if (r.hits) pb.hits = bakeBox(r.hits, pb.k, pb.box.x - pb.k * r.box.x, pb.box.y - pb.k * r.box.y); }
@@ -4402,7 +4408,7 @@ function boxHandles(key, r) {
     + `<rect class="pbr" x="${f(b.x + b.w - s)}" y="${f(b.y + b.h - s)}" width="${s}" height="${s}" fill="#000" stroke="#fff" stroke-width="0.4" pointer-events="all"/></g>`;
 }
 // the site details box: the full table (address, lot, area, zone, easements, fall, services, hydrant ...). Built at the origin; the docked strip on the right of the due diligence plan, or a box on the map
-function drawSiteBox(model, o, dc, M, maxH, boxW) {
+function drawSiteBox(model, o, dc, M, maxH, boxW, cols) {   // cols: too tall for maxH, run on into more columns side by side rather than make the text smaller (the band along the top or bottom)
   const W = boxW > 0 ? boxW : PG.SIDE_W, pad = 4.5, f = v => f2(v), items = ddItems(model, o, dc), availH = maxH > 0 ? maxH : PG.side ? PG.modes.sketch.map.h : M.h - 8;
   const build = k => {
     const fl = 3.8 * TS * k, fv = 5 * TS * k, ls = 1.25, out = []; let cy = pad;
@@ -4415,7 +4421,23 @@ function drawSiteBox(model, o, dc, M, maxH, boxW) {
     });
     return { out, h: cy + pad - 1 };
   };
-  let b = build(1); if (b.h > availH) b = build(Math.max(0.4, availH / b.h * 0.96));
+  let b = build(1);
+  if (cols && b.h > availH) {   // columns: the heading, then each item (its rule, label and value) kept whole, moved to the next column when it would run past the foot
+    const fl = 3.8 * TS, fv = 5 * TS, ls = 1.25, out = [], top = pad + 6.2 * TS + 2.5; let c = 0, cy = top, maxY = top;
+    out.push(`<text x="${f(pad)}" y="${f(pad + 6.2 * TS - 1.2)}" font-size="${f(6.2 * TS)}" font-weight="700" fill="#000">SITE DETAILS</text>`);
+    for (const [lb, v] of items) {
+      const L = wrapWords(v, fv, W - 2 * pad), ih = 1.6 + fl + 0.8 + L.length * fv * ls + 1.2;
+      if (cy + ih > availH - pad + 1 && cy > top) { c++; cy = pad; }
+      const X = c * W;
+      out.push(`<line x1="${f(X + pad)}" y1="${f(cy)}" x2="${f(X + W - pad)}" y2="${f(cy)}" stroke="#000" stroke-width="0.13"/>`); let yy = cy + 1.6;
+      out.push(`<text x="${f(X + pad)}" y="${f(yy + fl - 0.6)}" font-size="${f(fl)}" font-weight="700" fill="#000">${esc(lb)}</text>`); yy += fl + 0.8;
+      for (const ln of L) { out.push(`<text x="${f(X + pad)}" y="${f(yy + fv - 0.9)}" font-size="${f(fv)}" fill="#000">${esc(ln)}</text>`); yy += fv * ls; }
+      cy = yy + 1.2; maxY = Math.max(maxY, cy);
+    }
+    const Wt = W * (c + 1), hh = maxY + pad - 1;
+    return { svg: `<g id="svctable" data-layer="EX-LEGEND" font-family="Helvetica, Arial, sans-serif"><rect x="0" y="0" width="${f(Wt)}" height="${f(hh)}" fill="#fff" stroke="#000" stroke-width="0.5"/>${out.join('')}</g>`, box: { x: 0, y: 0, w: Wt, h: hh } };
+  }
+  if (b.h > availH) b = build(Math.max(0.4, availH / b.h * 0.96));
   const h = Math.min(availH, b.h);
   return { svg: `<g id="svctable" data-layer="EX-LEGEND" font-family="Helvetica, Arial, sans-serif"><rect x="0" y="0" width="${f(W)}" height="${f(h)}" fill="#fff" stroke="#000" stroke-width="0.5"/>${b.out.join('')}</g>`, box: { x: 0, y: 0, w: W, h } };
 }
@@ -6333,34 +6355,42 @@ function drawLegend(rows, M, o, D) {
   for (const l of items) l.L = BWd ? wrapWords(l.t, fs, BWd - 2 * pad - sw - 3) : [l.t];
   const footL = BWd ? wrapWords(foot, ffs, BWd - 2 * pad) : [foot], extra = items.reduce((a, l) => a + (l.L.length - 1) * lh, 0), footX = (footL.length - 1) * ffs * 1.2;
   const wTxt = Math.max(helvW(head, fs + 0.6, true), helvW(foot, ffs), ...items.map(l => helvW(l.t, fs) + sw + 3));
-  const w = BWd || wTxt + 2 * pad, h = pad * 2 + rh * (items.length + 1) + extra + 4.5 * TS + footX + (PG.frame === 'none' ? rh : 0);
-  let acc = rh; for (const l of items) { l.y0 = acc; acc += rh + (l.L.length - 1) * lh; }
+  let w = BWd || wTxt + 2 * pad, h = pad * 2 + rh * (items.length + 1) + extra + 4.5 * TS + footX + (PG.frame === 'none' ? rh : 0);
+  let acc = rh; for (const l of items) { l.y0 = acc; l.c = 0; acc += rh + (l.L.length - 1) * lh; }
+  let footL2 = footL, footX2 = footX;
+  if (BWd && o.maxH > 0 && h > o.maxH) {   // too tall for the band it sits in: the rows run on into more columns, side by side (nothing is made smaller)
+    const fixed = pad * 2 + rh + 4.5 * TS + (PG.frame === 'none' ? rh : 0), avail = Math.max(rh * 2, o.maxH - fixed - ffs * 2.4);
+    let c = 0, y0 = rh; for (const l of items) { const hh = rh + (l.L.length - 1) * lh; if (y0 + hh - rh > avail && y0 > rh) { c++; y0 = rh; } l.c = c; l.y0 = y0; y0 += hh; }
+    const nc = c + 1; w = BWd * nc; footL2 = wrapWords(foot, ffs, w - 2 * pad); footX2 = (footL2.length - 1) * ffs * 1.2;
+    const colH = Math.max(...items.map(l => l.y0 + rh + (l.L.length - 1) * lh)) - rh; h = pad * 2 + rh + colH + 4.5 * TS + footX2 + (PG.frame === 'none' ? rh : 0);
+  }
   const txt = (l, x, yy, fill) => l.L.map((ln, j) => `<text x="${f(x)}" y="${f(yy + j * lh)}" font-size="${f2(fs)}" fill="${fill}">${esc(ln)}</text>`).join('');
   const x = M.x + 4, y = M.y + 4;
   const o2 = [`<g id="svclegend" data-layer="EX-LEGEND"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="#fff" stroke="#000" stroke-width="0.25"/>`];
   o2.push(`<text x="${f(x + pad)}" y="${f(y + pad + 3.9 * TS)}" font-size="${f2(fs + 0.6)}" font-weight="700" fill="#000">${head}</text>`);
   items.forEach((l, i) => {
+    const X = x + (l.c || 0) * BWd;
     const yy = y + pad + l.y0 + 3.1 * TS, ly = yy - 1.8 * TS, grey = l.lt === 'svc';
     const col = grey ? (l.n ? UG[l.cat].color : '#aaa') : ((l.lt === 'kerb' || l.lt === 'cont') ? (l.lt === 'cont' ? '#333' : '#555') : l.lt === 'hydan' ? HYD_ORANGE : l.lt === 'easement' ? EASE_COL : '#000');
     if (l.sym === 'flow') {
-      const x1 = x + pad + 3, x2 = x + pad + sw - 3, h = 2.2;
+      const x1 = X + pad + 3, x2 = X + pad + sw - 3, h = 2.2;
       o2.push(`<line data-lt="flow" x1="${f(x1)}" y1="${f(ly)}" x2="${f(x2)}" y2="${f(ly)}" stroke="${FLOW_BLUE}" stroke-width="0.45"/>`, `<line data-lt="flow" x1="${f(x2 - h)}" y1="${f(ly - h * 0.45)}" x2="${f(x2)}" y2="${f(ly)}" stroke="${FLOW_BLUE}" stroke-width="0.45"/>`, `<line data-lt="flow" x1="${f(x2 - h)}" y1="${f(ly + h * 0.45)}" x2="${f(x2)}" y2="${f(ly)}" stroke="${FLOW_BLUE}" stroke-width="0.45"/>`);
-      o2.push(txt(l, x + pad + sw + 2, yy, '#000')); return;
+      o2.push(txt(l, X + pad + sw + 2, yy, '#000')); return;
     }
     if (l.sym === 'sl') {
-      const xm = x + pad + sw / 2;
+      const xm = X + pad + sw / 2;
       o2.push(`<line data-lt="slx" x1="${f(xm - 1.6)}" y1="${f(ly)}" x2="${f(xm + 1.6)}" y2="${f(ly)}" stroke="#000" stroke-width="0.35"/>`, `<line data-lt="slx" x1="${f(xm)}" y1="${f(ly - 1.6)}" x2="${f(xm)}" y2="${f(ly + 1.6)}" stroke="#000" stroke-width="0.35"/>`);
-      o2.push(txt(l, x + pad + sw + 2, yy, '#000')); return;
+      o2.push(txt(l, X + pad + sw + 2, yy, '#000')); return;
     }
     if (l.code) {
-      const xm = x + pad + sw / 2, gw = helvW(l.code, 3.3 * TS) / 2 + 1.4;
-      o2.push(`<line data-lt="svc" data-cat="${l.cat}" data-code="${esc(l.code)}" x1="${f(x + pad)}" y1="${f(ly)}" x2="${f(x + pad + sw)}" y2="${f(ly)}" stroke="${col}" stroke-width="${l.w}"${l.overhead ? ' stroke-dasharray="2.4 1.2"' : ''}/>`);
+      const xm = X + pad + sw / 2, gw = helvW(l.code, 3.3 * TS) / 2 + 1.4;
+      o2.push(`<line data-lt="svc" data-cat="${l.cat}" data-code="${esc(l.code)}" x1="${f(X + pad)}" y1="${f(ly)}" x2="${f(X + pad + sw)}" y2="${f(ly)}" stroke="${col}" stroke-width="${l.w}"${l.overhead ? ' stroke-dasharray="2.4 1.2"' : ''}/>`);
       o2.push(`<rect x="${f(xm - gw)}" y="${f(ly - 2.3 * TS)}" width="${f(2 * gw)}" height="${f(4.6 * TS)}" fill="#fff" stroke="none"/>`);
       o2.push(`<text x="${f(xm)}" y="${f(ly + 1.2 * TS)}" text-anchor="middle" font-size="${f2(3.3 * TS)}" fill="${col}">${esc(l.code)}</text>`);
-    } else o2.push(`<line data-lt="${l.lt}" x1="${f(x + pad)}" y1="${f(ly)}" x2="${f(x + pad + sw)}" y2="${f(ly)}" stroke="${col}" stroke-width="${l.w}"${l.da ? ` stroke-dasharray="${l.da}"` : ''}/>`);
-    o2.push(txt(l, x + pad + sw + 2, yy, l.n === 0 ? '#777' : '#000'));
+    } else o2.push(`<line data-lt="${l.lt}" x1="${f(X + pad)}" y1="${f(ly)}" x2="${f(X + pad + sw)}" y2="${f(ly)}" stroke="${col}" stroke-width="${l.w}"${l.da ? ` stroke-dasharray="${l.da}"` : ''}/>`);
+    o2.push(txt(l, X + pad + sw + 2, yy, l.n === 0 ? '#777' : '#000'));
   });
-  o2.push(footL.map((ln, j) => `<text x="${f(x + pad)}" y="${f(y + h - pad - footX + j * ffs * 1.2)}" font-size="${f2(ffs)}" font-style="italic" fill="#000">${esc(ln)}</text>`).join('') + `${PG.frame === 'none' ? `<text x="${f(x + pad)}" y="${f(y + h - pad - footX - rh + 1.5)}" font-size="${f2(fs)}" font-weight="700" fill="#000">SCALE 1:${D} @ A1</text>` : ''}</g>`);
+  o2.push(footL2.map((ln, j) => `<text x="${f(x + pad)}" y="${f(y + h - pad - footX2 + j * ffs * 1.2)}" font-size="${f2(ffs)}" font-style="italic" fill="#000">${esc(ln)}</text>`).join('') + `${PG.frame === 'none' ? `<text x="${f(x + pad)}" y="${f(y + h - pad - footX2 - rh + 1.5)}" font-size="${f2(fs)}" font-weight="700" fill="#000">SCALE 1:${D} @ A1</text>` : ''}</g>`);
   return { svg: o2.join(''), box: { x, y, w, h } };
 }
 
@@ -7140,7 +7170,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { PG.colSide = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left'; PG.COL_W = Math.min(300, Math.max(60, +w || 136)); }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -10408,7 +10438,7 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Dimensions</b>: click the two points to measure, then a third click places the dimension line and figure (pull it away from the object).</li>
 <li><b>Measure</b>: click points to measure distances (with a running total). Measurements stay on screen only; Clear measurements removes them.</li>
 <li><b>Detail references</b> (the rectangle and REFER TO DETAIL SHEET note on the layout): click one to select it; Properties then sets its text (several lines allowed), text size, colour, line weight, line type and tint, and can open its sheet. Hold Shift and drag the text to move it; <i>Reset text position</i> puts it back. The changes carry into the PDF and DXF.</li>
-<li><b>Legend and site details column</b>: drag its inner edge on the plan to make it wider or narrower (or taller along the top or bottom) – the legend, site details and drainage boxes reflow to suit. Right-click it to move it to the left or right side, or along the top or bottom. The same settings are in Sheet layout → Legend &amp; details.</li>
+<li><b>Legend and site details column</b>: drag its inner edge on the plan to make it wider or narrower (or taller along the top or bottom) – the legend, site details and drainage boxes reflow to suit. Right-click it to move it to the left or right side, or along the top or bottom. Along the top or bottom the boxes keep their full size: one that is too tall for the band runs on into extra columns, and if everything still will not fit across, the band is made just tall enough to hold it all. The same settings are in Sheet layout → Legend &amp; details.</li>
 <li><b>Snap</b> (F3 or the magnet): points snap to corners and edges of boundaries, lots, buildings, services, kerbs, easements, hose lays, overlays and your own drawings. Hold Alt to place a point freely; hold Shift to keep a line horizontal or vertical on the sheet.</li>
 <li><b>Selecting and editing</b>: click a drawing to select it. Drag it to move it (Ctrl + drag makes a copy, Shift keeps the move straight). Drag a round grip to move a corner; Shift + click on a side adds a corner; Shift + click on a corner deletes it. Delete removes the selected drawing.</li>
 <li><b>Rotating</b>: drag the round handle above the selected drawing (Shift snaps to 15°), or use Properties → Rotation (− / + buttons, or type an angle). The drawing turns about its centre.</li>
