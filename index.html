@@ -588,6 +588,14 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   /* drainage analysis mode off: the drainage tools are set aside */
   .wsTg.drnOff .ib:not(.drnTgl) { opacity:.32; pointer-events:none; }
   .wsTg .ib.drnTgl.on { background:var(--c4, #3a3a3a); box-shadow:inset 0 0 0 1px #fff; }
+  /* headings in the side panels: the logo colour (a touch lighter so it reads on the dark panel), never dark grey on black */
+  body.ws { --hl:#d27a4c; }
+  body.ws .wsPane h3, body.ws .wsPane h4, body.ws .wsPane .grp h4, body.ws .wsPane details.wsGrp > summary, body.ws .wsPane details.wsGrp > summary h4,
+  body.ws .wsPane .ptypes .prow > .plabel, body.ws .wsPane .dsub > .plabel, body.ws .wsPane .drow > .plabel, body.ws .wsSub, body.ws .wsPane .surfHd { color:var(--hl) !important; }
+  body.ws .wsPane .surfHd span { color:var(--t1) !important; }
+  body.ws .wsPane .hint, body.ws .wsPane .dhelp { color:#b4b4b4 !important; }
+  body.ws .wsPane label, body.ws .wsPane .grid > label { color:var(--t0); }
+  body.ws .wsPane button:disabled, body.ws .wsPane .btn:disabled, body.ws .wsPane .preset:disabled { color:#8f8f8f !important; }
 </style>
 </head>
 <body>
@@ -6245,13 +6253,16 @@ function ovFit(doc, model) {
   const scaleDev = s => { let b = 9; if (doc.type === 'img') return b;   // a picture has no drawing units to judge its scale by
      if (doc.type === 'pdf') { const n = s / PTm; for (const q of stdN.concat(textN)) b = Math.min(b, Math.abs(Math.log(n / q))); } else for (const u of ofS) b = Math.min(b, Math.abs(Math.log(s / u))); return b; };
   const NA = doc.type === 'img' ? null : ovNorth(doc), nClue = T => !NA ? 0.02 * Math.cos(T.r) : 0.18 * NA.conf * Math.exp(-Math.pow(ovAng(T.r - NA.r) / 0.12, 2)) - (Math.abs(ovAng(T.r - NA.r)) > 0.5 ? 0.12 * NA.conf : 0);   // the north arrow: the drawing's north should end up north
-  const clue = (c, T) => (c.heavy ? 0.04 + 0.13 * Math.pow(c.wt / wRef, 3) : 0) + (/bound|bdy|lot|site|cadas|title|parcel|prop/i.test(c.lay) ? 0.04 : 0) + 0.10 * Math.exp(-Math.pow(scaleDev(T.s) / 0.035, 2)) + nClue(T) - (c.whole ? 0.15 : 0);
+  // a DXF / DWG with layers named for the boundary (LOT, BOUNDARY, BDY, CADASTRE, PARCEL, TITLE …): its outlines on those layers are taken to be the site boundary
+  const BDY_RE = /lot|bound|bdy|bndy|\bbnd|cadas|parcel|title|propert|\bsite\b|site[_ -]?(line|bdy|bound)|bdry|(^|[^a-z])rp([^a-z]|$)/i, bdyLay = c => !!c.lay && BDY_RE.test(c.lay) && !/text|txt|label|anno|dim|hatch|no\.?$|num/i.test(c.lay);
+  const useBdy = (doc.type === 'dxf') && doc.cands.some(c => bdyLay(c) && !c.whole);
+  const clue = (c, T) => (c.heavy ? 0.04 + 0.13 * Math.pow(c.wt / wRef, 3) : 0) + (bdyLay(c) ? (useBdy ? 0.3 : 0.04) : 0) + 0.10 * Math.exp(-Math.pow(scaleDev(T.s) / 0.035, 2)) + nClue(T) - (c.whole ? 0.15 : 0);
   let wRef = 0; for (const c of doc.cands) if (!c.whole && c.wt > wRef) wRef = c.wt; wRef = wRef || 1;   // the heaviest outline there is: the weight of the others is judged against it
   // shape pre-ranking: compactness and corner count (scale is free, so the shape is what is compared)
   const nQ = Q.length, pre = doc.cands.map(c => {
     const r = c.ring, p = r.reduce((s, q, i) => s + Math.hypot(q[0] - r[(i + 1) % r.length][0], q[1] - r[(i + 1) % r.length][1]), 0), comp = 4 * Math.PI * c.area / (p * p);
-    return { c, score: Math.abs(Math.log(comp / compQ)) + 0.25 * Math.abs(r.length - nQ) / Math.max(r.length, nQ) - (c.heavy ? 0.4 : 0) - (/bound|bdy|lot|site|cadas|title|parcel|prop/i.test(c.lay) ? 0.15 : 0) + (c.whole ? 0.6 : 0) };
-  }).sort((a, b) => a.score - b.score).slice(0, 26);
+    return { c, score: Math.abs(Math.log(comp / compQ)) + 0.25 * Math.abs(r.length - nQ) / Math.max(r.length, nQ) - (c.heavy ? 0.4 : 0) - (bdyLay(c) ? (useBdy ? 1.5 : 0.15) : 0) + (c.whole ? 0.6 : 0) };
+  }).filter(x => !useBdy || bdyLay(x.c) || x.score < 0.4).sort((a, b) => a.score - b.score).slice(0, 26);   // with boundary layers, other outlines only stay in as close shape matches
   if (!pre.length) {   // no closed outlines at all: match the lines, or else put the middle of the drawing on the middle of the site
     try { const reg = ovRegister(doc, model, { scales: doc.type === 'pdf' ? textN.map(n => n * PTm) : doc.type === 'dxf' && doc.units ? [doc.units] : [] }); if (reg && reg.sc.covS > 0.35 && !(NA && NA.conf > 0.6 && Math.abs(ovAng(reg.T.r - NA.r)) > 0.5)) return { T: reg.T, info: { method: 'linework', iou: 0, cov: reg.sc.covS, covN: reg.sc.covN, lots: reg.sc.covN, alts: reg.alts.length, north: NA } }; } catch (e) { /* none */ }
     const ext = Math.max(bb[2] - bb[0], bb[3] - bb[1]) || 1, s = doc.units ? doc.units : Math.sqrt(aQ) * 2.2 / ext, r = NA ? NA.r : 0, mx = (bb[0] + bb[2]) / 2, my = (bb[1] + bb[3]) / 2, c = Math.cos(r) * s, sn = Math.sin(r) * s;
@@ -6309,7 +6320,7 @@ function ovFit(doc, model) {
       if (!keepShape && reg.sc.covS > 0.3 && !(NA && NA.conf > 0.6 && Math.abs(ovAng(reg.T.r - NA.r)) > 0.5)) return { T: reg.T, info: { method: 'linework', north: NA, iou: best.iou, cov: reg.sc.covS, covN: reg.sc.covN, lots: reg.sc.covN, street: regSt, lotTxt: reg.sc.lc > 0, alts: reg.alts.length, ms: reg.ms } };
     }
   } catch (e) { /* the outline fit stands */ }
-  return { T: best.T, info: { north: NA, method: best.iou > 0.5 ? 'boundary' : 'weak', iou: best.iou, ring: best.c.ring, heavy: !!best.c.heavy, gap: !!best.c.gap, lots: best.f ? best.f.lots : 0, street: best.f ? best.f.street : 0, alts: top.length, ambig: !(NA && NA.conf > 0.6) && top.some(h => h !== best && Math.abs(ovAng(h.T.r - best.T.r)) > 2.4 && best.e2 - h.e2 < 0.04) } };
+  return { T: best.T, info: { north: NA, bdyLay: bdyLay(best.c) ? best.c.lay : null, method: best.iou > 0.5 ? 'boundary' : 'weak', iou: best.iou, ring: best.c.ring, heavy: !!best.c.heavy, gap: !!best.c.gap, lots: best.f ? best.f.lots : 0, street: best.f ? best.f.street : 0, alts: top.length, ambig: !(NA && NA.conf > 0.6) && top.some(h => h !== best && Math.abs(ovAng(h.T.r - best.T.r)) > 2.4 && best.e2 - h.e2 < 0.04) } };
 }
 // ---- placing a drawing by its linework, not only by one closed outline: the subject boundary, the neighbouring lots and the road edges are matched against
 // all the lines on the drawing, so a boundary that is broken, partly drawn, drawn as loose lines or only roughly the same shape still places it.
@@ -11797,7 +11808,7 @@ if (typeof document !== 'undefined') (() => {
         } catch (e) { setStatus('Could not read that file: ' + (e.message || e), 'err'); } finally { hideLoading(); }
       }
       function reportFit(info, doc) {   // the status line for a placement, plus a word on the north arrow when one was used
-        reportFit0(info, doc); if (!info || !info.north) return; const el = $('status');
+        reportFit0(info, doc); if (info && info.bdyLay && $('status')) $('status').textContent += ' The site boundary was taken from layer ' + info.bdyLay + '.'; if (!info || !info.north) return; const el = $('status');
         if (el) el.textContent += ' Its north arrow was used to turn it' + (Math.abs(info.north.r) > 0.02 ? ' (' + Math.round(Math.abs(info.north.r) * 180 / Math.PI) + '°)' : '') + '.';
       }
       function reportFit0(info, doc) {
@@ -12328,7 +12339,7 @@ if (typeof document !== 'undefined') (() => {
 <ul>
 <li>Add a PDF, DXF, DWG or picture with <b>Add overlay</b> (Overlays or Import panel), by dragging the files onto the page, or by copying a picture and pressing Ctrl+V. Several overlays can be added; each has its own settings.</li>
 <li><b>What is it?</b> Every DXF or DWG added (by Add overlay or dragged onto the page) asks whether it is the <i>existing survey plan</i> (its 3D faces or contours can become the existing surface, and you choose whether the project uses its local survey coordinates), a <i>proposed design layout</i> such as an architectural or site layout (shown as an overlay only), or the <i>design surface</i> (its 3D faces become the design surface, read in the survey's local coordinates – see section 10).</li>
-<li><b>Placement</b>: a DXF or DWG in MGA coordinates goes straight into place. Otherwise Groundwork looks for the site boundary on the drawing and fits it to the site, using: matching outlines (the heavier the line, the more likely it is the lot boundary), the lines of the neighbouring lots and road edges, lot numbers, street names beside the right road, the drawing scale, and the <b>north arrow</b> – an N (or NORTH, TN, MGA NORTH …) beside an arrow, a pointed or half-filled shape or a needle. When a north arrow is found the drawing is turned so its north points north, which settles a lot that looks the same either way round; the status line says when it was used and by how much it turned the drawing. A picture with no close match is laid over the middle of the site, about the size of the plan, turned to line up with the roads. The status bar says how it was placed; always check it.</li>
+<li><b>Placement</b>: a DXF or DWG in MGA coordinates goes straight into place. Otherwise Groundwork looks for the site boundary on the drawing and fits it to the site, using: matching outlines – in a DXF or DWG, outlines on layers named for the boundary (LOT, BOUNDARY, BDY, BNDY, RP, CADASTRE, PARCEL, TITLE, PROPERTY …, but not their text or label layers) are taken to be the site boundary and are tried first; otherwise the heavier the line, the more likely it is the lot boundary – the lines of the neighbouring lots and road edges, lot numbers, street names beside the right road, the drawing scale, and the <b>north arrow</b> – an N (or NORTH, TN, MGA NORTH …) beside an arrow, a pointed or half-filled shape or a needle. When a north arrow is found the drawing is turned so its north points north, which settles a lot that looks the same either way round; the status line says when it was used and by how much it turned the drawing. A picture with no close match is laid over the middle of the site, about the size of the plan, turned to line up with the roads. The status bar says how it was placed; always check it.</li>
 <li><b>Settings</b> (the Settings button on an overlay's row): Move / rotate / scale on screen; Locate with 3 points (click a point on the overlay, then where it belongs, three times); Fit to site boundary; Crop to area; remove all hatches; remove all text; draw it all in one colour; transparency; rotation and scale boxes; which page of a PDF.</li>
 <li>Tick or untick an overlay to show or hide it; × removes it. Markup snaps to the overlays' linework.</li>
 <li>DWG files are converted on your computer (nothing is uploaded). Civil 3D objects (surfaces, pipe networks) need EXPORTTOAUTOCAD first.</li>
