@@ -5283,7 +5283,7 @@ function parseDxf(text) {
     } else if (r.sec === 'ENTITIES' && r.t !== 'SECTION' && r.t !== 'ENDSEC') { i = take(recs, i, ents); continue; }
     i++;
   }
-  const prims = []; let guard = 0;
+  const prims = [], faces3d = []; let guard = 0;
   const G = (e, c, d) => { for (const x of e.g) if (x[0] === c) return x[1]; return d; };
   const num = (e, c, d) => { const v = G(e, c, null); return v == null ? d : +v; };
   const cleanTxt = s => String(s || '').replace(/\\P/g, '\n').replace(/\\[A-Za-z][^;\\]*;/g, '').replace(/\\~/g, ' ').replace(/[{}]/g, '').replace(/\\\\/g, '\\').replace(/%%[cC]/g, '⌀').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%[uUoO]/g, '');
@@ -5329,6 +5329,7 @@ function parseDxf(text) {
           for (const [c, v] of e.g) { if (c === 10) { cc = [+v, 0]; cps.push(cc); } else if (c === 20 && cc) cc[1] = +v; else if (c === 11) { ff = [+v, 0]; fit.push(ff); } else if (c === 21 && ff) ff[1] = +v; else if (c === 40) knots.push(+v); else if (c === 30) zsp.push(+v); }
           const deg = num(e, 71, 3); P(cps.length > deg ? ovSplinePts(deg, knots, cps) : fit.length > 1 ? fit : cps, (num(e, 70, 0) & 1) === 1, flatZ(zsp)); break;
         }
+        case '3DFACE': { const q = [0, 1, 2, 3].map(i => X(num(e, 10 + i, 0), num(e, 20 + i, 0))); faces3d.push({ q, col: colour, lay }); break; }   // a TIN: kept apart (drawn only if the drawing has nothing else)
         case 'SOLID': case 'TRACE': {
           const q = [0, 1, 2, 3].map(i => [num(e, 10 + i, 0), num(e, 20 + i, 0)]), ring = [q[0], q[1], q[3], q[2]].filter((p, i, a) => i === 0 || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]);
           if (ring.length >= 3) prims.push({ k: 'f', L: [ring.map(p => X(p[0], p[1]))], col: colour, a: 1, hatch: true, lay }); break;
@@ -5390,6 +5391,11 @@ function parseDxf(text) {
   }
   walk(ents, [1, 0, 0, 1, 0, 0], {}, 0);
   let paperOnly = false; if (!prims.length) { walk(ents, [1, 0, 0, 1, 0, 0], { paper: true }, 0); if (!prims.length) for (const k in blocks) if (/^\*paper_space/i.test(k)) { walk(blocks[k].ents, [1, 0, 0, 1, 0, 0], { paper: true }, 0); if (prims.length) break; } paperOnly = prims.length > 0; }   // everything drawn in a layout (paper space): use that, in sheet units
+  if (!prims.length && faces3d.length) {   // only 3D faces (a design surface or a survey TIN from Civil 3D): draw the triangle edges (just the outline of a big one) so it can be seen and placed
+    const K = p => Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000), cnt = new Map(), all = faces3d.length <= 5000;
+    for (const f of faces3d) { const r = f.q.filter((p, i, a) => i === 0 || K(p) !== K(a[i - 1])); if (r.length > 2 && K(r[r.length - 1]) === K(r[0])) r.pop(); for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], ka = K(a), kb = K(b); if (ka === kb) continue; const k = ka < kb ? ka + '|' + kb : kb + '|' + ka, c = cnt.get(k); if (c) c.n++; else cnt.set(k, { n: 1, a, b, col: f.col, lay: f.lay }); } }
+    for (const c of cnt.values()) if (all || c.n === 1) prims.push({ k: 'p', P: [c.a, c.b], c: false, col: c.n === 1 ? c.col : '#9a9a9a', w: c.n === 1 ? 0.25 : 0.1, wt: 0, lay: c.lay, tin: true });
+  }
   const doc = { type: 'dxf', paperOnly, prims, units: ({ 1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1, 7: 1000, 14: 0.1, 13: 1e-6 })[insunits] || 0 };
   ovFindContours(doc);
   return ovFinish(doc);
@@ -11651,7 +11657,7 @@ if (typeof document !== 'undefined') (() => {
         ov.T0 = ov.T ? Object.assign({}, ov.T) : null;   // where it was placed on import (Settings → Contours → Design surface coordinates: As placed)
         let kind = isSurvey ? 'survey' : null;
         if (!kind) {
-          const guess = /design|dsgn|finish|fsl|bulk|earthwork|\btin\b|surface/i.test(nm) ? 'design' : /arch|layout|floor|propos|landscape|siteplan|site plan|\bga\b/i.test(nm) ? 'no' : 'survey';
+          const tinOnly = ov.doc.prims.length > 0 && ov.doc.prims.every(p => p.tin), guess = /design|dsgn|finish|fsl|bulk|earthwork|\btin\b|surface|c3d|\bdes\b/i.test(nm) || tinOnly ? 'design' : /arch|layout|floor|propos|landscape|siteplan|site plan|\bga\b/i.test(nm) ? 'no' : 'survey';   // a drawing of nothing but 3D faces is most likely a design surface
           const sv = state.ovs.find(v => v !== ov && v.isSurvey && v.T);
           const r0 = await ask('What is ' + nm + '?', nm + ' has been placed on the site' + (mga ? ' from its own MGA coordinates.' : ' by fitting it to the site boundary' + (info && info.iou != null ? ' (overlap ' + Math.round(info.iou * 100) + '%)' : '') + '.') + ' Is it the existing survey, a proposed layout, or the design surface?', [
             { label: 'Existing survey plan', value: 'survey', primary: guess === 'survey', note: (nf ? 'Its ' + nf.toLocaleString('en-AU') + ' 3D faces' : ct ? 'Its ' + ct.n + ' contour lines' : 'Its levels') + ' can be the existing surface; ' + (mga ? 'it is in MGA coordinates.' : 'next you choose whether the project uses its local survey coordinates.') },
@@ -11683,7 +11689,9 @@ if (typeof document !== 'undefined') (() => {
       window.__desCrsName = desCrsName;
       window.__desTransform = (ov, k) => {   // -> { T: a similarity (for drawing the overlay), fn: exact point conversion (or null), label, warn }
         const m = state.model, P = SP.crsOfEpsg(m.subject.wkid) || { d: '20', z: m.subject.wkid % 100 }; k = k || 'local';
-        const fit = () => ({ T: ov.T0 || ov.T, fn: null, label: 'where it was placed on import (fitted like an overlay)' });
+        const fit = () => { const T0 = ov.T0 || ov.T, bb = ov.doc && ov.doc.bbox; if (!T0 || !bb) return { T: T0, fn: null, label: 'where it was placed on import' };   // where it was placed, but at true scale: a surface is never stretched to fit the lot
+          const s = T0.s < 0.01 ? 0.001 : 1, cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2, g = SP.ovToGround(T0, cx, cy), c = Math.cos(T0.r) * s, sn = Math.sin(T0.r) * s;
+          return { T: { s, r: T0.r, tx: g[0] - (c * cx - sn * cy), ty: g[1] - (sn * cx + c * cy) }, fn: null, label: 'where it was placed on import (at true scale)' }; };
         if (k === 'fit') return fit();
         if (k === 'local') { const sv = state.ovs.find(v => v !== ov && v.isSurvey && v.T) || state.ovs.find(v => v !== ov && v.T && state.projDatum === v.id);
           if (sv) return { T: Object.assign({}, sv.T), fn: null, label: 'the local survey coordinates of ' + (sv.name || 'the survey plan') };
@@ -11728,7 +11736,7 @@ if (typeof document !== 'undefined') (() => {
           showLoading('Reading the proposed plan…'); await new Promise(r => setTimeout(r, 30));
           const doc = isPdf ? await pdfToDoc(bytes, pageNo) : img ? await imgToDoc(bytes) : isDwg(bytes, file.name) ? (showLoading('Reading the DWG…'), await dwgToDoc(bytes)) : (() => { const t = new TextDecoder('utf-8').decode(bytes), d = SP.parseDxf(t); Object.defineProperty(d, '_txt', { value: t, enumerable: false, writable: true }); return d; })();
           if (tok !== importTok) return;
-          if (!doc.prims.length && !doc.raster) throw new Error(doc.type === 'dxf' ? 'nothing that can be drawn was found in that DXF (it may only hold external references or proxy objects: bind the xrefs, or explode them, and save it again)' : 'nothing that can be drawn was found in that file');
+          if (!doc.prims.length && !doc.raster) throw new Error(doc.type === 'dxf' ? 'nothing that can be drawn was found in that ' + (doc.src === 'dwg' ? 'DWG' : 'DXF') + ' (it may only hold external references or proxy objects: bind the xrefs, or explode them, and save it again. A Civil 3D surface has to be exported as 3D faces first: ExportToAutoCAD, or extract the TIN faces / explode the surface)' : 'nothing that can be drawn was found in that file');
           const info = await setDoc(doc, file.name, bytes, doc.pageNo || 1);
           sync(); renderSoon('Placing the proposed plan…'); reportFit(info, doc);
           if (doc.type === 'dxf') { hideLoading(); if (opt && opt.design) { if (window.__setDesignFromOv) await window.__setDesignFromOv(state.ov); } else await askSurvey(state.ov, info, opt && opt.survey); }
@@ -12333,7 +12341,7 @@ Changing one works out every automatic invert again.</li>
 
 <details><summary>10. Design surface, cross sections and cut / fill</summary>
 <ol class="manSteps">
-<li><b>Import the design surface.</b> Add the design DXF or DWG like any overlay (Add overlay, drag it onto the page, or Import → <i>Design surface</i>, or Settings → Contours → <i>+ Design surface</i>) and answer <i>Design surface</i> when asked what it is. It is taken to be made of <b>3D faces</b> (a TIN, shrink-wrapped to the faces; contour lines at their levels are used only if it has no faces) drawn in the <b>local survey coordinates</b> – the same coordinates as the survey plan – so it is placed through the survey plan's position, not fitted to the boundary. Import the survey plan first; a design surface read before the survey arrives moves onto the survey's coordinates when the survey is added (if there is no survey and the drawing is in MGA, it is read in MGA). If the designer used other coordinates, change <b>Settings → Contours → Design surface coordinates</b>: <i>Local survey coordinates</i> (default), <i>MGA</i> (the project zone), another MGA zone or GDA94 (converted to the project's), or <i>As placed on the plan</i> (fitted like any overlay). Changing it reads the surface again; if it would not land on the site, the previous setting is kept. Its contours are drawn on the plan in brown (Settings → Contours → <i>Show the design contours on the plan</i>), and it is saved with the project (with its coordinate setting). Only one design surface is used at a time; <i>Remove</i> stops using it (the DXF stays as an overlay).</li>
+<li><b>Import the design surface.</b> Add the design DXF or DWG like any overlay (Add overlay, drag it onto the page, or Import → <i>Design surface</i>, or Settings → Contours → <i>+ Design surface</i>) and answer <i>Design surface</i> when asked what it is. DWG or DXF files of nothing but 3D faces (for example a TIN exported from Civil 3D) are read too: the triangles are drawn as the overlay so it can be seen. It is taken to be made of <b>3D faces</b> (a TIN, shrink-wrapped to the faces; contour lines at their levels are used only if it has no faces) drawn in the <b>local survey coordinates</b> – the same coordinates as the survey plan – so it is placed through the survey plan's position, not fitted to the boundary. Import the survey plan first; a design surface read before the survey arrives moves onto the survey's coordinates when the survey is added (if there is no survey and the drawing is in MGA, it is read in MGA). If the designer used other coordinates, change <b>Settings → Contours → Design surface coordinates</b>: <i>Local survey coordinates</i> (default), <i>MGA</i> (the project zone), another MGA zone or GDA94 (converted to the project's), or <i>As placed on the plan</i> (where it landed on import, kept at true scale – a surface is never stretched to fit the lot). A Civil 3D surface object itself cannot be read: export it as 3D faces first (ExportToAutoCAD, or extract the TIN faces / explode the surface). Changing it reads the surface again; if it would not land on the site, the previous setting is kept. Its contours are drawn on the plan in brown (Settings → Contours → <i>Show the design contours on the plan</i>), and it is saved with the project (with its coordinate setting). Only one design surface is used at a time; <i>Remove</i> stops using it (the DXF stays as an overlay).</li>
 <li><b>Cut a cross section</b> with <b>Cross section</b> (Sheets &amp; sections in the tool palette, or Draw in the menu): click the start of the line, then its end. The section is drawn on <b>its own sheet</b> (listed under Sheets after the detail plans), with the same frame and title block as the plans – the sheet title reads SECTION A–A':
 <ul><li>the existing ground (black) from the surfaces in use, the design surface (brown) where there is one, and the ground between them hatched red where it is cut and blue where it is filled;</li>
 <li>an upright marked <b>BDY</b> wherever the line crosses a lot boundary;</li>
