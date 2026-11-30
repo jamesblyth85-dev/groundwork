@@ -5481,7 +5481,7 @@ function tinBBox(txt) {   // the extent of the 3D faces in a DXF (its own coordi
   for (let i = 0; i + 1 < L.length; i += 2) { const c = L[i].trim(), v = L[i + 1].trim(); if (c === '0') { inF = v === '3DFACE'; continue; } if (!inF) continue; const n = +c; if (n >= 10 && n <= 13) { const x = +v; if (isFinite(x)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } } else if (n >= 20 && n <= 23) { const y = +v; if (isFinite(y)) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } }
   return isFinite(x0) && isFinite(y0) ? [x0, y0, x1, y1] : null;
 }
-function surfTinDxf(txt, centre, T) {   // T: the faces are in a local survey datum, placed on MGA through that overlay's transform   // 3D faces in a DXF: a triangle mesh, laid onto a grid; centre: the site, to tell a mesh in millimetres
+function surfTinDxf(txt, centre, T, opt) {   // T: the faces are in a local survey datum, placed on MGA through that overlay's transform   // 3D faces in a DXF: a triangle mesh, laid onto a grid; centre: the site, to tell a mesh in millimetres
   const L = txt.split(/\r?\n/), tris = []; let inEnt = false, sec = '';
   const scan = (all) => { for (let i = 0; i + 1 < L.length; i += 2) { const code = L[i].trim(), val = L[i + 1].trim();
       if (code === '0' && val === 'SECTION') { sec = ''; continue; } if (code === '2' && sec === '' && /^[A-Z]+$/.test(val) && L[i - 2] && L[i - 2].trim() === '0') { sec = val; continue; }
@@ -5499,6 +5499,13 @@ function surfTinDxf(txt, centre, T) {   // T: the faces are in a local survey da
   let k = 1; if (centre) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (Math.hypot(cx - centre[0], cy - centre[1]) > 50000 && Math.hypot(cx / 1000 - centre[0], cy / 1000 - centre[1]) < 50000) k = 0.001; }   // a mesh in millimetres
   const kz = k === 0.001 || zh > 1700 ? 0.001 : 1;   // (no site in Queensland is higher than 1700 m)
   if (k !== 1 || kz !== 1) { for (const t of tris) for (const p of t) { p[0] *= k; p[1] *= k; p[2] *= kz; } x0 *= k; y0 *= k; x1 *= k; y1 *= k; }
+  let trimmed = 0;
+  if (opt && opt.trim && tris.length > 20) {   // shrink-wrapped: the long thin triangles a TIN throws across gaps round its edge (between the outer survey points) are left out
+    const info = tris.map(t => { const e = [0, 1, 2].map(i => Math.hypot(t[(i + 1) % 3][0] - t[i][0], t[(i + 1) % 3][1] - t[i][1])), L = Math.max(...e), A2 = Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])); return { L, h: L > 0 ? A2 / L : 0 }; });
+    const sorted = info.map(o => o.L).sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)] || 0;
+    if (med > 0) { const keep = []; info.forEach((o, i) => { if (o.L > 4 * med && o.h < 0.2 * o.L) trimmed++; else keep.push(tris[i]); }); if (keep.length >= 3) { tris.length = 0; tris.push(...keep); } else trimmed = 0; }
+    x0 = y0 = Infinity; x1 = y1 = -Infinity; for (const t of tris) for (const p of t) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+  }
   let A = 0; for (const t of tris) A += Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])) / 2;
   const c = Math.max(0.25, Math.sqrt((x1 - x0) * (y1 - y0) / 4e6), Math.min(2, Math.sqrt(A / Math.max(1, tris.length)) / 3)), W = Math.floor((x1 - x0) / c) + 2, H = Math.floor((y1 - y0) / c) + 2, Z = new Float32Array(W * H).fill(NaN);
   for (const [a, b, d] of tris) {
@@ -5507,7 +5514,7 @@ function surfTinDxf(txt, centre, T) {   // T: the faces are in a local survey da
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = x0 + i * c, y = y0 + j * c, l1 = ((b[1] - d[1]) * (x - d[0]) + (d[0] - b[0]) * (y - d[1])) / den, l2 = ((d[1] - a[1]) * (x - d[0]) + (a[0] - d[0]) * (y - d[1])) / den, l3 = 1 - l1 - l2;
       if (l1 >= -1e-9 && l2 >= -1e-9 && l3 >= -1e-9) Z[j * W + i] = l1 * a[2] + l2 * b[2] + l3 * d[2]; }
   }
-  return gridStats({ x0, y0, cx: c, cy: c, W, H, Z, tris: tris.length, mm: k !== 1 || kz !== 1 });
+  return gridStats({ x0, y0, cx: c, cy: c, W, H, Z, tris: tris.length, trimmed, mm: k !== 1 || kz !== 1 });
 }
 const contMajor = iv => iv === 1 ? 5 : iv === 5 ? 25 : iv > 0 && iv < 5 ? iv * 5 : 50;   // the interval between the heavier, labelled contours
 const isMajorLv = (e, idx) => Math.abs(e / idx - Math.round(e / idx)) < 1e-6;
@@ -10638,7 +10645,7 @@ if (typeof document !== 'undefined') (() => {
         L.FS.writeFile(inF, bytes);
         try { const r = L.dwg_write_dxf(inF, outF); let out = null; try { out = L.FS.readFile(outF); } catch (e) { /* none written */ } if (!out || !out.length) throw new Error('that DWG could not be read (LibreDWG error ' + r + '). Save it as a DXF from CAD instead'); txt = new TextDecoder('utf-8').decode(out); }
         finally { try { L.FS.unlink(inF); } catch (e) { /* ignore */ } try { L.FS.unlink(outF); } catch (e) { /* ignore */ } }
-        const doc = SP.parseDxf(txt); doc.src = 'dwg'; return doc;
+        const doc = SP.parseDxf(txt); doc.src = 'dwg'; Object.defineProperty(doc, '_txt', { value: txt, enumerable: false, writable: true }); return doc;
       }
       async function pdfToDoc(bytes, pageNo) {
         await loadPdfjs();
@@ -10927,20 +10934,35 @@ if (typeof document !== 'undefined') (() => {
         state.projDatum = v || 'mga'; for (const id of ['xySys', 'dxfCoords']) { const el = $(id); if (!el) continue; window.__fillCoordSel(el); el.value = [...el.options].some(o => o.value === String(state.projDatum)) ? String(state.projDatum) : 'mga'; }
       }
       window.__setProjDatum = setProjDatum;
+      // a survey DXF / DWG with 3D faces: its surface comes from the faces (a TIN), not its contour lines
+      function faceCount(ov) { const t = ov && ov.doc && ov.doc._txt; if (!t) return 0; const m = t.match(/(^|\n)[ \t]*0[ \t]*\r?\n[ \t]*3DFACE[ \t]*\r?(?=\n|$)/g); return m && m.length >= 3 ? m.length : 0; }
+      async function useSurveyFaces(ov) {
+        const nf = faceCount(ov); if (!nf) return false; showLoading('Building the survey surface from ' + nf.toLocaleString('en-AU') + ' 3D faces…'); await new Promise(r => setTimeout(r, 20));
+        try {
+          const g = SP.surfTinDxf(ov.doc._txt, null, ov.T, { trim: true }); g.localOf = 'the survey'; g.reproj = true;
+          const L = surfs(); for (let i = L.length - 1; i >= 0; i--) if (L[i].fromOv === ov.id) L.splice(i, 1);   // the faces of this survey imported before are replaced
+          if (state.survey && state.survey.id === ov.id) { const si = L.findIndex(x => x.kind === 'survey'); state.survey = null; if (si >= 0) L.splice(si, 1); }
+          const nm = (ov.name || 'Survey') + ' – 3D faces'; addGridSurface('tin', nm, g); const s0 = surfs().find(x => x.name === nm && x.grid); if (s0) s0.fromOv = ov.id;
+          ov.contShow = false; ov._vis = null; survUi(); sync(); renderSoon('Using the survey surface…');
+          setStatus('Survey surface from ' + (ov.name || 'the survey') + ': ' + g.tris.toLocaleString('en-AU') + ' 3D faces as a TIN, shrink-wrapped to the faces' + (g.trimmed ? ' (' + g.trimmed + ' long thin edge triangle' + (g.trimmed > 1 ? 's' : '') + ' left out)' : '') + '. It replaces the GIS contours where it covers, and the levels, contours and fall arrows there come from it; its own contour lines are hidden. Settings → Contours → Surfaces switches it on and off.', 'ok');
+          return true;
+        } catch (e) { setStatus('The 3D faces of ' + (ov.name || 'the survey') + ' could not be used: ' + (e.message || e) + '. Its contour lines are used instead, if it has any.', 'warn'); return false; } finally { hideLoading(); }
+      }
       async function askSurvey(ov, info, isSurvey) {   // just after a DXF / DWG is placed: is it the survey, and should the project work in its local coordinates?
         if (!ov || !ov.doc || ov.doc.type !== 'dxf') return;
-        const mga = info && info.method === 'coordinates', ct = ov.doc.cont, nm = ov.name || 'the DXF';
+        const mga = info && info.method === 'coordinates', ct = ov.doc.cont, nm = ov.name || 'the DXF', nf = faceCount(ov);
         const choices = mga ? [{ label: 'Yes – it is the survey plan', value: 'mga', primary: true, note: 'It is drawn in MGA coordinates, so the project stays in MGA.' }, { label: 'No – it is another plan', value: 'no' }]
           : [{ label: 'Yes – and use its local survey datum for the project coordinates', value: 'local', primary: true, note: 'The coordinate readout and DXF export use the survey\'s own coordinates (you can still switch back to MGA).' },
              { label: 'Yes – but keep the project coordinates in MGA', value: 'mga', note: 'Its local coordinates stay available in the coordinate menus.' }, { label: 'No – it is another plan', value: 'no' }];
         if (isSurvey) choices.pop();
-        const r = await ask(isSurvey ? 'Survey datum' : 'Is this the survey plan?', nm + ' has been placed on the site' + (mga ? ' from its own MGA coordinates.' : ' by fitting it to the site boundary' + (info && info.iou != null ? ' (overlap ' + Math.round(info.iou * 100) + '%)' : '') + '. Check it lines up before relying on its coordinates.') + (isSurvey ? ' Which coordinates should the project use?' : ''), choices, ct && !isSurvey ? { label: 'Also use its ' + ct.n + ' contour lines as a surface (they replace the GIS contours where the survey covers)', checked: true } : null);
+        const r = await ask(isSurvey ? 'Survey datum' : 'Is this the survey plan?', nm + ' has been placed on the site' + (mga ? ' from its own MGA coordinates.' : ' by fitting it to the site boundary' + (info && info.iou != null ? ' (overlap ' + Math.round(info.iou * 100) + '%)' : '') + '. Check it lines up before relying on its coordinates.') + (isSurvey ? ' Which coordinates should the project use?' : ''), choices, nf && !isSurvey ? { label: 'Also use its ' + nf.toLocaleString('en-AU') + ' 3D faces as the survey surface (a TIN, shrink-wrapped to the faces; it replaces the GIS contours where the survey covers' + (ct ? ', in place of its contour lines' : '') + ')', checked: true } : ct && !isSurvey ? { label: 'Also use its ' + ct.n + ' contour lines as a surface (they replace the GIS contours where the survey covers)', checked: true } : null);
         if (!r || r.value === 'no') { ov.isSurvey = false; return; }
         ov.isSurvey = true; ov.name = ov.name || 'Survey';
         setProjDatum(r.value === 'local' ? ov.id : 'mga');
-        if (r.checked && ct && !isSurvey) setSurvey(ov);
+        if (r.checked && !isSurvey && !nf && ct) setSurvey(ov);
         sync(); renderSoon();
-        setStatus(nm + ' is the survey plan. ' + (r.value === 'local' ? 'Project coordinates are now its local survey datum: the readout (bottom right) and the DXF export use them. Switch back to MGA in either menu.' : 'Project coordinates stay in MGA; its local coordinates are in the coordinate menus.') + (r.checked && ct && !isSurvey ? ' Its contours are used as a surface (Settings → Contours).' : ''), 'ok');
+        setStatus(nm + ' is the survey plan. ' + (r.value === 'local' ? 'Project coordinates are now its local survey datum: the readout (bottom right) and the DXF export use them. Switch back to MGA in either menu.' : 'Project coordinates stay in MGA; its local coordinates are in the coordinate menus.') + (r.checked && ct && !nf && !isSurvey ? ' Its contours are used as a surface (Settings → Contours).' : ''), 'ok');
+        if (r.checked && !isSurvey && nf) { const msg = (document.getElementById('status') || {}).textContent || ''; if (await useSurveyFaces(ov)) setStatus(msg + ' ' + ((document.getElementById('status') || {}).textContent || ''), 'ok'); }
       }
       // which coordinate system an imported DEM or TIN is in (MGA on GDA2020 or GDA94, any Queensland zone; latitude / longitude; or the local datum of a DXF
       // overlay already on the site), and, when that is not the project's, whether to reproject it. Returns { xf (source -> project, or null), T, label } or null
@@ -10973,7 +10995,7 @@ if (typeof document !== 'undefined') (() => {
           let pageNo = page || 1;
           if (isPdf && !page) { const pn = await askSheet(bytes, file.name); if (tok !== importTok) return; if (pn == null) { setStatus('Import cancelled.'); return; } pageNo = pn; }
           showLoading('Reading the proposed plan…'); await new Promise(r => setTimeout(r, 30));
-          const doc = isPdf ? await pdfToDoc(bytes, pageNo) : img ? await imgToDoc(bytes) : isDwg(bytes, file.name) ? (showLoading('Reading the DWG…'), await dwgToDoc(bytes)) : SP.parseDxf(new TextDecoder('utf-8').decode(bytes));
+          const doc = isPdf ? await pdfToDoc(bytes, pageNo) : img ? await imgToDoc(bytes) : isDwg(bytes, file.name) ? (showLoading('Reading the DWG…'), await dwgToDoc(bytes)) : (() => { const t = new TextDecoder('utf-8').decode(bytes), d = SP.parseDxf(t); Object.defineProperty(d, '_txt', { value: t, enumerable: false, writable: true }); return d; })();
           if (tok !== importTok) return;
           if (!doc.prims.length && !doc.raster) throw new Error(doc.type === 'dxf' ? 'nothing that can be drawn was found in that DXF (it may only hold external references or proxy objects: bind the xrefs, or explode them, and save it again)' : 'nothing that can be drawn was found in that file');
           const info = await setDoc(doc, file.name, bytes, doc.pageNo || 1);
@@ -11154,7 +11176,7 @@ if (typeof document !== 'undefined') (() => {
       $('survImp').onclick = () => { survClose(); $('survFile').value = ''; $('survFile').click(); };
       $('survFile').addEventListener('change', async () => {
         const f = $('survFile').files && $('survFile').files[0]; if (!f) return; if (!/\.(dxf|dwg)$/i.test(f.name)) { setStatus('Survey contours have to come from a DXF or DWG.', 'warn'); return; }
-        const n0 = state.ovs.length; await importFile(f, null, { survey: true }); const v = state.ovs.length > n0 ? state.ovs[state.ovs.length - 1] : null; if (v) { v.isSurvey = true; setSurvey(v); }
+        const n0 = state.ovs.length; await importFile(f, null, { survey: true }); const v = state.ovs.length > n0 ? state.ovs[state.ovs.length - 1] : null; if (v) { v.isSurvey = true; if (!(await useSurveyFaces(v))) setSurvey(v); }
       });
       $('ovCol').onchange = () => { if (!state.ov) return; pushUndo(); state.ov.lineCol = $('ovCol').value; $('ovForceCol').checked = true; apply('Colouring the proposed plan…'); };
       $('ovTr').addEventListener('input', () => { if (!state.ov) return; state.ov.tr = +$('ovTr').value; state.ov.op = 1 - state.ov.tr / 100; $('ovTrVal').textContent = $('ovTr').value + '%'; const ix = state.ovs.filter(v => v.doc).indexOf(state.ov), g = document.getElementById('ovl' + (ix > 0 ? ix + 1 : '')); if (g) g.setAttribute('opacity', String(Math.max(0.05, state.ov.op))); });
@@ -11510,7 +11532,7 @@ if (typeof document !== 'undefined') (() => {
 <details><summary>7. Contours and survey contours</summary>
 <ul>
 <li>GIS contours come from the Queensland Government (1 m LiDAR where it exists, otherwise 5 m or 10 m). Choose the interval and which contours are labelled in Settings → Contours.</li>
-<li><b>Survey contours</b>: Settings → <i>Survey contours from a DXF or DWG…</i>, then pick an overlay (or import one). Its contours replace the GIS contours over the area the survey covers (its outline is shrink-wrapped round the contours), and the GIS contours carry on round it. Settings → Contours switches between Survey and GIS.</li>
+<li><b>Survey contours</b>: Settings → <i>Survey contours from a DXF or DWG…</i>, then pick an overlay (or import one). Its contours replace the GIS contours over the area the survey covers (its outline is shrink-wrapped round the contours), and the GIS contours carry on round it. Settings → Contours switches between Survey and GIS. <b>A survey with 3D faces</b> (a TIN in the DXF or DWG) is used for its surface instead of its contour lines: when you say it is the survey plan (with <i>Also use its 3D faces as the survey surface</i> ticked), or import it through Survey contours, the faces become a TIN surface named after the file, shrink-wrapped to the faces themselves (the long thin triangles a TIN throws across gaps round its edge are left out), so the GIS contours carry on right up to it. The levels, contours and fall arrows over the survey then come from the faces, and the survey's own contour lines are hidden.</li>
 <li><b>Surfaces</b> (Settings → Contours): the ground the contours, fall arrows, levels and catchments come from. The list starts with the GIS contours; add <b>survey contours</b> (a DXF or DWG with contour polylines), a <b>DEM</b> (GeoTIFF – uncompressed, LZW or Deflate – an ESRI ASCII grid .asc, or x y z points on a grid) or a <b>TIN</b> (a DXF or DWG of 3D faces). When you add a DEM or TIN (from the button, or by dragging a GeoTIFF, ASCII grid or XYZ file onto the page) you are asked what <b>coordinate system</b> it is in: MGA on GDA2020 or GDA94 in any Queensland zone, latitude / longitude, or the <b>local survey datum</b> of a DXF overlay already on the site (a GeoTIFF's own coordinate system is offered first). If it is in a different system from the project (for example GDA94 MGA56 when the project is GDA2020 MGA56, or another zone) you are asked whether to <b>reproject</b> it: an exact zone and GDA94 → GDA2020 conversion. each choice shows where the surface would land, and the likely one is highlighted. A local surface is placed on MGA through that survey's placement (a TIN in millimetres is recognised); their contours are drawn at the plan's contour interval. Tick a surface to use it, and use ▲ ▼ to set the order: where surfaces overlap the one higher in the list wins, and those below show only outside it. × removes a surface (a survey DXF stays on the plan as an overlay). Imported surfaces are saved in the project file.</li>
 <li>Flow arrows (direction of fall), surface levels at the lot corners and catchments all use whichever contours are in use.</li>
 </ul></details>
