@@ -603,6 +603,9 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   .wsTg .ib.wsSwBtn.on .sw { background:#a4532c; } .wsTg .ib.wsSwBtn.on .sw i { left:16px; background:#fff; }
   .wsTg .ib.wsSwBtn .lb { white-space:nowrap; } .wsTg .ib.wsSwBtn.on .lb { color:#fff; }
   .wsTg .ib.wsSwBtn:focus:not(:focus-visible) { outline:none; } .wsTg .ib.wsSwBtn { border:0 !important; }
+  /* the short description beside the address search */
+  #wsAddr .wsBlurb { flex:0 1 360px; min-width:0; margin-left:14px; font-size:11.5px; line-height:1.35; color:#b8b8b8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  @media (max-width: 1300px) { #wsAddr .wsBlurb { display:none; } }
 </style>
 </head>
 <body>
@@ -12582,6 +12585,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   // top ribbon: brand, address, project, edit, export
   const brand = el('div', { id: 'wsBrand' }, [el('span', { class: 'gwMark', html: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#a4532c"/><g fill="none" stroke="#f6ead2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M47.5 19.5A19.5 19.5 0 1 0 51.5 32H32"/><path d="M42 24.5A12.5 12.5 0 1 0 44.5 32"/><path d="M37 28.6A5.6 5.6 0 1 0 37.6 32"/></g></svg>' }), el('b', { html: 'GROUND<i>WORK</i>' })]); top.appendChild(brand);
   const addrBox = el('div', { id: 'wsAddr' }); top.appendChild(addrBox); addrBox.append(el('span', { class: 'wsAddrIc', html: I.search }), $('addr').closest('.addrwrap'), $('go'));
+  addrBox.appendChild(el('span', { class: 'wsBlurb', text: 'Enter a Queensland address for an A1 site plan with the lot, contours, services and aerial, ready to design on and export.' }));
   { const r1 = el('div', { id: 'wsTop2' }); while (top.lastChild && top.lastChild !== addrBox) r1.insertBefore(top.lastChild, r1.firstChild); top.appendChild(r1); top.__r1 = r1; }
   { const r0 = $('cardAddr').querySelector('.row'); if (r0 && !r0.querySelector('input,button,select')) r0.style.display = 'none'; }
   $('addr').placeholder = 'Queensland address, e.g. 37 Glenbrae St, The Gap'; $('addr').removeAttribute('autofocus');
