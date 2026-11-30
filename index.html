@@ -626,7 +626,14 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <label class="chk" title="The legend box at the top left of the plan"><input type="checkbox" id="showLegend" checked> Legend</label>
           <label class="chk" title="The council / authority / address / lot strip at the bottom left of the plan"><input type="checkbox" id="showInfo" checked> Site details box</label>
           <label class="chk" title="The drainage catchments box (areas and runoff) and the catchment table, shown when Drainage catchments is on (Sheet layout)"><input type="checkbox" id="showDrainBox" checked> Drainage catchments box</label>
+        
         </div>
+        <div class="grid" id="drnLayers"><div class="wide" style="font-weight:700;margin-top:6px">Stormwater network</div>
+          <label class="chk" title="The proposed pits and pipes (Drainage → Pits and pipes)"><input type="checkbox" id="showDrn" checked> Pits and pipes</label>
+          <label class="chk" title="Pit names (1/1, 2/1 …) beside each pit"><input type="checkbox" id="showDrnNames" checked> Pit names</label>
+          <label class="chk" title="The surface level and invert (SL / IL) under each pit name"><input type="checkbox" id="dnLevels" checked> Pit levels (SL / IL)</label>
+          <label class="chk" title="Diameter, material and grade along each pipe"><input type="checkbox" id="showDrnPipe" checked> Pipe size and grade</label>
+          <label class="chk" title="The invert level at each end of every pipe, written along the pipe near each pit"><input type="checkbox" id="showDrnEnds"> Pipe inverts at each end</label></div>
       </div>
     </details>
     <details id="detSettings">
@@ -647,7 +654,8 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
               <button class="btn sm" id="surfTinBtn" type="button" title="A TIN: a DXF or DWG of 3D faces (a triangulated surface from CAD), in MGA coordinates">+ TIN (DXF/DWG 3D faces)…</button></div>
             <div class="surfHd" style="margin-top:8px">Design surface <span>for cross sections and cut / fill</span></div>
             <div id="desInfo" class="hint" style="margin:0"></div>
-            <div class="surfBtns"><button class="btn sm" id="desImp" type="button" title="Import the design surface: a DXF or DWG with 3D faces (a TIN) or contour lines at their levels. It is placed like any overlay.">+ Design surface (DXF/DWG)…</button><button class="btn sm" id="desClr" type="button" title="Stop using the design surface (its DXF stays on the plan as an overlay)">Remove</button></div>
+            <label style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0;font-size:12px" title="The coordinates the design surface DXF is drawn in. Design surfaces normally come from the designer in the survey's local coordinates; choose MGA (or another zone or datum) if it was drawn in those, or As placed to fit it to the site like any overlay. Changing it reads the design surface again.">Design surface coordinates <select id="desCrs"><option value="local">Local survey coordinates (the survey plan's)</option></select></label>
+            <div class="surfBtns"><button class="btn sm" id="desImp" type="button" title="Import the design surface: a DXF or DWG with 3D faces (a TIN; contour lines at their levels if it has none), read in the coordinates chosen below (the survey's local coordinates by default).">+ Design surface (DXF/DWG)…</button><button class="btn sm" id="desClr" type="button" title="Stop using the design surface (its DXF stays on the plan as an overlay)">Remove</button></div>
             <label class="chk"><input type="checkbox" id="desShow" checked> Show the design contours on the plan</label>
             <input type="file" id="desFile" accept=".dxf,.dwg" hidden>
           </div>
@@ -670,7 +678,6 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <label title="Water level at the outlet for the hydraulic grade line (QUDM 7.16.5). Blank: a free outfall (normal depth in the outlet pipe)">Tailwater level at the outlet (m)<input type="number" id="dnTw" value="" step="0.01" placeholder="free outfall"></label>
           <label title="Design blockage of grated sag inlets for their inflow capacity (ARR 2019 Book 9 Table 9.5.1: 0–50%; QUDM Table 7.5.1: 50% elevated, 80% flush field inlets)">Grated inlet blockage (%)<input type="number" id="dnBlk" value="50" min="0" max="100" step="5"></label>
           <label title="Ponding depth over a sag grated inlet for its inflow capacity">Ponding at sag grates (m)<input type="number" id="dnPond" value="0.15" min="0.02" step="0.01"></label>
-          <label class="chk wide"><input type="checkbox" id="dnLevels" checked> Show pit surface levels and inverts on the plan</label>
       </div></div>
       <div class="grp"><h4>Rational method</h4><div class="grid">
           <div class="wide" id="ifdInfo" style="font-size:12px;line-height:1.4">No IFD table loaded yet: paste or load one from the ARR Data Hub or the BoM.</div>
@@ -964,7 +971,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <button class="btn sm tgl dtool" id="dCat" data-tool="cat" type="button" disabled title="Drainage catchments only: draw a drainage catchment as a polygon. It gets a blue transparent hatch, a thick dashed blue outline, a name (PR01, PR02 ...) and its area, and is added to the catchment summary table with its fraction impervious. Double-click the name on the plan to rename it.">Catchment</button>
           <button class="btn sm tgl dtool" id="dEditImp" data-tool="editimp" type="button" disabled title="Drainage catchments only: click a pavement area to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit pavement area</button>
           <button class="btn sm tgl dtool" id="dEditCat" data-tool="editcat" type="button" disabled title="Drainage catchments only: click a catchment to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit catchment</button>
-          <button class="btn sm tgl dtool" id="dPitPipe" data-tool="pitpipe" type="button" title="Pits and pipes: click to place a pit, then the next pit downstream – they are joined by a pipe. Click an existing pit to join into it, or to branch from it. Surface levels come from the surfaces in use; inverts from the cover, grade and drops in Settings → Drainage design. Right-click a pit or pipe to change it.">Pits and pipes</button>
+          <button class="btn sm tgl dtool" id="dPitPipe" data-tool="pitpipe" type="button" title="Pits and pipes: click the outlet first (a headwall), then each pit upstream (600 × 900 grated field inlets) – each is joined to the one before by a pipe draining towards the outlet. Start on an existing pit to branch into it. Double-click, Enter or right-click finishes a run.">Pits and pipes</button>
           <button class="btn sm" id="dDrnCat" type="button" title="Catchments for the pipe network: work out a catchment for every inlet pit from the surfaces (no overlaps), or link the catchments already drawn to the inlet pits">Network catchments</button>
           <button class="btn sm" id="dDrnSize" type="button" title="Size pipes (Rational Method): works out the flow in every pipe (Q = C·I·A / 360, QUDM) from the catchments on the inlet pits and the IFD table in Settings → Rational method, and gives each pipe the smallest standard diameter that carries it flowing full (Manning's n for its material, or Colebrook-White if chosen in Settings), never smaller than the pipes coming in">Size pipes</button>
           <button class="btn sm" id="dDrnXls" type="button" title="Drainage calculations spreadsheet (.xlsx): inputs, IFD, catchments, pits and the pipe-by-pipe Rational Method calculation, with the formulas left in the cells for checking">Drainage calcs (.xlsx)</button>
@@ -3773,23 +3780,42 @@ async function getHoseData(model) {
   return { ha: hoseCompute(model, lots, roads, hyds) };
 }
 // Planning scheme zone of the subject site: each council publishes its own zoning layer, so this is best effort. Anything that does not answer is reported as not available.
-const ZONE_SRC = [
-  { lga: /BRISBANE/i, by: 'Brisbane City Council', url: 'https://services2.arcgis.com/dEKgZETqwmDAh1rP/ArcGIS/rest/services/Zoning_opendata/FeatureServer/0' },
-  { lga: /GOLD COAST/i, by: 'City of Gold Coast', url: 'https://services.arcgis.com/3vStCH7NDoBOZ5zn/ArcGIS/rest/services/City_Plan_Zoning/FeatureServer/0' },
-  { lga: /MORETON BAY/i, by: 'Moreton Bay Council', url: 'https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/ArcGIS/rest/services/ZM_Zones_Dissolved_WebMercator_OpenData/FeatureServer/0' }
+const ZONE_SRC = [   // f: the zone name fields, best first; pr: precinct fields; lp: local / neighbourhood plan fields (used when the zone itself says 'not applicable')
+  { lga: /BRISBANE/i, by: 'Brisbane City Council', url: 'https://services2.arcgis.com/dEKgZETqwmDAh1rP/ArcGIS/rest/services/Zoning_opendata/FeatureServer/0', f: ['LVL2_ZONE', 'LVL1_ZONE', 'ZONE_PREC_DESC'], pr: ['ZONE_PREC'], lp: ['NP'] },
+  { lga: /GOLD COAST/i, by: 'City of Gold Coast', url: 'https://services-ap1.arcgis.com/lnVW0dLI3fvST2hd/arcgis/rest/services/City_Plan_Version_13_Open_Data/FeatureServer/4', f: ['ZONE', 'LVL1_ZONE'], pr: ['ZONE_PRECINCT'] },
+  { lga: /GOLD COAST/i, by: 'City of Gold Coast', url: 'https://services.arcgis.com/3vStCH7NDoBOZ5zn/ArcGIS/rest/services/City_Plan_Zoning/FeatureServer/0', f: ['LVL1_ZONE', 'LVL2_ZONE'], pr: ['ZONE_PRECINCT'] },
+  { lga: /MORETON BAY/i, by: 'City of Moreton Bay', url: 'https://services-ap1.arcgis.com/152ojN3Ts9H3cdtl/ArcGIS/rest/services/ZM_Zones_Dissolved_WebMercator_OpenData/FeatureServer/0', f: ['LVL1_ZONE'], pr: ['ZONE_PREC', 'LP_PREC'], lp: ['LP'] },
+  { lga: /LOGAN/i, by: 'Logan City Council', url: 'https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services/Zones_V9_2_WFL1/FeatureServer/4', f: ['Zone'] },
+  { lga: /SUNSHINE COAST/i, by: 'Sunshine Coast Council', url: 'https://services-ap1.arcgis.com/YQyt7djuXN7rQyg4/arcgis/rest/services/PlanningScheme_Zoning_SCC/FeatureServer/5', f: ['LABEL'] },
+  { lga: /TOOWOOMBA/i, by: 'Toowoomba Regional Council', url: 'https://services3.arcgis.com/WmI4ABszUaKf2Vqq/arcgis/rest/services/External_Planning_Scheme_V29_Online/FeatureServer/170', f: ['TRPS_Zones'], pr: ['TRPS_Precinct'] },
+  { lga: /TOWNSVILLE/i, by: 'Townsville City Council', url: 'https://services6.arcgis.com/3VCE6mezZtwKJeIR/arcgis/rest/services/TCC_City_Planning_Scheme_Zoning_GDA2020/FeatureServer/0', f: ['LVL2_ZONE', 'LVL1_ZONE'], pr: ['ZONE_PREC'], lp: ['LP'] },
+  { lga: /ROCKHAMPTON/i, by: 'Rockhampton Regional Council', url: 'https://services-ap1.arcgis.com/hx2J5p82likyGt5G/arcgis/rest/services/Land_Use_Zones/FeatureServer/0', f: ['Zone_Lable', 'Zone'] },
+  { lga: /NOOSA/i, by: 'Noosa Plan 2020 zones (third-party copy)', url: 'https://services2.arcgis.com/tQg86iShPXJPWQWw/arcgis/rest/services/DSP_Noosa_Plan_Zones/FeatureServer/0', f: ['New_Noosa_Plan_Zones'] },
+  { lga: /IPSWICH/i, by: 'Ipswich zones (2019 third-party copy – check Ipswich Plan 2025)', url: 'https://services3.arcgis.com/bMcI7aKgIy0360Q8/arcgis/rest/services/ICC_Ipswich_Planning_Scheme_Zones_geojson/FeatureServer/0', f: ['NAME'] }
 ];
+const ZONE_BLANK = /^(none|not applicable|n\/a|na|null|-|\(no precinct.*\)|\s*)$/i;
+// the zone of the subject site: the zoning polygons that cover the lot are fetched and the lot is sampled at points inside it, so the zone covering most of it wins
+// (a neighbour's zone or the road reserve that only touches the boundary is no longer reported); a split zone is listed with its shares
 async function getZoneInfo(model) {
-  const subj = model.subject, src = ZONE_SRC.find(z => z.lga.test(String(subj.lga || '')));
-  if (!src) return { none: true, why: 'No zoning service is set up for ' + (subj.lga || 'this council') + '.' };
-  const j = await getJSON(src.url + '/query', { where: '1=1', geometry: { rings: subjOut(model).outer || subj.rings, spatialReference: { wkid: subj.wkid } }, geometryType: 'esriGeometryPolygon', inSR: subj.wkid, spatialRel: 'esriSpatialRelIntersects', outFields: '*', returnGeometry: false });
-  const names = [], PREF = ['zone_prec_desc', 'zone_desc', 'zone_name', 'lvl1_zone', 'qpp_zone', 'zone', 'zone_code', 'zonename', 'zone_type'];
-  for (const ft of j.features || []) {
-    const a = ft.attributes || {}, low = {}; for (const k in a) low[k.toLowerCase()] = a[k];
-    let v = null; for (const k of PREF) if (typeof low[k] === 'string' && low[k].trim()) { v = low[k].trim(); break; }
-    if (!v) for (const k in low) if (/zone/.test(k) && typeof low[k] === 'string' && low[k].trim() && !/^\d+$/.test(low[k])) { v = low[k].trim(); break; }
-    if (v && !names.includes(v)) names.push(v);
+  const subj = model.subject, lga = String(subj.lga || ''), srcs = ZONE_SRC.filter(z => z.lga.test(lga));
+  if (!srcs.length) return { none: true, why: 'No open zoning data has been found for ' + (lga ? lga.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()) : 'this council') + ': check its planning scheme maps.' };
+  const rings = subjOut(model).outer || subj.rings; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const r of rings) for (const p of r) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+  const inR = (R, x, y) => { let c = false; for (const r of R) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const pts = []; for (let n = 9; n <= 33 && pts.length < 25; n += 8) { pts.length = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = x0 + (i + 0.5) / n * (x1 - x0), y = y0 + (j + 0.5) / n * (y1 - y0); if (inR(rings, x, y)) pts.push([x, y]); } }
+  let lastErr = null;
+  for (const src of srcs) {
+    let j; try { j = await getJSON(src.url + '/query', { where: '1=1', geometry: { rings, spatialReference: { wkid: subj.wkid } }, geometryType: 'esriGeometryPolygon', inSR: subj.wkid, outSR: subj.wkid, spatialRel: 'esriSpatialRelIntersects', outFields: '*', returnGeometry: true, geometryPrecision: 2 }); } catch (e) { lastErr = e; continue; }
+    const val = (a, L) => { for (const k of L || []) { const key = Object.keys(a).find(q => q.toLowerCase() === k.toLowerCase()); const v = key != null ? a[key] : null; if (v != null && typeof v !== 'object' && !ZONE_BLANK.test(String(v).trim())) return String(v).trim(); } return null; };
+    const tally = new Map();
+    for (const ft of j.features || []) { const a = ft.attributes || {}; let z = val(a, src.f); const lp = val(a, src.lp), pr = val(a, src.pr);
+      if (!z) z = lp ? 'Refer to local plan: ' + lp : null; if (!z) continue; const name = z + (pr && pr !== z && !(z || '').includes(pr) ? ' – ' + pr : '');
+      const R = ft.geometry && ft.geometry.rings, n = R ? pts.filter(p => inR(R, p[0], p[1])).length : 0; tally.set(name, (tally.get(name) || 0) + n + 1e-6); }
+    if (!tally.size) { lastErr = new Error('the zoning service returned no zone for this lot'); continue; }
+    const tot = [...tally.values()].reduce((s2, v) => s2 + v, 0) || 1, list = [...tally].sort((a, b) => b[1] - a[1]), main = list.filter(([, v], i) => i === 0 || v / tot >= 0.1);
+    const zone = main.length > 1 ? main.map(([nm, v]) => nm + ' (' + Math.round(v / tot * 100) + '%)').join(' / ') : main[0][0];
+    return { zone, by: src.by, split: main.length > 1, src: src.url };
   }
-  return names.length ? { zone: names.join(' / '), by: src.by } : { none: true, why: 'The zoning service returned no zone for this site.' };
+  return { none: true, why: 'The zoning service for ' + srcs[0].by + ' did not give a zone' + (lastErr ? ' (' + (lastErr.message || lastErr) + ')' : '') + '.' };
 }
 // Easements: the easement parcels from the cadastre, each labelled EMT at a spot on the strip
 const EASE_COL = '#000';
@@ -4590,14 +4616,24 @@ function pitSymbol(p, diaMm) {
 function drnSvg(o, tf, D) {
   const N = o.drn; if (!N || !(N.pits || []).length) return '';
   const k = 1000 / D, byId = new Map(N.pits.map(p => [p.id, p])), g = ['<g data-layer="PR-STORMWATER" font-family="Helvetica, Arial, sans-serif">'], ed = !!o.editing, sel = o.selDrn || {};
-  const fs = 2.6 * TS, lab = [], hit = [];
+  const fs = 2.6 * TS, lab = [], hit = [], L0 = o.drnLay || {}, showNm = L0.names !== false, showPipe = L0.pipe !== false, showEnd = !!L0.ends;
+  const extOf = new Map(); for (const p of N.pits) { const q0 = (N.pipes || []).find(q => q.us === p.id || q.ds === p.id), sy = pitSymbol(p, (q0 || {}).dia), sc = sy.dot ? 1 : Math.max(1, 1.1 / Math.max(0.05, sy.ext * k)); extOf.set(p.id, sy.dot ? 0.9 : sy.ext * k * sc); }
+  const boxOf = p => { const P = tf(p.x, p.y), e = extOf.get(p.id) || 1, off = Math.max(2.6, e + 1.4), n = (showNm ? 1 : 0) + (o.drnLevels !== false ? 2 : 0), w = helvW(o.drnLevels !== false ? 'SL 000.00' : String(p.name || '0/0'), fs, false); return n ? [P[0] + off - 0.5, P[1] - off * 0.6 - fs, P[0] + off + w + 0.5, P[1] - off * 0.6 + (n - 1) * fs * 1.15 + 0.6] : null; };   // where a pit's label sits (to keep the end inverts clear of it)
   for (const q of N.pipes || []) {
     const a = byId.get(q.us), b = byId.get(q.ds); if (!a || !b) continue; const A = tf(a.x, a.y), B = tf(b.x, b.y), w = Math.max(0.35, Math.min(1.2, (q.dia || 375) / 1000 * k * 0.5));
     if (ed && sel.k === 'pipe' && sel.id === q.id) g.push(`<line x1="${f2(A[0])}" y1="${f2(A[1])}" x2="${f2(B[0])}" y2="${f2(B[1])}" stroke="#2b7cff" stroke-opacity="0.35" stroke-width="${f2(w + 2.4)}" pointer-events="none"/>`);
     g.push(`<line x1="${f2(A[0])}" y1="${f2(A[1])}" x2="${f2(B[0])}" y2="${f2(B[1])}" stroke="${PIT_COL}" stroke-width="${f2(w)}"/>`);
     const L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, ah = 2.2;
     if (L > 8) g.push(`<path d="M${f2(mx + ux * ah / 2)} ${f2(my + uy * ah / 2)}L${f2(mx - ux * ah / 2 - uy * ah * 0.45)} ${f2(my - uy * ah / 2 + ux * ah * 0.45)}L${f2(mx - ux * ah / 2 + uy * ah * 0.45)} ${f2(my - uy * ah / 2 - ux * ah * 0.45)}Z" fill="${PIT_COL}"/>`);
-    if (L > 16) { let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180; const t = (q.dia || 375) + ' ' + (q.mat || 'RCP') + (q.grade != null && isFinite(q.grade) ? ' @ ' + (q.grade * 100).toFixed(2) + '%' : '');
+    if (showEnd) {   // the inverts at each end, along the pipe near the pit, on the other side from the size label
+      let ang = Math.atan2(uy, ux) * 180 / Math.PI; const flip = ang > 90 || ang < -90; if (flip) ang += 180; const fe = fs * 0.85, side = 1.6 + fe * 0.35;
+      for (const [P, il, e2, pid] of [[A, q.usIL, 1, q.us], [B, q.dsIL, -1, q.ds]]) { if (il == null || !isFinite(il)) continue; const t = 'IL ' + il.toFixed(2), tw = helvW(t, fe, false), bx = boxOf(byId.get(pid));
+        const hitB = (d, sg) => { if (!bx) return false; for (const f of [0, 0.5, 1]) { const c = d + tw * f, x = P[0] + ux * c * e2 + uy * side * sg, y = P[1] + uy * c * e2 - ux * side * sg; if (x > bx[0] - 0.6 && x < bx[2] + 0.6 && y > bx[1] - fe * 0.6 && y < bx[3] + fe * 0.6) return true; } return false; };
+        let d = (extOf.get(pid) || 1) + 1.2, sg = 1; if (hitB(d, 1)) { if (!hitB(d, -1)) sg = -1; else { while (d < L / 2 && hitB(d, 1)) d += 0.8; } }   // the side clear of the pit's label (or further along the pipe)
+        if (L < 2 * (d + tw) + 1) continue;
+        const x = P[0] + ux * d * e2 + uy * side * sg, y = P[1] + uy * d * e2 - ux * side * sg, anc = (e2 > 0) !== flip ? 'start' : 'end';
+        lab.push(`<text data-layer="PR-STORMWATER-IL" transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(ang)})" text-anchor="${anc}" dy="${f2(fe * 0.35)}" font-size="${f2(fe)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(0.8 * TS)}" stroke-linejoin="round" paint-order="stroke">${t}</text>`); } }
+    if (L > 16 && showPipe) { let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180; const t = (q.dia || 375) + ' ' + (q.mat || 'RCP') + (q.grade != null && isFinite(q.grade) ? ' @ ' + (q.grade * 100).toFixed(2) + '%' : '');
       lab.push(`<text transform="translate(${f2(mx - uy * 2.6)} ${f2(my + ux * 2.6)}) rotate(${f2(ang)})" text-anchor="middle" dy="${f2(fs * 0.35)}" font-size="${f2(fs * 0.9)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(0.9 * TS)}" stroke-linejoin="round" paint-order="stroke">${esc(t)}</text>`); }
     if (ed) hit.push(`<line class="drnl" data-id="${q.id}" x1="${f2(A[0])}" y1="${f2(A[1])}" x2="${f2(B[0])}" y2="${f2(B[1])}" stroke="#000" stroke-opacity="0" stroke-width="3.5" pointer-events="stroke" style="cursor:pointer"/>`);
   }
@@ -4612,9 +4648,9 @@ function drnSvg(o, tf, D) {
     const extS = sy.ext * K;
     if (isSel) g.push(`<circle cx="${f2(P[0])}" cy="${f2(P[1])}" r="${f2(Math.max(3, extS * 1.3 + 1.2))}" fill="#2b7cff" fill-opacity="0.18" stroke="#2b7cff" stroke-width="0.4" pointer-events="none"/>`);
     g.push(`<g transform="translate(${f2(P[0])} ${f2(P[1])}) rotate(${f2(ang)})">${sym}</g>`);
-    const lines = [p.name || '?'], sl = p.sl, il = p.ilOut != null ? p.ilOut : p.ilIn; if (o.drnLevels !== false) { if (sl != null && isFinite(sl)) lines.push('SL ' + sl.toFixed(2)); if (il != null && isFinite(il)) lines.push('IL ' + il.toFixed(2)); }
+    const lines = showNm ? [p.name || '?'] : [], sl = p.sl, il = p.ilOut != null ? p.ilOut : p.ilIn; if (o.drnLevels !== false) { if (sl != null && isFinite(sl)) lines.push('SL ' + sl.toFixed(2)); if (il != null && isFinite(il)) lines.push('IL ' + il.toFixed(2)); }
     const off = Math.max(2.6, extS + 1.4), lx = P[0] + off, ly = P[1] - off * 0.6;
-    lab.push(`<text x="${f2(lx)}" y="${f2(ly)}" font-size="${f2(fs)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(1 * TS)}" stroke-linejoin="round" paint-order="stroke">${lines.map((t, i) => `<tspan x="${f2(lx)}" dy="${i ? f2(fs * 1.15) : 0}"${i ? '' : ' font-weight="700"'}>${esc(t)}</tspan>`).join('')}</text>`);
+    if (lines.length) lab.push(`<text x="${f2(lx)}" y="${f2(ly)}" font-size="${f2(fs)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(1 * TS)}" stroke-linejoin="round" paint-order="stroke">${lines.map((t, i) => `<tspan x="${f2(lx)}" dy="${i ? f2(fs * 1.15) : 0}"${i || !showNm ? '' : ' font-weight="700"'}>${esc(t)}</tspan>`).join('')}</text>`);
     if (ed) hit.push(`<circle class="drnp" data-id="${p.id}" cx="${f2(P[0])}" cy="${f2(P[1])}" r="${f2(Math.max(2.4, off - 0.8))}" fill="#000" fill-opacity="0" pointer-events="all" style="cursor:pointer"/>`);
   }
   g.push(lab.join(''), hit.join(''), '</g>'); return g.join('');
@@ -5549,7 +5585,8 @@ function sectionsSvg(list, tf, ed, sel) {
     if (ed && sel === s.id) out.push(`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="#2b7cff" stroke-opacity="0.35" stroke-width="2.6" pointer-events="none"/>`);
     out.push(`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="#000" stroke-width="0.35" stroke-dasharray="6 1.5 1 1.5"/>`);
     for (const [P, sg] of [[a, -1], [b, 1]]) { out.push(`<path d="M${f2(P[0] + nx * 2.5)} ${f2(P[1] + ny * 2.5)}L${f2(P[0] - nx * 2.5)} ${f2(P[1] - ny * 2.5)}" stroke="#000" stroke-width="0.7"/>`, `<text x="${f2(P[0] + ux * sg * 3.2)}" y="${f2(P[1] + uy * sg * 3.2 + fs * 0.35)}" text-anchor="middle" font-size="${f2(fs)}" font-weight="700" fill="#000" stroke="#fff" stroke-width="${f2(0.9 * TS)}" paint-order="stroke">${esc(s.name)}</text>`); }
-    if (ed) out.push(`<line class="xsl" data-id="${s.id}" x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="#000" stroke-opacity="0" stroke-width="3.5" pointer-events="stroke" style="cursor:pointer"/>`); }
+    if (ed) out.push(`<line class="xsl" data-id="${s.id}" x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="#000" stroke-opacity="0" stroke-width="3.5" pointer-events="stroke" style="cursor:${sel === s.id ? 'move' : 'pointer'}"/>`);
+    if (ed && sel === s.id) for (const [P, k] of [[a, 'a'], [b, 'b']]) out.push(`<circle class="xsh" data-id="${s.id}" data-end="${k}" cx="${f2(P[0])}" cy="${f2(P[1])}" r="1.5" fill="#fff" stroke="#2b7cff" stroke-width="0.45" style="cursor:crosshair"/>`); }
   out.push('</g>'); return out.join('');
 }
 // a cross section on its own sheet (the same frame and title block as the plans): existing and design surfaces, cut / fill hatching, lot boundaries and a band of levels
@@ -7703,12 +7740,16 @@ function buildDXF(model, o) {
     const LP = 'PR_SW_PIT', LL = 'PR_SW_PIPE', LT = 'PR_SW_TEXT'; COLORS[LP] = COLORS[LL] = COLORS[LT] = 5; LWT[LP] = 35; LWT[LL] = 50;
     const byId = new Map(o.drn.pits.map(p => [p.id, p]));
     for (const q of o.drn.pipes || []) { const a = byId.get(q.us), b = byId.get(q.ds); if (!a || !b) continue; poly(LL, [[a.x, a.y], [b.x, b.y]], false);
-      const L = Math.hypot(b.x - a.x, b.y - a.y); if (L > hs(16)) { let r = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; text(LT, (a.x + b.x) / 2 - uy * hs(2.6), (a.y + b.y) / 2 + ux * hs(2.6), hs(2.3 * TS), (q.dia || 375) + ' ' + (q.mat || 'RCP') + (q.grade != null && isFinite(q.grade) ? ' @ ' + (q.grade * 100).toFixed(2) + '%' : ''), r); } }
+      const L = Math.hypot(b.x - a.x, b.y - a.y), DL = o.drnLay || {};
+      if (DL.ends) { const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, r = Math.atan2(uy, ux) * 180 / Math.PI, fe = hs(2.6 * TS * 0.85), sd = hs(1.6) + fe * 0.35;   // the inverts at each end, along the pipe near the pit (centred text, turned to read the right way)
+        for (const [P, il, e2] of [[a, q.usIL, 1], [b, q.dsIL, -1]]) { if (il == null || !isFinite(il)) continue; const t = 'IL ' + il.toFixed(2), d = pitSymbol(P, q.dia).ext + hs(1.2), tw = t.length * fe * 0.62; if (L < 2 * (d + tw) + hs(1)) continue;
+          text(LT, P.x + ux * (d + tw / 2) * e2 + uy * sd, P.y + uy * (d + tw / 2) * e2 - ux * sd, fe, t, r); } }
+      if (L > hs(16) && DL.pipe !== false) { let r = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; text(LT, (a.x + b.x) / 2 - uy * hs(2.6), (a.y + b.y) / 2 + ux * hs(2.6), hs(2.3 * TS), (q.dia || 375) + ' ' + (q.mat || 'RCP') + (q.grade != null && isFinite(q.grade) ? ' @ ' + (q.grade * 100).toFixed(2) + '%' : ''), r); } }
     for (const p of o.drn.pits) {
       const out = (o.drn.pipes || []).find(q => q.us === p.id), inn = (o.drn.pipes || []).find(q => q.ds === p.id), nb = out ? byId.get(out.ds) : inn ? byId.get(inn.us) : null, an = nb ? Math.atan2(nb.y - p.y, nb.x - p.x) : 0, c = Math.cos(an), sn = Math.sin(an);
       const sy = pitSymbol(p, (out || inn || {}).dia), G = P2 => P2.map(([u, v]) => [p.x + u * c - v * sn, p.y + u * sn + v * c]);
       if (sy.dot) circle(LP, p.x, p.y, 0.15); else { for (const cl of sy.closed) poly(LP, G(cl), true); for (const r of sy.circ) circle(LP, p.x, p.y, r); for (const l of sy.open.concat(sy.fine, sy.heavy)) poly(LP, G(l), false); }
-      const lines = [p.name || '']; if (p.sl != null && isFinite(p.sl)) lines.push('SL ' + p.sl.toFixed(2)); const il = p.ilOut != null ? p.ilOut : p.ilIn; if (il != null && isFinite(il)) lines.push('IL ' + il.toFixed(2));
+      const DL = o.drnLay || {}, lines = DL.names !== false ? [p.name || ''] : []; if (o.drnLevels !== false) { if (p.sl != null && isFinite(p.sl)) lines.push('SL ' + p.sl.toFixed(2)); const il = p.ilOut != null ? p.ilOut : p.ilIn; if (il != null && isFinite(il)) lines.push('IL ' + il.toFixed(2)); }
       const off = Math.max(hs(2.6), sy.ext + hs(1.4)), cT = Math.cos(plan.theta), sT = Math.sin(plan.theta);
       lines.forEach((t, i) => { const dx = off, dy = off * 0.6 - i * hs(2.6 * TS * 1.15); text(LT, p.x + dx * cT - dy * sT + hs(2.6 * TS) * 0 , p.y + dx * sT + dy * cT, hs(2.6 * TS), t, thdG); });
     }
@@ -8073,7 +8114,7 @@ if (typeof document !== 'undefined') (() => {
       const m = state.model, st = (state.shapes || []).filter(x => x && x.struct), sig = JSON.stringify([!!state.bldHide, st.map(x => x.pts)]);
       if (m.structSig !== sig) { const first = m.structSig === undefined; m.structSig = sig; m.effBlds = !state.bldHide && !st.length ? null : (state.bldHide ? [] : (m.buildings || []).map(b => b.rings)).concat(st.map(x => [x.pts])); if (!first && m.hose && !m.hose.failed) m.hose = null; }
     }
-    return { design: state.design && state.design.show !== false ? state.design : null, cutfill: state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length ? state.drn : null, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
+    return { design: state.design && state.design.show !== false ? state.design : null, cutfill: state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, buildings: $('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
@@ -8528,8 +8569,9 @@ if (typeof document !== 'undefined') (() => {
   async function ensureZone() {
     const m = state.model; if (!m || m.locality || !state.sideTable || m.zone || m.zoneLoading || m.zoneTried) return;
     m.zoneLoading = true; m.zoneTried = true;
-    try { const z = await SP.getZoneInfo(m); m.zone = z && z.zone ? z : null; } catch (e) { m.zone = null; }
+    try { const z = await SP.getZoneInfo(m); m.zone = z && z.zone ? z : null; m.zoneWhy = z && z.none ? z.why : null; } catch (e) { m.zone = null; m.zoneWhy = String(e.message || e); }
     finally { m.zoneLoading = false; }
+    if (m.zoneWhy && state.model === m) setStatus('Planning zone not found: ' + m.zoneWhy, 'warn');
     if (state.model === m) render();
   }
   // ---- sheet previews in the Sheets list: a small picture of each sheet as it was last drawn (taken from the plan on screen a moment after it is drawn;
@@ -9171,7 +9213,9 @@ if (typeof document !== 'undefined') (() => {
         for (const p of n.pits) {   // pit depths and (automatic) sizes from them
           const ils = [p.ilIn, p.ilOut].filter(v => v != null && isFinite(v)); p.depth = p.sl != null && ils.length ? p.sl - Math.min(...ils) : null;
           const dMax = Math.max(0, ...n.pipes.filter(q => q.us === p.id || q.ds === p.id).map(q => q.dia || 375));
-          p.sizeAuto = p.depth != null ? SP.pitSizeFor(p.type, p.depth, dMax) : null; if (ds.pitAuto && !p.sizeSet && p.sizeAuto) p.size = p.sizeAuto;
+          p.sizeAuto = p.depth != null ? SP.pitSizeFor(p.type, p.depth, dMax) : null;
+          if (p.sizeAuto && p.sizeMin) { const L = SP.pitType(p.type).sizes, a = L.indexOf(p.sizeAuto), b = L.indexOf(p.sizeMin); if (b > a && a >= 0) p.sizeAuto = p.sizeMin; }   // drawn pits start at 600 × 900 and only get bigger with depth
+          if (ds.pitAuto && !p.sizeSet && p.sizeAuto) p.size = p.sizeAuto;
         }
         // the catchment each inlet pit most likely takes: the one whose outlet it sits at, otherwise the lowest inlet pit inside (or right beside) the catchment
         const cats = state.shapes.filter(x => x.cat && x.pts && x.pts.length >= 3), inl = n.pits.filter(isInlet), take = new Map();
@@ -9189,23 +9233,25 @@ if (typeof document !== 'undefined') (() => {
       // ---- drawing: each click a pit, joined to the one before; a click on an existing pit joins the run to it (and ends the run); Esc, Enter, a double-click or right-click ends it
       let run = null, prevEl = null;
       const clearPrev = () => { if (prevEl) { prevEl.remove(); prevEl = null; } };
-      const endRun = (msg) => { run = null; clearPrev(); if (msg !== false) setStatus(msg || 'Run finished. Click to start another run (or click an existing pit to branch from it); Esc to leave the tool.', 'ok'); };
+      const endRun = (msg) => { run = null; clearPrev(); if (msg !== false) setStatus(msg || 'Run finished. Click to start another run (its first click is the outlet, or click an existing pit to branch into it); Esc to leave the tool.', 'ok'); };
       window.__drnEnd = endRun;
       const nearPit = g => { const lim = 2.8 * state.model.plan.D / 1000; let best = null, bd = lim; for (const p of N().pits) { const d = Math.hypot(p.x - g[0], p.y - g[1]); if (d < bd) { bd = d; best = p; } } return best; };
-      const newPit = (g, line, numb) => { const n = N(), p = { id: 'p' + (n.seq++), x: g[0], y: g[1], type: 'FIP', size: '900 × 900', line, num: numb }; n.pits.push(p); return p; };
+      const newPit = (g, line, numb, type) => { const n = N(), p = type === 'HW' ? { id: 'p' + (n.seq++), x: g[0], y: g[1], type: 'HW', size: 'To suit pipe', line, num: numb } : { id: 'p' + (n.seq++), x: g[0], y: g[1], type: 'FIP', size: '600 × 900', sizeMin: '600 × 900', line, num: numb }; n.pits.push(p); return p; };
       const newPipe = (a, b) => { const n = N(), ds = design(); const q = { id: 'q' + (n.seq++), us: a.id, ds: b.id, dia: ds.dia, mat: 'RCP', loc: 'road' }; n.pipes.push(q); return q; };
+      const renumber = (topId, line) => { const n = N(); let p = pitById(topId), k = 1; const seen = new Set(); while (p && p.line === line && !seen.has(p.id)) { seen.add(p.id); p.num = k++; const q = n.pipes.find(x => x.us === p.id); p = q ? pitById(q.ds) : null; } };   // a line is numbered from its top end down: 1/1, 2/1 …
+      // drawing goes upstream: the first click is the outlet (a headwall), each click after it the next pit upstream (a 600 × 900 grated field inlet), joined by a pipe draining to the pit before
       window.__drnClick = g => {
         const n = N(), hit = nearPit(g);
         if (!run) {
           const line = Math.max(0, ...n.pits.map(p => p.line || 0)) + 1;
-          if (hit) { if (n.pipes.some(q => q.us === hit.id)) { setStatus('Pit ' + pitName(hit) + ' already drains on downstream. Start a branch at its upstream end and finish it on ' + pitName(hit) + ' (click it last).', 'warn'); return; } run = { from: hit.id, line, next: 1 }; setStatus('Branching from pit ' + pitName(hit) + ' (line ' + line + '): click the next pit.', 'ok'); return; }
-          window.__undoPush(); const p = newPit(g, line, 1); run = { from: p.id, line, next: 2 }; state.selDrn = { k: 'pit', id: p.id }; renderSoon(); setStatus('Pit ' + pitName(p) + ' placed: click where the next pit goes (downstream). Click an existing pit to join into it.', 'ok'); return;
+          if (hit) { run = { from: hit.id, line, start: hit.id }; setStatus('Branching into pit ' + pitName(hit) + ' (line ' + line + '): click the next pit upstream.', 'ok'); return; }
+          window.__undoPush(); const p = newPit(g, line, 1, 'HW'); run = { from: p.id, line, start: p.id }; state.selDrn = { k: 'pit', id: p.id }; renderSoon(); setStatus('Outlet ' + pitName(p) + ' placed (a headwall): click where the next pit goes upstream. Click an existing pit to bring that line in here.', 'ok'); return;
         }
         const from = pitById(run.from); if (!from) { run = null; return; }
         if (hit && hit.id === from.id) return;
-        window.__undoPush();
-        if (hit) { if (n.pipes.some(q => q.us === hit.id && q.ds === from.id)) { setStatus('Those pits are already joined.', 'warn'); return; } newPipe(from, hit); state.selDrn = { k: 'pit', id: hit.id }; endRun('Joined into pit ' + pitName(hit) + '. Click to start another run, or Esc to leave the tool.'); renderSoon(); return; }
-        const p = newPit(g, run.line, run.next++); newPipe(from, p); run.from = p.id; state.selDrn = { k: 'pit', id: p.id }; renderSoon(); setStatus('Pit ' + pitName(p) + ' placed and joined. Click the next pit, or double-click / Enter / right-click to finish the run.', 'ok');
+        if (hit) { if (n.pipes.some(q => q.us === hit.id)) { setStatus('Pit ' + pitName(hit) + ' already drains to another pit, so it cannot drain here too. Finish the run (double-click or Enter), or click somewhere else for a new pit.', 'warn'); return; }
+          window.__undoPush(); newPipe(hit, from); renumber(run.from, run.line); state.selDrn = { k: 'pit', id: hit.id }; endRun('Pit ' + pitName(hit) + ' now drains to ' + pitName(from) + '. Click to start another run (the first click is its outlet, or an existing pit to branch into), or Esc to leave the tool.'); renderSoon(); return; }
+        window.__undoPush(); const p = newPit(g, run.line, 1); newPipe(p, from); run.from = p.id; renumber(p.id, run.line); state.selDrn = { k: 'pit', id: p.id }; renderSoon(); setStatus('Pit ' + pitName(p) + ' placed upstream and joined. Click the next pit upstream, or double-click / Enter / right-click to finish the run.', 'ok');
       };
       plan.addEventListener('pointermove', e => {
         if (state.tool !== 'pitpipe' || !run || !state.model) { clearPrev(); return; } const svg = plan.querySelector('svg'), q = sheetOf(e), a = pitById(run.from); if (!svg || !q || !a) return; const A = tfNow()(a.x, a.y);
@@ -9570,37 +9616,45 @@ if (typeof document !== 'undefined') (() => {
       const desIv = g => { const r = (g.zmax - g.zmin) || 1; return r <= 2 ? 0.1 : r <= 6 ? 0.25 : r <= 20 ? 0.5 : 1; };
       function designUi() {
         const box = $('desInfo'); if (!box) return; const d = state.design;
-        box.textContent = d ? d.name + ' – from its ' + (d.src === 'faces' ? (d.grid.tris || '') + ' 3D faces (a TIN)' : 'contour lines') + ', levels ' + d.grid.zmin.toFixed(2) + ' to ' + d.grid.zmax.toFixed(2) + ' m.' : 'No design surface yet: import a design DXF or DWG (with 3D faces or contour lines at their levels).';
+        box.textContent = d ? d.name + ' – from its ' + (d.src === 'faces' ? (d.grid.tris || '') + ' 3D faces (a TIN)' : 'contour lines') + (d.crsLabel ? ', read in ' + d.crsLabel : '') + ', levels ' + d.grid.zmin.toFixed(2) + ' to ' + d.grid.zmax.toFixed(2) + ' m.' : 'No design surface yet: import a design DXF or DWG (3D faces, in the local survey coordinates unless set otherwise below).';
+        const cs = $('desCrs'); if (cs) { const P = state.model ? (SP.crsOfEpsg(state.model.subject.wkid) || { d: '20', z: state.model.subject.wkid % 100 }) : { d: '20', z: 56 }, want = ['local', 'mga'].concat(['20', '94'].flatMap(dd => [56, 55, 54].map(z => dd + '/' + z)).filter(k => { const mm = k.split('/'); return !SP.crsSame({ d: mm[0], z: +mm[1] }, P); })).concat(['fit']);
+          if (cs.dataset.k !== want.join() + !!window.__desCrsName) { cs.innerHTML = ''; for (const k of want) { const o = document.createElement('option'); o.value = k; o.textContent = k === 'local' ? 'Local survey coordinates (the survey plan\'s)' : k === 'fit' ? 'As placed on the plan (fitted like an overlay)' : window.__desCrsName ? window.__desCrsName(k) : k; cs.appendChild(o); } cs.dataset.k = want.join() + !!window.__desCrsName; }
+          cs.value = state.desCrs || 'local'; }
         if ($('desClr')) $('desClr').disabled = !d; if ($('desShow')) { $('desShow').disabled = !d; $('desShow').checked = !d || d.show !== false; }
       }
       window.__designUi = designUi;
-      async function setDesignFromOv(ov) {
-        const m = state.model; if (!ov || !ov.doc || ov.doc.type !== 'dxf' || !m) return false;
+      async function setDesignFromOv(ov, opt) {   // the design surface: 3D faces read in the local survey coordinates by default (Settings → Contours → Design surface coordinates)
+        const m = state.model; if (!ov || !ov.doc || ov.doc.type !== 'dxf' || !m) return false; opt = opt || {};
         const t = ov.doc._txt, nf = t ? (t.match(/(^|\n)[ \t]*0[ \t]*\r?\n[ \t]*3DFACE[ \t]*\r?(?=\n|$)/g) || []).length : 0;
+        if (!ov.T0 && ov.T) ov.T0 = Object.assign({}, ov.T);
+        const crsK = state.desCrs || 'local', tr = window.__desTransform ? window.__desTransform(ov, crsK) : { T: ov.T, fn: null, label: 'where it was placed' };
+        const T0 = ov.T; if (tr.T) { ov.T = Object.assign({}, tr.T); ov._vis = null; }   // the overlay's linework goes where the surface is
         showLoading('Building the design surface…'); await new Promise(r => setTimeout(r, 20));
         try {
           let g, src;
-          if (nf >= 3) { g = SP.surfTinDxf(t, null, ov.T, { trim: true }); src = 'faces'; }
+          if (nf >= 3) { g = SP.surfTinDxf(t, null, tr.fn || ov.T, { trim: true }); src = 'faces'; }
           else { const sc = SP.ovSiteCont(m, ov); const feats = sc && sc.feats ? sc.feats.filter(f => f.imported) : []; if (!feats.length) throw new Error('it has no 3D faces and no contour lines at their levels'); g = SP.contGrid(feats, sc.covers, sc.interval); src = 'contours'; ov.contShow = false; ov._vis = null; }
           let x = 0, y = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { x += p[0]; y += p[1]; n++; }
-          const gc = SP.gridCrop(g, [x / n - 2500, y / n - 2500, x / n + 2500, y / n + 2500]); if (!gc || !gc.n) throw new Error('it is not near the site');
+          const gc = SP.gridCrop(g, [x / n - 2500, y / n - 2500, x / n + 2500, y / n + 2500]); if (!gc || !gc.n) throw new Error('read in ' + tr.label + ', it is not near the site – choose its coordinates in Settings → Contours → Design surface coordinates');
           gc.tris = g.tris; window.__undoPush(); for (const v of state.ovs) if (v !== ov) delete v.isDesign; ov.isDesign = true;
           gc.id = 'dg' + Date.now().toString(36); (window.__designKeep = window.__designKeep || {})[gc.id] = gc; if (state.design) window.__designKeep[state.design.grid.id || (state.design.grid.id = 'dg0')] = state.design.grid;
-          state.design = { name: ov.name || 'Design', ovId: ov.id, src, grid: gc, show: true, iv: desIv(gc) }; state.cutfill = null;
+          state.design = { name: ov.name || 'Design', ovId: ov.id, src, grid: gc, show: true, iv: desIv(gc), crs: crsK, crsLabel: tr.label }; state.cutfill = null;
           designUi(); renderSoon('Drawing the design contours…');
-          setStatus('Design surface from ' + (ov.name || 'the DXF') + ': ' + (src === 'faces' ? nf.toLocaleString('en-AU') + ' 3D faces (a TIN, shrink-wrapped)' : 'its contour lines') + ', levels ' + gc.zmin.toFixed(2) + ' to ' + gc.zmax.toFixed(2) + ' m. Its contours are drawn in brown; use Cross section and Cut / fill to compare it with the existing ground.', 'ok');
+          setStatus('Design surface from ' + (ov.name || 'the DXF') + ': ' + (src === 'faces' ? nf.toLocaleString('en-AU') + ' 3D faces (a TIN, shrink-wrapped)' : 'no 3D faces, so its contour lines') + ', read in ' + tr.label + ', levels ' + gc.zmin.toFixed(2) + ' to ' + gc.zmax.toFixed(2) + ' m.' + (tr.warn ? ' ' + tr.warn : opt.quiet ? '' : ' Its contours are drawn in brown; use Cross section and Cut / fill to compare it with the existing ground. If it does not line up, change Settings → Contours → Design surface coordinates.'), tr.warn ? 'warn' : 'ok');
           return true;
-        } catch (e) { setStatus('That DXF could not be used as the design surface: ' + (e.message || e) + '. It stays on the plan as an overlay.', 'warn'); return false; } finally { hideLoading(); }
+        } catch (e) { ov.T = T0; ov._vis = null; renderSoon(); setStatus('That DXF could not be used as the design surface: ' + (e.message || e) + '. It stays on the plan as an overlay.', 'warn'); return false; } finally { hideLoading(); }
       }
       window.__setDesignFromOv = setDesignFromOv;
       if ($('desImp')) $('desImp').onclick = () => { if (!state.model || state.model.locality) { setStatus('Draw a site plan first (search an address).', 'warn'); return; } $('desFile').value = ''; $('desFile').click(); };
       if ($('desFile')) $('desFile').addEventListener('change', async () => { const f = $('desFile').files && $('desFile').files[0]; if (!f) return; if (!/\.(dxf|dwg)$/i.test(f.name)) { setStatus('The design surface has to come from a DXF or DWG.', 'warn'); return; } if (window.__importFile) await window.__importFile(f, null, { design: true }); });
       if ($('desClr')) $('desClr').onclick = () => { if (!state.design) return; window.__undoPush(); (window.__designKeep = window.__designKeep || {})[state.design.grid.id || (state.design.grid.id = 'dg0')] = state.design.grid; const v = state.ovs.find(o => o.id === state.design.ovId); if (v) { delete v.isDesign; v.contShow = true; v._vis = null; } state.design = null; state.cutfill = null; designUi(); renderSoon(); setStatus('Design surface removed (its DXF stays on the plan as an overlay).', 'ok'); };
+      if ($('desCrs')) $('desCrs').onchange = async () => { state.desCrs = $('desCrs').value; if (!state.design) { setStatus('A design surface imported from now on is read in ' + (window.__desCrsName ? window.__desCrsName(state.desCrs) : state.desCrs) + '.', 'ok'); return; }
+        const ov = state.ovs.find(v => v.id === state.design.ovId), prev = state.design.crs || 'local'; if (!ov) { state.desCrs = prev; setStatus('The design surface\'s DXF is no longer on the plan, so it cannot be read again in other coordinates: import it again.', 'warn'); designUi(); return; } if (!(await setDesignFromOv(ov))) { state.desCrs = prev; designUi(); } };
       if ($('desShow')) $('desShow').onchange = () => { if (!state.design) return; state.design.show = $('desShow').checked; renderSoon(); };
       window.__designSave = () => { const d = state.design; if (!d) return null; const g = d.grid, Z = new Uint8Array(g.Z.buffer, g.Z.byteOffset, g.Z.byteLength); let s = ''; for (let i = 0; i < Z.length; i += 0x8000) s += String.fromCharCode.apply(null, Z.subarray(i, i + 0x8000));
-        return { name: d.name, ovId: d.ovId, src: d.src, show: d.show !== false, iv: d.iv, tris: g.tris || null, g: { x0: g.x0, y0: g.y0, cx: g.cx, cy: g.cy, W: g.W, H: g.H, z: btoa(s) } }; };
+        return { name: d.name, ovId: d.ovId, src: d.src, show: d.show !== false, iv: d.iv, crs: state.desCrs || 'local', crsLabel: d.crsLabel || null, tris: g.tris || null, g: { x0: g.x0, y0: g.y0, cx: g.cx, cy: g.cy, W: g.W, H: g.H, z: btoa(s) } }; };
       window.__designLoad = o => { state.cutfill = null; if (!o || !o.g) { state.design = null; designUi(); return; } const bin = atob(o.g.z), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-        const g = SP.gridStats ? SP.gridStats({ x0: o.g.x0, y0: o.g.y0, cx: o.g.cx, cy: o.g.cy, W: o.g.W, H: o.g.H, Z: new Float32Array(u.buffer) }) : null; if (g) g.tris = o.tris; state.design = g ? { name: o.name, ovId: o.ovId, src: o.src, show: o.show !== false, iv: o.iv || desIv(g), grid: g } : null; designUi(); };
+        const g = SP.gridStats ? SP.gridStats({ x0: o.g.x0, y0: o.g.y0, cx: o.g.cx, cy: o.g.cy, W: o.g.W, H: o.g.H, Z: new Float32Array(u.buffer) }) : null; if (g) g.tris = o.tris; state.desCrs = o.crs || 'local'; state.design = g ? { name: o.name, ovId: o.ovId, src: o.src, show: o.show !== false, iv: o.iv || desIv(g), grid: g, crs: state.desCrs, crsLabel: o.crsLabel || null } : null; designUi(); };
       designUi();
       // cross sections: drawn with the Cross section tool (two clicks), kept on the plan as A–A, B–B …; click one to open it, right-click for more
       const secName = () => { const used = new Set(state.sections.map(s => s.name)); for (let i = 0; i < 702; i++) { const nm = i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + i % 26); if (!used.has(nm)) return nm; } return 'S' + state.sections.length; };
@@ -9615,11 +9669,28 @@ if (typeof document !== 'undefined') (() => {
       window.__xsecAdd = pts => {
         if (!pts || pts.length < 2) return; const a = pts[0], b = pts[pts.length - 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5) { setStatus('Draw a longer section line.', 'warn'); return; }
         window.__undoPush(); const sec = { id: 'x' + Date.now().toString(36), name: secName(), a: a.map(v => +v.toFixed(3)), b: b.map(v => +v.toFixed(3)) }; state.sections.push(sec); state.selSec = sec.id; renderSoon();
-        setStatus('Section ' + sec.name + '–' + sec.name + ' (' + Math.hypot(b[0] - a[0], b[1] - a[1]).toFixed(1) + ' m) drawn on its own sheet (with the title block), listed under Sheets. Click the section line on the layout to go to its sheet; right-click the line or the sheet to delete it.', 'ok');
-        openSection(sec.id);
+        setStatus('Section ' + sec.name + '–' + sec.name + ' (' + Math.hypot(b[0] - a[0], b[1] - a[1]).toFixed(1) + ' m) drawn: its sheet (with the title block) is listed under Sheets. It is selected, so drag its ends or the line to adjust it (the sheet follows); double-click the line, or pick its sheet in Sheets, to see the section; right-click the line or the sheet to delete it.', 'ok');
       };
       const secDelete = id => { const s = state.sections.find(x => x.id === id); if (!s) return; window.__undoPush(); state.sections = state.sections.filter(x => x.id !== id); if (state.selSec === id) state.selSec = null; renderSoon(); setStatus('Section ' + s.name + ' deleted. Ctrl + Z brings it back.', 'ok'); };
-      plan.addEventListener('pointerdown', e => { if (e.button || state.tool) return; const t = e.target.closest && e.target.closest('.xsl'); if (!t) { if (state.selSec) { state.selSec = null; renderSoon(); } return; } e.preventDefault(); e.stopImmediatePropagation(); state.selSec = t.dataset.id; renderSoon(); openSection(t.dataset.id); }, true);
+      // click a section line to select it (its ends get handles): drag an end to stretch or swing it, drag the line to move it; its sheet follows. Double-click it to go to its sheet
+      { let sd = null; const svgOf = () => plan.querySelector('svg'), sp = (svg, e) => { const m = svg.getScreenCTM(), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; };
+        const pan = () => [+$('panx').value || 0, -(+$('pany').value || 0)], toG = q => SP.sheetToGround(state.model, { pan: pan() }, q[0], q[1]), tfS = () => SP.makeTransform(Object.assign({}, state.model.plan, { panX: pan()[0], panY: pan()[1] }));
+        const preview = (svg, a, b) => { let g = svg.querySelector('#xsPrev'); if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'xsPrev'; g.setAttribute('pointer-events', 'none'); svg.appendChild(g); } const tf = tfS(), p = tf(a[0], a[1]), q = tf(b[0], b[1]);
+          g.innerHTML = `<line x1="${p[0].toFixed(2)}" y1="${p[1].toFixed(2)}" x2="${q[0].toFixed(2)}" y2="${q[1].toFixed(2)}" stroke="#2b7cff" stroke-width="0.6" stroke-dasharray="3 1.5"/><circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="1.5" fill="#2b7cff"/><circle cx="${q[0].toFixed(2)}" cy="${q[1].toFixed(2)}" r="1.5" fill="#2b7cff"/>`; };
+        plan.addEventListener('pointerdown', e => { if (e.button || state.tool || state.sheet > 0) return; const t = e.target.closest && e.target.closest('.xsh, .xsl'); if (!t) { if (state.selSec) { state.selSec = null; renderSoon(); } return; }
+          e.preventDefault(); e.stopImmediatePropagation(); const s = state.sections.find(x => x.id === t.dataset.id), svg = svgOf(); if (!s || !svg) return;
+          if (state.selSec !== s.id) { state.selSec = s.id; renderSoon(); setStatus('Section ' + s.name + '–' + s.name + "' selected: drag an end to stretch or swing it, drag the line to move it (its sheet follows). Double-click it, or right-click → Go to its sheet, to see the section. Delete removes it.", 'ok'); }
+          sd = { id: s.id, end: t.classList.contains('xsh') ? t.dataset.end : null, g0: toG(sp(svg, e)), a: s.a.slice(), b: s.b.slice(), moved: false, x: e.clientX, y: e.clientY, pid: e.pointerId }; }, true);
+        plan.addEventListener('pointermove', e => { if (!sd) return; const svg = svgOf(); if (!svg) return; if (!sd.moved && Math.hypot(e.clientX - sd.x, e.clientY - sd.y) < 4) return; if (!sd.moved) { try { plan.setPointerCapture(sd.pid); } catch (_) { /* ignore */ } } sd.moved = true; e.preventDefault(); e.stopImmediatePropagation();
+          const g = toG(sp(svg, e)), dx = g[0] - sd.g0[0], dy = g[1] - sd.g0[1]; let a = sd.a, b = sd.b;
+          if (sd.end === 'a') a = [g[0], g[1]]; else if (sd.end === 'b') b = [g[0], g[1]]; else { a = [sd.a[0] + dx, sd.a[1] + dy]; b = [sd.b[0] + dx, sd.b[1] + dy]; }
+          if (e.shiftKey && sd.end) { const o = sd.end === 'a' ? b : a, m = sd.end === 'a' ? a : b, th = state.model.plan.theta, ang = Math.atan2(m[1] - o[1], m[0] - o[0]) - th, st = Math.PI / 12, an = Math.round(ang / st) * st + th, L = Math.hypot(m[0] - o[0], m[1] - o[1]), q = [o[0] + L * Math.cos(an), o[1] + L * Math.sin(an)]; if (sd.end === 'a') a = q; else b = q; }   // Shift: in 15° steps to the sheet
+          sd.na = a; sd.nb = b; preview(svg, a, b); setStatus('Section ' + (state.sections.find(x => x.id === sd.id) || {}).name + ': ' + Math.hypot(b[0] - a[0], b[1] - a[1]).toFixed(2) + ' m long' + (sd.end ? ' (hold Shift for 15° steps)' : ''), ''); }, true);
+        const end = e => { if (!sd) return; const d = sd; sd = null; if (!d.moved || !d.na) return; e.preventDefault(); const s = state.sections.find(x => x.id === d.id); if (!s) return;
+          if (Math.hypot(d.nb[0] - d.na[0], d.nb[1] - d.na[1]) < 0.5) { setStatus('A section line needs to be longer than that.', 'warn'); renderSoon(); return; }
+          window.__undoPush(); s.a = d.na.map(v => +v.toFixed(3)); s.b = d.nb.map(v => +v.toFixed(3)); renderSoon(); setStatus('Section ' + s.name + '–' + s.name + "' " + (d.end ? 'stretched' : 'moved') + ': now ' + Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]).toFixed(2) + ' m long. Its sheet has been updated. Ctrl + Z undoes it.', 'ok'); };
+        plan.addEventListener('pointerup', end, true); plan.addEventListener('pointercancel', () => { sd = null; renderSoon(); }, true);
+        plan.addEventListener('dblclick', e => { if (state.tool || state.sheet > 0) return; const t = e.target.closest && e.target.closest('.xsl, .xsh'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); openSection(t.dataset.id); }, true); }
       plan.addEventListener('contextmenu', e => { const t = e.target.closest && e.target.closest('.xsl'); if (!t || state.tool || !window.__cmShow) return; e.preventDefault(); e.stopImmediatePropagation(); const id = t.dataset.id, s = state.sections.find(x => x.id === id); if (!s) return; state.selSec = id; renderSoon();
         window.__cmShow(e.clientX, e.clientY, [{ head: 'Section ' + s.name + '–' + s.name }, { label: 'Go to its sheet', fn: () => openSection(id) }, { label: 'Reverse its direction', fn: () => { window.__undoPush(); [s.a, s.b] = [s.b, s.a]; renderSoon(); } }, '-', { label: 'Delete section (and its sheet)', key: 'Del', fn: () => secDelete(id) }]); }, true);
       document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || !state.selSec || state.tool) return; if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); secDelete(state.selSec); } else if (e.key === 'Escape') { state.selSec = null; renderSoon(); } }, true);
@@ -9710,7 +9781,7 @@ if (typeof document !== 'undefined') (() => {
         }
       };
       for (const id of ['dnCovRoad', 'dnCovVerge', 'dnCovLand', 'dnGrade', 'dnDropS', 'dnDropB', 'dnDropJ']) if ($(id)) $(id).addEventListener('change', () => { if (N().pits.length) renderSoon('Working out the inverts again…'); });
-      if ($('dnLevels')) $('dnLevels').addEventListener('change', () => renderSoon());
+      for (const id of ['dnLevels', 'showDrn', 'showDrnNames', 'showDrnPipe', 'showDrnEnds']) if ($(id)) $(id).addEventListener('change', () => { if (id === 'showDrn') for (const k of ['dnLevels', 'showDrnNames', 'showDrnPipe', 'showDrnEnds']) if ($(k)) $(k).disabled = !$('showDrn').checked; renderSoon(); });
     }
     window.__detRefUi = () => {
       const box = $('detRefProps'); if (!box) return; box.innerHTML = ''; const i = state.selDet, d = i != null ? state.details[i] : null; if (!d) return;
@@ -10417,8 +10488,8 @@ if (typeof document !== 'undefined') (() => {
         if (t === 'catpt') msg = 'Click the point the water drains to (a pit, a low corner, a culvert, a creek): the area that drains to it is worked out from the contours' + ' (' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + '). Esc to finish.';
         else if (t === 'catline') msg = (n ? 'Click the next point; double-click, Enter or right-click to finish the line' : 'Click the first point of the line the water drains to (a boundary, a kerb, a swale, a fence line)') + ': the area that drains to the line is worked out from the contours' + ' (' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + '). Esc to cancel.';
         else if (t === 'catcut') msg = (n ? 'Click the next point; double-click, Enter or right-click to cut' : 'Draw a line right across the catchment (along a road, kerb or drain that cuts off the flow); click its first point') + ': each catchment it crosses is split into separate catchments, and you can delete the piece that no longer drains this way.' + (state.sel && shape(state.sel) && (shape(state.sel).cat || shape(state.sel).type === 'polygon') ? ' Only the selected one is cut.' : '') + ' Esc to cancel.';
-        else if (t === 'xsec') msg = 'Cross section: click the start of the section line, then its end. The section (existing ground, the design surface if there is one, and the lot boundaries) is drawn on its own sheet with the title block (listed under Sheets); the line stays on the layout.';
-        else if (t === 'pitpipe') msg = 'Click to place a pit, then the next pit downstream: they are joined by a pipe. Click an existing pit to join into it (or to start a branch there). Double-click, Enter or right-click finishes a run; Esc leaves the tool.';
+        else if (t === 'xsec') msg = 'Cross section: click the start of the section line, then its end. The section (existing ground, the design surface if there is one, and the lot boundaries) gets its own sheet with the title block (listed under Sheets); the line stays on the layout, where you can drag its ends or move it.';
+        else if (t === 'pitpipe') msg = 'Click the outlet first (a headwall), then each pit upstream in turn (600 × 900 grated field inlets): each is joined to the pit before by a pipe draining towards the outlet. Start on an existing pit to branch into it; click an existing pit while drawing to bring its line in. Double-click, Enter or right-click finishes a run; Esc leaves the tool.';
         else if (t === 'textbox') msg = 'Click on the plan where the text box should go. Esc to cancel.';
         else if (t === 'callout') msg = draft ? 'Now click where the text box should go. Esc to cancel.' : 'Click on the plan where the callout arrowhead should point. Esc to cancel.';
         else if (t === 'measure') {
@@ -11453,23 +11524,55 @@ if (typeof document !== 'undefined') (() => {
           return true;
         } catch (e) { setStatus('The 3D faces of ' + (ov.name || 'the survey') + ' could not be used: ' + (e.message || e) + '. Its contour lines are used instead, if it has any.', 'warn'); return false; } finally { hideLoading(); }
       }
-      async function askSurvey(ov, info, isSurvey) {   // just after a DXF / DWG is placed: is it the survey, and should the project work in its local coordinates?
+      async function askSurvey(ov, info, isSurvey) {   // just after a DXF / DWG is placed: an existing survey plan, a proposed layout or the design surface? (and, for a survey, which coordinates the project uses)
         if (!ov || !ov.doc || ov.doc.type !== 'dxf') return;
         const mga = info && info.method === 'coordinates', ct = ov.doc.cont, nm = ov.name || 'the DXF', nf = faceCount(ov);
-        const choices = mga ? [{ label: 'Existing surface – it is the survey plan', value: 'mga', primary: !/design|dsgn|finish|fsl|bulk|earthwork/i.test(nm), note: 'It is drawn in MGA coordinates, so the project stays in MGA.' }, { label: 'No – it is another plan', value: 'no' }]
-          : [{ label: 'Existing surface (survey plan) – and use its local survey datum for the project coordinates', value: 'local', primary: !/design|dsgn|finish|fsl|bulk|earthwork/i.test(nm), note: 'The coordinate readout and DXF export use the survey\'s own coordinates (you can still switch back to MGA).' },
-             { label: 'Existing surface (survey plan) – but keep the project coordinates in MGA', value: 'mga', note: 'Its local coordinates stay available in the coordinate menus.' }, { label: 'No – it is another plan', value: 'no' }];
-        if (isSurvey) choices.pop(); else choices.splice(choices.length - 1, 0, { label: 'It is the design surface', value: 'design', primary: /design|dsgn|finish|fsl|bulk|earthwork/i.test(nm), note: 'Its ' + (nf ? nf.toLocaleString('en-AU') + ' 3D faces' : ct ? ct.n + ' contour lines' : '3D faces or contour lines') + ' become the design surface: design contours on the plan, cross sections and cut / fill against the existing ground.' });
-        const r = await ask(isSurvey ? 'Survey datum' : 'Existing survey or design surface?', nm + ' has been placed on the site' + (mga ? ' from its own MGA coordinates.' : ' by fitting it to the site boundary' + (info && info.iou != null ? ' (overlap ' + Math.round(info.iou * 100) + '%)' : '') + '. Check it lines up before relying on its coordinates.') + (isSurvey ? ' Which coordinates should the project use?' : ''), choices, nf && !isSurvey ? { label: 'Also use its ' + nf.toLocaleString('en-AU') + ' 3D faces as the survey surface (a TIN, shrink-wrapped to the faces; it replaces the GIS contours where the survey covers' + (ct ? ', in place of its contour lines' : '') + ')', checked: true } : ct && !isSurvey ? { label: 'Also use its ' + ct.n + ' contour lines as a surface (they replace the GIS contours where the survey covers)', checked: true } : null);
-        if (r && r.value === 'design') { ov.isSurvey = false; if (window.__setDesignFromOv) await window.__setDesignFromOv(ov); return; }
-        if (!r || r.value === 'no') { ov.isSurvey = false; return; }
+        ov.T0 = ov.T ? Object.assign({}, ov.T) : null;   // where it was placed on import (Settings → Contours → Design surface coordinates: As placed)
+        let kind = isSurvey ? 'survey' : null;
+        if (!kind) {
+          const guess = /design|dsgn|finish|fsl|bulk|earthwork|\btin\b|surface/i.test(nm) ? 'design' : /arch|layout|floor|propos|landscape|siteplan|site plan|\bga\b/i.test(nm) ? 'no' : 'survey';
+          const sv = state.ovs.find(v => v !== ov && v.isSurvey && v.T);
+          const r0 = await ask('What is ' + nm + '?', nm + ' has been placed on the site' + (mga ? ' from its own MGA coordinates.' : ' by fitting it to the site boundary' + (info && info.iou != null ? ' (overlap ' + Math.round(info.iou * 100) + '%)' : '') + '.') + ' Is it the existing survey, a proposed layout, or the design surface?', [
+            { label: 'Existing survey plan', value: 'survey', primary: guess === 'survey', note: (nf ? 'Its ' + nf.toLocaleString('en-AU') + ' 3D faces' : ct ? 'Its ' + ct.n + ' contour lines' : 'Its levels') + ' can be the existing surface; ' + (mga ? 'it is in MGA coordinates.' : 'next you choose whether the project uses its local survey coordinates.') },
+            { label: 'Proposed design layout (architectural or site layout)', value: 'no', primary: guess === 'no', note: 'Shown over the site as an overlay, nothing more.' },
+            { label: 'Design surface (3D faces)', value: 'design', primary: guess === 'design', note: (nf ? 'Its ' + nf.toLocaleString('en-AU') + ' 3D faces' : ct ? 'It has no 3D faces, so its ' + ct.n + ' contour lines' : 'Its 3D faces') + ' become the design surface, read in ' + desCrsName(state.desCrs || 'local') + (state.desCrs === 'local' || !state.desCrs ? (sv ? ' (of ' + (sv.name || 'the survey') + ')' : mga ? ' – there is no survey plan yet and it is drawn in MGA, so it is read in MGA' : ' – there is no survey plan yet, so it stays where it was placed') : '') + '. Change this in Settings → Contours → Design surface coordinates.' }]);
+          if (!r0) { ov.isSurvey = false; return; }
+          kind = r0.value;
+        }
+        if (kind === 'design') { ov.isSurvey = false; if (window.__setDesignFromOv) await window.__setDesignFromOv(ov); return; }
+        if (kind === 'no') { ov.isSurvey = false; setStatus(nm + ' is shown as a proposed layout overlay.', 'ok'); return; }
+        const choices = mga ? [{ label: 'Keep the project in MGA', value: 'mga', primary: true, note: 'It is drawn in MGA coordinates.' }]
+          : [{ label: 'Use its local survey datum for the project coordinates', value: 'local', primary: true, note: 'The coordinate readout and DXF export use the survey\'s own coordinates (you can still switch back to MGA). A design surface is read in these coordinates too.' },
+             { label: 'Keep the project coordinates in MGA', value: 'mga', note: 'Its local coordinates stay available in the coordinate menus.' }];
+        const extra = nf ? { label: 'Also use its ' + nf.toLocaleString('en-AU') + ' 3D faces as the survey surface (a TIN, shrink-wrapped to the faces; it replaces the GIS contours where the survey covers' + (ct ? ', in place of its contour lines' : '') + ')', checked: true } : ct ? { label: 'Also use its ' + ct.n + ' contour lines as a surface (they replace the GIS contours where the survey covers)', checked: true } : null;
+        const r = mga && !extra ? { value: 'mga' } : await ask('Survey plan – coordinates', nm + ' is the existing survey plan.' + (mga ? '' : ' It was placed by fitting it to the site boundary: check it lines up before relying on its coordinates.') + ' Which coordinates should the project use?', choices, extra);
+        if (!r) { ov.isSurvey = false; return; }
         ov.isSurvey = true; ov.name = ov.name || 'Survey';
         setProjDatum(r.value === 'local' ? ov.id : 'mga');
-        if (r.checked && !isSurvey && !nf && ct) setSurvey(ov);
+        if (r.checked && !nf && ct) setSurvey(ov);
         sync(); renderSoon();
-        setStatus(nm + ' is the survey plan. ' + (r.value === 'local' ? 'Project coordinates are now its local survey datum: the readout (bottom right) and the DXF export use them. Switch back to MGA in either menu.' : 'Project coordinates stay in MGA; its local coordinates are in the coordinate menus.') + (r.checked && ct && !nf && !isSurvey ? ' Its contours are used as a surface (Settings → Contours).' : ''), 'ok');
-        if (r.checked && !isSurvey && nf) { const msg = (document.getElementById('status') || {}).textContent || ''; if (await useSurveyFaces(ov)) setStatus(msg + ' ' + ((document.getElementById('status') || {}).textContent || ''), 'ok'); }
+        setStatus(nm + ' is the survey plan. ' + (r.value === 'local' ? 'Project coordinates are now its local survey datum: the readout (bottom right) and the DXF export use them. Switch back to MGA in either menu.' : 'Project coordinates stay in MGA; its local coordinates are in the coordinate menus.') + (r.checked && ct && !nf ? ' Its contours are used as a surface (Settings → Contours).' : ''), 'ok');
+        if (r.checked && nf) { const msg = (document.getElementById('status') || {}).textContent || ''; if (await useSurveyFaces(ov)) setStatus(msg + ' ' + ((document.getElementById('status') || {}).textContent || ''), 'ok'); }
+        if (state.design && (state.desCrs || 'local') === 'local' && window.__setDesignFromOv) { const dv = state.ovs.find(v => v.id === state.design.ovId); if (dv && dv !== ov) await window.__setDesignFromOv(dv, { quiet: true }); }   // a design surface read before the survey arrived: now on the survey's datum
       }
+      // the coordinates a design surface DXF is read in (Settings → Contours → Design surface coordinates): the survey's local datum (default), MGA, another zone / datum, or where it was placed
+      function desCrsName(k) { const m = state.model, P = m ? (SP.crsOfEpsg(m.subject.wkid) || { d: '20', z: m.subject.wkid % 100 }) : { d: '20', z: 56 };
+        if (k === 'local') return 'the local survey coordinates'; if (k === 'fit') return 'the position it was placed at (fitted like an overlay)'; if (k === 'mga') return SP.crsName(P) + ' (the project)';
+        const mm = /^(20|94)\/(\d+)$/.exec(k || ''); return mm ? SP.crsName({ d: mm[1], z: +mm[2] }) : 'the local survey coordinates'; }
+      window.__desCrsName = desCrsName;
+      window.__desTransform = (ov, k) => {   // -> { T: a similarity (for drawing the overlay), fn: exact point conversion (or null), label, warn }
+        const m = state.model, P = SP.crsOfEpsg(m.subject.wkid) || { d: '20', z: m.subject.wkid % 100 }; k = k || 'local';
+        const fit = () => ({ T: ov.T0 || ov.T, fn: null, label: 'where it was placed on import (fitted like an overlay)' });
+        if (k === 'fit') return fit();
+        if (k === 'local') { const sv = state.ovs.find(v => v !== ov && v.isSurvey && v.T) || state.ovs.find(v => v !== ov && v.T && state.projDatum === v.id);
+          if (sv) return { T: Object.assign({}, sv.T), fn: null, label: 'the local survey coordinates of ' + (sv.name || 'the survey plan') };
+          const t0 = ov.T0 || ov.T; if (t0 && Math.abs(t0.s - 1) < 1e-6 && Math.abs(t0.r) < 1e-9 && Math.abs(t0.tx) < 1e-3 && Math.abs(t0.ty) < 1e-3) return { T: { s: 1, r: 0, tx: 0, ty: 0 }, fn: null, label: SP.crsName(P) + ' (it is drawn in MGA and there is no survey plan)' };   // no survey, but the drawing is in MGA already
+          return Object.assign(fit(), { warn: 'There is no survey plan yet to take the local coordinates from, so it stays where it was placed. Import the survey plan (and say it is the survey) and the design surface moves onto its coordinates.' }); }
+        const crs = k === 'mga' ? P : (mm => mm ? { d: mm[1], z: +mm[2] } : P)(/^(20|94)\/(\d+)$/.exec(k));
+        if (SP.crsSame(crs, P)) return { T: { s: 1, r: 0, tx: 0, ty: 0 }, fn: null, label: SP.crsName(P) };
+        const fn = (x, y) => SP.crsConv(x, y, crs, P), bb = ov.doc && ov.doc.bbox, L = bb ? [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]] : [[0, 0], [1000, 0], [0, 1000]], so = SP.ovSolve(L, L.map(q => fn(q[0], q[1])));
+        return { T: so ? so.T : { s: 1, r: 0, tx: 0, ty: 0 }, fn, label: SP.crsName(crs) + ', converted to ' + SP.crsName(P) };
+      };
       // which coordinate system an imported DEM or TIN is in (MGA on GDA2020 or GDA94, any Queensland zone; latitude / longitude; or the local datum of a DXF
       // overlay already on the site), and, when that is not the project's, whether to reproject it. Returns { xf (source -> project, or null), T, label } or null
       async function askGridCrs(name, bbox, epsg) {
@@ -11996,6 +12099,8 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Sheets</b>: a preview of the layout and each detail plan. Click one to show it; change a detail's scale or delete it here.</li>
 <li><b>Properties</b>: the settings of the selected drawing, callout or text box (or of the tool in use). Only what applies to that kind of object is shown.</li>
 <li><b>Sheet layout</b>: the title block (PBG, simple frame or none, or upload your own as a DXF), the locality plan, infrastructure maps, the presets (Due diligence, Concept services plan, Drainage analysis, External catchments) and the display switches.</li>
+<li><b>Layers</b>: what is drawn on the plan. Under <i>Stormwater network</i>: the pits and pipes themselves, pit names, pit levels (SL / IL), pipe size and grade, and <i>Pipe inverts at each end</i> (off by default) – the invert of every pipe written along the pipe near each pit, kept clear of the pit labels. Turning off <i>Pits and pipes</i> hides the whole network (on screen, in the PDF and the DXF) without deleting it.</li>
+<li><b>Planning zone</b> (in the Due diligence table): read from the council's zoning layer for Brisbane, Gold Coast, Moreton Bay, Logan, Sunshine Coast, Toowoomba, Townsville, Rockhampton, Noosa and Ipswich. The lot is sampled at points inside its boundary, so the zone covering most of the lot is reported (a neighbour's zone or the road reserve that only touches the boundary is ignored); a lot split between zones lists each with its share, and the precinct is added where the council gives one. Where a Moreton Bay lot is in a local plan area, the local plan is named instead. Councils without open zoning data show NOT AVAILABLE and the status bar says why. The Noosa and Ipswich layers are third-party copies (Noosa Plan 2020; Ipswich 2019 – superseded by Ipswich Plan 2025), so check them against the council's maps.</li>
 <li><b>Layers</b>: what is drawn (aerial, road names, contours, flow arrows, levels, buildings, kerbs, easements, house numbers, legend, site details box, drainage catchments box), the existing underground services, and the markup layers.</li>
 <li><b>Overlays</b>: proposed plans, surveys and pictures laid over the site (section 6).</li>
 <li><b>Layout &amp; adjustments</b>: aerial imagery date, orientation and rotation of the plan, moving the aerial on its own, and adjusting the building outlines.</li>
@@ -12033,6 +12138,7 @@ if (typeof document !== 'undefined') (() => {
 <details><summary>6. Overlays: proposed plans, surveys and pictures</summary>
 <ul>
 <li>Add a PDF, DXF, DWG or picture with <b>Add overlay</b> (Overlays or Import panel), by dragging the files onto the page, or by copying a picture and pressing Ctrl+V. Several overlays can be added; each has its own settings.</li>
+<li><b>What is it?</b> Every DXF or DWG added (by Add overlay or dragged onto the page) asks whether it is the <i>existing survey plan</i> (its 3D faces or contours can become the existing surface, and you choose whether the project uses its local survey coordinates), a <i>proposed design layout</i> such as an architectural or site layout (shown as an overlay only), or the <i>design surface</i> (its 3D faces become the design surface, read in the survey's local coordinates – see section 10).</li>
 <li><b>Placement</b>: a DXF or DWG in MGA coordinates goes straight into place. Otherwise Groundwork looks for the site boundary on the drawing (a matching outline, or lines, neighbouring lots, road edges, lot numbers, street names and the drawing scale) and fits it to the site. A picture with no close match is laid over the middle of the site, about the size of the plan, turned to line up with the roads. The status bar says how it was placed; always check it.</li>
 <li><b>Settings</b> (the Settings button on an overlay's row): Move / rotate / scale on screen; Locate with 3 points (click a point on the overlay, then where it belongs, three times); Fit to site boundary; Crop to area; remove all hatches; remove all text; draw it all in one colour; transparency; rotation and scale boxes; which page of a PDF.</li>
 <li>Tick or untick an overlay to show or hide it; × removes it. Markup snaps to the overlays' linework.</li>
@@ -12074,7 +12180,7 @@ if (typeof document !== 'undefined') (() => {
 <li><i>Freeboard</i> at pits (150 mm, QUDM Table 7.16.1), <i>tailwater</i> at the outlet (blank: free outfall), <i>grated inlet blockage</i> (50%, ARR 2019 Book 9 Table 9.5.1) and the <i>ponding depth</i> used for the capacity of sag grates (0.15 m).</li>
 <li>The diameter given to new pipes (375 mm, the QUDM minimum) and whether pit levels and inverts are shown on the plan.</li></ul>
 Changing one works out every automatic invert again.</li>
-<li><b>Draw the network</b> with <b>Pits and pipes</b>. Click where the first (most upstream) pit goes, then each pit downstream in turn: every click places a pit and joins it to the last one with a pipe. Double-click, Enter, Esc or right-click ends the run. To join into an existing pit, click it (that ends the run); to start a branch, start the run on an existing pit and click downstream from it (a pit can drain to only one pipe). Pits are named <i>pit / line</i>: 1/1, 2/1, 3/1 on line 1, and each new run starts a new line. A pit's surface level comes from the surfaces in use (survey contours, DEM or TIN where loaded, GIS contours elsewhere).</li>
+<li><b>Draw the network</b> with <b>Pits and pipes</b>, working <b>upstream from the outlet</b>. The first click is the outlet, placed as a <i>headwall</i>; each click after it places the next pit upstream – a <i>600 × 900 grated field inlet</i> – joined to the pit before by a pipe that drains towards the outlet. Double-click, Enter, Esc or right-click ends the run. To branch, start the run on an existing pit (the branch drains into it) and click upstream from there; to bring an existing pit (and the line above it) into the run, click it (that ends the run – a pit can drain to only one pipe). Pits are named <i>pit / line</i>, numbered from the top of each line down (1/1, 2/1 … with the outlet last), and each new run starts a new line. Change any pit's type and size afterwards (Properties or right-click). With <i>Size pits by their depth</i> on, drawn field inlets start at 600 × 900 and only get bigger when they are deep; pick 450 × 450 by hand if you want it. A pit's surface level comes from the surfaces in use (survey contours, DEM or TIN where loaded, GIS contours elsewhere).</li>
 <li><b>Edit pits and pipes</b>. Click one to select it: Properties shows all of it, a pit can be dragged to move it (its pipes follow) and Delete removes it (Ctrl + Z brings it back). Deleting a pit in the middle of a line joins the pits either side with one pipe (the bigger of the two diameters; branches that joined that pit carry on to the pit below it); deleting the top or bottom pit of a line just ends the network at the next pit.
 <ul><li><i>Pit</i>: name (type over 1/1 to rename it), type and size (IPWEA Qld: kerb inlet pits, anti-ponding gully, grated field inlet – 450 × 450, 600 × 600, 600 × 900, 900 × 900, 1050 × 1050 or 1200 × 1200 – grated gully, manhole, junction pit, headwall, node – each drawn with its own symbol: kerb inlets with the lintel along the kerb, grated pits with bars, a junction pit with a cross on its sealed lid, a manhole as a circle with its lid, a headwall as its back wall and splayed wing walls, a node as a dot), surface level (untick Auto to type one), inverts in and out, depth, catchment (inlet pits only), the flow from its own catchment, its pit loss coefficient <i>ku</i> (Auto, or type one), the hydraulic grade line and water surface at the pit with the freeboard, the QUDM / ARR checks for the pit, and <i>Long section from here</i>.</li>
 <li><i>Pipe</i>: diameter, material (RCP, FRC, PVC, HDPE, polypropylene, GRP, ductile iron, corrugated steel, box culvert), Manning's n (follows the material; untick Auto to give this pipe its own), location for the cover (road, verge, landscaped), upstream and downstream inverts (untick Auto to fix one), length, grade and cover (shown in red if below the minimum). Once the network has flows it also shows the design flow (with the design tc, and whether the impervious part alone governed – the partial area check), the full capacity and how much of it is used, the velocity, the hydraulic grade line at each end, the least cover along the pipe and every QUDM / ARR check that the pipe fails.</li>
@@ -12106,15 +12212,15 @@ Changing one works out every automatic invert again.</li>
 
 <details><summary>10. Design surface, cross sections and cut / fill</summary>
 <ol class="manSteps">
-<li><b>Import the design surface.</b> Add the design DXF or DWG like any overlay (Add overlay, drag it onto the page, or Import → <i>Design surface</i>, or Settings → Contours → <i>+ Design surface</i>). When a DXF or DWG is added as an overlay you are asked whether it is the <i>existing surface</i> (the survey plan), the <i>design surface</i>, or neither. A design surface is built from its 3D faces (a TIN, shrink-wrapped to the faces) or, if it has none, from its contour lines at their levels (shrink-wrapped round them). Its contours are drawn on the plan in brown (Settings → Contours → <i>Show the design contours on the plan</i>), and it is saved with the project. Only one design surface is used at a time; <i>Remove</i> stops using it (the DXF stays as an overlay).</li>
-<li><b>Cut a cross section</b> with <b>Cross section</b> (Sheets &amp; sections in the tool palette, or Draw in the menu): click the start of the line, then its end. The section is drawn on <b>its own sheet</b> (listed under Sheets after the detail plans), with the same frame and title block as the plans – the sheet title reads SECTION A–A' – and Groundwork goes to it straight away:
+<li><b>Import the design surface.</b> Add the design DXF or DWG like any overlay (Add overlay, drag it onto the page, or Import → <i>Design surface</i>, or Settings → Contours → <i>+ Design surface</i>) and answer <i>Design surface</i> when asked what it is. It is taken to be made of <b>3D faces</b> (a TIN, shrink-wrapped to the faces; contour lines at their levels are used only if it has no faces) drawn in the <b>local survey coordinates</b> – the same coordinates as the survey plan – so it is placed through the survey plan's position, not fitted to the boundary. Import the survey plan first; a design surface read before the survey arrives moves onto the survey's coordinates when the survey is added (if there is no survey and the drawing is in MGA, it is read in MGA). If the designer used other coordinates, change <b>Settings → Contours → Design surface coordinates</b>: <i>Local survey coordinates</i> (default), <i>MGA</i> (the project zone), another MGA zone or GDA94 (converted to the project's), or <i>As placed on the plan</i> (fitted like any overlay). Changing it reads the surface again; if it would not land on the site, the previous setting is kept. Its contours are drawn on the plan in brown (Settings → Contours → <i>Show the design contours on the plan</i>), and it is saved with the project (with its coordinate setting). Only one design surface is used at a time; <i>Remove</i> stops using it (the DXF stays as an overlay).</li>
+<li><b>Cut a cross section</b> with <b>Cross section</b> (Sheets &amp; sections in the tool palette, or Draw in the menu): click the start of the line, then its end. The section is drawn on <b>its own sheet</b> (listed under Sheets after the detail plans), with the same frame and title block as the plans – the sheet title reads SECTION A–A':
 <ul><li>the existing ground (black) from the surfaces in use, the design surface (brown) where there is one, and the ground between them hatched red where it is cut and blue where it is filled;</li>
 <li>an upright marked <b>BDY</b> wherever the line crosses a lot boundary;</li>
 <li>a grid with RLs, and under it a band of levels at round chainages, the ends and every boundary: existing RL, design RL, cut (–) or fill (+) and chainage, with the datum RL;</li>
 <li>the title SECTION A–A' with the horizontal and vertical scales: the horizontal scale is the largest standard scale that fits the sheet and the vertical exaggeration (1×, 2×, 5× or 10×) is picked to suit the fall; to choose it yourself, right-click the section's sheet in Sheets → <i>Vertical exaggeration</i>;</li>
 <li>a key and notes (where the levels came from);</li>
 <li>on the section sheet, point anywhere on the drawing for the chainage, the existing and design levels and the depth of cut or fill there (in the status bar); click two points (they snap to the ground lines when close) to measure the horizontal and vertical distances, the grade (% and 1 in X) and the slope length; Esc clears.</li></ul>
-The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with its letters and end ticks): click it to go to its sheet; right-click it to go to its sheet, reverse its direction or delete it (Delete also removes a selected section). Right-click its sheet in Sheets to reverse it, set the vertical exaggeration or delete it. Ctrl + Z brings back anything deleted. Section sheets are pages of the PDF (after the detail plans), and JPG saves the section on screen.</li>
+The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with its letters and end ticks). After drawing it Groundwork stays on the layout with the line selected. <b>Click a section line to select it</b>: its ends get handles – drag an end to stretch or swing the line (hold Shift for 15° steps to the sheet), or drag the line itself to move it; the section sheet is redrawn to match. Double-click the line (or pick its sheet in Sheets) to go to the section; right-click it to go to its sheet, reverse its direction or delete it (Delete also removes a selected section). Right-click its sheet in Sheets to reverse it, set the vertical exaggeration or delete it. Ctrl + Z brings back anything deleted. Section sheets are pages of the PDF (after the detail plans), and JPG saves the section on screen.</li>
 <li><b>Cut / fill</b> (Markup in the tool palette, or Draw in the menu) works out the volumes between the design surface and the existing ground over the whole design surface – or only inside a polygon, rectangle or catchment, if one is selected first. Cut (design below existing) is hatched red and fill blue on the plan, with their volumes in the legend; a summary gives cut, fill and net volumes and areas. These are bulk volumes from a grid (the cell size is in the summary): no bulking or compaction factors. Press Cut / fill again after changing either surface. The hatching, design contours and section lines go into the PDF and the DXF (layers PR_CUT, PR_FILL, PR_DESIGN_CONTOUR).</li>
 </ol>
 </details>
