@@ -733,6 +733,8 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <label class="chk"><input type="checkbox" id="svcStorm" checked> Stormwater</label>
           <label class="chk"><input type="checkbox" id="svcPower" checked> Electricity (underground)</label>
           <label class="chk"><input type="checkbox" id="svcOverhead" checked> Electricity (overhead lines)</label>
+          <label class="chk" title="Communications: council conduit where published (Moreton Bay), plus any you draw in. Telstra / NBN networks are not open data: trace them from a BYDA plan with Existing service line."><input type="checkbox" id="svcComms" checked> Communications</label>
+          <label class="chk" title="Gas: not published as open data, so only what you draw in (traced from a BYDA plan) is shown"><input type="checkbox" id="svcGas" checked> Gas</label>
           <label class="chk"><input type="checkbox" id="svcLabels" checked> Pipe size labels</label>
           <label class="chk wide" title="A leader note at each water and sewer property connection point into the subject site (one per connection): EXISTING SEWER / WATER PROPERTY CONNECTION POINT, with the pipe diameter and levels where the data has them"><input type="checkbox" id="connNotes" checked> Property connection notes (leader at each connection point)</label>
           <label style="justify-content:flex-end"><button class="btn" id="connReset" type="button" title="Drag a callout in the plan to move it, or click a property connection callout to edit its wording. This puts them all back to the standard wording and the positions they were placed in automatically">Reset callouts</button></label>
@@ -985,7 +987,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <button class="btn sm" id="dPavAuto" type="button" disabled title="First pass at the pavement (driveways, carparks, paths) from the aerial photo. Only clear, well-defined hard surfaces on the site are drawn; if the photo is unclear, shaded or doubtful, nothing is drawn. Check the result and edit or delete shapes as needed. Replaces earlier automatic pavement you have not edited.">Pavement from aerial</button>
           <button class="btn sm" id="dCatReset" type="button" disabled title="Puts every catchment's fraction impervious back to the automatic value (worked out from the roofs and pavement inside it). Values you have typed into the catchment table are shown in blue italics until you do.">Reset all FI values</button></div>
         <div class="dsub"><span class="plabel">Existing services</span>
-          <button class="btn sm tgl dtool" id="dSvcLine" data-tool="svcl" type="button" disabled title="Draw an existing service (water, sewer, stormwater or power) traced from a survey plan or a DBYD overlay: pick the kind, then click along it (it snaps to the overlay linework) and double-click to finish. It is drawn like the GIS services; if it runs along a GIS line of the same kind you are asked whether to replace that section (and its fittings).">Existing service line</button>
+          <button class="btn sm tgl dtool" id="dSvcLine" data-tool="svcl" type="button" disabled title="Draw an existing service (water, sewer, stormwater, power, communications or gas) traced from a survey plan or a DBYD overlay: pick the kind, then click along it (it snaps to the overlay linework) and double-click to finish. It is drawn like the GIS services; if it runs along a GIS line of the same kind you are asked whether to replace that section (and its fittings).">Existing service line</button>
           <button class="btn sm tgl dtool" id="dSvcPt" data-tool="svcp" type="button" disabled title="Place existing fittings and nodes: valves, hydrants, meters, end caps, sewer manholes and inspection openings, stormwater pits and manholes, power pillars, pits, transformers and poles. Pick the kind, then click each one.">Existing fitting / node</button></div>
         <div class="dsub"><span class="plabel">Structures</span>
           <button class="btn sm tgl dtool" id="dStruct" data-tool="struct" type="button" disabled title="Draw a new structure (building, shed, pergola) on the site as a polygon: click each corner, then double-click or press Finish. It is drawn like the mapped buildings, counts in the building footprint and site cover, blocks the hydrant hose route and goes to the DXF building layer.">Draw structure</button>
@@ -3249,7 +3251,7 @@ function ptXp(it, a, model, x, y) {
   return ls;
 }
 const mbPtName = a => { const d = String(a.LONG_DESCR || a.SHORT_DESCR || 'Structure').split(/\s+-\s+/)[0].trim(); return /^null/i.test(d) ? 'Outlet' : d; };   // BCC's 'PC' (precast concrete pipe) is shown as RCP
-const prefixOf = (cat, pressure) => pressure ? 'SE(PUMP)' : ({ storm: 'SWD', sewer: 'SE', water: 'W', power: 'E', ohpower: 'E(OH)' })[cat] || '';
+const prefixOf = (cat, pressure) => pressure ? 'SE(PUMP)' : ({ storm: 'SWD', sewer: 'SE', water: 'W', power: 'E', ohpower: 'E(OH)', comms: 'C', gas: 'G' })[cat] || '';
 // true structure footprint in metres from a record's size fields (mm; values under 10 are taken as metres); fb = nominal fallback
 const MH_UNK = { r: 0.45, unk: true };   // a sewer manhole whose size is not recorded: 900 mm diameter, drawn dashed
 const sizeOf = (a, fb) => { const mm = v => { const n = mmNum(v); return n && n < 10 ? n * 1000 : n; }; const d = mm(a.DIAMETER), L = mm(a.LENGTH), W = mm(a.WIDTH);
@@ -3434,9 +3436,10 @@ const UG = {
     { by: 'Energex', url: SV.ex + '4', kind: 'line', fields: 'VOLTAGE', dia: () => 0, dash: () => true, lab: a => a.VOLTAGE || '132kV' },
     { by: 'Energex', url: SV.ex + '2', kind: 'point', sym: 'pole', fields: 'SITE_REF' }
   ] },
-  comms: { label: 'Communications (council conduit)', color: '#e07b00', items: [
-    { by: 'City of Moreton Bay', url: SV.mb + '1', kind: 'line', fields: 'SHORT_DESCR', dia: () => 0, lab: () => '' }
-  ] }
+  comms: { label: 'Communications', color: '#e07b00', items: [
+    { by: 'City of Moreton Bay', lga: /MORETON BAY/i, url: SV.mb + '1', kind: 'line', fields: 'SHORT_DESCR', dia: () => 0, lab: () => '' }
+  ] },
+  gas: { label: 'Gas', color: '#c9a400', items: [] }   // no open data: only what is drawn in (traced from a BYDA plan)
 };
 for (const it of UG.sewer.items) if (it.lab) { const l0 = it.lab; it.lab = a => String(l0(a) || '').replace(/\bEW\b/g, 'VC'); }   // earthenware (EW) is shown as vitrified clay (VC)
 // sewer manholes are drawn at their real size: the size is read from whatever size field the layer has, and is taken as 900 mm diameter (drawn dashed) when it is not recorded
@@ -3451,7 +3454,7 @@ for (const cat of Object.keys(UG)) for (const it of UG[cat].items) if (it.kind =
   const x0 = it.xp, symf = it.symf; it.xp = a => { const ls = x0(a); if (symf && symf(a) !== 'mh') return ls; const d = mhDiaLine(a); return d && ls.length ? [ls[0], d].concat(ls.slice(1)) : ls; };
 }
 for (const it of UG.sewer.items) if (it.kind === 'point' && it.sym === 'mh' && !it.size) { it.fields = '*'; it.size = mhSize; }
-const UG_ORDER = ['storm', 'sewer', 'water', 'power', 'ohpower'];   // communications and gas are left out for now
+const UG_ORDER = ['storm', 'sewer', 'water', 'power', 'ohpower', 'comms', 'gas'];   // communications: council conduit where published; gas: no open data, so only what is drawn in
 
 function shiftGeom(g, sh) {
   if (!g) return;
@@ -3505,14 +3508,18 @@ const SVC_LINE_T = [
   { k: 'water/main', cat: 'water', kind: 'main', label: 'Water main', dia: 100, mat: 'PVC' }, { k: 'water/conn', cat: 'water', kind: 'conn', label: 'Water service (property connection)', dia: 20, mat: 'PE' },
   { k: 'sewer/main', cat: 'sewer', kind: 'main', label: 'Sewer gravity main', dia: 150, mat: 'PVC' }, { k: 'sewer/rising', cat: 'sewer', kind: 'rising', label: 'Sewer rising main (pressure)', dia: 100, mat: 'PE' },
   { k: 'sewer/conn', cat: 'sewer', kind: 'conn', label: 'Sewer house connection', dia: 100, mat: 'PVC' }, { k: 'storm/main', cat: 'storm', kind: 'main', label: 'Stormwater pipe', dia: 375, mat: 'RCP' },
-  { k: 'power/main', cat: 'power', kind: 'main', label: 'Power – underground cable', dia: 0, mat: '' }, { k: 'ohpower/main', cat: 'ohpower', kind: 'main', label: 'Power – overhead line', dia: 0, mat: '' }];
+  { k: 'power/main', cat: 'power', kind: 'main', label: 'Power – underground cable', dia: 0, mat: '' }, { k: 'ohpower/main', cat: 'ohpower', kind: 'main', label: 'Power – overhead line', dia: 0, mat: '' },
+  { k: 'comms/main', cat: 'comms', kind: 'main', label: 'Communications (telecoms / NBN conduit or cable)', dia: 0, mat: '' }, { k: 'comms/oh', cat: 'comms', kind: 'oh', label: 'Communications – overhead cable', dia: 0, mat: '' },
+  { k: 'gas/main', cat: 'gas', kind: 'main', label: 'Gas main', dia: 50, mat: 'PE' }, { k: 'gas/conn', cat: 'gas', kind: 'conn', label: 'Gas service (property connection)', dia: 20, mat: 'PE' }];
 const SVC_PT_T = [
   { k: 'water/valve', cat: 'water', sym: 'valve', label: 'Water valve' }, { k: 'water/hyd', cat: 'water', sym: 'hyd', label: 'Fire hydrant' }, { k: 'water/meter', cat: 'water', sym: 'meter', label: 'Water meter' },
   { k: 'water/cap', cat: 'water', sym: 'cap', label: 'Water end cap / bung' }, { k: 'sewer/mh', cat: 'sewer', sym: 'mh', label: 'Sewer manhole' }, { k: 'sewer/io', cat: 'sewer', sym: 'io', label: 'Sewer inspection opening / connection point' },
   { k: 'storm/pit', cat: 'storm', sym: 'pit', label: 'Stormwater pit' }, { k: 'storm/mh', cat: 'storm', sym: 'mh', label: 'Stormwater manhole' },
-  { k: 'power/pillar', cat: 'power', sym: 'pillar', label: 'Power pillar' }, { k: 'power/pit', cat: 'power', sym: 'pit', label: 'Power pit' }, { k: 'power/sub', cat: 'power', sym: 'sub', label: 'Transformer / substation' }, { k: 'ohpower/pole', cat: 'ohpower', sym: 'pole', label: 'Power pole' }];
+  { k: 'power/pillar', cat: 'power', sym: 'pillar', label: 'Power pillar' }, { k: 'power/pit', cat: 'power', sym: 'pit', label: 'Power pit' }, { k: 'power/sub', cat: 'power', sym: 'sub', label: 'Transformer / substation' }, { k: 'ohpower/pole', cat: 'ohpower', sym: 'pole', label: 'Power pole' },
+  { k: 'comms/pit', cat: 'comms', sym: 'pit', label: 'Communications pit (Telstra / NBN)' }, { k: 'comms/pillar', cat: 'comms', sym: 'pillar', label: 'Communications pillar / cabinet' },
+  { k: 'gas/valve', cat: 'gas', sym: 'valve', label: 'Gas valve' }, { k: 'gas/meter', cat: 'gas', sym: 'meter', label: 'Gas meter' }, { k: 'gas/cap', cat: 'gas', sym: 'cap', label: 'Gas end cap' }];
 const DRAWN_BY = 'Drawn in (traced)', DRAWN_IT = {};
-const drawnLine = (cat, kind) => DRAWN_IT['l' + cat + kind] || (DRAWN_IT['l' + cat + kind] = { by: DRAWN_BY, drawn: true, kind: 'line', thin: kind === 'conn', dia: a => +a.DIA || 0, dash: () => kind === 'rising' || cat === 'ohpower', lab: a => kind === 'conn' ? '' : [(+a.DIA ? +a.DIA : ''), a.MAT || ''].join(' ').trim() + (a.NOTE ? ' ' + a.NOTE : ''), pc: () => kind === 'conn' });
+const drawnLine = (cat, kind) => DRAWN_IT['l' + cat + kind] || (DRAWN_IT['l' + cat + kind] = { by: DRAWN_BY, drawn: true, kind: 'line', thin: kind === 'conn', dia: a => +a.DIA || 0, dash: () => kind === 'rising' || kind === 'oh' || cat === 'ohpower', lab: a => kind === 'conn' ? '' : [(+a.DIA ? +a.DIA : ''), a.MAT || ''].join(' ').trim() + (a.NOTE ? ' ' + a.NOTE : ''), pc: () => kind === 'conn' });
 const drawnPt = sym => DRAWN_IT['p' + sym] || (DRAWN_IT['p' + sym] = { by: DRAWN_BY, drawn: true, kind: 'point', sym, xp: a => [a.LABEL || '', a.NOTE || ''].filter(Boolean) });
 function svcCutFeats(item, feats, cuts) {   // the GIS features less what the drawn lines replace: line sections running along a cut line (within its width, roughly parallel), and points beside it
   const near = (x, y, ang) => cuts.some(c => { for (let i = 1; i < c.P.length; i++) { const a = c.P[i - 1], b = c.P[i], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy; if (!L2) continue; const t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / L2));
@@ -3558,7 +3565,7 @@ function svcNear(model, cat, P, w) {
   const nP = pts.filter(q => { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / L2)); if (Math.hypot(q[0] - a[0] - u * vx, q[1] - a[1] - u * vy) <= w) return true; } return false; }).length;
   return { len, tot, pts: nP };
 }
-const SVC_LAYER = { storm: 'EX-SERVICES-STORMWATER', sewer: 'EX-SERVICES-SEWER', water: 'EX-SERVICES-WATER', power: 'EX-SERVICES-POWER-UG', ohpower: 'EX-SERVICES-POWER-OH', comms: 'EX-SERVICES-COMMS' };
+const SVC_LAYER = { storm: 'EX-SERVICES-STORMWATER', sewer: 'EX-SERVICES-SEWER', water: 'EX-SERVICES-WATER', power: 'EX-SERVICES-POWER-UG', ohpower: 'EX-SERVICES-POWER-OH', comms: 'EX-SERVICES-COMMS', gas: 'EX-SERVICES-GAS' };
 function ugSymbol(sym, x, y) {
   const f = v => f2(v);
   switch (sym) {
@@ -7077,12 +7084,12 @@ function drawServices(model, o, tf, M, obst) {   // obst: label boxes already on
 }
 
 // PBG-style legend, top left of the map: line samples with their descriptions. Returns { svg, box }.
-const SVC_CODE = { storm: 'SWD', sewer: 'SE', water: 'W', power: 'E', ohpower: 'E(OH)' };
+const SVC_CODE = { storm: 'SWD', sewer: 'SE', water: 'W', power: 'E', ohpower: 'E(OH)', comms: 'C', gas: 'G' };
 // authorities as they are written on a plan: short forms keep the legend narrow
 const AUTH_ABBR = { 'brisbane city council': 'BCC', 'city of gold coast': 'CoGC', 'gold coast city council': 'CoGC', 'city of moreton bay': 'CMB', 'moreton bay council': 'CMB', 'moreton bay regional council': 'MBRC', 'logan city council': 'LCC',
   'noosa shire council': 'NSC', 'redland city council': 'RCC', 'sunshine coast council': 'SCC', 'toowoomba regional council': 'TRC', 'ipswich city council': 'ICC', 'urban utilities': 'UU', 'queensland urban utilities': 'QUU', 'unitywater': 'UNITYWATER', 'energex': 'ENERGEX', 'ergon energy': 'ERGON' };
 const authAbbr = n => AUTH_ABBR[String(n || '').trim().toLowerCase()] || String(n || '').toUpperCase();
-const SVC_WHAT = { storm: 'EXISTING STORMWATER DRAINAGE', sewer: 'EXISTING SEWER', water: 'EXISTING WATER', power: 'EXISTING ELECTRICAL', ohpower: 'EXISTING OVERHEAD ELECTRICAL' }   // (the E(OH) code on its line sample says overhead);
+const SVC_WHAT = { storm: 'EXISTING STORMWATER DRAINAGE', sewer: 'EXISTING SEWER', water: 'EXISTING WATER', power: 'EXISTING ELECTRICAL', ohpower: 'EXISTING OVERHEAD ELECTRICAL', comms: 'EXISTING COMMUNICATIONS', gas: 'EXISTING GAS' }   // (the E(OH) code on its line sample says overhead);
 // local council and water authority for a Queensland LGA name (SEQ councils; anything else is shown as the LGA with the authority to be confirmed)
 const COUNCILS = [
   [/BRISBANE/, 'Brisbane City Council', 'Urban Utilities'],
@@ -7385,8 +7392,8 @@ function buildDXF(model, o) {
   // layer names, colours and lineweights follow the PBG survey layer standard; every object is BYLAYER (colour, linetype, lineweight)
   const SERV_ACI = 251;
   const rgbInt = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); return m ? parseInt(m[1], 16) : null; };
-  const catOfLayer = n => /^E_SERV_ELEC_OH/.test(n) ? 'ohpower' : /^E_SERV_ELEC/.test(n) ? 'power' : /^E_SERV_SWD/.test(n) ? 'storm' : /^E_SERV_SEW/.test(n) ? 'sewer' : /^E_SERV_WAT/.test(n) ? 'water' : null;
-  const SVC_ACI = { storm: 3, sewer: 32, water: 5, power: 1, ohpower: 6 };   // fallback index colours; the true colours are the same as on the web plan
+  const catOfLayer = n => /^E_SERV_COMMS/.test(n) ? 'comms' : /^E_SERV_GAS/.test(n) ? 'gas' : /^E_SERV_ELEC_OH/.test(n) ? 'ohpower' : /^E_SERV_ELEC/.test(n) ? 'power' : /^E_SERV_SWD/.test(n) ? 'storm' : /^E_SERV_SEW/.test(n) ? 'sewer' : /^E_SERV_WAT/.test(n) ? 'water' : null;
+  const SVC_ACI = { storm: 3, sewer: 32, water: 5, power: 1, ohpower: 6, comms: 30, gas: 2 };   // fallback index colours; the true colours are the same as on the web plan
   const COLORS = { 'WIPEOUT': 7, 'LEGEND': 7, 'TITLEBLOCK': 7, 'SHEET-BORDER': 7, 'NORTH-ARROW': 7, 'VIEWPORTS': 7, 'GEOREF': 5, 'SUBJECT-SITE-LABEL': 2,
     'E_BLDG': 251, 'E_CONTS': 251, 'E_CONTS_MAJOR': 251, 'E_LOT_BDY': 251, 'E_LOT_BDY SITE': 3, 'E_LOT No.': 251, 'E_ROAD NAMES': 2, 'E_ROAD_KERB': 251,
     'E_SERVICES INFO': 251, 'E_SERV_WAT_HYD_COVERAGE': 30, 'E_EASEMENT': 7, 'E_SERV_NOTES': 7, 'E_DRAIN NOTES': 5, 'E_DRAIN ROOF': 5, 'E_DRAIN PAVE': 30, 'E_DRAIN CATCH': 5, 'E_DRAIN CATCH EXT': 190, 'E_DRAIN GROUND': 3, ...Object.fromEntries(Object.keys(MARK_ACI).map(k => ['E_MARKUP ' + k.toUpperCase(), MARK_ACI[k]])), 'E_SURV INFO': 7, 'E_SURV_FLOW': 5, 'E_SURV_FLOW SLOPE': 5, 'E_EXIST SURFACE TRIANGLES': 6 };
@@ -7534,8 +7541,8 @@ function buildDXF(model, o) {
   }
 
   // underground services: each pipe is ONE polyline on its own service layer; the layer carries a text linetype (solid line - code - solid line, repeating)
-  const SVL = { storm: 'E_SERV_SWD', sewer: 'E_SERV_SEW', water: 'E_SERV_WAT', power: 'E_SERV_ELEC', ohpower: 'E_SERV_ELEC_OH' };
-  const CODE = { storm: 'SWD', sewer: 'SE', water: 'W', power: 'E', ohpower: 'E(OH)' }, WHAT = { storm: 'Existing stormwater drainage', sewer: 'Existing sewer', water: 'Existing water', power: 'Existing electrical', ohpower: 'Existing overhead electrical' };
+  const SVL = { storm: 'E_SERV_SWD', sewer: 'E_SERV_SEW', water: 'E_SERV_WAT', power: 'E_SERV_ELEC', ohpower: 'E_SERV_ELEC_OH', comms: 'E_SERV_COMMS', gas: 'E_SERV_GAS' };
+  const CODE = { storm: 'SWD', sewer: 'SE', water: 'W', power: 'E', ohpower: 'E(OH)', comms: 'C', gas: 'G' }, WHAT = { comms: 'Existing communications', gas: 'Existing gas', storm: 'Existing stormwater drainage', sewer: 'Existing sewer', water: 'Existing water', power: 'Existing electrical', ohpower: 'Existing overhead electrical' };
   // pressure sewer, house connections and rising mains need a different linetype, so (BYLAYER) each gets its own layer
   const svcLayer = (cat, thin, dash, pressure) => pressure ? 'E_SERV_SEW_PRESSURE' : thin ? SVL[cat] + '_CONN' + (dash ? '_D' : '') : dash && cat !== 'ohpower' ? SVL[cat] + (cat === 'storm' ? '_RISING' : '_D') : SVL[cat];
   const svcLbl = [];   // service labels already placed, as { x, y, r } in model metres: the road names keep clear of them
@@ -7964,7 +7971,7 @@ function buildDXF(model, o) {
     const lgAll = [...svg.matchAll(/<g id="(?:svclegend|svcinfo|svcframe|svcdrain|svccat|svctable)"[^>]*>([\s\S]*?)<\/g>/g)].map(q => q[1]).join(''), lg = lgAll ? [null, lgAll] : null;
     if (lg) {
       const LT_PS = { long: dashed('PBG-PROPERTY-PS', 'Existing property boundary (sheet units)', LT_LONG, true), lot: dashed('DASHDOT2-PS', 'Dash dot (.5x), sheet units', [2.5, -1.25, 0, -1.25], true), short: dashed('PBG-KERB-PS', 'Existing kerb (sheet units)', LT_SHORT, true), kerb: dashed('PBG-KERB-DASHDOT-PS', 'Road kerb dash dot (sheet units)', [3.5, -1, 0.5, -1], true), cont: dashed('PBG-CONTOUR-PS', 'Contour dashed (sheet units)', [6.4, -2.8], true), svc: dashed('PBG-OH-PS', 'Overhead (sheet units)', [2.4, -1.2], true), easement: dashed('PBG-EASEMENT-PS', 'Easement (sheet units)', [5, -1.2, 0.8, -1.2], true) };
-      const LEGLAY = { storm: 'SVC-STORMWATER', sewer: 'SVC-SEWER', water: 'SVC-WATER', power: 'SVC-POWER-UG', ohpower: 'SVC-POWER-OH' };
+      const LEGLAY = { storm: 'SVC-STORMWATER', sewer: 'SVC-SEWER', water: 'SVC-WATER', power: 'SVC-POWER-UG', ohpower: 'SVC-POWER-OH', comms: 'SVC-COMMS', gas: 'SVC-GAS' };
       const re2 = /<(rect|text|line)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/text>)/g; let m2;
       while ((m2 = re2.exec(lg[1]))) {
         const t = m2[1], a = attrsOf(m2[2]);
@@ -8191,7 +8198,7 @@ if (typeof document !== 'undefined') (() => {
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, buildings: $('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
-      drain: $('drainMode').checked, services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked }, svcLabels: $('svcLabels').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || x.cat || x.struct || mlOn(x.ml))), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], surfaces: window.__surfOpts ? window.__surfOpts() || undefined : undefined, survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
+      drain: $('drainMode').checked, services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked, comms: !!($('svcComms') && $('svcComms').checked), gas: !!($('svcGas') && $('svcGas').checked) }, svcLabels: $('svcLabels').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || x.cat || x.struct || mlOn(x.ml))), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], surfaces: window.__surfOpts ? window.__surfOpts() || undefined : undefined, survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
   }
 
   async function fetchImagery(model, epoch, progress) {
@@ -8471,7 +8478,7 @@ if (typeof document !== 'undefined') (() => {
   }
   // layout presets: each one just sets the display switches. The layout presets share one drawing extent, so changing between them (or the title block style) does not refetch anything;
   // the due diligence plan gives up a strip on the right for its table, so changing to or from it redraws. The maps and the locality plan have their own extents.
-  const ALL_SVC = ['sewer', 'water', 'storm', 'power', 'ohpower'];
+  const ALL_SVC = ['sewer', 'water', 'storm', 'power', 'ohpower', 'comms', 'gas'];
   const CFG_CONCEPT = { svc: ALL_SVC, conn: true, hyd: false, flow: false, lev: false, drain: false, ext: false };
   const CFG_DRAIN = { svc: ['storm'], conn: false, hyd: false, flow: true, lev: true, drain: true, ext: true };
   const CFG_EXTC = { svc: ['storm'], conn: false, hyd: false, flow: true, lev: false, drain: true, ext: false };
@@ -8603,14 +8610,14 @@ if (typeof document !== 'undefined') (() => {
     if (state.model && state.model.locality) { setStatus('Redrawing…'); queueRedraw(0); }   // the street map is redrawn at a different zoom so its own text changes size
     else if (state.model) renderSoon('Resizing text…');
   }
-  const SVC_BOX = { sewer: 'svcSewer', water: 'svcWater', storm: 'svcStorm', power: 'svcPower', ohpower: 'svcOverhead' };
+  const SVC_BOX = { sewer: 'svcSewer', water: 'svcWater', storm: 'svcStorm', power: 'svcPower', ohpower: 'svcOverhead', comms: 'svcComms', gas: 'svcGas' };
   function svcSummary(m) {
     const bits = [];
     for (const cat of SP.UG_ORDER) {
       const d = m.svc && m.svc[cat]; if (!d || !$(SVC_BOX[cat]).checked) continue;
       const lbl = SP.UG[cat].label;
       if (d.count) bits.push(lbl + ': ' + d.count + (d.count === 1 ? ' feature (' : ' features (') + d.by.join(', ') + ')' + (d.failed ? ' – ' + d.failed + ' of ' + d.tried + ' sources did not respond' : ''));
-      else bits.push(lbl + ': ' + (d.failed === d.tried ? 'could not reach the services' : 'nothing published for this location'));
+      else if (d.tried) bits.push(lbl + ': ' + (d.failed === d.tried ? 'could not reach the services' : 'nothing published for this location'));
     }
     return bits.join('  ·  ');
   }
@@ -8640,7 +8647,7 @@ if (typeof document !== 'undefined') (() => {
   }
   // the planning zone for the due diligence table: fetched once per site, then the table is redrawn
   async function ensureZone() {
-    const m = state.model; if (!m || m.locality || !state.sideTable || m.zone || m.zoneLoading || m.zoneTried) return;
+    const m = state.model; if (!m || m.locality || m.zone || m.zoneLoading || m.zoneTried) return;   // the site details box shows the zone on every layout plan (not only the due diligence table)
     m.zoneLoading = true; m.zoneTried = true;
     try { const z = await SP.getZoneInfo(m); m.zone = z && z.zone ? z : null; m.zoneWhy = z && z.none ? z.why : null; } catch (e) { m.zone = null; m.zoneWhy = String(e.message || e); }
     finally { m.zoneLoading = false; }
@@ -10409,7 +10416,7 @@ if (typeof document !== 'undefined') (() => {
           const so = m.subject && m.subject.outline; for (const r of (so && so.outer) || (m.subject && m.subject.rings) || []) ring(r, true); for (const r of (so && so.inner) || []) ring(r, false);
           for (const f of m.lots || []) for (const r of (f.geometry && f.geometry.rings) || []) ring(r, true);
           try { for (const rs of SP.bldgAdjusted(m, drawOpts())) for (const r of rs) ring(r, true); } catch (e) { /* no buildings */ }
-          const SB = { sewer: 'svcSewer', water: 'svcWater', storm: 'svcStorm', power: 'svcPower', ohpower: 'svcOverhead' };
+          const SB = { sewer: 'svcSewer', water: 'svcWater', storm: 'svcStorm', power: 'svcPower', ohpower: 'svcOverhead', comms: 'svcComms', gas: 'svcGas' };
           for (const cat in SB) if ($(SB[cat]) && $(SB[cat]).checked && m.svc && m.svc[cat]) for (const r of m.svc[cat].results || []) for (const ft of r.feats || []) { const g = ft.geometry; if (!g) continue; if (g.x != null) V.push([g.x, g.y]); for (const pth of g.paths || []) ring(pth, false); for (const rg of g.rings || []) ring(rg, true); }
           if ($('showKerbs') && $('showKerbs').checked) try { for (const l of SP.kerbLines(m)) ring(l, false); } catch (e) { /* no road data */ }
           for (const f of m.easements || []) for (const rg of (f.geometry && f.geometry.rings) || []) ring(rg, true);
@@ -10709,7 +10716,7 @@ if (typeof document !== 'undefined') (() => {
       const svcAskKind = async t => { const L = t === 'svcl' ? SP.SVC_LINE_T : SP.SVC_PT_T, cur0 = t === 'svcl' ? state.usvcLine : state.usvcPt;
         const r = await window.__ask(t === 'svcl' ? 'Existing service line' : 'Existing fitting / node', t === 'svcl' ? 'What are you tracing? Click along it (it snaps to the overlay linework, e.g. a survey plan or DBYD drawing) and double-click to finish. It is drawn like the GIS services of that kind.' : 'What are you placing? Click each one; Esc when done.', L.map(o2 => ({ label: o2.label, value: o2.k, primary: cur0 ? cur0 === o2.k : o2 === L[0] })));
         if (!r) return null; if (t === 'svcl') state.usvcLine = r.value; else state.usvcPt = r.value; return r.value; };
-      const svcOn = cat => { const id = { water: 'svcWater', sewer: 'svcSewer', storm: 'svcStorm', power: 'svcPower', ohpower: 'svcOverhead' }[cat], el = id && $(id); if (el && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change')); } };
+      const svcOn = cat => { const id = { water: 'svcWater', sewer: 'svcSewer', storm: 'svcStorm', power: 'svcPower', ohpower: 'svcOverhead', comms: 'svcComms', gas: 'svcGas' }[cat], el = id && $(id); if (el && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change')); } };
       async function svcLineAdd(pts) {
         const T = SP.SVC_LINE_T.find(o2 => o2.k === state.usvcLine) || SP.SVC_LINE_T[0], s = { id: state.shapeSeq++, type: 'poly', pts, col: 'red', w: 0.5, usvc: { cat: T.cat, kind: T.kind, dia: T.dia || 0, mat: T.mat || '' } };
         undoPush(); state.shapes.push(s); svcOn(T.cat); renderSoon('Adding the ' + T.label.toLowerCase() + '…');
@@ -12089,7 +12096,7 @@ if (typeof document !== 'undefined') (() => {
     // all four infrastructure maps (all services, sewer, water, stormwater) in one ZIP, in the chosen format
     // the four infrastructure maps as files (fmt: pdf, jpg or dxf), drawn for the ZIP when the plan on screen is not one of them
     async function mapFiles(fmt) {
-        const SETS = [['All_services', ['sewer', 'water', 'storm', 'power', 'ohpower']], ['Sewer', ['sewer']], ['Water', ['water']], ['Stormwater', ['storm']]];
+        const SETS = [['All_services', ['sewer', 'water', 'storm', 'power', 'ohpower', 'comms', 'gas']], ['Sewer', ['sewer']], ['Water', ['water']], ['Stormwater', ['storm']]];
         let m, img = null, own = false;
         if (state.planType === 'map' && state.model && !state.model.locality) { m = state.model; img = state.imageHref; }
         else {   // the plan on screen is not an infrastructure map: draw one for the ZIP (the screen is left as it is)
@@ -12106,7 +12113,7 @@ if (typeof document !== 'undefined') (() => {
         for (const [nm, list] of SETS) {
           i++; setStatus('Creating map ' + i + ' of 4 (' + nm.replace('_', ' ').toLowerCase() + ')…');
           const o = Object.assign({}, base, { planType: 'map', textScale: own ? 1.4 : state.ts, legend: false, infoBox: false, flow: false, levels: false, svcExt: false, hydAn: false, connNotes: list.includes('water'), noteOver: own ? {} : base.noteOver, userNotes: own ? [] : base.userNotes, shapes: own ? [] : base.shapes, drain: false, redSite: own ? true : $('redSite').checked, pan: own ? [0, 0] : base.pan,
-            services: { sewer: list.includes('sewer'), water: list.includes('water'), storm: list.includes('storm'), power: list.includes('power'), ohpower: list.includes('ohpower') } });
+            services: { sewer: list.includes('sewer'), water: list.includes('water'), storm: list.includes('storm'), power: list.includes('power'), ohpower: list.includes('ohpower'), comms: list.includes('comms'), gas: list.includes('gas') } });
           const nameBase = fileBase() + '_Map_' + nm;
           if (fmt === 'dxf') files.push({ name: nameBase + '.dxf', data: new TextEncoder().encode(SP.buildDXF(m, o)) });
           else if (fmt === 'jpg') { const cv = await rasterise(outDpi(), m, o); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); files.push({ name: nameBase + '.jpg', data: new Uint8Array(await blob.arrayBuffer()) }); }
@@ -12353,12 +12360,12 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
 <ul>
 <li>Layers → Existing underground services: sewer, water, stormwater, electricity (underground and overhead) from council, water authority and Energex open data, with pipe size labels, property connection notes and extended information (levels and asset numbers) where published.</li>
 <li><b>Drawing in existing services</b> (Existing services in the tool palette, or Draw in the menu) – for services traced from a survey plan or a BYDA (DBYD) drawing added as an overlay:
-<ul><li><i>Existing service line</i>: pick what you are tracing – water main, water service (property connection), sewer gravity main, sewer rising main, sewer house connection, stormwater pipe, underground power or overhead power – then click along it (clicks snap to the overlay's linework) and double-click, Enter or right-click to finish. Keep clicking to draw more of the same kind; right-click the plan (away from a drawing) to change the kind. It is drawn exactly like the GIS services of that kind – colour, line weight by diameter, dashed rising mains and overhead lines, labelled with size and material (W-100 PVC, S-150 PVC …) – and goes on the same layers in the PDF and DXF. New lines start with a typical size and material (water 100 PVC, sewer 150 PVC, rising main 100 PE, stormwater 375 RCP).</li>
+<ul><li><i>Existing service line</i>: pick what you are tracing – water main, water service (property connection), sewer gravity main, sewer rising main, sewer house connection, stormwater pipe, underground power, overhead power, communications (telecoms / NBN conduit or cable), overhead communications cable, gas main or gas service – then click along it (clicks snap to the overlay's linework) and double-click, Enter or right-click to finish. Keep clicking to draw more of the same kind; right-click the plan (away from a drawing) to change the kind. It is drawn exactly like the GIS services of that kind – colour, line weight by diameter, dashed rising mains and overhead lines, labelled with size and material (W-100 PVC, S-150 PVC …) – and goes on the same layers in the PDF and DXF. New lines start with a typical size and material (water 100 PVC, sewer 150 PVC, rising main 100 PE, stormwater 375 RCP).</li>
 <li><b>Replacing the GIS line</b>: when a line you draw (other than a property connection) runs along a GIS line of the same kind – within 3 m and roughly parallel, for at least 5 m or half its length – you are asked whether to <i>replace that section of the GIS service</i>. Yes hides the GIS line where it runs along yours, and the GIS fittings beside it (valves, hydrants, manholes, pits); property connections across it stay. Draw the real fittings with Existing fitting / node. Right-click your line → <i>Show the GIS line along it again</i> (or delete your line) to bring the GIS back, or <i>Replace the GIS line along it</i> to do it later.</li>
-<li><i>Existing fitting / node</i>: pick the kind – water valve, fire hydrant (labelled FH), water meter, end cap / bung, sewer manhole, sewer inspection opening / connection point, stormwater pit or manhole, power pillar, power pit, transformer / substation or power pole – then click each one. They use the same symbols as the GIS fittings.</li>
+<li><i>Existing fitting / node</i>: pick the kind – water valve, fire hydrant (labelled FH), water meter, end cap / bung, sewer manhole, sewer inspection opening / connection point, stormwater pit or manhole, power pillar, power pit, transformer / substation, power pole, communications pit (Telstra / NBN), communications pillar / cabinet, gas valve, gas meter or gas end cap – then click each one. They use the same symbols as the GIS fittings.</li>
 <li>Right-click a drawn service for its kind, diameter and material, a note (shown with the line's label, or with fittings when Extended service details are on), inserting or deleting vertices, and Delete. Select one to drag it or its vertices. Drawn services follow their service's switch in Layers (drawing one turns its service on), are saved with the project and are listed in Sources.</li></ul></li>
 <li><b>Hydrant coverage check</b>: hose lay routes from the nearest hydrants (within 200 m) to the site. Edit hose lays to adjust a route.</li>
-<li>Gas and telecommunications are not published as open data: use a Before You Dig Australia (BYDA) enquiry.</li>
+<li>Gas and telecommunications are not published as open data (apart from Moreton Bay's council communications conduit): get them from a Before You Dig Australia (BYDA) enquiry and trace them in with Existing service line and Existing fitting / node. Drawn communications are orange and gas yellow, on their own layers (EX-SERVICES-COMMS / EX-SERVICES-GAS in the PDF, E_SERV_COMMS / E_SERV_GAS in the DXF), switched with Communications and Gas in Layers.</li>
 </ul></details>
 
 <details><summary>13. Keyboard shortcuts</summary>
