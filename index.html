@@ -577,6 +577,17 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   body.ws .surfRow .nm { flex:1 1 0; } body.ws .surfRow .ty { white-space:normal; text-align:right; max-width:70px; } body.ws .surfRow button { flex:none; }
   body.ws .surfBtns .btn { white-space:normal; text-align:left; max-width:100%; }
   body.ws #wsPanelBd { overflow-x:hidden; }
+  /* Settings: drop-down groups (only the first open) */
+  body.ws .wsPane details.wsGrp { padding:0; border-bottom:1px solid var(--c4); }
+  body.ws .wsPane details.wsGrp > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px; padding:7px 2px; user-select:none; }
+  details.wsGrp > summary::-webkit-details-marker { display:none; }
+  details.wsGrp > summary::before { content:''; width:0; height:0; border-left:5px solid currentColor; border-top:4px solid transparent; border-bottom:4px solid transparent; transition:transform .12s; opacity:.7; }
+  details.wsGrp[open] > summary::before { transform:rotate(90deg); }
+  details.wsGrp > summary h4 { margin:0 !important; }
+  details.wsGrp:not([open]) { padding-bottom:0; }
+  /* drainage analysis mode off: the drainage tools are set aside */
+  .wsTg.drnOff .ib:not(.drnTgl) { opacity:.32; pointer-events:none; }
+  .wsTg .ib.drnTgl.on { background:var(--c4, #3a3a3a); box-shadow:inset 0 0 0 1px #fff; }
 </style>
 </head>
 <body>
@@ -870,6 +881,11 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
     <details id="detTypes" open>
       <summary>Sheet layout</summary>
       <div class="ptypes" style="margin-top:5px">
+        <div class="prow"><span class="plabel">Presets</span><span class="pbtns">
+          <button class="preset" id="prDD" type="button" title="Due diligence plan: everything on the concept services plan, plus a table down the right-hand side with the full site details (zone, easements, fall, services, hydrant, buildings)">Due diligence</button>
+          <button class="preset" id="prConcept" type="button" title="Concept services plan: every service, the property connection notes and the hydrant coverage check">Concept services plan</button>
+          <button class="preset" id="prDrain" type="button" title="Drainage analysis plan: stormwater network with all its detail, flow arrows, surface levels and the drainage catchments">Drainage analysis</button>
+          <button class="preset" id="prExtC" type="button" title="External catchments: works out the ground outside the site that drains into it (if not done already), shows it with the stormwater and flow arrows, and zooms the plan out to show all of it">External catchments</button></span></div>
         <div class="prow"><span class="plabel">Title block</span><span class="pbtns">
           <button class="preset" id="frPbg" type="button" title="Plan with the full Pitch Black Group title block">PBG title block</button>
           <button class="preset" id="frSimple" type="button" title="A simple frame: the site details, a scale bar and the date the plan was generated">Simple frame</button>
@@ -881,11 +897,6 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <button class="preset" id="prSewer" type="button" title="Infrastructure map: subject site highlighted in red, sewer only, larger text, no legend or site details box">Infrastructure map – sewer only</button>
           <button class="preset" id="prWater" type="button" title="Infrastructure map: subject site highlighted in red, water only, larger text, no legend or site details box">Infrastructure map – water only</button>
           <button class="preset" id="prStorm" type="button" title="Infrastructure map: subject site highlighted in red, stormwater only, larger text, no legend or site details box">Infrastructure map – stormwater only</button></span></div>
-        <div class="prow"><span class="plabel">Presets</span><span class="pbtns">
-          <button class="preset" id="prDD" type="button" title="Due diligence plan: everything on the concept services plan, plus a table down the right-hand side with the full site details (zone, easements, fall, services, hydrant, buildings)">Due diligence</button>
-          <button class="preset" id="prConcept" type="button" title="Concept services plan: every service, the property connection notes and the hydrant coverage check">Concept services plan</button>
-          <button class="preset" id="prDrain" type="button" title="Drainage analysis plan: stormwater network with all its detail, flow arrows, surface levels and the drainage catchments">Drainage analysis</button>
-          <button class="preset" id="prExtC" type="button" title="External catchments: works out the ground outside the site that drains into it (if not done already), shows it with the stormwater and flow arrows, and zooms the plan out to show all of it">External catchments</button></span></div>
         <div class="prow"><span class="plabel">Legend &amp; details</span><span class="pbtns">
           <select id="colSide" style="width:auto" title="Where the legend and site details column sits (or right-click it on the plan)"><option value="left">Left side</option><option value="right">Right side</option><option value="top">Along the top</option><option value="bottom">Along the bottom</option></select>
           <label class="wide" id="colWLbl" title="How wide (or tall, along the top or bottom) the legend and site details column is; or drag its inner edge on the plan">Width <b id="colWVal">136 mm</b><input type="range" id="colW" min="60" max="260" step="2" value="136"></label></span></div>
@@ -2691,7 +2702,7 @@ function buildSVG(model, o, px) {
   if (o.cutfill && o.cutfill.D && !model.locality && PG.mode !== 'map') R.push(cutFillSvg(o.cutfill, tf));
   if (o.design && o.design.grid && !model.locality && PG.mode !== 'map') { const gb = groundBBox(model.plan); R.push(designContSvg(o.design.grid, tf, [gb[0] - 20, gb[1] - 20, gb[2] + 20, gb[3] + 20], o.design.iv)); }
   if (o.drn && !model.locality && PG.mode !== 'map') R.push(drnSvg(o, tf, D));
-  if (o.sections && o.sections.length && !model.locality && PG.mode !== 'map') R.push(sectionsSvg(o.sections, tf, !!o.editing, o.selSec));
+  if (o.sections && o.sections.length && !model.locality && PG.mode !== 'map') R.push(sectionsSvg(o.sections, tf, !!o.editing, o.selSec, o.secBase));
   if (connSvg) R.push(connSvg);
 
   // direction of fall arrows and surface levels (both optional)
@@ -5658,15 +5669,24 @@ function designContSvg(g, tf, box, iv) {
         out.push(`<text transform="translate(${f2(a[0])} ${f2(a[1])}) rotate(${f2(ang)})" text-anchor="middle" dy="0.8" font-size="${f2(2.2 * TS)}" fill="${DES_COL}" stroke="#fff" stroke-width="${f2(0.8 * TS)}" paint-order="stroke" font-family="Helvetica, Arial, sans-serif">${z.toFixed(2)}</text>`); } } }
   out.push('</g>'); return out.join('');
 }
-// section lines on the plan: a dashed line with its letter at each end
-function sectionsSvg(list, tf, ed, sel) {
-  if (!list || !list.length) return ''; const out = ['<g data-layer="PR-SECTIONS" font-family="Helvetica, Arial, sans-serif">'];
-  for (const s of list) { const a = tf(s.a[0], s.a[1]), b = tf(s.b[0], s.b[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = -uy, ny = ux, fs = 3.2 * TS;
+// section lines on the plan: a thin solid line with a section marker at each end – a circle split across the middle, the section letter above and its sheet number
+// below, and a filled triangle on the side the section is looked at from (A on the left, as the section sheet draws it)
+function sectionsSvg(list, tf, ed, sel, base) {
+  if (!list || !list.length) return ''; const out = ['<g data-layer="PR-SECTIONS" font-family="Helvetica, Arial, sans-serif">'], r = 3.4 * TS;
+  list.forEach((s, idx) => { const a = tf(s.a[0], s.a[1]), b = tf(s.b[0], s.b[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    const gl = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) || 1, gd = [-(s.b[1] - s.a[1]) / gl, (s.b[0] - s.a[0]) / gl], t0 = tf(s.a[0], s.a[1]), t1 = tf(s.a[0] + gd[0], s.a[1] + gd[1]), dl = Math.hypot(t1[0] - t0[0], t1[1] - t0[1]) || 1, dx = (t1[0] - t0[0]) / dl, dy = (t1[1] - t0[1]) / dl;   // the side it is looked at from, on the sheet
     if (ed && sel === s.id) out.push(`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="#2b7cff" stroke-opacity="0.35" stroke-width="2.6" pointer-events="none"/>`);
-    out.push(`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="#000" stroke-width="0.35" stroke-dasharray="6 1.5 1 1.5"/>`);
-    for (const [P, sg] of [[a, -1], [b, 1]]) { out.push(`<path d="M${f2(P[0] + nx * 2.5)} ${f2(P[1] + ny * 2.5)}L${f2(P[0] - nx * 2.5)} ${f2(P[1] - ny * 2.5)}" stroke="#000" stroke-width="0.7"/>`, `<text x="${f2(P[0] + ux * sg * 3.2)}" y="${f2(P[1] + uy * sg * 3.2 + fs * 0.35)}" text-anchor="middle" font-size="${f2(fs)}" font-weight="700" fill="#000" stroke="#fff" stroke-width="${f2(0.9 * TS)}" paint-order="stroke">${esc(s.name)}</text>`); }
+    out.push(`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="#000" stroke-width="0.25"/>`);
+    const sheetNo = base != null ? String(base + idx + 1) : '';
+    for (const [P, sg] of [[a, -1], [b, 1]]) {
+      const cx = P[0] + ux * sg * r, cy = P[1] + uy * sg * r, rot = (ang, v) => [v[0] * Math.cos(ang) - v[1] * Math.sin(ang), v[0] * Math.sin(ang) + v[1] * Math.cos(ang)], k1 = rot(0.85, [dx, dy]), k2 = rot(-0.85, [dx, dy]);
+      out.push(`<path d="M${f2(cx + k1[0] * r)} ${f2(cy + k1[1] * r)}L${f2(cx + dx * r * 1.6)} ${f2(cy + dy * r * 1.6)}L${f2(cx + k2[0] * r)} ${f2(cy + k2[1] * r)}Z" fill="#000" stroke="#000" stroke-width="0.25" stroke-linejoin="miter"/>`,
+        `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="#fff" stroke="#000" stroke-width="0.35"/><path d="M${f2(cx - r)} ${f2(cy)}H${f2(cx + r)}" stroke="#000" stroke-width="0.3"/>`,
+        `<text x="${f2(cx)}" y="${f2(cy - r * 0.18)}" text-anchor="middle" font-size="${f2(r * 0.95)}" font-weight="700" fill="#000">${esc(s.name)}</text>`,
+        sheetNo ? `<text x="${f2(cx)}" y="${f2(cy + r * 0.62)}" text-anchor="middle" font-size="${f2(r * 0.6)}" fill="#000">${esc(sheetNo)}</text>` : '');
+    }
     if (ed) out.push(`<line class="xsl" data-id="${s.id}" x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="#000" stroke-opacity="0" stroke-width="3.5" pointer-events="stroke" style="cursor:${sel === s.id ? 'move' : 'pointer'}"/>`);
-    if (ed && sel === s.id) for (const [P, k] of [[a, 'a'], [b, 'b']]) out.push(`<circle class="xsh" data-id="${s.id}" data-end="${k}" cx="${f2(P[0])}" cy="${f2(P[1])}" r="1.5" fill="#fff" stroke="#2b7cff" stroke-width="0.45" style="cursor:crosshair"/>`); }
+    if (ed && sel === s.id) for (const [P, k] of [[a, 'a'], [b, 'b']]) out.push(`<circle class="xsh" data-id="${s.id}" data-end="${k}" cx="${f2(P[0])}" cy="${f2(P[1])}" r="1.5" fill="#fff" stroke="#2b7cff" stroke-width="0.45" style="cursor:crosshair"/>`); });
   out.push('</g>'); return out.join('');
 }
 // a cross section on its own sheet (the same frame and title block as the plans): existing and design surfaces, cut / fill hatching, lot boundaries and a band of levels
@@ -8234,7 +8254,7 @@ if (typeof document !== 'undefined') (() => {
       const m = state.model, st = (state.shapes || []).filter(x => x && x.struct), sig = JSON.stringify([!!state.bldHide, st.map(x => x.pts)]);
       if (m.structSig !== sig) { const first = m.structSig === undefined; m.structSig = sig; m.effBlds = !state.bldHide && !st.length ? null : (state.bldHide ? [] : (m.buildings || []).map(b => b.rings)).concat(st.map(x => [x.pts])); if (!first && m.hose && !m.hose.failed) m.hose = null; }
     }
-    return { design: state.design && state.design.show !== false ? state.design : null, cutfill: state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
+    return { design: state.design && state.design.show !== false ? state.design : null, cutfill: state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], secBase: 1 + (state.details || []).length, selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, buildings: $('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
@@ -12265,13 +12285,15 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Site</b>: the lot, area, scale and rotation, and Add lot.</li>
 <li><b>Sheets</b>: a preview of the layout and each detail plan. Click one to show it; change a detail's scale or delete it here.</li>
 <li><b>Properties</b>: the settings of the selected drawing, callout or text box (or of the tool in use). Only what applies to that kind of object is shown.</li>
-<li><b>Sheet layout</b>: the title block (PBG, simple frame or none, or upload your own as a DXF), the locality plan, infrastructure maps, the presets (Due diligence, Concept services plan, Drainage analysis, External catchments) and the display switches.</li>
+<li><b>Sheet layout</b>: the presets first (Due diligence, Concept services plan, Drainage analysis, External catchments), then the title block (PBG, simple frame or none, or upload your own as a DXF), the locality plan, infrastructure maps, the legend column and the display switches.</li>
 <li><b>Layers</b>: what is drawn on the plan. Under <i>Stormwater network</i>: the pits and pipes themselves, pit names, pit levels (SL / IL), pipe size and grade, and <i>Pipe inverts at each end</i> (off by default) – the invert of every pipe written along the pipe near each pit, kept clear of the pit labels. Turning off <i>Pits and pipes</i> hides the whole network (on screen, in the PDF and the DXF) without deleting it.</li>
 <li><b>Planning zone</b> (in the Due diligence table): read from the council's zoning layer for Brisbane, Gold Coast, Moreton Bay, Logan, Sunshine Coast, Toowoomba, Townsville, Rockhampton, Noosa and Ipswich. The lot is sampled at points inside its boundary, so the zone covering most of the lot is reported (a neighbour's zone or the road reserve that only touches the boundary is ignored); a lot split between zones lists each with its share, and the precinct is added where the council gives one. Where a Moreton Bay lot is in a local plan area, the local plan is named instead. Councils without open zoning data show NOT AVAILABLE and the status bar says why. The Noosa and Ipswich layers are third-party copies (Noosa Plan 2020; Ipswich 2019 – superseded by Ipswich Plan 2025), so check them against the council's maps.</li>
-<li><b>Layers</b>: what is drawn (aerial, road names, contours, flow arrows, levels, buildings, kerbs, easements, house numbers, legend, site details box, drainage catchments box), the existing underground services, and the markup layers.</li>
+<li><b>Layers</b>: what is drawn (aerial, road names, flow arrows, levels, buildings, kerbs, easements, house numbers, legend, site details box, drainage catchments box), the stormwater network, the existing underground services, and the markup layers.</li>
+<li><b>Surfaces</b> (the wavy-lines button on the rail; also Layers or Settings in the menu bar): everything about the ground surfaces in one place – the contour and contour label switches, the contour interval and which contours are labelled, the surfaces list (GIS contours, survey contours from a DXF or DWG, DEMs and TINs, top of the list wins), the design surface (import, its coordinates, show its contours, remove), and buttons for Cross section and Cut / fill.</li>
 <li><b>Overlays</b>: proposed plans, surveys and pictures laid over the site (section 6).</li>
 <li><b>Layout &amp; adjustments</b>: aerial imagery date, orientation and rotation of the plan, moving the aerial on its own, and adjusting the building outlines.</li>
-<li><b>Settings</b>: units, contours (interval, labels, survey contours), drainage design (cover, grades, drops), the Rational Method (IFD table, design storm, C10, uplift, pipe friction and Manning's n), flow arrow density, locality base map, north arrow size, red site highlight and aerial visibility.</li>
+<li><b>Settings</b>: a list of drop-down groups – click a heading to open or close it (only Units is open to start): units, drainage design (cover, grades, drops, pit sizing, freeboard), the Rational Method (IFD table, design storm, C10, uplift, pipe friction and Manning's n), DRAINS export, flow arrows, locality base map, and plan settings (north arrow size, red site highlight, aerial visibility). Contours and surfaces are in the Surfaces panel. A setting picked from the menu bar opens its group.</li>
+<li><b>Drainage analysis mode</b>: the drop button at the top of the Drainage group in the tool palette (and first in the Drainage menu) switches the drainage analysis on or off – the catchment hatching (roof, pavement, ground) and the catchments box, and the drainage tools under it, which are greyed out while it is off. It is the same switch as Drainage catchments in Sheet layout, and the Drainage analysis preset turns it on.</li>
 <li><b>Import</b>: load a project, add an overlay, paste a picture, upload a title block.</li>
 <li><b>Export</b>: PDF, JPG, DXF and infrastructure maps (section 11).</li>
 <li><b>User manual</b>: this manual. <b>About</b>: disclaimer, data sources, version and licences.</li>
@@ -12387,7 +12409,7 @@ Changing one works out every automatic invert again.</li>
 <li>the title SECTION A–A' with the horizontal and vertical scales: the horizontal scale is the largest standard scale that fits the sheet and the vertical exaggeration (1×, 2×, 5× or 10×) is picked to suit the fall; to choose it yourself, right-click the section's sheet in Sheets → <i>Vertical exaggeration</i>;</li>
 <li>a key and notes (where the levels came from);</li>
 <li>on the section sheet, point anywhere on the drawing for the chainage, the existing and design levels and the depth of cut or fill there (in the status bar); click two points (they snap to the ground lines when close) to measure the horizontal and vertical distances, the grade (% and 1 in X) and the slope length; Esc clears.</li></ul>
-The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with its letters and end ticks). After drawing it Groundwork stays on the layout with the line selected. <b>Click a section line to select it</b>: its ends get handles – drag an end to stretch or swing the line (hold Shift for 15° steps to the sheet), or drag the line itself to move it; the section sheet is redrawn to match. Double-click the line (or pick its sheet in Sheets) to go to the section; right-click it to go to its sheet, reverse its direction or delete it (Delete also removes a selected section). Right-click its sheet in Sheets to reverse it, set the vertical exaggeration or delete it. Ctrl + Z brings back anything deleted. Section sheets are pages of the PDF (after the detail plans), and JPG saves the section on screen.</li>
+The <b>section line stays on the layout</b> as a thin solid black line with a <b>section marker</b> at each end: a circle split across the middle with the section letter above and the number of its sheet below (the layout is sheet 1, then the detail plans, then the sections), and a filled triangle on the side the section is looked from (standing there, A is on your left, as the section sheet draws it). After drawing it Groundwork stays on the layout with the line selected. <b>Click a section line to select it</b>: its ends get handles – drag an end to stretch or swing the line (hold Shift for 15° steps to the sheet), or drag the line itself to move it; the section sheet is redrawn to match. Double-click the line (or pick its sheet in Sheets) to go to the section; right-click it to go to its sheet, reverse its direction or delete it (Delete also removes a selected section). Right-click its sheet in Sheets to reverse it, set the vertical exaggeration or delete it. Ctrl + Z brings back anything deleted. Section sheets are pages of the PDF (after the detail plans), and JPG saves the section on screen.</li>
 <li><b>Cut / fill</b> (Markup in the tool palette, or Draw in the menu) works out the volumes between the design surface and the existing ground over the whole design surface – or only inside a polygon, rectangle or catchment, if one is selected first. Cut (design below existing) is hatched red and fill blue on the plan, with their volumes in the legend; a summary gives cut, fill and net volumes and areas. These are bulk volumes from a grid (the cell size is in the summary): no bulking or compaction factors. Press Cut / fill again after changing either surface. The hatching, design contours and section lines go into the PDF and the DXF (layers PR_CUT, PR_FILL, PR_DESIGN_CONTOUR).</li>
 </ol>
 </details>
@@ -12516,6 +12538,8 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
     cutfill: S('<path d="M3 13c3-5 6-6 9-3s6 3 9-2"/><path d="M3 17h18"/><path d="M6 12l3 3M9 10l4 5" stroke-width="1.1"/><path d="M15 13l3-2M17 15l3-3" stroke-width="1.1"/>'),
     drnxml: S('<path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5l-2 2 2 2M15.5 12.5l2 2-2 2M13 11.5l-2 6"/>'),
     drnxls: S('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 8h16M4 13h16M4 18h16M10 3v18"/>'),
+    surfaces: S('<path d="M3 17c3-2 6-2 9 0s6 2 9 0"/><path d="M5 12.5c2.5-1.6 5-1.6 7 0s4.5 1.6 7 0" stroke-dasharray="2.2 1.5"/><path d="M7 8c1.8-1.2 3.5-1.2 5 0s3.2 1.2 5 0"/>'),
+    drainmode: S('<path d="M12 3c3 4.2 5.5 7.2 5.5 10.2A5.5 5.5 0 0112 19a5.5 5.5 0 01-5.5-5.8C6.5 10.2 9 7.2 12 3z"/><path d="M3 21h18" stroke-width="1.2"/>'),
     svcl: S('<path d="M3 17c4-1 6-6 9-6s5 4 9 3" stroke-width="2"/><path d="M4 7h4M6 5v4" stroke-width="1.2"/>'),
     svcp: S('<path d="M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4.5"/><path d="M9 9l6 6M15 9l-6 6" stroke-width="1.1"/>'),
     pitpipe: S('<rect x="3" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><path d="M9 12h6" stroke-width="2.2"/>'),
@@ -12611,6 +12635,18 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
     };
     setInterval(upd, 150); window.__noteSel = () => setTimeout(upd, 0);
   }
+  // ---- Surfaces: everything about the ground surfaces in one panel – the contour layers, contour settings, the surfaces list (survey contours, DEM, TIN), the design surface, cross sections and cut / fill
+  const surfNode = el('div', { class: 'wsSurf' });
+  { const g = [...$('detSettings').querySelectorAll(':scope .grp')].find(x => /^contours/i.test(((x.querySelector('h4') || {}).textContent || '').trim()));
+    const lay = el('div', { class: 'grp first' }, [el('h4', { text: 'On the plan' }), el('div', { class: 'grid' })]);
+    for (const id of ['showContours', 'showContLabels']) { const l = $(id) && $(id).closest('label'); if (l) lay.querySelector('.grid').appendChild(l); }
+    surfNode.appendChild(lay);
+    if (g) { g.classList.remove('first'); const h = g.querySelector('h4'); if (h) h.textContent = 'Contours and surfaces'; surfNode.appendChild(g); }
+    const tl = el('div', { class: 'grp' }, [el('h4', { text: 'Tools' }), el('div', { class: 'grid' })]), tg2 = tl.querySelector('.grid');
+    for (const [id, txt, tip] of [['dXsec', 'Cross section', 'Draw a cross section line: it gets its own section sheet (existing and design surfaces, cut / fill and lot boundaries)'], ['dCutFill', 'Cut / fill volumes', 'The cut and fill volumes between the design surface and the existing ground']]) {
+      const src = $(id); if (!src) continue; const bt = el('button', { class: 'btn sm', type: 'button', text: txt, title: tip }); bt.onclick = () => src.click(); tg2.appendChild(bt); }
+    surfNode.appendChild(tl);
+  }
   // left rail and panels
   const panes = [
     ['site', 'Site', 'Site, status and the lots that make it up', [$('cardAddr'), $('info'), $('credit')]],
@@ -12620,7 +12656,8 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
     ['show', 'Layers', 'Which layers are drawn on the plan, including the existing underground services', [el('div', { class: 'wsSub', text: 'Plan layers' }), $('detShow'), el('div', { class: 'wsSub', text: 'Existing underground services' }), $('detSvc'), el('div', { class: 'wsSub', text: 'Markup layers' }), $('mlBox')]],
     ['overlays', 'Overlays', 'Proposed plans and surveys laid over the site (PDF, DXF or picture): add, show or hide, and set each one up', [el('div', { class: 'wsOvAdd' }, [ibtn('proposed', 'Add overlay', 'ovImport', 'Add an overlay: a PDF, DXF, DWG or picture (you can also drop files on the plan)'), ibtn('jpg', 'Paste picture', 'ovPaste', 'Paste a copied picture as an overlay (or press Ctrl+V on the page)')]), el('div', { class: 'hint', id: 'ovNone', text: 'No overlays yet. Add a PDF, DXF, DWG or picture, or drop the files on the plan.' }), $('ovLayBox'), $('detProp')]],
     ['layout', 'Layout & adjustments', 'Rotation, nudges, aerial and building adjustments', [$('detLayout')]],
-    ['settings', 'Settings', 'Units, contours, the locality base map and other settings for the whole plan', [$('detSettings')]],
+    ['surfaces', 'Surfaces', 'Ground surfaces: contours, survey contours, DEM and TIN surfaces, the design surface, cross sections and cut / fill', [surfNode]],
+    ['settings', 'Settings', 'Units, drainage design, the Rational Method, DRAINS export, flow arrows, the locality base map and other settings for the whole plan', [$('detSettings')]],
     ['import', 'Import', 'Load a project, a proposed site plan or your own title block', [impBox]],
     ['export', 'Export', 'PDF, JPG, DXF and the infrastructure maps', [expBox]],
     ['sources', 'Sources', 'Every data source used in this drawing, with the web service addresses (and a PDF of the list)', [$('srcPane')]],
@@ -12658,6 +12695,11 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
   openPane('site');
   { const det = $('detTypes'); if (det) det.addEventListener('toggle', () => { det.open = true; }); }
   for (const d of document.querySelectorAll('.wsPane details')) d.addEventListener('toggle', () => { if (!d.open) d.open = true; });
+  { // Settings: each group is a drop-down (only the first open), so the panel is a short list of headings
+    [...$('detSettings').querySelectorAll(':scope .grp')].filter(g => !g.parentElement.closest('.grp')).forEach((g, i) => {
+      const d = el('details', { class: g.className + ' wsGrp' }), h = g.querySelector(':scope > h4'), sm = el('summary'); if (h) sm.appendChild(h); d.appendChild(sm);
+      while (g.firstChild) d.appendChild(g.firstChild); g.replaceWith(d); d.open = i === 0; });
+  }
   // status bar
   // bottom right: the coordinates under the pointer (MGA, or an overlay's own coordinates) and whether snap is on
   const xySys = el('select', { id: 'xySys', title: 'Coordinate system for the readout' }); xySys.dataset.mga = 'MGA';
@@ -12687,7 +12729,11 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
   tg('Markup', [[$('dLine'), 'line', 'Line'], [$('dArrow'), 'arrow', 'Arrow'], [$('dArc'), 'arc', 'Arc'], [$('dPoly'), 'poly', 'Polyline'], [$('dDim'), 'dim', 'Dimension'], [$('dRect'), 'rect', 'Rectangle (Shift for a square)'], [$('dCircle'), 'circle', 'Circle'], [$('dPolygon'), 'polygon', 'Polygon'], [$('addNote'), 'callout', 'Callout'], [$('addText'), 'text', 'Text box'], [$('dSnap'), 'snap', 'Snap to corners and edges (F3)'], [$('dMeasure'), 'measure', 'Measure'], [$('dMeasClr'), 'measclr', 'Clear measurements'], [$('dCutFill'), 'cutfill', 'Cut / fill volumes']]);
   tg('Sheets & sections', [[$('dDetail'), 'detail', 'Detail plan, full sheet'], [$('dDetailP'), 'detailp', 'Detail plan, part sheet'], [$('dXsec'), 'xsec', 'Cross section']]);
   tg('Edit', [[$('dEdit'), 'edit', 'Edit objects'], [$('dDel'), 'del', 'Delete selected'], [$('dClr'), 'clear', 'Clear all drawings']]);
-  tg('Drainage', [[$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dDrnCat'), 'drncat', 'Network catchments'], [$('dDrnSize'), 'drnsize', 'Size pipes (Rational Method)'], [$('dDrnXls'), 'drnxls', 'Drainage calcs spreadsheet (.xlsx)'], [$('dDrnXml'), 'drnxml', 'DRAINS XML (import into DRAINS)'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
+  const drnTgl = el('button', { type: 'button', id: 'dDrainMode', class: 'drnTgl', title: 'Drainage analysis mode: shows the catchments (roof, pavement and ground) and turns on the drainage tools below. Turn it off to hide the catchments and set the drainage tools aside.' });
+  drnTgl.onclick = () => { const c = $('drainMode'); if (!c) return; c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); syncDrn(); };
+  const syncDrn = () => { const on = !!($('drainMode') && $('drainMode').checked); drnTgl.classList.toggle('on', on); drnTgl.setAttribute('aria-pressed', on ? 'true' : 'false'); const g = drnTgl.closest('.wsTg'); if (g) g.classList.toggle('drnOff', !on); };
+  tg('Drainage', [[drnTgl, 'drainmode', 'Drainage analysis mode (catchments and drainage tools)'], [$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dDrnCat'), 'drncat', 'Network catchments'], [$('dDrnSize'), 'drnsize', 'Size pipes (Rational Method)'], [$('dDrnXls'), 'drnxls', 'Drainage calcs spreadsheet (.xlsx)'], [$('dDrnXml'), 'drnxml', 'DRAINS XML (import into DRAINS)'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
+  syncDrn(); if ($('drainMode')) $('drainMode').addEventListener('change', syncDrn); setInterval(syncDrn, 700);   // (presets also switch drainage mode)
   tg('Existing services', [[$('dSvcLine'), 'svcl', 'Existing service line (traced from a survey or DBYD)'], [$('dSvcPt'), 'svcp', 'Existing fitting / node (valve, hydrant, manhole, pit…)']]);
   tg('Structures & hose', [[$('dStruct'), 'struct', 'New structure'], [$('dEditStruct'), 'editstruct', 'Edit structures'], [$('dStructRestore'), 'restore', 'Restore mapped buildings'], [$('dEditHose'), 'hose', 'Edit hose lays'], [$('dHoseReset'), 'hosereset', 'Reset hose lays']]);
   for (const g of tools.querySelectorAll('.wsTg')) if (g.querySelector('.wsTt').textContent !== 'View') g.classList.add('needplan'); for (const id of ['panMode', 'panReset']) if ($(id)) $(id).classList.add('needplan');
@@ -12845,7 +12891,7 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
     };
     const fire = (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); };
     const showPane = key => { body.classList.remove('wsNoLeft'); openPane(key); syncBtns(); };
-    const goTo = (key, x) => { showPane(key); setTimeout(() => { x.scrollIntoView({ block: 'center' }); x.classList.add('wsFlash'); setTimeout(() => x.classList.remove('wsFlash'), 1400); if (x.focus) x.focus(); if (x.select && x.type !== 'color') try { x.select(); } catch (_) { /* ignore */ } }, 30); };
+    const goTo = (key, x) => { showPane(key); { const d = x.closest && x.closest('details.wsGrp'); if (d) d.open = true; } setTimeout(() => { x.scrollIntoView({ block: 'center' }); x.classList.add('wsFlash'); setTimeout(() => x.classList.remove('wsFlash'), 1400); if (x.focus) x.focus(); if (x.select && x.type !== 'color') try { x.select(); } catch (_) { /* ignore */ } }, 30); };
     const Q = 'button, input, select, textarea';
     const itemFor = (x, key) => {
       const tag = x.tagName, ty = (x.type || '').toLowerCase();
@@ -12880,7 +12926,7 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
     const grpSub = (key, head, label) => ({ label, sub: () => { const g = grpOf(key, head); return g ? harvest(g, key).concat([{ sep: true }, { label: 'Show in the ' + paneEl[key].name + ' panel', act: () => goTo(key, g) }]) : [{ label: '(not available)', disabled: true }]; } });
     const noplan = () => body.classList.contains('noplan');
     const btn = (b, k, l) => b && vis(b, document.body) ? { label: clean(l || b.title || b.textContent), icon: k ? I[k] : null, key: keyOf(b.title), disabled: b.disabled || (noplan() && !!b.closest('.needplan')), checked: b.classList.contains('on') || undefined, act: () => b.click() } : null;
-    const palItems = (...titles) => { const r = []; for (const t of titles) { const g = pal.find(p => p.title === t); if (!g) continue; if (r.length) r.push({ sep: true }); if (titles.length > 1) r.push({ head: t }); for (const [b, k, l] of g.items) if (b && vis(b, tools)) r.push({ label: clean(l || b.title), icon: I[k], key: keyOf(b.title), disabled: b.disabled || (g.g.classList.contains('needplan') && noplan()), checked: b.classList.contains('on') || undefined, act: () => b.click() }); } return r; };
+    const palItems = (...titles) => { const r = []; for (const t of titles) { const g = pal.find(p => p.title === t); if (!g) continue; if (r.length) r.push({ sep: true }); if (titles.length > 1) r.push({ head: t }); for (const [b, k, l] of g.items) if (b && vis(b, tools)) r.push({ label: clean(l || b.title), icon: I[k], key: keyOf(b.title), disabled: b.disabled || (g.g.classList.contains('needplan') && noplan()) || (g.g.classList.contains('drnOff') && !b.classList.contains('drnTgl')), checked: b.classList.contains('on') || undefined, act: () => b.click() }); } return r; };
     // hiding the side panels
     const HIDE = { left: 'wsNoLeft', right: 'wsNoRight', top: 'wsNoTop' };
     const hidden = k => body.classList.contains(HIDE[k]);
@@ -12900,9 +12946,9 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
         { label: 'Close the side panel', disabled: panel.classList.contains('closed'), act: () => openPane(null) }]],
       ['Draw', () => [...palItems('Markup'), { sep: true }, ...palItems('Sheets & sections'), { sep: true }, ...palItems('Existing services')]],
       ['Drainage', () => [...palItems('Drainage'), { sep: true }, grpSub('settings', 'Drainage design', 'Drainage design settings'), grpSub('settings', 'Rational method', 'Rational method and IFD'), grpSub('settings', 'DRAINS export', 'DRAINS export settings'), { sep: true }, ...palItems('Structures & hose')]],
-      ['Layers', () => [...paneItems('show').slice(0, -2), { sep: true }, paneSub('overlays', 'Overlays'), { sep: true }, { label: 'Open the Layers panel', icon: I.show, act: () => showPane('show') }]],
+      ['Layers', () => [...paneItems('show').slice(0, -2), { sep: true }, paneSub('surfaces', 'Surfaces and contours'), paneSub('overlays', 'Overlays'), { sep: true }, { label: 'Open the Layers panel', icon: I.show, act: () => showPane('show') }]],
       ['Sheet', () => [paneSub('sheets', 'Sheets'), paneSub('presets', 'Sheet layout'), paneSub('layout', 'Layout & adjustments')]],
-      ['Settings', () => paneItems('settings')],
+      ['Settings', () => [paneSub('surfaces', 'Surfaces and contours'), { sep: true }, ...paneItems('settings')]],
       ['Help', () => [{ label: 'User manual', icon: I.manual, act: () => paneEl.manual.b.click() }, { label: 'Sources', icon: I.sources, act: () => showPane('sources') }, { label: 'Keyboard shortcuts', sub: () => [['Polyline', 'P'], ['Line', 'L'], ['Text box', 'T'], ['Dimension', 'D'], ['Measure', 'M'], ['Arrow', 'A'], ['Rectangle', 'R'], ['Circle', 'C'], ['Callout', 'Q'], ['Snap', 'F3'], ['Undo', 'Ctrl+Z'], ['Redo', 'Ctrl+Y'], ['Zoom in / out', 'Ctrl+ + / −'], ['Fit sheet', 'Ctrl+0'], ['Pan', 'Space + drag'], ['Side panel', 'Alt+1'], ['Tool palette', 'Alt+2'], ['Top toolbar', 'Alt+3'], ['Clean screen', 'Ctrl+Shift+0']].map(([l, k]) => ({ label: l, key: k, act: () => {} })) }, { sep: true }, { label: 'About Groundwork', icon: I.about, act: () => showPane('about') }]]
     ];
     // drawing the menus: a dropdown under the bar, flyouts to the side; the mouse or the arrow keys
