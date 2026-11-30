@@ -596,6 +596,13 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   body.ws .wsPane .hint, body.ws .wsPane .dhelp { color:#b4b4b4 !important; }
   body.ws .wsPane label, body.ws .wsPane .grid > label { color:var(--t0); }
   body.ws .wsPane button:disabled, body.ws .wsPane .btn:disabled, body.ws .wsPane .preset:disabled { color:#8f8f8f !important; }
+  /* the drainage analysis mode switch: a slider across the top of the Drainage group */
+  .wsTg .ib.wsSwBtn { grid-column:1 / -1; width:auto !important; height:26px !important; display:flex; align-items:center; gap:8px; padding:0 6px; background:transparent !important; box-shadow:none !important; color:var(--t1); font-size:11px; }
+  .wsTg .ib.wsSwBtn .sw { position:relative; width:30px; height:16px; border-radius:8px; background:#555; flex:none; transition:background .15s; }
+  .wsTg .ib.wsSwBtn .sw i { position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#ddd; transition:left .15s; }
+  .wsTg .ib.wsSwBtn.on .sw { background:#a4532c; } .wsTg .ib.wsSwBtn.on .sw i { left:16px; background:#fff; }
+  .wsTg .ib.wsSwBtn .lb { white-space:nowrap; } .wsTg .ib.wsSwBtn.on .lb { color:#fff; }
+  .wsTg .ib.wsSwBtn:focus:not(:focus-visible) { outline:none; } .wsTg .ib.wsSwBtn { border:0 !important; }
 </style>
 </head>
 <body>
@@ -12740,6 +12747,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   drnTgl.onclick = () => { const c = $('drainMode'); if (!c) return; c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); syncDrn(); };
   const syncDrn = () => { const on = !!($('drainMode') && $('drainMode').checked); drnTgl.classList.toggle('on', on); drnTgl.setAttribute('aria-pressed', on ? 'true' : 'false'); const g = drnTgl.closest('.wsTg'); if (g) g.classList.toggle('drnOff', !on); };
   tg('Drainage', [[drnTgl, 'drainmode', 'Drainage analysis mode (catchments and drainage tools)'], [$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dDrnCat'), 'drncat', 'Network catchments'], [$('dDrnSize'), 'drnsize', 'Size pipes (Rational Method)'], [$('dDrnXls'), 'drnxls', 'Drainage calcs spreadsheet (.xlsx)'], [$('dDrnXml'), 'drnxml', 'DRAINS XML (import into DRAINS)'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
+  drnTgl.innerHTML = '<span class="sw"><i></i></span><span class="lb">Analysis mode</span>'; drnTgl.classList.add('wsSwBtn'); drnTgl.setAttribute('role', 'switch');   // a slider switch across the top of the group
   syncDrn(); if ($('drainMode')) $('drainMode').addEventListener('change', syncDrn); setInterval(syncDrn, 700);   // (presets also switch drainage mode)
   tg('Existing services', [[$('dSvcLine'), 'svcl', 'Existing service line (traced from a survey or DBYD)'], [$('dSvcPt'), 'svcp', 'Existing fitting / node (valve, hydrant, manhole, pit…)']]);
   tg('Structures & hose', [[$('dStruct'), 'struct', 'New structure'], [$('dEditStruct'), 'editstruct', 'Edit structures'], [$('dStructRestore'), 'restore', 'Restore mapped buildings'], [$('dEditHose'), 'hose', 'Edit hose lays'], [$('dHoseReset'), 'hosereset', 'Reset hose lays']]);
