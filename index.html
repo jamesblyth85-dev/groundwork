@@ -6175,6 +6175,37 @@ function ovIcp(P, Q, T0, iters) {   // slide the proposed outline onto the site 
   }
   return T;
 }
+// the north arrow on a drawing: an N (or NORTH, TN, MGA NORTH …) beside a pointed shape (an arrow, a half-filled triangle, a needle in a circle) or a line
+// pointing at it. Returns { r: the turn that sets the drawing's north to the ground's north, conf 0-1, at: where it is } or null
+function ovNorth(doc) {
+  if (!doc || !doc.prims || doc.raster) return null;
+  const T = doc.prims.filter(p => p.k === 't' && /^\s*(N|NORTH|TN|MN|GN|PN|TRUE\s*NORTH|MGA\s*NORTH|GRID\s*NORTH|PLAN\s*NORTH|MAG(NETIC)?\s*NORTH|N\s*\(?MGA\)?)\s*$/i.test(String(p.s || '')));
+  if (!T.length || T.length > 40) return null;
+  const shapes = doc.prims.filter(p => (p.k === 'p' || p.k === 'f') && !p.tin), ptsOf = p => p.k === 'p' ? p.P : [].concat(...(p.L || []));
+  let best = null;
+  for (const t of T) {
+    const h = Math.max(1e-6, t.h || 1), R = 9 * h, up = (t.r || 0) + Math.PI / 2;
+    for (const p of shapes) {
+      const P = ptsOf(p); if (!P || P.length < 2) continue; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, cx = 0, cy = 0;
+      for (const q of P) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); cx += q[0]; cy += q[1]; } cx /= P.length; cy /= P.length;
+      const dg = Math.hypot(x1 - x0, y1 - y0); if (dg < 1.2 * h || dg > 30 * h) continue;
+      const bx = (x0 + x1) / 2, by = (y0 + y1) / 2, dT = Math.hypot(t.x - bx, t.y - by); if (dT > R + dg) continue;
+      let tip = null, td = 0, md = 0; for (const q of P) { const d = Math.hypot(q[0] - cx, q[1] - cy); md += d; if (d > td) { td = d; tip = q; } } md /= P.length;
+      const toT = Math.atan2(t.y - by, t.x - bx), toTip = Math.atan2(tip[1] - cy, tip[0] - cx), dA = Math.abs(ovAng(toTip - toT)), pointy = td / Math.max(1e-9, md);
+      if (p.k === 'p' && P.length === 2) {   // a single line (a needle): it must point at the N
+        const a = P[0], b = P[1], near = Math.hypot(a[0] - t.x, a[1] - t.y) < Math.hypot(b[0] - t.x, b[1] - t.y) ? a : b, far = near === a ? b : a, dir = Math.atan2(near[1] - far[1], near[0] - far[0]);
+        if (Math.abs(ovAng(dir - Math.atan2(t.y - far[1], t.x - far[0]))) > 0.35 || Math.hypot(near[0] - t.x, near[1] - t.y) > 4 * h) continue;
+        const sc = 0.45 + (Math.abs(ovAng(up - dir)) < 0.2 ? 0.25 : 0); if (!best || sc > best.sc) best = { sc, dir, at: [t.x, t.y] }; continue; }
+      if (dA > 0.6 || pointy < 1.15) continue;
+      const dir = Math.atan2(Math.sin(toTip) + Math.sin(toT), Math.cos(toTip) + Math.cos(toT));
+      let sc = 0.5 + Math.min(0.25, (pointy - 1.15) * 0.5) + (p.k === 'f' ? 0.1 : 0) + (dT < 4 * h + dg / 2 ? 0.1 : 0) - dA * 0.3;
+      if (Math.abs(ovAng(up - dir)) < 0.2) sc += 0.2;   // the N is written upright to the arrow, as north arrows are
+      if (!best || sc > best.sc) best = { sc, dir: Math.abs(ovAng(up - dir)) < 0.2 ? up : dir, at: [t.x, t.y] };
+    }
+  }
+  if (!best || best.sc < 0.55) return null;
+  return { r: ovAng(Math.PI / 2 - best.dir), conf: Math.min(1, best.sc), at: best.at };
+}
 function ovFit(doc, model) {
   const info = { method: '', iou: 0, ring: null };
   const outer = ((subjOut(model).outer) || []).filter(r => r.length >= 3).map(ovClean).sort((a, b) => Math.abs(ovAreaS(b)) - Math.abs(ovAreaS(a)));
@@ -6193,7 +6224,8 @@ function ovFit(doc, model) {
   if (doc.type === 'pdf') for (const p of doc.prims) if (p.k === 't') { const m = /1\s*:\s*(\d{2,5})(?!\d)/.exec(p.s || ''); if (m) textN.push(+m[1]); }
   const scaleDev = s => { let b = 9; if (doc.type === 'img') return b;   // a picture has no drawing units to judge its scale by
      if (doc.type === 'pdf') { const n = s / PTm; for (const q of stdN.concat(textN)) b = Math.min(b, Math.abs(Math.log(n / q))); } else for (const u of ofS) b = Math.min(b, Math.abs(Math.log(s / u))); return b; };
-  const clue = (c, T) => (c.heavy ? 0.04 + 0.13 * Math.pow(c.wt / wRef, 3) : 0) + (/bound|bdy|lot|site|cadas|title|parcel|prop/i.test(c.lay) ? 0.04 : 0) + 0.10 * Math.exp(-Math.pow(scaleDev(T.s) / 0.035, 2)) + 0.02 * Math.cos(T.r) - (c.whole ? 0.15 : 0);
+  const NA = doc.type === 'img' ? null : ovNorth(doc), nClue = T => !NA ? 0.02 * Math.cos(T.r) : 0.18 * NA.conf * Math.exp(-Math.pow(ovAng(T.r - NA.r) / 0.12, 2)) - (Math.abs(ovAng(T.r - NA.r)) > 0.5 ? 0.12 * NA.conf : 0);   // the north arrow: the drawing's north should end up north
+  const clue = (c, T) => (c.heavy ? 0.04 + 0.13 * Math.pow(c.wt / wRef, 3) : 0) + (/bound|bdy|lot|site|cadas|title|parcel|prop/i.test(c.lay) ? 0.04 : 0) + 0.10 * Math.exp(-Math.pow(scaleDev(T.s) / 0.035, 2)) + nClue(T) - (c.whole ? 0.15 : 0);
   let wRef = 0; for (const c of doc.cands) if (!c.whole && c.wt > wRef) wRef = c.wt; wRef = wRef || 1;   // the heaviest outline there is: the weight of the others is judged against it
   // shape pre-ranking: compactness and corner count (scale is free, so the shape is what is compared)
   const nQ = Q.length, pre = doc.cands.map(c => {
@@ -6201,9 +6233,9 @@ function ovFit(doc, model) {
     return { c, score: Math.abs(Math.log(comp / compQ)) + 0.25 * Math.abs(r.length - nQ) / Math.max(r.length, nQ) - (c.heavy ? 0.4 : 0) - (/bound|bdy|lot|site|cadas|title|parcel|prop/i.test(c.lay) ? 0.15 : 0) + (c.whole ? 0.6 : 0) };
   }).sort((a, b) => a.score - b.score).slice(0, 26);
   if (!pre.length) {   // no closed outlines at all: match the lines, or else put the middle of the drawing on the middle of the site
-    try { const reg = ovRegister(doc, model, { scales: doc.type === 'pdf' ? textN.map(n => n * PTm) : doc.type === 'dxf' && doc.units ? [doc.units] : [] }); if (reg && reg.sc.covS > 0.35) return { T: reg.T, info: { method: 'linework', iou: 0, cov: reg.sc.covS, covN: reg.sc.covN, lots: reg.sc.covN, alts: reg.alts.length } }; } catch (e) { /* none */ }
-    const ext = Math.max(bb[2] - bb[0], bb[3] - bb[1]) || 1, s = doc.units ? doc.units : Math.sqrt(aQ) * 2.2 / ext;
-    return { T: { s, r: 0, tx: cQ[0] - s * (bb[0] + bb[2]) / 2, ty: cQ[1] - s * (bb[1] + bb[3]) / 2 }, info: Object.assign(info, { method: 'centre' }) };
+    try { const reg = ovRegister(doc, model, { scales: doc.type === 'pdf' ? textN.map(n => n * PTm) : doc.type === 'dxf' && doc.units ? [doc.units] : [] }); if (reg && reg.sc.covS > 0.35 && !(NA && NA.conf > 0.6 && Math.abs(ovAng(reg.T.r - NA.r)) > 0.5)) return { T: reg.T, info: { method: 'linework', iou: 0, cov: reg.sc.covS, covN: reg.sc.covN, lots: reg.sc.covN, alts: reg.alts.length, north: NA } }; } catch (e) { /* none */ }
+    const ext = Math.max(bb[2] - bb[0], bb[3] - bb[1]) || 1, s = doc.units ? doc.units : Math.sqrt(aQ) * 2.2 / ext, r = NA ? NA.r : 0, mx = (bb[0] + bb[2]) / 2, my = (bb[1] + bb[3]) / 2, c = Math.cos(r) * s, sn = Math.sin(r) * s;
+    return { T: { s, r, tx: cQ[0] - (c * mx - sn * my), ty: cQ[1] - (sn * mx + c * my) }, info: Object.assign(info, { method: 'centre', north: NA }) };
   }
   const edges = (r, k) => r.map((p, i) => { const q = r[(i + 1) % r.length]; return { a: Math.atan2(q[1] - p[1], q[0] - p[0]), l: Math.hypot(q[0] - p[0], q[1] - p[1]) }; }).sort((u, v) => v.l - u.l).slice(0, k);
   const eQ = edges(Q, 5), evalT = (ring, a0, T) => ovIoU(withT(ring, T), Q, a0 * T.s * T.s, aQ);
@@ -6213,9 +6245,11 @@ function ovFit(doc, model) {
   for (const { c } of pre) {
     const s0 = Math.sqrt(aQ / c.area), rots = new Set(), eP = edges(c.ring, 5), found = [];
     for (const a of eP) for (const b of eQ) { rots.add(Math.round(ovAng(b.a - a.a) * 573) / 573); rots.add(Math.round(ovAng(b.a - a.a + Math.PI) * 573) / 573); }
+    if (NA) rots.add(NA.r);   // the turn the north arrow gives
     for (const rot of rots) { const T = fromRot(c, s0, rot); found.push({ c, T, iou: evalT(c.ring, c.area, T) }); }
     found.sort((u, v) => v.iou - u.iou); const keep = [];
     for (const h of found) { if (keep.length >= 4) break; if (keep.every(k => Math.abs(ovAng(k.T.r - h.T.r)) > 0.05)) keep.push(h); }
+    if (NA && !keep.some(k => Math.abs(ovAng(k.T.r - NA.r)) < 0.15)) { const h = found.filter(f => Math.abs(ovAng(f.T.r - NA.r)) < 0.15).sort((u, v) => v.iou - u.iou)[0]; if (h) keep.push(h); }   // always try it the way the north arrow says
     hyps.push(...keep);
   }
   if (!hyps.length) return { T: { s: 1, r: 0, tx: cQ[0], ty: cQ[1] }, info: Object.assign(info, { method: 'centre' }) };
@@ -6252,10 +6286,10 @@ function ovFit(doc, model) {
     if (reg) {
       const stS = feat.any ? feat.score(best.T).street : 0, shapeSc = reg.score(best.T, true).v + 0.05 * stS, regSt = feat.any ? feat.score(reg.T).street : 0, regSc = reg.sc.v + 0.05 * regSt;
       const shapeCov = reg.score(best.T, true).covS, keepShape = (best.iou >= 0.85 && shapeCov >= 0.85) || (best.iou >= 0.85 ? shapeSc >= regSc - 0.06 : shapeSc >= regSc - 0.01);   // a clean outline match that the lines also agree with stands
-      if (!keepShape && reg.sc.covS > 0.3) return { T: reg.T, info: { method: 'linework', iou: best.iou, cov: reg.sc.covS, covN: reg.sc.covN, lots: reg.sc.covN, street: regSt, lotTxt: reg.sc.lc > 0, alts: reg.alts.length, ms: reg.ms } };
+      if (!keepShape && reg.sc.covS > 0.3 && !(NA && NA.conf > 0.6 && Math.abs(ovAng(reg.T.r - NA.r)) > 0.5)) return { T: reg.T, info: { method: 'linework', north: NA, iou: best.iou, cov: reg.sc.covS, covN: reg.sc.covN, lots: reg.sc.covN, street: regSt, lotTxt: reg.sc.lc > 0, alts: reg.alts.length, ms: reg.ms } };
     }
   } catch (e) { /* the outline fit stands */ }
-  return { T: best.T, info: { method: best.iou > 0.5 ? 'boundary' : 'weak', iou: best.iou, ring: best.c.ring, heavy: !!best.c.heavy, gap: !!best.c.gap, lots: best.f ? best.f.lots : 0, street: best.f ? best.f.street : 0, alts: top.length, ambig: top.some(h => h !== best && Math.abs(ovAng(h.T.r - best.T.r)) > 2.4 && best.e2 - h.e2 < 0.04) } };
+  return { T: best.T, info: { north: NA, method: best.iou > 0.5 ? 'boundary' : 'weak', iou: best.iou, ring: best.c.ring, heavy: !!best.c.heavy, gap: !!best.c.gap, lots: best.f ? best.f.lots : 0, street: best.f ? best.f.street : 0, alts: top.length, ambig: !(NA && NA.conf > 0.6) && top.some(h => h !== best && Math.abs(ovAng(h.T.r - best.T.r)) > 2.4 && best.e2 - h.e2 < 0.04) } };
 }
 // ---- placing a drawing by its linework, not only by one closed outline: the subject boundary, the neighbouring lots and the road edges are matched against
 // all the lines on the drawing, so a boundary that is broken, partly drawn, drawn as loose lines or only roughly the same shape still places it.
@@ -8091,7 +8125,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -11742,7 +11776,11 @@ if (typeof document !== 'undefined') (() => {
           if (doc.type === 'dxf') { hideLoading(); if (opt && opt.design) { if (window.__setDesignFromOv) await window.__setDesignFromOv(state.ov); } else await askSurvey(state.ov, info, opt && opt.survey); }
         } catch (e) { setStatus('Could not read that file: ' + (e.message || e), 'err'); } finally { hideLoading(); }
       }
-      function reportFit(info, doc) {
+      function reportFit(info, doc) {   // the status line for a placement, plus a word on the north arrow when one was used
+        reportFit0(info, doc); if (!info || !info.north) return; const el = $('status');
+        if (el) el.textContent += ' Its north arrow was used to turn it' + (Math.abs(info.north.r) > 0.02 ? ' (' + Math.round(Math.abs(info.north.r) * 180 / Math.PI) + '°)' : '') + '.';
+      }
+      function reportFit0(info, doc) {
         const ov = state.ov; if (!ov) return;
         const lw = info.method === 'linework' ? 'The lines on the ' + (doc.type === 'img' ? 'picture' : 'proposed plan') + ' were matched to the site and the lots around it: ' + Math.round((info.cov || 0) * 100) + '% of the site boundary' + (info.covN > 0.05 ? ' and ' + Math.round(info.covN * 100) + '% of the neighbouring lot lines' : '') + ' line up with lines on it.' + (info.lotTxt ? ' The lot numbers on it agree.' : '') + (info.street > 0.5 ? ' The street name agrees with the road.' : '') : '';
         if (lw) { setStatus(lw + ' Check it, then use Move / rotate / scale or Locate with 3 points to adjust.', (info.cov || 0) >= 0.6 ? 'ok' : 'warn'); return; }
@@ -12268,7 +12306,7 @@ if (typeof document !== 'undefined') (() => {
 <ul>
 <li>Add a PDF, DXF, DWG or picture with <b>Add overlay</b> (Overlays or Import panel), by dragging the files onto the page, or by copying a picture and pressing Ctrl+V. Several overlays can be added; each has its own settings.</li>
 <li><b>What is it?</b> Every DXF or DWG added (by Add overlay or dragged onto the page) asks whether it is the <i>existing survey plan</i> (its 3D faces or contours can become the existing surface, and you choose whether the project uses its local survey coordinates), a <i>proposed design layout</i> such as an architectural or site layout (shown as an overlay only), or the <i>design surface</i> (its 3D faces become the design surface, read in the survey's local coordinates – see section 10).</li>
-<li><b>Placement</b>: a DXF or DWG in MGA coordinates goes straight into place. Otherwise Groundwork looks for the site boundary on the drawing (a matching outline, or lines, neighbouring lots, road edges, lot numbers, street names and the drawing scale) and fits it to the site. A picture with no close match is laid over the middle of the site, about the size of the plan, turned to line up with the roads. The status bar says how it was placed; always check it.</li>
+<li><b>Placement</b>: a DXF or DWG in MGA coordinates goes straight into place. Otherwise Groundwork looks for the site boundary on the drawing and fits it to the site, using: matching outlines (the heavier the line, the more likely it is the lot boundary), the lines of the neighbouring lots and road edges, lot numbers, street names beside the right road, the drawing scale, and the <b>north arrow</b> – an N (or NORTH, TN, MGA NORTH …) beside an arrow, a pointed or half-filled shape or a needle. When a north arrow is found the drawing is turned so its north points north, which settles a lot that looks the same either way round; the status line says when it was used and by how much it turned the drawing. A picture with no close match is laid over the middle of the site, about the size of the plan, turned to line up with the roads. The status bar says how it was placed; always check it.</li>
 <li><b>Settings</b> (the Settings button on an overlay's row): Move / rotate / scale on screen; Locate with 3 points (click a point on the overlay, then where it belongs, three times); Fit to site boundary; Crop to area; remove all hatches; remove all text; draw it all in one colour; transparency; rotation and scale boxes; which page of a PDF.</li>
 <li>Tick or untick an overlay to show or hide it; × removes it. Markup snaps to the overlays' linework.</li>
 <li>DWG files are converted on your computer (nothing is uploaded). Civil 3D objects (surfaces, pipe networks) need EXPORTTOAUTOCAD first.</li>
