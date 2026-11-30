@@ -5812,13 +5812,14 @@ function sectionSheetSvg(model, o, sec, prof, i, n) {
   const zs = []; for (const p of prof.pts) { if (p[1] != null) zs.push(p[1]); if (p[2] != null) zs.push(p[2]); }
   const z0 = zs.length ? Math.min(...zs) : 0, z1 = zs.length ? Math.max(...zs) : 1, zr = Math.max(0.5, z1 - z0);
   const band = !!sec.band, rowH = 15, rows = band ? [['EXISTING SURFACE RL', 1]].concat(des ? [['DESIGN SURFACE RL', 2], ['CUT (–) / FILL (+)', 3]] : []).concat([['CHAINAGE', 0]]) : [], bandH = rows.length * rowH, labW = band ? 46 : 0, titleH = 30, topM = 30, datGap = 16;
-  const wAv = M.w - 2 * 14 - labW - 14, hAv = M.h - 2 * 14 - bandH - titleH - topM - datGap;
+  const wAv = M.w - 2 * 14 - labW - 14, hAv = M.h - 2 * 14 - bandH - titleH - topM;
   let D = SCALES.find(s => L * 1000 / s <= wAv) || SCALES[SCALES.length - 1], Dv = D;
-  while (zr * 1.3 * 1000 / D > hAv && D < SCALES[SCALES.length - 1]) { const k = SCALES.indexOf(D); D = SCALES[k + 1] || D * 2; }   // true scale: no vertical exaggeration
+  while (zr * 1.3 * 1000 / D + 16 > hAv && D < SCALES[SCALES.length - 1]) { const k = SCALES.indexOf(D); D = SCALES[k + 1] || D * 2; }   // true scale: no vertical exaggeration
   Dv = D;
   const ve = Math.round(D / Dv * 10) / 10, kx = 1000 / D, kz = 1000 / Dv, gw = L * kx;
-  const zst = zr <= 2 ? 0.25 : zr <= 5 ? 0.5 : zr <= 12 ? 1 : zr <= 30 ? 2 : 5, zDat = Math.floor((z0 - Math.max(0.3, zr * 0.12)) / zst) * zst, zTop = Math.ceil((z1 + Math.max(0.3, zr * 0.15)) / zst) * zst, gh = (zTop - zDat) * kz;
-  const blockW = labW + 14 + gw, blockH = topM + gh + datGap + bandH + titleH, X0 = M.x + (M.w - blockW) / 2 + labW + (band ? 14 : 7), Yt = M.y + Math.max(14, (M.h - blockH) / 2) + topM, Yb = Yt + gh, Yd = Yb + datGap;
+  const zst = zr <= 2 ? 0.25 : zr <= 5 ? 0.5 : zr <= 12 ? 1 : zr <= 30 ? 2 : 5, zDat = Math.floor((z0 - Math.max(0.3, 12 / kz)) / zst) * zst,   // the datum line: a round level at least 12 mm below the lowest point, drawn at its true level
+    zTop = Math.ceil((z1 + Math.max(0.3, zr * 0.15)) / zst) * zst, gh = (zTop - zDat) * kz;
+  const blockW = labW + 14 + gw, blockH = topM + gh + bandH + titleH, X0 = M.x + (M.w - blockW) / 2 + labW + (band ? 14 : 7), Yt = M.y + Math.max(14, (M.h - blockH) / 2) + topM, Yb = Yt + gh, Yd = Yb;
   const X = c => X0 + c * kx, Y = z => Yb - (z - zDat) * kz;
   const lv = (ch, k) => { const P = prof.pts; if (!P.length) return null; if (ch <= 0) return P[0][k]; if (ch >= L) return P[P.length - 1][k]; let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m][0] <= ch) lo = m; else hi = m; } const a = P[lo], b = P[hi]; if (a[k] == null || b[k] == null) return a[k] == null ? b[k] : a[k]; return a[k] + (b[k] - a[k]) * (ch - a[0]) / ((b[0] - a[0]) || 1); };
   const CUT = '#f8e4e1', FILL = '#e1f0e3', DASH_EX = '3 1.6', DASH_DAT = '14 4 0.25 4';
@@ -5861,7 +5862,7 @@ function sectionSheetSvg(model, o, sec, prof, i, n) {
     for (const c of prof.bdy) { const zz = [lv(c, 1), lv(c, 2)].filter(v => v != null), z = zz.length ? Math.min(...zz) : (zDat + zTop) / 2, y = Y(z); b.push(`<line x1="${f(X(c))}" y1="${f(y + 1)}" x2="${f(X(c))}" y2="${f(y + 5)}" stroke="#000" stroke-width="0.25"/><text x="${f(X(c))}" y="${f(y + 7.6)}">BDY</text>`); }
     b.push('</g>'); R.push(b.join('')); }
   // the ends (A and A') and the datum line
-  { const xl = X0 - (band ? labW + 12 : 0), dt = 'DATUM: AHD', dw = helvW(dt, 3.2, true);
+  { const xl = X0 - (band ? labW + 12 : 0), dt = 'DATUM RL ' + zDat.toFixed(3), dw = helvW(dt, 3.2, true);
     R.push(`<g data-layer="PR-SECTION-TEXT" font-size="3.5" font-weight="700" fill="#000"><text x="${f(X0)}" y="${f(Math.min(Yt - 6, tagTop - 4))}" text-anchor="middle">${esc(sec.name)}</text><text x="${f(X0 + gw)}" y="${f(Math.min(Yt - 6, tagTop - 4))}" text-anchor="middle">${esc(sec.name)}'</text></g>`);
     R.push(`<g data-layer="PR-SECTION-DATUM" fill="#000"><text x="${f(xl)}" y="${f(Yd - 1.4)}" font-size="3.2" font-weight="700">${dt}</text><path d="M${f(xl)} ${f(Yd)}H${f(xl + dw + 1)}" stroke="#000" stroke-width="0.3"/><path d="M${f(xl + dw + 4)} ${f(Yd)}H${f(X0 + gw)}" stroke="#000" stroke-width="0.25" stroke-dasharray="${DASH_DAT}"/></g>`); }
   // the band of levels (optional)
@@ -12580,7 +12581,7 @@ Changing one works out every automatic invert again.</li>
 <li><b>RL tags</b> on thin upright leaders at every change of grade of the design (or of the existing ground when there is no design) and at lot boundaries, reading RL 36.227m; low points get their tag below the line on a short leader;</li>
 <li>the <b>grade</b> of each straight run written along it (0.0%, 2.5% and so on; batters steeper than 1 in 5 as 1:x);</li>
 <li>a <b>BDY</b> mark wherever the line crosses a lot boundary;</li>
-<li>a dash-dot <b>datum line</b> under the section, labelled with the height datum the levels are in (DATUM: AHD);</li>
+<li>a dash-dot <b>datum line</b> under the section at a round level (DATUM RL 34.000, metres AHD), drawn at that true level, so the distance from it to any point on the section matches the RL tags;</li>
 <li>the title SECTION with the scale under it, beside the section marker (the letter over this sheet's number, the same marker as on the plan). The section is drawn at true scale (no vertical exaggeration): the largest standard scale that fits the sheet;</li>
 <li>a band of levels under the section (existing RL, design RL, cut / fill and chainage at round chainages, the ends and every boundary) is off by default: right-click the section's sheet in Sheets → <i>Band of levels under the section</i>;</li>
 <li>a legend (proposed finished surface, existing surface, datum line, area of cut, area of fill) and notes (where the levels came from);</li>
