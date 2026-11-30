@@ -5805,65 +5805,88 @@ function sectionsSvg(list, tf, ed, sel, base) {
 }
 // a cross section on its own sheet (the same frame and title block as the plans): existing and design surfaces, cut / fill hatching, lot boundaries and a band of levels
 function sectionSheetSvg(model, o, sec, prof, i, n) {
+  // drawn in the usual civil style: proposed finished surface heavy black, existing surface grey dashed, cut and fill as pale tints, RL tags on upright leaders at the changes of grade,
+  // grades along the design, a dash-dot datum line with its level, and the title with the section marker (letter over sheet number); the band of levels is optional (right-click the sheet)
   o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); PG.vp = null;
-  const OB = PG.outer, M = PG.customTB && PG.mode === 'sketch' ? PG.customTB.map : PG.modes[PG.mode].map, R = [], f = v => f2(v), des = prof.pts.some(p => p[2] != null), L = prof.L || 1;   // the whole drawing area (no information column on a section sheet)
+  const OB = PG.outer, M = PG.customTB && PG.mode === 'sketch' ? PG.customTB.map : PG.modes[PG.mode].map, R = [], f = v => f2(v), des = prof.pts.some(p => p[2] != null), L = prof.L || 1;
   const zs = []; for (const p of prof.pts) { if (p[1] != null) zs.push(p[1]); if (p[2] != null) zs.push(p[2]); }
   const z0 = zs.length ? Math.min(...zs) : 0, z1 = zs.length ? Math.max(...zs) : 1, zr = Math.max(0.5, z1 - z0);
-  const rowH = 15, rows = [['EXISTING SURFACE RL', 1]].concat(des ? [['DESIGN SURFACE RL', 2], ['CUT (–) / FILL (+)', 3]] : []).concat([['CHAINAGE', 0]]), bandH = rows.length * rowH, labW = 46, titleH = 22, topM = 30;
-  const wAv = M.w - 2 * 14 - labW - 14, hAv = M.h - 2 * 14 - bandH - titleH - topM;
+  const band = !!sec.band, rowH = 15, rows = band ? [['EXISTING SURFACE RL', 1]].concat(des ? [['DESIGN SURFACE RL', 2], ['CUT (–) / FILL (+)', 3]] : []).concat([['CHAINAGE', 0]]) : [], bandH = rows.length * rowH, labW = band ? 46 : 0, titleH = 30, topM = 30, datGap = 16;
+  const wAv = M.w - 2 * 14 - labW - 14, hAv = M.h - 2 * 14 - bandH - titleH - topM - datGap;
   let D = SCALES.find(s => L * 1000 / s <= wAv) || SCALES[SCALES.length - 1], Dv = D;
   const pickV = () => { const want = +sec.ve > 0 ? +sec.ve : 0, cand = SCALES.filter(v => v <= D && D / v <= 20);   // the vertical scale is a standard scale too
     if (want) return cand.reduce((a, v) => Math.abs(Math.log(D / v / want)) < Math.abs(Math.log(D / a / want)) ? v : a, D);
     let best = D; for (const v of cand) { const e = D / v; if (e <= 10 && zr * 1.3 * 1000 / v <= hAv * 0.8 && L * 1000 / D * 0.35 >= zr * 1000 / v && v < best) best = v; } return best; };
   Dv = pickV(); while (zr * 1.3 * 1000 / Dv > hAv && D < SCALES[SCALES.length - 1]) { const k = SCALES.indexOf(D); D = SCALES[k + 1] || D * 2; Dv = pickV(); if (zr * 1.3 * 1000 / Dv > hAv && Dv < D) Dv = SCALES[SCALES.indexOf(Dv) + 1] || Dv; }
   const ve = Math.round(D / Dv * 10) / 10, kx = 1000 / D, kz = 1000 / Dv, gw = L * kx;
-  const zst = zr / 1 <= 2 ? 0.25 : zr <= 5 ? 0.5 : zr <= 12 ? 1 : zr <= 30 ? 2 : 5, zDat = Math.floor((z0 - Math.max(0.3, zr * 0.12)) / zst) * zst, zTop = Math.ceil((z1 + Math.max(0.3, zr * 0.15)) / zst) * zst, gh = (zTop - zDat) * kz;
-  const blockW = labW + 14 + gw, blockH = topM + gh + bandH + titleH, X0 = M.x + (M.w - blockW) / 2 + labW + 14, Yt = M.y + Math.max(14, (M.h - blockH) / 2) + topM, Yb = Yt + gh;
+  const zst = zr <= 2 ? 0.25 : zr <= 5 ? 0.5 : zr <= 12 ? 1 : zr <= 30 ? 2 : 5, zDat = Math.floor((z0 - Math.max(0.3, zr * 0.12)) / zst) * zst, zTop = Math.ceil((z1 + Math.max(0.3, zr * 0.15)) / zst) * zst, gh = (zTop - zDat) * kz;
+  const blockW = labW + 14 + gw, blockH = topM + gh + datGap + bandH + titleH, X0 = M.x + (M.w - blockW) / 2 + labW + (band ? 14 : 7), Yt = M.y + Math.max(14, (M.h - blockH) / 2) + topM, Yb = Yt + gh, Yd = Yb + datGap;
   const X = c => X0 + c * kx, Y = z => Yb - (z - zDat) * kz;
   const lv = (ch, k) => { const P = prof.pts; if (!P.length) return null; if (ch <= 0) return P[0][k]; if (ch >= L) return P[P.length - 1][k]; let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m][0] <= ch) lo = m; else hi = m; } const a = P[lo], b = P[hi]; if (a[k] == null || b[k] == null) return a[k] == null ? b[k] : a[k]; return a[k] + (b[k] - a[k]) * (ch - a[0]) / ((b[0] - a[0]) || 1); };
+  const CUT = '#f8e4e1', FILL = '#e1f0e3', DASH_EX = '3 1.6', DASH_DAT = '14 4 0.25 4';
   R.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${PG.W} ${PG.H}" width="841mm" height="594mm" font-family="Arial, Helvetica, sans-serif">`);
   R.push(`<rect width="${PG.W}" height="${PG.H}" fill="#fff"/>`);
-  R.push(`<defs><pattern id="sxCut" patternUnits="userSpaceOnUse" width="1.6" height="1.6" patternTransform="rotate(45)"><rect width="1.6" height="1.6" fill="#d33" fill-opacity="0.12"/><line x1="0" y1="0" x2="0" y2="1.6" stroke="#c00" stroke-width="0.2"/></pattern><pattern id="sxFill" patternUnits="userSpaceOnUse" width="1.6" height="1.6" patternTransform="rotate(-45)"><rect width="1.6" height="1.6" fill="#36c" fill-opacity="0.12"/><line x1="0" y1="0" x2="0" y2="1.6" stroke="#0050c8" stroke-width="0.2"/></pattern></defs>`);
-  // stations: a round step at least 8 mm apart on the sheet, the ends, and the lot boundaries
   const stp = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 500].find(s => s * kx >= 8) || 1000, ch = []; for (let c = 0; c < L - stp * 0.35; c += stp) ch.push(+c.toFixed(3)); ch.push(+L.toFixed(3));
   for (const b of prof.bdy) if (!ch.some(c => Math.abs(c - b) < stp * 0.3)) ch.push(b); ch.sort((a, b) => a - b);
-  // grid
-  const g = [`<g data-layer="PR-SECTION-GRID" stroke="#c8c8c8" stroke-width="0.13" fill="none">`];
-  for (let z = zDat; z <= zTop + 1e-9; z += zst) g.push(`<line x1="${f(X0)}" y1="${f(Y(z))}" x2="${f(X0 + gw)}" y2="${f(Y(z))}"/>`);
-  for (const c of ch) g.push(`<line x1="${f(X(c))}" y1="${f(Yt)}" x2="${f(X(c))}" y2="${f(Yb)}"/>`);
-  g.push(`</g><g data-layer="PR-SECTION-GRID" font-size="2.5" fill="#000">`); for (let z = zDat; z <= zTop + 1e-9; z += zst) g.push(`<text x="${f(X0 - 2)}" y="${f(Y(z) + 0.9)}" text-anchor="end">${z.toFixed(zst < 0.5 ? 2 : zst < 1 ? 1 : 1)}</text>`);
-  g.push(`<text transform="translate(${f(X0 - 14)} ${f((Yt + Yb) / 2)}) rotate(-90)" text-anchor="middle" font-size="2.8">RL (m AHD)</text></g>`); R.push(g.join(''));
-  // cut and fill between the lines
+  // cut and fill between the lines: pale tints
   if (des) { const dC = [], dF = [], P = prof.pts, poly = (p, q) => 'M' + f(X(p[0])) + ' ' + f(Y(p[1])) + 'L' + f(X(q[0])) + ' ' + f(Y(q[1])) + 'L' + f(X(q[0])) + ' ' + f(Y(q[2])) + 'L' + f(X(p[0])) + ' ' + f(Y(p[2])) + 'Z';
     for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k]; if (a[1] == null || b[1] == null || a[2] == null || b[2] == null) continue; const da = a[2] - a[1], db = b[2] - b[1];
       if ((da >= 0) === (db >= 0)) (da >= 0 ? dF : dC).push(poly(a, b)); else { const t = da / (da - db), m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; (da >= 0 ? dF : dC).push(poly(a, m)); (db >= 0 ? dF : dC).push(poly(m, b)); } }
-    R.push(`<g data-layer="PR-SECTION-CUT-FILL">${dC.length ? `<path d="${dC.join('')}" fill="url(#sxCut)" stroke="none"/>` : ''}${dF.length ? `<path d="${dF.join('')}" fill="url(#sxFill)" stroke="none"/>` : ''}</g>`); }
-  const line = (k, lay, col, w, dash) => { let d = '', pen = false; for (const p of prof.pts) { if (p[k] == null) { pen = false; continue; } d += (pen ? 'L' : 'M') + f(X(p[0])) + ' ' + f(Y(p[k])); pen = true; } if (d) R.push(`<path data-layer="${lay}" d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`); };
-  line(1, 'PR-SECTION-EXISTING', '#000', 0.35); if (des) line(2, 'PR-SECTION-DESIGN', '#8b4513', 0.5);
-  // the lot boundaries it crosses: an upright and BDY
-  { const b = ['<g data-layer="PR-SECTION-BOUNDARY" font-size="2.5" font-weight="700" fill="#000" text-anchor="middle">'];
-    for (const c of prof.bdy) { const zz = [lv(c, 1), lv(c, 2)].filter(v => v != null), z = zz.length ? Math.max(...zz) : (zDat + zTop) / 2, y = Y(z); b.push(`<line x1="${f(X(c))}" y1="${f(y)}" x2="${f(X(c))}" y2="${f(y - 10)}" stroke="#000" stroke-width="0.35"/><text x="${f(X(c))}" y="${f(y - 11.2)}">BDY</text>`); }
+    R.push(`<g data-layer="PR-SECTION-CUT-FILL">${dC.length ? `<path d="${dC.join('')}" fill="${CUT}" stroke="${CUT}" stroke-width="0.05"/>` : ''}${dF.length ? `<path d="${dF.join('')}" fill="${FILL}" stroke="${FILL}" stroke-width="0.05"/>` : ''}</g>`); }
+  const line = (k, lay, col, w, dash) => { let d = '', pen = false; for (const p of prof.pts) { if (p[k] == null) { pen = false; continue; } d += (pen ? 'L' : 'M') + f(X(p[0])) + ' ' + f(Y(p[k])); pen = true; } if (d) R.push(`<path data-layer="${lay}" d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`); };
+  line(1, 'PR-SECTION-EXISTING', '#7a7a7a', 0.25, DASH_EX); if (des) line(2, 'PR-SECTION-DESIGN', '#000', 0.7);
+  // the key points of a surface: the profile simplified (Douglas-Peucker on the levels, 20 mm), so the changes of grade are tagged and each straight run gets one grade
+  const keyPts = k => { const P = prof.pts.filter(p => p[k] != null).map(p => [p[0], p[k]]); if (P.length < 3) return P; const tol = 0.02, keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1;
+    const st = [[0, P.length - 1]]; while (st.length) { const [a, b] = st.pop(); let mx = 0, mi = -1; for (let j = a + 1; j < b; j++) { const t = (P[j][0] - P[a][0]) / ((P[b][0] - P[a][0]) || 1), z = P[a][1] + (P[b][1] - P[a][1]) * t, e = Math.abs(P[j][1] - z); if (e > mx) { mx = e; mi = j; } } if (mx > tol && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+    return P.filter((_, j) => keep[j]); };
+  const kp = keyPts(des ? 2 : 1), FS = 2.5;
+  // grades along the design (or the existing ground with no design): % to one decimal, batters steeper than 1 in 5 as 1:x; written along the line, above it
+  { const g = [`<g data-layer="PR-SECTION-TEXT" font-size="${FS}" fill="#000" text-anchor="middle">`];
+    for (let j = 1; j < kp.length; j++) { const a = kp[j - 1], b = kp[j], dx = (b[0] - a[0]) * kx, dy = -(b[1] - a[1]) * kz, sl = Math.hypot(dx, dy); if (sl < 14) continue; const gr = (b[1] - a[1]) / ((b[0] - a[0]) || 1e-9);
+      const t = Math.abs(gr) >= 0.2 ? '1:' + (1 / Math.abs(gr)).toFixed(1) : (Math.abs(gr) < 0.0005 ? 0 : gr * 100).toFixed(1) + '%', ang = Math.atan2(dy, dx) * 180 / Math.PI, mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2, nx = dy / sl, ny = -dx / sl;
+      if (helvW(t, FS) > sl * 0.8) continue; g.push(`<text transform="translate(${f(mx + nx * 1.2)} ${f(my + ny * 1.2)}) rotate(${f(ang)})">${t}</text>`); }
+    g.push('</g>'); R.push(g.join('')); }
+  // RL tags: an upright leader from each key point (and each lot boundary) up past both surfaces, the level written up the leader; low points get their tag below with a short leader
+  { const g = [`<g data-layer="PR-SECTION-TEXT" font-size="${FS}" fill="#000">`], kk = des ? 2 : 1, used = [];
+    const top = c => { const zz = [lv(c, 1), lv(c, 2)].filter(v => v != null); return Y(zz.length ? Math.max(...zz) : z1); };
+    const tags = kp.map((p, j) => ({ c: p[0], z: p[1], low: j > 0 && j < kp.length - 1 && p[1] < kp[j - 1][1] && p[1] < kp[j + 1][1] }));
+    for (const b of prof.bdy) { const z = lv(b, kk); if (z != null && !tags.some(t => Math.abs(X(t.c) - X(b)) < 1)) tags.push({ c: b, z, bdy: true }); }
+    tags.sort((a, b) => a.c - b.c);
+    for (const t of tags) { const x = X(t.c), y = Y(t.z), txt = 'RL ' + t.z.toFixed(3) + 'm', tw = helvW(txt, FS);
+      if (t.low) { if (used.some(u => Math.abs(u - x) < 2)) continue; const xe = x + (t.c > L / 2 ? 3 : -3), yl = y + 5; g.push(`<path d="M${f(x)} ${f(y + 0.4)}L${f(xe)} ${f(yl)}H${f(xe + (t.c > L / 2 ? 1.5 : -1.5))}" fill="none" stroke="#000" stroke-width="0.13"/><text x="${f(xe + (t.c > L / 2 ? 2 : -2))}" y="${f(yl + 0.9)}"${t.c > L / 2 ? '' : ' text-anchor="end"'}>${txt}</text>`); continue; }
+      if (used.some(u => Math.abs(u - x) < FS * 1.15)) continue; used.push(x);
+      const yt = Math.min(y - 3, top(t.c) - 4) - tw - 1.5; g.push(`<line x1="${f(x)}" y1="${f(y - 0.4)}" x2="${f(x)}" y2="${f(yt)}" stroke="#000" stroke-width="0.13"/><text transform="translate(${f(x - 0.7)} ${f(yt + 0.6)}) rotate(-90)" text-anchor="end">${txt}</text>`); }
+    g.push('</g>'); R.push(g.join('')); }
+  // the lot boundaries it crosses: BDY over a short upright
+  { const b = ['<g data-layer="PR-SECTION-BOUNDARY" font-size="2.2" fill="#000" text-anchor="middle">'];
+    for (const c of prof.bdy) { const zz = [lv(c, 1), lv(c, 2)].filter(v => v != null), z = zz.length ? Math.min(...zz) : (zDat + zTop) / 2, y = Y(z); b.push(`<line x1="${f(X(c))}" y1="${f(y + 1)}" x2="${f(X(c))}" y2="${f(y + 5)}" stroke="#000" stroke-width="0.25"/><text x="${f(X(c))}" y="${f(y + 7.6)}">BDY</text>`); }
     b.push('</g>'); R.push(b.join('')); }
-  R.push(`<rect data-layer="PR-SECTION-GRID" x="${f(X0)}" y="${f(Yt)}" width="${f(gw)}" height="${f(gh)}" fill="none" stroke="#000" stroke-width="0.25"/>`);
-  R.push(`<g data-layer="PR-SECTION-TEXT" font-size="3.5" font-weight="700" fill="#000"><text x="${f(X0)}" y="${f(Yt - 3)}">${esc(sec.name)}</text><text x="${f(X0 + gw)}" y="${f(Yt - 3)}" text-anchor="end">${esc(sec.name)}'</text><text x="${f(X0 - labW - 12)}" y="${f(Yb - 1.5)}" font-size="2.5" font-weight="400">DATUM RL ${zDat.toFixed(2)}</text></g>`);
-  // the band of levels under the section
-  { const b = [`<g data-layer="PR-SECTION-BAND" fill="#000" font-size="2.5">`], xl = X0 - labW - 12, xr = X0 + gw;
-    rows.forEach(([lb, k], r) => { const y0 = Yb + r * rowH; b.push(`<path d="M${f(xl)} ${f(y0 + rowH)}H${f(xr)}" stroke="#000" stroke-width="0.25"/><text x="${f(xl + 1.5)}" y="${f(y0 + rowH / 2 + 0.9)}" font-weight="700">${lb}</text>`);
+  // the ends (A and A') and the datum line
+  { const xl = X0 - (band ? labW + 12 : 0), dt = 'DATUM ' + zDat.toFixed(3), dw = helvW(dt, 3.2, true);
+    R.push(`<g data-layer="PR-SECTION-TEXT" font-size="3.5" font-weight="700" fill="#000"><text x="${f(X0)}" y="${f(Yt - 6)}" text-anchor="middle">${esc(sec.name)}</text><text x="${f(X0 + gw)}" y="${f(Yt - 6)}" text-anchor="middle">${esc(sec.name)}'</text></g>`);
+    R.push(`<g data-layer="PR-SECTION-DATUM" fill="#000"><text x="${f(xl)}" y="${f(Yd - 1.4)}" font-size="3.2" font-weight="700">${dt}</text><path d="M${f(xl)} ${f(Yd)}H${f(xl + dw + 1)}" stroke="#000" stroke-width="0.3"/><path d="M${f(xl + dw + 4)} ${f(Yd)}H${f(X0 + gw)}" stroke="#000" stroke-width="0.25" stroke-dasharray="${DASH_DAT}"/></g>`); }
+  // the band of levels (optional)
+  if (band) { const b = [`<g data-layer="PR-SECTION-BAND" fill="#000" font-size="2.5">`], xl = X0 - labW - 12, xr = X0 + gw, Y0 = Yd + 4;
+    rows.forEach(([lb, k], r) => { const y0 = Y0 + r * rowH; b.push(`<path d="M${f(xl)} ${f(y0 + rowH)}H${f(xr)}" stroke="#000" stroke-width="0.25"/><text x="${f(xl + 1.5)}" y="${f(y0 + rowH / 2 + 0.9)}" font-weight="700">${lb}</text>`);
       for (const c of ch) { const ze = lv(c, 1), zd = lv(c, 2), bd = prof.bdy.some(v => Math.abs(v - c) < 1e-6), t = k === 0 ? c.toFixed(2) : k === 1 ? (ze == null ? '–' : ze.toFixed(2)) : k === 2 ? (zd == null ? '–' : zd.toFixed(2)) : (ze != null && zd != null ? (zd - ze >= 0 ? '+' : '–') + Math.abs(zd - ze).toFixed(2) : '–');
         b.push(`<text transform="translate(${f(X(c) + 0.9)} ${f(y0 + rowH - 2.6)}) rotate(-90)"${bd ? ' font-weight="700"' : ''}>${t}</text>`); } });
-    b.push(`<path d="M${f(xl)} ${f(Yb)}H${f(xr)}M${f(xl)} ${f(Yb)}V${f(Yb + bandH)}M${f(xr)} ${f(Yb)}V${f(Yb + bandH)}M${f(X0)} ${f(Yb)}V${f(Yb + bandH)}" stroke="#000" stroke-width="0.25" fill="none"/>`);
-    for (const c of ch) b.push(`<path d="M${f(X(c))} ${f(Yb)}v1.5M${f(X(c))} ${f(Yb + bandH)}v-1.5" stroke="#000" stroke-width="0.18"/>`);
+    b.push(`<path d="M${f(xl)} ${f(Y0)}H${f(xr)}M${f(xl)} ${f(Y0)}V${f(Y0 + bandH)}M${f(xr)} ${f(Y0)}V${f(Y0 + bandH)}M${f(X0)} ${f(Y0)}V${f(Y0 + bandH)}" stroke="#000" stroke-width="0.25" fill="none"/>`);
+    for (const c of ch) b.push(`<path d="M${f(X(c))} ${f(Y0)}v1.5M${f(X(c))} ${f(Y0 + bandH)}v-1.5" stroke="#000" stroke-width="0.18"/>`);
     b.push('</g>'); R.push(b.join('')); }
-  // title and scales
-  { const ty = Yb + bandH + 9, cx = X0 + gw / 2, t = 'SECTION ' + sec.name + '–' + sec.name + "'", tw = helvW(t, 5, true);
-    R.push(`<g data-layer="PR-SECTION-TEXT" fill="#000" text-anchor="middle"><text x="${f(cx)}" y="${f(ty)}" font-size="7" font-weight="700">${esc(t)}</text><path d="M${f(cx - tw * 0.72)} ${f(ty + 1.4)}H${f(cx + tw * 0.72)}" stroke="#000" stroke-width="0.35"/><text x="${f(cx)}" y="${f(ty + 6.5)}" font-size="3">HORIZONTAL SCALE 1:${D}   VERTICAL SCALE 1:${Dv}${ve > 1 ? '   (' + ve + '× VERTICAL EXAGGERATION)' : ''}</text></g>`); }
-  // key and notes (top left of the drawing area)
-  { const kx0 = M.x + 8, ky0 = M.y + 10, k = [`<g data-layer="PR-SECTION-TEXT" fill="#000" font-size="2.5">`]; let y = ky0;
-    k.push(`<line x1="${f(kx0)}" y1="${f(y - 0.9)}" x2="${f(kx0 + 10)}" y2="${f(y - 0.9)}" stroke="#000" stroke-width="0.35"/><text x="${f(kx0 + 13)}" y="${f(y)}">EXISTING SURFACE</text>`); y += 5;
-    if (des) { k.push(`<line x1="${f(kx0)}" y1="${f(y - 0.9)}" x2="${f(kx0 + 10)}" y2="${f(y - 0.9)}" stroke="#8b4513" stroke-width="0.5"/><text x="${f(kx0 + 13)}" y="${f(y)}">DESIGN SURFACE</text>`); y += 5;
-      k.push(`<rect x="${f(kx0)}" y="${f(y - 2.6)}" width="10" height="3.4" fill="url(#sxCut)" stroke="#c00" stroke-width="0.18"/><text x="${f(kx0 + 13)}" y="${f(y)}">CUT</text>`); y += 5;
-      k.push(`<rect x="${f(kx0)}" y="${f(y - 2.6)}" width="10" height="3.4" fill="url(#sxFill)" stroke="#0050c8" stroke-width="0.18"/><text x="${f(kx0 + 13)}" y="${f(y)}">FILL</text>`); y += 5; }
-    y += 2; k.push(`<text x="${f(kx0)}" y="${f(y)}" font-weight="700">NOTES</text>`); y += 4.2;
+  // title: SECTION over the scale, beside the section marker (the letter over this sheet's number)
+  { const ty = Yd + (band ? bandH + 4 : 0) + 15, cx = X0 + gw / 2, sc = 'SCALE 1:' + D + (ve > 1 ? ' H, 1:' + Dv + ' V' : ''), tw = Math.max(helvW('SECTION', 6), helvW(sc, 3.6)) + 2, r = 6, x1 = cx - (tw + 4 + 2 * r) / 2, mx = x1 + tw + 4 + r, no = String((o.secBase || 1) + (i || 1));
+    R.push(`<g data-layer="PR-SECTION-TEXT" fill="#000"><text x="${f(x1)}" y="${f(ty - 1.5)}" font-size="6">SECTION</text><path d="M${f(x1)} ${f(ty)}H${f(mx - r)}" stroke="#000" stroke-width="0.3"/><text x="${f(x1)}" y="${f(ty + 5)}" font-size="3.6">${sc}</text>
+<circle cx="${f(mx)}" cy="${f(ty)}" r="${r}" fill="#fff" stroke="#000" stroke-width="0.35"/><path d="M${f(mx - r)} ${f(ty)}H${f(mx + r)}" stroke="#000" stroke-width="0.3"/><text x="${f(mx)}" y="${f(ty - 1.3)}" text-anchor="middle" font-size="5">${esc(sec.name)}</text><text x="${f(mx)}" y="${f(ty + 4)}" text-anchor="middle" font-size="3" font-weight="700">${esc(no)}</text>${ve > 1 ? `<text x="${f(cx)}" y="${f(ty + r + 6)}" text-anchor="middle" font-size="2.5">(${ve}× VERTICAL EXAGGERATION)</text>` : ''}</g>`); }
+  // legend and notes (top left of the drawing area)
+  { const kx0 = M.x + 8, ky0 = M.y + 12, k = [`<g data-layer="PR-SECTION-TEXT" fill="#000" font-size="2.5">`]; let y = ky0;
+    k.push(`<text x="${f(kx0)}" y="${f(y)}" font-size="3.5">LEGEND</text><path d="M${f(kx0)} ${f(y + 0.9)}H${f(kx0 + helvW('LEGEND', 3.5))}" stroke="#000" stroke-width="0.25"/>`); y += 7;
+    const it = (sym, t) => { k.push(sym(y - 0.9) + `<text x="${f(kx0 + 20)}" y="${f(y)}">${t}</text>`); y += 5; };
+    if (des) it(yy => `<line x1="${f(kx0)}" y1="${f(yy)}" x2="${f(kx0 + 16)}" y2="${f(yy)}" stroke="#000" stroke-width="0.7"/>`, 'PROPOSED FINISHED SURFACE');
+    it(yy => `<line x1="${f(kx0)}" y1="${f(yy)}" x2="${f(kx0 + 16)}" y2="${f(yy)}" stroke="#7a7a7a" stroke-width="0.25" stroke-dasharray="${DASH_EX}"/>`, 'EXISTING SURFACE');
+    it(yy => `<line x1="${f(kx0)}" y1="${f(yy)}" x2="${f(kx0 + 16)}" y2="${f(yy)}" stroke="#000" stroke-width="0.25" stroke-dasharray="6 4.6 0.25 4.6"/>`, 'DATUM LINE');
+    if (des) { it(yy => `<rect x="${f(kx0 + 1.5)}" y="${f(yy - 1.8)}" width="13" height="3.6" fill="${CUT}" stroke="#000" stroke-width="0.18"/>`, 'AREA OF CUT'); y += 0.6;
+      it(yy => `<rect x="${f(kx0 + 1.5)}" y="${f(yy - 1.8)}" width="13" height="3.6" fill="${FILL}" stroke="#000" stroke-width="0.18"/>`, 'AREA OF FILL'); }
+    y += 3; k.push(`<text x="${f(kx0)}" y="${f(y)}" font-size="3.5">NOTES</text><path d="M${f(kx0)} ${f(y + 0.9)}H${f(kx0 + helvW('NOTES', 3.5))}" stroke="#000" stroke-width="0.25"/>`); y += 6;
     (sec.notes || []).forEach((t, j) => { k.push(`<text x="${f(kx0)}" y="${f(y)}">${j + 1}. ${esc(String(t).toUpperCase())}</text>`); y += 4.2; });
     k.push('</g>'); R.push(k.join('')); }
   const T = Object.assign({}, model.titles || {}, { sheet: 'SECTION ' + sec.name + '–' + sec.name + "'" + (n > 1 ? ' (' + i + ' OF ' + n + ')' : '') });
@@ -8895,7 +8918,7 @@ if (typeof document !== 'undefined') (() => {
     if (SL && SL.length) SP.applySurfaces(m, SL);
     const prof = SP.sectionProfile(m, SL, state.design ? state.design.grid : null, sec.a, sec.b); if (!prof.pts.some(p => p[1] != null)) return null;
     const L = state.sections || [], i = L.indexOf(sec) + 1, notes = ['Levels are in metres AHD; chainages in metres from ' + sec.name + '.', 'Existing surface from ' + (window.__surfDesc ? window.__surfDesc() : 'the surfaces in use') + '.'];
-    if (state.design) notes.push('Design surface from ' + state.design.name + '.'); notes.push('BDY: lot boundary crossed by the section line (cadastre, not survey accurate).', 'Generated by Groundwork – check all levels before use.');
+    if (state.design) notes.push('Design surface from ' + state.design.name + '.'); notes.push('RL tags at the changes of grade; grades in % (batters as 1:x). BDY: lot boundary crossed by the section line (cadastre, not survey accurate).', 'Generated by Groundwork – check all levels before use.');
     return SP.sectionSheetSvg(m, o, Object.assign({}, sec, { notes }), prof, i, L.length);
   }
   window.__secSheet = secSheet;
@@ -8914,7 +8937,7 @@ if (typeof document !== 'undefined') (() => {
       b.onclick = () => { if (state.sheet === k) return; state.sheet = k; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); }; row.appendChild(b);
       if (k > 0) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn sheetDel'; x.title = secOf(k) ? 'Delete this section sheet (and its line on the plan)' : 'Delete this detail plan'; x.textContent = '×'; x.onclick = () => sheetDelete(k); row.appendChild(x); }
       row.addEventListener('contextmenu', e => { e.preventDefault(); if (!window.__cmShow) return; const sx = secOf(k); const items = [{ head: label }, { label: 'Open the sheet', fn: () => { state.sheet = k; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); } }];
-        if (sx) items.push({ label: 'Reverse the section direction', fn: () => { if (window.__undoPush) window.__undoPush(); [sx.a, sx.b] = [sx.b, sx.a]; render(); } }, '-', { head: 'Vertical exaggeration' }, ...[0, 1, 2, 5, 10, 20].map(v => ({ label: (v ? v + '×' : 'Automatic') + ((+sx.ve || 0) === v ? '  ✓' : ''), fn: () => { if (window.__undoPush) window.__undoPush(); if (v) sx.ve = v; else delete sx.ve; render(); } })));
+        if (sx) items.push({ label: 'Reverse the section direction', fn: () => { if (window.__undoPush) window.__undoPush(); [sx.a, sx.b] = [sx.b, sx.a]; render(); } }, '-', { head: 'Vertical exaggeration' }, ...[0, 1, 2, 5, 10, 20].map(v => ({ label: (v ? v + '×' : 'Automatic') + ((+sx.ve || 0) === v ? '  ✓' : ''), fn: () => { if (window.__undoPush) window.__undoPush(); if (v) sx.ve = v; else delete sx.ve; render(); } })), '-', { label: 'Band of levels under the section' + (sx.band ? '  ✓' : ''), fn: () => { if (window.__undoPush) window.__undoPush(); if (sx.band) delete sx.band; else sx.band = true; render(); } });
         if (k > 0) items.push('-', { label: sx ? 'Delete section sheet' : 'Delete detail plan', fn: () => sheetDelete(k) });
         window.__cmShow(e.clientX, e.clientY, items); });
       box.appendChild(row);
@@ -9956,6 +9979,10 @@ if (typeof document !== 'undefined') (() => {
         if (!pts || pts.length < 2) return; const a = pts[0], b = pts[pts.length - 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5) { setStatus('Draw a longer section line.', 'warn'); return; }
         window.__undoPush(); const sec = { id: 'x' + Date.now().toString(36), name: secName(), a: a.map(v => +v.toFixed(3)), b: b.map(v => +v.toFixed(3)) }; state.sections.push(sec); state.selSec = sec.id; renderSoon();
         setStatus('Section ' + sec.name + '–' + sec.name + ' (' + Math.hypot(b[0] - a[0], b[1] - a[1]).toFixed(1) + ' m) drawn: its sheet (with the title block) is listed under Sheets. It is selected, so drag its ends or the line to adjust it (the sheet follows); double-click the line, or pick its sheet in Sheets, to see the section; right-click the line or the sheet to delete it.', 'ok');
+        const no = 1 + state.details.length + state.sections.length;   // the sheet number shown under the marker on the plan
+        setTimeout(async () => { const has = () => (state.sections || []).some(x => x.id === sec.id); if (!window.__ask || !has()) return;
+          const r = await window.__ask('Section ' + sec.name + '–' + sec.name + "' created", 'Section ' + sec.name + '–' + sec.name + "' (" + Math.hypot(b[0] - a[0], b[1] - a[1]).toFixed(1) + ' m) has been generated on a new sheet (sheet ' + no + ', listed under Sheets). Would you like to view it now?', [{ label: 'View the section', value: 'view', primary: true }, { label: 'Stay on the plan', value: 'stay', note: 'Drag its ends or the line to adjust it; the sheet follows' }]);
+          if (r && (r === 'view' || r.value === 'view') && has()) openSection(sec.id); }, 60);
       };
       const secDelete = id => { const s = state.sections.find(x => x.id === id); if (!s) return; window.__undoPush(); state.sections = state.sections.filter(x => x.id !== id); if (state.selSec === id) state.selSec = null; renderSoon(); setStatus('Section ' + s.name + ' deleted. Ctrl + Z brings it back.', 'ok'); };
       // click a section line to select it (its ends get handles): drag an end to stretch or swing it, drag the line to move it; its sheet follows. Double-click it to go to its sheet
@@ -12549,12 +12576,15 @@ Changing one works out every automatic invert again.</li>
 <details><summary>10. Design surface, cross sections and cut / fill</summary>
 <ol class="manSteps">
 <li><b>Import the design surface.</b> Add the design DXF or DWG like any overlay (Add overlay, drag it onto the page, or Import → <i>Design surface</i>, or Settings → Contours → <i>+ Design surface</i>) and answer <i>Design surface</i> when asked what it is. DWG or DXF files of nothing but 3D faces (for example a TIN exported from Civil 3D) are read too: the triangles are drawn as the overlay so it can be seen. It is taken to be made of <b>3D faces</b> (a TIN, shrink-wrapped to the faces; contour lines at their levels are used only if it has no faces) drawn in the <b>local survey coordinates</b> – the same coordinates as the survey plan – so it is placed through the survey plan's position, not fitted to the boundary. Import the survey plan first; a design surface read before the survey arrives moves onto the survey's coordinates when the survey is added (if there is no survey and the drawing is in MGA, it is read in MGA). If the designer used other coordinates, change <b>Settings → Contours → Design surface coordinates</b>: <i>Local survey coordinates</i> (default), <i>MGA</i> (the project zone), another MGA zone or GDA94 (converted to the project's), or <i>As placed on the plan</i> (where it landed on import, kept at true scale – a surface is never stretched to fit the lot). A Civil 3D surface object itself cannot be read: export it as 3D faces first (ExportToAutoCAD, or extract the TIN faces / explode the surface). Changing it reads the surface again; if it would not land on the site, the previous setting is kept. Its contours are drawn on the plan in brown (Settings → Contours → <i>Show the design contours on the plan</i>), and it is saved with the project (with its coordinate setting). Only one design surface is used at a time; <i>Remove</i> stops using it (the DXF stays as an overlay).</li>
-<li><b>Cut a cross section</b> with <b>Cross section</b> (Sheets &amp; sections in the tool palette, or Draw in the menu): click the start of the line, then its end. The section is drawn on <b>its own sheet</b> (listed under Sheets after the detail plans), with the same frame and title block as the plans – the sheet title reads SECTION A–A':
-<ul><li>the existing ground (black) from the surfaces in use, the design surface (brown) where there is one, and the ground between them hatched red where it is cut and blue where it is filled;</li>
-<li>an upright marked <b>BDY</b> wherever the line crosses a lot boundary;</li>
-<li>a grid with RLs, and under it a band of levels at round chainages, the ends and every boundary: existing RL, design RL, cut (–) or fill (+) and chainage, with the datum RL;</li>
-<li>the title SECTION A–A' with the horizontal and vertical scales: the horizontal scale is the largest standard scale that fits the sheet and the vertical exaggeration (1×, 2×, 5× or 10×) is picked to suit the fall; to choose it yourself, right-click the section's sheet in Sheets → <i>Vertical exaggeration</i>;</li>
-<li>a key and notes (where the levels came from);</li>
+<li><b>Cut a cross section</b> with <b>Cross section</b> (Sheets &amp; sections in the tool palette, or Draw in the menu): click the start of the line, then its end. The section is generated on <b>its own sheet</b> (listed under Sheets after the detail plans), with the same frame and title block as the plans, and a message tells you which sheet it is on and asks whether to view it now (<i>View the section</i>) or stay on the plan to adjust the line. The sheet title reads SECTION A–A' and it is drawn in the usual civil style:
+<ul><li>the proposed finished (design) surface as a heavy black line, the existing surface as a grey dashed line, and the ground between them tinted pale red where it is cut and pale green where it is filled;</li>
+<li><b>RL tags</b> on thin upright leaders at every change of grade of the design (or of the existing ground when there is no design) and at lot boundaries, reading RL 36.227m; low points get their tag below the line on a short leader;</li>
+<li>the <b>grade</b> of each straight run written along it (0.0%, 2.5% and so on; batters steeper than 1 in 5 as 1:x);</li>
+<li>a <b>BDY</b> mark wherever the line crosses a lot boundary;</li>
+<li>a dash-dot <b>datum line</b> under the section with its level (DATUM 30.000);</li>
+<li>the title SECTION with the scale under it, beside the section marker (the letter over this sheet's number, the same marker as on the plan). The horizontal scale is the largest standard scale that fits the sheet and the vertical exaggeration (1×, 2×, 5× or 10×) is picked to suit the fall; to choose it yourself, right-click the section's sheet in Sheets → <i>Vertical exaggeration</i>;</li>
+<li>a band of levels under the section (existing RL, design RL, cut / fill and chainage at round chainages, the ends and every boundary) is off by default: right-click the section's sheet in Sheets → <i>Band of levels under the section</i>;</li>
+<li>a legend (proposed finished surface, existing surface, datum line, area of cut, area of fill) and notes (where the levels came from);</li>
 <li>on the section sheet, point anywhere on the drawing for the chainage, the existing and design levels and the depth of cut or fill there (in the status bar); click two points (they snap to the ground lines when close) to measure the horizontal and vertical distances, the grade (% and 1 in X) and the slope length; Esc clears.</li></ul>
 The <b>section line stays on the layout</b> as a thin solid black line with a <b>section marker</b> at each end: a circle split across the middle with the section letter above and the number of its sheet below (the layout is sheet 1, then the detail plans, then the sections), and a filled triangle on the side the section is looked from (standing there, A is on your left, as the section sheet draws it). After drawing it Groundwork stays on the layout with the line selected. <b>Click a section line to select it</b>: its ends get handles – drag an end to stretch or swing the line (hold Shift for 15° steps to the sheet), or drag the line itself to move it; the section sheet is redrawn to match. Double-click the line (or pick its sheet in Sheets) to go to the section; right-click it to go to its sheet, reverse its direction or delete it (Delete also removes a selected section). Right-click its sheet in Sheets to reverse it, set the vertical exaggeration or delete it. Ctrl + Z brings back anything deleted. Section sheets are pages of the PDF (after the detail plans), and JPG saves the section on screen.</li>
 <li><b>Cut / fill</b> (Markup in the tool palette, or Draw in the menu) works out the volumes between the design surface and the existing ground over the whole design surface – or only inside a polygon, rectangle or catchment, if one is selected first. Cut (design below existing) is hatched red and fill blue on the plan, with their volumes in the legend; a summary gives cut, fill and net volumes and areas. These are bulk volumes from a grid (the cell size is in the summary): no bulking or compaction factors. Press Cut / fill again after changing either surface. The hatching, design contours and section lines go into the PDF and the DXF (layers PR_CUT, PR_FILL, PR_DESIGN_CONTOUR).</li>
