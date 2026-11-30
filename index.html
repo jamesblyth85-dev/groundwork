@@ -570,7 +570,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   body.wsNoTop #wsTop { display:none !important; }
   body.wsPhone #wsMenu { display:none !important; }
   .wsFlash { outline:2px solid #fff !important; outline-offset:2px; }
-  @media (max-height: 900px) { .wsTg .ib { height:30px; } .wsTg { padding:3px 0 3px; gap:1px 3px; } .wsTg .wsTt { font-size:9.5px; } }
+  @media (max-height: 1000px) { .wsTg .ib { height:30px; } .wsTg { padding:3px 0 3px; gap:1px 3px; } .wsTg .wsTt { font-size:9.5px; } }
   /* long names (overlays, surfaces) wrap instead of widening the side panel */
   body.ws .wsPane .grid > *, body.ws .wsPane .grp, body.ws .surfBox, body.ws #surfList, body.ws .surfRow, body.ws .mlBox, body.ws .mlRow { min-width:0; }
   body.ws .surfRow .nm, body.ws .mlBox .mlName, body.ws #detProp.wsOvSet #ovName, body.ws #tbInfo { white-space:normal; overflow-wrap:anywhere; word-break:break-word; text-overflow:clip; }
@@ -984,6 +984,9 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <button class="btn sm" id="dCatClr" type="button" title="Clear all catchments: removes every drainage catchment (and every area drawn by the catchment tools). Ctrl + Z brings them back.">Clear all catchments</button>
           <button class="btn sm" id="dPavAuto" type="button" disabled title="First pass at the pavement (driveways, carparks, paths) from the aerial photo. Only clear, well-defined hard surfaces on the site are drawn; if the photo is unclear, shaded or doubtful, nothing is drawn. Check the result and edit or delete shapes as needed. Replaces earlier automatic pavement you have not edited.">Pavement from aerial</button>
           <button class="btn sm" id="dCatReset" type="button" disabled title="Puts every catchment's fraction impervious back to the automatic value (worked out from the roofs and pavement inside it). Values you have typed into the catchment table are shown in blue italics until you do.">Reset all FI values</button></div>
+        <div class="dsub"><span class="plabel">Existing services</span>
+          <button class="btn sm tgl dtool" id="dSvcLine" data-tool="svcl" type="button" disabled title="Draw an existing service (water, sewer, stormwater or power) traced from a survey plan or a DBYD overlay: pick the kind, then click along it (it snaps to the overlay linework) and double-click to finish. It is drawn like the GIS services; if it runs along a GIS line of the same kind you are asked whether to replace that section (and its fittings).">Existing service line</button>
+          <button class="btn sm tgl dtool" id="dSvcPt" data-tool="svcp" type="button" disabled title="Place existing fittings and nodes: valves, hydrants, meters, end caps, sewer manholes and inspection openings, stormwater pits and manholes, power pillars, pits, transformers and poles. Pick the kind, then click each one.">Existing fitting / node</button></div>
         <div class="dsub"><span class="plabel">Structures</span>
           <button class="btn sm tgl dtool" id="dStruct" data-tool="struct" type="button" disabled title="Draw a new structure (building, shed, pergola) on the site as a polygon: click each corner, then double-click or press Finish. It is drawn like the mapped buildings, counts in the building footprint and site cover, blocks the hydrant hose route and goes to the DXF building layer.">Draw structure</button>
           <button class="btn sm tgl dtool" id="dEditStruct" data-tool="editstruct" type="button" disabled title="Edit structures: the mapped building outlines become editable structures (with any nudge you set already applied). Click one to select it, drag it to move it, drag its round handles to move a corner, Ctrl + drag to copy it, double-click a corner to remove it or an edge to add one, Delete removes it. Courtyard holes in a mapped outline are not kept.">Edit structures</button>
@@ -2522,6 +2525,7 @@ function buildLocalitySVG(model, o, px) {
 function buildSVG(model, o, px) {
   if (model && model.locality) return buildLocalitySVG(model, o || {}, px);
   o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
+  model._usvc = (o.shapes || []).filter(s => s && s.usvc);   // existing services drawn in by the person: they join the GIS services
   const pan = o.pan || [0, 0];
   const tf = makeTransform(Object.assign({}, model.plan, { panX: pan[0], panY: pan[1] }));
   const D = model.plan.D, thetaDeg = model.plan.theta * 180 / Math.PI;
@@ -3495,6 +3499,65 @@ async function getServices(cat, model, opt) {   // opt: { bbox, filter }: a diff
   return { cat, results, count: n, by: [...by], failed: err, tried: results.length };
 }
 
+// ---- existing services drawn in by the person (traced from a survey plan or a DBYD overlay): drawings (shapes) carrying s.usvc. They join the GIS services of their kind,
+// drawn the same way; a drawn line can replace the GIS line it runs along (and the GIS fittings beside it) – s.usvc.cut is how close (m) counts as along it
+const SVC_LINE_T = [
+  { k: 'water/main', cat: 'water', kind: 'main', label: 'Water main', dia: 100, mat: 'PVC' }, { k: 'water/conn', cat: 'water', kind: 'conn', label: 'Water service (property connection)', dia: 20, mat: 'PE' },
+  { k: 'sewer/main', cat: 'sewer', kind: 'main', label: 'Sewer gravity main', dia: 150, mat: 'PVC' }, { k: 'sewer/rising', cat: 'sewer', kind: 'rising', label: 'Sewer rising main (pressure)', dia: 100, mat: 'PE' },
+  { k: 'sewer/conn', cat: 'sewer', kind: 'conn', label: 'Sewer house connection', dia: 100, mat: 'PVC' }, { k: 'storm/main', cat: 'storm', kind: 'main', label: 'Stormwater pipe', dia: 375, mat: 'RCP' },
+  { k: 'power/main', cat: 'power', kind: 'main', label: 'Power – underground cable', dia: 0, mat: '' }, { k: 'ohpower/main', cat: 'ohpower', kind: 'main', label: 'Power – overhead line', dia: 0, mat: '' }];
+const SVC_PT_T = [
+  { k: 'water/valve', cat: 'water', sym: 'valve', label: 'Water valve' }, { k: 'water/hyd', cat: 'water', sym: 'hyd', label: 'Fire hydrant' }, { k: 'water/meter', cat: 'water', sym: 'meter', label: 'Water meter' },
+  { k: 'water/cap', cat: 'water', sym: 'cap', label: 'Water end cap / bung' }, { k: 'sewer/mh', cat: 'sewer', sym: 'mh', label: 'Sewer manhole' }, { k: 'sewer/io', cat: 'sewer', sym: 'io', label: 'Sewer inspection opening / connection point' },
+  { k: 'storm/pit', cat: 'storm', sym: 'pit', label: 'Stormwater pit' }, { k: 'storm/mh', cat: 'storm', sym: 'mh', label: 'Stormwater manhole' },
+  { k: 'power/pillar', cat: 'power', sym: 'pillar', label: 'Power pillar' }, { k: 'power/pit', cat: 'power', sym: 'pit', label: 'Power pit' }, { k: 'power/sub', cat: 'power', sym: 'sub', label: 'Transformer / substation' }, { k: 'ohpower/pole', cat: 'ohpower', sym: 'pole', label: 'Power pole' }];
+const DRAWN_BY = 'Drawn in (traced)', DRAWN_IT = {};
+const drawnLine = (cat, kind) => DRAWN_IT['l' + cat + kind] || (DRAWN_IT['l' + cat + kind] = { by: DRAWN_BY, drawn: true, kind: 'line', thin: kind === 'conn', dia: a => +a.DIA || 0, dash: () => kind === 'rising' || cat === 'ohpower', lab: a => kind === 'conn' ? '' : [(+a.DIA ? +a.DIA : ''), a.MAT || ''].join(' ').trim() + (a.NOTE ? ' ' + a.NOTE : ''), pc: () => kind === 'conn' });
+const drawnPt = sym => DRAWN_IT['p' + sym] || (DRAWN_IT['p' + sym] = { by: DRAWN_BY, drawn: true, kind: 'point', sym, xp: a => [a.LABEL || '', a.NOTE || ''].filter(Boolean) });
+function svcCutFeats(item, feats, cuts) {   // the GIS features less what the drawn lines replace: line sections running along a cut line (within its width, roughly parallel), and points beside it
+  const near = (x, y, ang) => cuts.some(c => { for (let i = 1; i < c.P.length; i++) { const a = c.P[i - 1], b = c.P[i], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy; if (!L2) continue; const t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / L2));
+    if (Math.hypot(x - a[0] - t * vx, y - a[1] - t * vy) > c.w) continue; if (ang == null) return true; let d = Math.abs(Math.atan2(vy, vx) - ang) % Math.PI; d = Math.min(d, Math.PI - d); if (d < 0.6) return true; } return false; });
+  const out = [];
+  for (const ft of feats) { const g = ft.geometry; if (!g) continue;
+    if (item.kind === 'point') { if (!(g.x != null && near(g.x, g.y, null))) out.push(ft); continue; }
+    if (item.thin) { out.push(ft); continue; }   // property connections across a replaced main stay
+    const paths = []; let changed = false;
+    for (const p of g.paths || []) { let run = []; const flush = () => { if (run.length >= 2) paths.push(run.filter((q, i) => q.v || i === 0 || i === run.length - 1 || run[i - 1].seg !== q.seg || run[i + 1].seg !== q.seg).map(q => [q.x, q.y])); run = []; };
+      for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), n = Math.max(1, Math.ceil(L / 0.5));
+        for (let j = i === 1 ? 0 : 1; j <= n; j++) { const t = j / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+          if (near(x, y, ang)) { changed = true; flush(); } else run.push({ x, y, seg: i, v: j === 0 || j === n }); } }
+      flush(); }
+    if (!changed) out.push(ft); else if (paths.length) out.push(Object.assign({}, ft, { geometry: Object.assign({}, g, { paths }) })); }
+  return out;
+}
+// the services of one kind as drawn: the GIS features (less what drawn lines replace) and the drawn-in ones. model._usvc: the drawings with s.usvc (set by the page before each drawing)
+function svcView(model, cat) {
+  const raw = model.svc && model.svc[cat], U = (model._usvc || []).filter(s => s && s.usvc && s.usvc.cat === cat && s.pts && s.pts.length >= (s.type === 'circle' ? 1 : 2));
+  if (!U.length) return raw;
+  const key = JSON.stringify(U.map(s => [s.id, s.type, s.pts, s.usvc])), C = model._svcV || (model._svcV = {}), c0 = C[cat]; if (c0 && c0.raw === raw && c0.key === key) return c0.data;
+  const cuts = U.filter(s => s.type !== 'circle' && +s.usvc.cut > 0).map(s => ({ P: s.pts, w: +s.usvc.cut }));
+  const results = raw ? raw.results.map(r => cuts.length && !r.item.drawn ? { item: r.item, feats: svcCutFeats(r.item, r.feats, cuts), error: r.error } : r) : [], groups = new Map();
+  for (const s of U) { const u = s.usvc, pt = s.type === 'circle', item = pt ? drawnPt(u.sym || 'io') : drawnLine(cat, u.kind || 'main'),
+    ft = pt ? { attributes: { LABEL: u.label || '', NOTE: u.note || '' }, geometry: { x: s.pts[0][0], y: s.pts[0][1] } } : { attributes: { DIA: +u.dia || 0, MAT: u.mat || '', NOTE: u.note || '' }, geometry: { paths: [s.pts.map(q => q.slice())] } };
+    if (!groups.has(item)) groups.set(item, []); groups.get(item).push(ft); }
+  for (const [item, feats] of groups) results.push({ item, feats });
+  const data = { cat, results, count: (raw ? raw.count : 0) + U.length, by: (raw ? raw.by : []).concat([DRAWN_BY]), failed: raw ? raw.failed : 0, tried: raw ? raw.tried : 0 };
+  C[cat] = { raw, key, data }; return data;
+}
+// how much of a drawn line runs along a GIS line of the same kind (within w metres, roughly parallel), and how many GIS fittings sit beside it: to offer to replace them
+function svcNear(model, cat, P, w) {
+  const raw = model.svc && model.svc[cat]; if (!raw || !P || P.length < 2) return { len: 0, tot: 0, pts: 0 };
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const q of P) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); } x0 -= w; y0 -= w; x1 += w; y1 += w;
+  const segs = [], pts = []; for (const r of raw.results) { if (r.item.drawn) continue; for (const ft of r.feats) { const g = ft.geometry; if (!g) continue;
+    if (r.item.kind === 'point') { if (g.x != null && g.x > x0 && g.x < x1 && g.y > y0 && g.y < y1) pts.push([g.x, g.y]); continue; } if (r.item.thin) continue;
+    for (const p of g.paths || []) for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; if (Math.max(a[0], b[0]) < x0 || Math.min(a[0], b[0]) > x1 || Math.max(a[1], b[1]) < y0 || Math.min(a[1], b[1]) > y1) continue; segs.push([a, b]); } } }
+  let len = 0, tot = 0;
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), n = Math.max(1, Math.ceil(L / 0.5)), st = L / n;
+    for (let j = 0; j < n; j++) { const t = (j + 0.5) / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; tot += st;
+      if (segs.some(([c, d]) => { const vx = d[0] - c[0], vy = d[1] - c[1], L2 = vx * vx + vy * vy; if (!L2) return false; const u = Math.max(0, Math.min(1, ((x - c[0]) * vx + (y - c[1]) * vy) / L2)); if (Math.hypot(x - c[0] - u * vx, y - c[1] - u * vy) > w) return false; let dd = Math.abs(Math.atan2(vy, vx) - ang) % Math.PI; dd = Math.min(dd, Math.PI - dd); return dd < 0.6; })) len += st; } }
+  const nP = pts.filter(q => { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / L2)); if (Math.hypot(q[0] - a[0] - u * vx, q[1] - a[1] - u * vy) <= w) return true; } return false; }).length;
+  return { len, tot, pts: nP };
+}
 const SVC_LAYER = { storm: 'EX-SERVICES-STORMWATER', sewer: 'EX-SERVICES-SEWER', water: 'EX-SERVICES-WATER', power: 'EX-SERVICES-POWER-UG', ohpower: 'EX-SERVICES-POWER-OH', comms: 'EX-SERVICES-COMMS' };
 function ugSymbol(sym, x, y) {
   const f = v => f2(v);
@@ -3505,6 +3568,10 @@ function ugSymbol(sym, x, y) {
     case 'valve': { const r = 0.9; return { d: `M${f(x - r)} ${f(y - r * 0.7)}L${f(x + r)} ${f(y + r * 0.7)}V${f(y - r * 0.7)}L${f(x - r)} ${f(y + r * 0.7)}Z`, fill: 'self' }; }
     case 'sub': { const r = 1.3; return { d: `M${f(x - r)} ${f(y - r)}h${2 * r}v${2 * r}h${-2 * r}Z`, fill: 'self' }; }
     case 'pillar': { const r = 0.7; return { d: `M${f(x - r)} ${f(y - r)}h${2 * r}v${2 * r}h${-2 * r}Z`, fill: 'self' }; }
+    case 'meter': { const r = 0.75; return { d: `M${f(x - r)} ${f(y - r * 0.6)}h${2 * r}v${1.2 * r}h${-2 * r}Z`, fill: '#fff' }; }
+    case 'cap': { const r = 0.9; return { d: `M${f(x - r * 0.35)} ${f(y - r)}h${0.7 * r}v${2 * r}h${-0.7 * r}Z`, fill: 'self' }; }
+    case 'io': { const r = 0.65; return { d: `M${f(x - r)} ${f(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, fill: '#fff' }; }
+    case 'pole': { const r = 0.8; return { d: `M${f(x - r)} ${f(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, fill: 'self' }; }
     default: { const r = 0.5; return { d: `M${f(x - r)} ${f(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, fill: 'self' }; }
   }
 }
@@ -3898,7 +3965,7 @@ const segDist = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 =
 //  - a line that stops at the boundary serves the site only if carrying it on a little further goes into the site (not along the boundary into the neighbour).
 // cat ('sewer' / 'water') lets it find the mains and manholes. Returns the point the note points at (the end of the pipe), or null.
 function connCtx(model, cat) {
-  const c = model._connCtx || (model._connCtx = {}), data = model.svc && model.svc[cat]; if (c[cat] && c[cat].data === data) return c[cat];
+  const c = model._connCtx || (model._connCtx = {}), data = svcView(model, cat); if (c[cat] && c[cat].data === data) return c[cat];
   const segs = [], pts = [];
   for (const r of (data && data.results) || []) for (const ft of r.feats || []) {
     const g = ft.geometry; if (!g) continue;
@@ -3946,7 +4013,7 @@ function connPoints(model, o) {
     out.push({ cat, x: pt[0], y: pt[1], dia: d, il: lv.il, sl: lv.sl, key: connKey(cat, pt[0], pt[1]) });
   };
   for (const cat of ['sewer', 'water']) {
-    if (!(o.services && o.services[cat])) continue; const data = model.svc && model.svc[cat]; if (!data) continue;
+    if (!(o.services && o.services[cat])) continue; const data = svcView(model, cat); if (!data) continue;
     for (const r of data.results) {
       if (!connOn(cat, r.item)) continue;
       for (const ft of r.feats) {
@@ -6794,6 +6861,7 @@ function markupSvg(model, o, tf) {
   const D = model.plan.D, g = [];
   if (o.annots) {   // PDF with editable markups: each drawing becomes an annotation (line, polyline, polygon or ellipse) instead of page content
     for (const s of list) {
+      if (s.usvc) continue;   // drawn-in services go with the services
       const isC = !!s.cat, isS = !!s.struct, gm = markupGeom(s, tf, D), col = isC ? catSty(s).line : isS ? '#666666' : s.imp ? DR_COL.imp : (MARK_COL[s.col] || MARK_COL.red), w = isC ? catSty(s).w : isS ? 0.35 : s.imp ? 0.4 : (+s.w || 0.5), fa = isC ? catSty(s).fa : markupFillA(s);
       const base = { id: 's' + s.id, layer: isC ? 'PR-DRAIN-CATCHMENTS' : isS ? 'PR-STRUCTURES' : s.imp ? 'PR-DRAIN-PAVEMENT' : 'PR-MARKUP' + (mlName(s, o) ? ' ' + mlName(s, o) : ''), subj: isC ? 'Catchment' : isS ? 'Structure' : s.imp ? 'Pavement area' : ({ line: 'Line', poly: 'PolyLine', polygon: 'Polygon', circle: 'Ellipse' })[s.type] || 'Polygon',
         stroke: col, sw: w, dash: s.imp ? [2.4, 1.2] : isC ? (catSty(s).dash ? catSty(s).dash.split(' ').map(Number) : null) : null, fill: fa ? (isC ? catSty(s).fill : (s.fc && MARK_COL[s.fc]) || col) : null, fillOp: fa || 0, op: 1 };
@@ -6813,6 +6881,9 @@ function markupSvg(model, o, tf) {
     return '';
   }
   for (const s of list) {
+    if (s.usvc) {   // a drawn-in existing service is drawn with the services; here only what picks it up for editing
+      if (o.editing) { const gm = markupGeom(s, tf, D), id = esc(String(s.id)); if (gm.d != null) g.push(`<path class="shph" data-sid="${id}" d="${gm.d}" fill="none" pointer-events="stroke" stroke="#000" stroke-opacity="0" stroke-width="3"/>`); else g.push(`<circle class="shph" data-sid="${id}" cx="${gm.cx.toFixed(2)}" cy="${gm.cy.toFixed(2)}" r="${Math.max(1.6, gm.r).toFixed(2)}" fill="#000" fill-opacity="0" pointer-events="all"/>`); }
+      continue; }
     const gi = g.length, lyr = mlName(s, o);
     const isC = !!s.cat, isS = !!s.struct, gm = markupGeom(s, tf, D), col = isC ? catSty(s).line : isS ? '#666' : s.imp ? DR_COL.imp : (MARK_COL[s.col] || MARK_COL.red), w = isC ? catSty(s).w : isS ? 0.35 : s.imp ? 0.4 : (+s.w || 0.5), id = esc(String(s.id)), fa = isC ? catSty(s).fa : markupFillA(s);
     const at = gm.d != null ? `d="${gm.d}"` : `cx="${gm.cx.toFixed(2)}" cy="${gm.cy.toFixed(2)}" r="${gm.r.toFixed(2)}"`, tag = gm.d != null ? 'path' : 'circle';
@@ -6882,7 +6953,7 @@ function drawServices(model, o, tf, M, obst) {   // obst: label boxes already on
   const inset = { x0: M.x + 4, y0: M.y + 4, x1: M.x + M.w - 4, y1: M.y + M.h - 4 };
   let nLab = 0;
   for (const cat of UG_ORDER) {
-    const on = o.services && o.services[cat], data = model.svc && model.svc[cat];
+    const on = o.services && o.services[cat], data = svcView(model, cat);
     if (!on) continue;
     if (!data) continue;
     const def = UG[cat], groups = new Map(), pts = new Map(), labels = [], pump = new Set(); let outl = '';
@@ -7304,6 +7375,7 @@ function viewportClip(win, obst) {
 }
 function buildDXF(model, o) {
   o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
+  model._usvc = (o.shapes || []).filter(s => s && s.usvc);
   const plan = model.plan, D = plan.D, hs = mm => mm * D / 1000, f = v => (+v).toFixed(3), f5 = v => (+v).toFixed(5);
   const win = groundBBox(plan), rect = { x0: win[0], y0: win[1], x1: win[2], y1: win[3] };
   const inset = (r, d) => ({ x0: r.x0 + d, y0: r.y0 + d, x1: r.x1 - d, y1: r.y1 - d });
@@ -7467,12 +7539,12 @@ function buildDXF(model, o) {
   // pressure sewer, house connections and rising mains need a different linetype, so (BYLAYER) each gets its own layer
   const svcLayer = (cat, thin, dash, pressure) => pressure ? 'E_SERV_SEW_PRESSURE' : thin ? SVL[cat] + '_CONN' + (dash ? '_D' : '') : dash && cat !== 'ohpower' ? SVL[cat] + (cat === 'storm' ? '_RISING' : '_D') : SVL[cat];
   const svcLbl = [];   // service labels already placed, as { x, y, r } in model metres: the road names keep clear of them
-  if (o.services && model.svc) {
+  if (o.services && (model.svc || (model._usvc || []).length)) {
     const rin = inset(rect, 0), placedT = [], placedP = [], placedPC = [], ptJobsD = [], segsD = [], boxesD = [];
     const cc0 = Math.cos(plan.theta), ss0 = Math.sin(plan.theta), kk0 = D / 1000, pq = (x, y) => [(cc0 * x + ss0 * y) / kk0, (-ss0 * x + cc0 * y) / kk0];   // ground -> plan millimetres (y up), for placing labels
     for (const cat of UG_ORDER) {
-      if (!o.services[cat] || !model.svc[cat]) continue;
-      for (const r of model.svc[cat].results) for (const ft of r.feats) {
+      const SV = svcView(model, cat); if (!o.services[cat] || !SV) continue;
+      for (const r of SV.results) for (const ft of r.feats) {
         const a = ft.attributes || {}, g = ft.geometry, it = r.item;
         if (it.kind === 'point') {
           if (g.x == null || g.x < rin.x0 || g.x > rin.x1 || g.y < rin.y0 || g.y > rin.y1) continue;
@@ -7553,9 +7625,9 @@ function buildDXF(model, o) {
     const ilOf = (it, a) => { const t = it.x2 ? it.x2(a) : '', u = /USIL\s+(-?\d+(?:\.\d+)?)/.exec(t), d = /DSIL\s+(-?\d+(?:\.\d+)?)/.exec(t); return [u ? +u[1] : null, d ? +d[1] : null]; };
     const placedN = [];
     for (const cat of ['storm', 'sewer']) {
-      if (!o.services[cat] || !model.svc[cat]) continue;
+      const SV = svcView(model, cat); if (!o.services[cat] || !SV) continue;
       const L3 = SVL[cat] + '_3D', LN = L3 + '_NODATA';
-      for (const r of model.svc[cat].results) for (const ft of r.feats) {
+      for (const r of SV.results) for (const ft of r.feats) {
         const it = r.item, a = ft.attributes || {}, g = ft.geometry; if (it.kind !== 'line' || it.thin || !g || !g.paths) continue;
         const [us, ds] = ilOf(it, a);
         for (const p0 of g.paths) {
@@ -7755,6 +7827,7 @@ function buildDXF(model, o) {
     }
   }
   for (const s of o.shapes || []) {   // drawn markup: lines, polylines, polygons and circles, on a layer for each colour (impervious areas, in drainage mode, on the drainage layer)
+    if (s && s.usvc) continue;   // (drawn-in services are written with the services)
     if (!s || !s.pts || s.pts.length < 2 || ((s.imp || s.cat) && !o.drain)) continue;
     if (s.struct) {   // a structure drawn or edited by the person goes on the building layer
       if (o.buildings !== false && s.type === 'polygon' && s.pts.length >= 3) { poly('E_BLDG', s.pts, true); if (hasAreaLbl(s)) { const lp = shapeLabelPt(s); text('E_BLDG', lp[0], lp[1], hs(4.2 * TS), areaLabel(shapeArea(s), s.au), thdG); } }
@@ -8005,7 +8078,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -9059,6 +9132,7 @@ if (typeof document !== 'undefined') (() => {
     for (const v of state.ovs || []) if (v.doc) own.push({ name: (v.name || 'Overlay') + ' – overlay (' + (v.doc.src === 'dwg' ? 'DWG' : String(v.doc.type || '').toUpperCase() || 'file') + ')' + (state.survey && state.survey.id === v.id ? ', used for survey contours' : ''), by: 'Your file', url: '' });
     for (const x of state.surfaces || []) if (x.grid) own.push({ name: (x.name || x.kind) + ' – ' + (x.kind === 'dem' ? 'DEM' : 'TIN') + ' surface' + (x.on ? '' : ' (switched off)'), by: 'Your file', url: '' });
     if (state.customTB) own.push({ name: (state.customTB.name || 'Title block') + ' – title block (DXF)', by: 'Your file', url: '' });
+    { const us = state.shapes.filter(x => x.usvc); if (us.length) { const nl = us.filter(x => x.type !== 'circle').length, np = us.length - nl; own.push({ name: 'Existing services drawn in: ' + [nl ? nl + ' line' + (nl > 1 ? 's' : '') : '', np ? np + ' fitting' + (np > 1 ? 's' : '') + ' / node' + (np > 1 ? 's' : '') : ''].filter(Boolean).join(', ') + (us.some(x => x.usvc.cut > 0) ? ' (replacing GIS sections they run along)' : ''), by: 'You (traced from a survey plan or DBYD drawing)', url: '' }); } }
     if (own.length) groups.set('Your files', own);
     if (m && !m.locality) {
       const gen = [{ name: 'Contours, fall arrows, grades and surface levels', by: 'Worked out by Groundwork from ' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + ' (indicative only)' }];
@@ -10268,7 +10342,7 @@ if (typeof document !== 'undefined') (() => {
     // drawing tools: line, polyline, polygon and circle. Click to place points (a line and a circle take two clicks; a polyline or polygon is ended with a double-click, Enter or the Finish button).
     // With Edit objects picked, click a drawing to select it: drag it to move it (Ctrl copies it, Shift keeps the move straight), drag its round handles to reshape it, double-click a corner to remove it or an edge to add one, press Delete to remove it.
     (function () {
-      const plan = $('plan'), NS = 'http://www.w3.org/2000/svg', COL = SP.MARK_COL, tools = { xsec: $('dXsec'), pitpipe: $('dPitPipe'), catpt: $('dCatPt'), catline: $('dCatLine'), catcut: $('dCatCut'), line: $('dLine'), arrow: $('dArrow'), arc: $('dArc'), dim: $('dDim'), rect: $('dRect'), poly: $('dPoly'), polygon: $('dPolygon'), circle: $('dCircle'), imp: $('dImp'), cat: $('dCat'), callout: $('addNote'), textbox: $('addText'), edit: $('dEdit'), editimp: $('dEditImp'), editcat: $('dEditCat'), struct: $('dStruct'), editstruct: $('dEditStruct'), edithose: $('dEditHose'), measure: $('dMeasure'), detail: $('dDetail'), detailp: $('dDetailP') };
+      const plan = $('plan'), NS = 'http://www.w3.org/2000/svg', COL = SP.MARK_COL, tools = { svcl: $('dSvcLine'), svcp: $('dSvcPt'), xsec: $('dXsec'), pitpipe: $('dPitPipe'), catpt: $('dCatPt'), catline: $('dCatLine'), catcut: $('dCatCut'), line: $('dLine'), arrow: $('dArrow'), arc: $('dArc'), dim: $('dDim'), rect: $('dRect'), poly: $('dPoly'), polygon: $('dPolygon'), circle: $('dCircle'), imp: $('dImp'), cat: $('dCat'), callout: $('addNote'), textbox: $('addText'), edit: $('dEdit'), editimp: $('dEditImp'), editcat: $('dEditCat'), struct: $('dStruct'), editstruct: $('dEditStruct'), edithose: $('dEditHose'), measure: $('dMeasure'), detail: $('dDetail'), detailp: $('dDetailP') };
       let filPick = false, filPickSet = () => {}; let draft = null, cur = null, press = null, mv = null, rd = null, lastC = null, rq = false;
       let meas = [], measKey = '', snapPts = null, snapHit = null, snapOn = false, snapSkip = null;   // snapOn: the Snap button (F3) - drawing tools and grips snap to corners and edges   // the measuring tool: finished measurements (ground points, kept only on screen), where the snap marker is
       // undo / redo of everything done with the drawing tools (drawings and your own callouts): a snapshot is kept before each change
@@ -10488,6 +10562,8 @@ if (typeof document !== 'undefined') (() => {
         if (t === 'catpt') msg = 'Click the point the water drains to (a pit, a low corner, a culvert, a creek): the area that drains to it is worked out from the contours' + ' (' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + '). Esc to finish.';
         else if (t === 'catline') msg = (n ? 'Click the next point; double-click, Enter or right-click to finish the line' : 'Click the first point of the line the water drains to (a boundary, a kerb, a swale, a fence line)') + ': the area that drains to the line is worked out from the contours' + ' (' + (window.__surfDesc ? window.__surfDesc() : 'the GIS contours') + '). Esc to cancel.';
         else if (t === 'catcut') msg = (n ? 'Click the next point; double-click, Enter or right-click to cut' : 'Draw a line right across the catchment (along a road, kerb or drain that cuts off the flow); click its first point') + ': each catchment it crosses is split into separate catchments, and you can delete the piece that no longer drains this way.' + (state.sel && shape(state.sel) && (shape(state.sel).cat || shape(state.sel).type === 'polygon') ? ' Only the selected one is cut.' : '') + ' Esc to cancel.';
+        else if (t === 'svcl') { const T = SP.SVC_LINE_T.find(o2 => o2.k === state.usvcLine) || SP.SVC_LINE_T[0]; msg = 'Existing service line – ' + T.label + ': click along it (it snaps to overlay linework, e.g. a survey or DBYD drawing), double-click or Enter to finish. Right-click the plan to change the kind; Esc leaves the tool.'; }
+        else if (t === 'svcp') { const T = SP.SVC_PT_T.find(o2 => o2.k === state.usvcPt) || SP.SVC_PT_T[0]; msg = 'Existing fitting / node – ' + T.label + ': click each one. Right-click the plan to change the kind; Esc leaves the tool.'; }
         else if (t === 'xsec') msg = 'Cross section: click the start of the section line, then its end. The section (existing ground, the design surface if there is one, and the lot boundaries) gets its own sheet with the title block (listed under Sheets); the line stays on the layout, where you can drag its ends or move it.';
         else if (t === 'pitpipe') msg = 'Click the outlet first (a headwall), then each pit upstream in turn (600 × 900 grated field inlets): each is joined to the pit before by a pipe draining towards the outlet. Start on an existing pit to branch into it; click an existing pit while drawing to bring its line in. Double-click, Enter or right-click finishes a run; Esc leaves the tool.';
         else if (t === 'textbox') msg = 'Click on the plan where the text box should go. Esc to cancel.';
@@ -10629,8 +10705,31 @@ if (typeof document !== 'undefined') (() => {
         $('dDel').disabled = !s; writeCtl(s ? styleOf(s) : defFor(state.tool));   // a drawing's own style, or the default of the tool in use
         refresh(); fillUi();
       }
-      function setTool(t) {
-        if (t && !okFor2(t)) t = null; if (t !== 'pitpipe' && window.__drnEnd) window.__drnEnd(false);
+      // existing services drawn in: which kind the line tool draws / the fitting tool places (asked when the tool is picked; right-click the plan while drawing to change it)
+      const svcAskKind = async t => { const L = t === 'svcl' ? SP.SVC_LINE_T : SP.SVC_PT_T, cur0 = t === 'svcl' ? state.usvcLine : state.usvcPt;
+        const r = await window.__ask(t === 'svcl' ? 'Existing service line' : 'Existing fitting / node', t === 'svcl' ? 'What are you tracing? Click along it (it snaps to the overlay linework, e.g. a survey plan or DBYD drawing) and double-click to finish. It is drawn like the GIS services of that kind.' : 'What are you placing? Click each one; Esc when done.', L.map(o2 => ({ label: o2.label, value: o2.k, primary: cur0 ? cur0 === o2.k : o2 === L[0] })));
+        if (!r) return null; if (t === 'svcl') state.usvcLine = r.value; else state.usvcPt = r.value; return r.value; };
+      const svcOn = cat => { const id = { water: 'svcWater', sewer: 'svcSewer', storm: 'svcStorm', power: 'svcPower', ohpower: 'svcOverhead' }[cat], el = id && $(id); if (el && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change')); } };
+      async function svcLineAdd(pts) {
+        const T = SP.SVC_LINE_T.find(o2 => o2.k === state.usvcLine) || SP.SVC_LINE_T[0], s = { id: state.shapeSeq++, type: 'poly', pts, col: 'red', w: 0.5, usvc: { cat: T.cat, kind: T.kind, dia: T.dia || 0, mat: T.mat || '' } };
+        undoPush(); state.shapes.push(s); svcOn(T.cat); renderSoon('Adding the ' + T.label.toLowerCase() + '…');
+        const W = 3, nr = T.kind === 'conn' ? null : SP.svcNear(state.model, T.cat, pts, W);
+        if (nr && nr.len >= Math.min(5, nr.tot * 0.5)) {
+          const r = await window.__ask('Replace the GIS ' + SP.UG[T.cat].label.toLowerCase() + ' line here?', 'Your ' + T.label.toLowerCase() + ' runs along a GIS ' + SP.UG[T.cat].label.toLowerCase() + ' line for about ' + Math.round(nr.len) + ' m (within ' + W + ' m)' + (nr.pts ? ', with ' + nr.pts + ' GIS fitting' + (nr.pts > 1 ? 's' : '') + ' beside it' : '') + '. Use your line in place of that section of the GIS one?', [
+            { label: 'Replace that section of the GIS service' + (nr.pts ? ' (and its fittings along it)' : ''), value: 'yes', primary: true, note: 'The GIS line is hidden where it runs along yours' + (nr.pts ? ', and so are the GIS fittings beside it (draw your own with Existing fitting / node)' : '') + '. Delete your line to bring the GIS one back.' },
+            { label: 'Keep both', value: 'no', note: 'Both are drawn.' }]);
+          if (r && r.value === 'yes') { s.usvc.cut = W; renderSoon(); setStatus(T.label + ' drawn; it replaces about ' + Math.round(nr.len) + ' m of the GIS ' + SP.UG[T.cat].label.toLowerCase() + ' line' + (nr.pts ? ' and ' + nr.pts + ' fitting' + (nr.pts > 1 ? 's' : '') : '') + '. Right-click it for its size, material and more.', 'ok'); return; }
+        }
+        setStatus(T.label + ' drawn (' + Math.round(pts.reduce((a, q, i) => i ? a + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) : 0, 0)) + ' m). Right-click it for its size, material and more; draw the next one, or Esc to finish.', 'ok');
+      }
+      function svcPtAdd(g) {
+        const T = SP.SVC_PT_T.find(o2 => o2.k === state.usvcPt) || SP.SVC_PT_T[0], s = { id: state.shapeSeq++, type: 'circle', pts: [g, [g[0] + 0.3, g[1]]], col: 'red', w: 0.5, usvc: { cat: T.cat, sym: T.sym, label: '' } };
+        undoPush(); state.shapes.push(s); svcOn(T.cat); renderSoon(); setStatus(T.label + ' placed. Click the next one, or Esc to finish; right-click it to change it.', 'ok');
+      }
+      window.__svcAskKind = svcAskKind;
+      function setTool(t, asked) {
+        if (t && !okFor2(t)) t = null;
+        if ((t === 'svcl' || t === 'svcp') && state.tool !== t && !asked) { svcAskKind(t).then(k => { if (k) setTool(t, true); else setTool(null); }); return; } if (t !== 'pitpipe' && window.__drnEnd) window.__drnEnd(false);
         if (filPick) { filPick = false; plan.classList.remove('filpick'); }
         state.tool = t || null; draft = null; cur = null; press = null; snapHit = null; snapPts = null; if (t && state.selNote != null && window.__selectNote) window.__selectNote(null);
         for (const n in tools) { tools[n].classList.toggle('on', n === t); tools[n].setAttribute('aria-pressed', n === t ? 'true' : 'false'); }
@@ -10660,6 +10759,7 @@ if (typeof document !== 'undefined') (() => {
         const d = draft; draft = null; cur = null; if (!d) return;
         if (d.type === 'measure') { if (d.pts.length >= 2) meas.push(d.pts); refresh(); hint(); return; }
         if (d.xsec) { refresh(); hint(); setTool(null); if (window.__xsecAdd) window.__xsecAdd(d.pts); return; }
+        if (d.svc) { refresh(); hint(); if (d.pts.length < 2) { setStatus('An existing service line needs at least two points.', 'warn'); return; } svcLineAdd(d.pts); return; }
         if (d.catcut) { refresh(); hint(); if (d.pts.length < 2) { setStatus('Draw the cut line with at least two points, right across the catchment.', 'warn'); return; } sliceCatch(d.pts); return; }
         if (d.catline) { refresh(); hint(); if (d.pts.length < 2 || Math.hypot(d.pts[d.pts.length - 1][0] - d.pts[0][0], d.pts[d.pts.length - 1][1] - d.pts[0][1]) < 0.3) { setStatus('Draw a line of at least two different points for its catchment.', 'warn'); return; } catchmentFor({ line: d.pts }); return; }
         if (d.type === 'detail') {   // a detail plan: the standard scale that best matches the rectangle, centred on it; its outline on the layout is exactly what its sheet shows
@@ -10683,7 +10783,7 @@ if (typeof document !== 'undefined') (() => {
         undoPush(); state.shapes.push(s); state.sel = null; renderSoon('Adding drawing…');
       }
       function addPoint(g, q) {
-        if (!draft) { draft = { xsec: state.tool === 'xsec', type: state.tool === 'xsec' ? 'line' : state.tool === 'detailp' ? 'detail' : state.tool === 'catline' || state.tool === 'catcut' ? 'poly' : state.tool === 'imp' || state.tool === 'cat' || state.tool === 'struct' ? 'polygon' : state.tool, imp: state.tool === 'imp', cat: state.tool === 'cat', struct: state.tool === 'struct', catline: state.tool === 'catline', catcut: state.tool === 'catcut', part: state.tool === 'detailp', pts: [g] }; cur = q; refresh(); hint(); return; }
+        if (!draft) { draft = { xsec: state.tool === 'xsec', svc: state.tool === 'svcl', type: state.tool === 'xsec' ? 'line' : state.tool === 'detailp' ? 'detail' : state.tool === 'catline' || state.tool === 'catcut' || state.tool === 'svcl' ? 'poly' : state.tool === 'imp' || state.tool === 'cat' || state.tool === 'struct' ? 'polygon' : state.tool, imp: state.tool === 'imp', cat: state.tool === 'cat', struct: state.tool === 'struct', catline: state.tool === 'catline', catcut: state.tool === 'catcut', part: state.tool === 'detailp', pts: [g] }; cur = q; refresh(); hint(); return; }
         const two = draft.type === 'line' || draft.type === 'arrow' || draft.type === 'circle' || draft.type === 'rect' || draft.type === 'detail';
         if (!two && draft.type !== 'dim') {
           const last = svgEl() && tfNow()(draft.pts[draft.pts.length - 1][0], draft.pts[draft.pts.length - 1][1]); const svg = svgEl(), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
@@ -10859,13 +10959,14 @@ if (typeof document !== 'undefined') (() => {
           draft = null; cur = null; undoPush(); state.userNotes.push(u); setTool(null); renderSoon('Adding callout…'); openNote(u); return;
         }
         if (state.tool === 'catpt') { catchmentAt(toGround(q)); return; }
+        if (state.tool === 'svcp') { const sh = dSnap(q, e); svcPtAdd(sh ? sh.g : toGround(q)); return; }
         if (state.tool === 'pitpipe') { const sh = dSnap(q, e); if (window.__drnClick) window.__drnClick(sh ? sh.g : toGround(q)); return; }
         if (state.tool === 'measure') { const sp = mSnap(q, e); addPoint(sp.g, sp.q); return; }
         const sh = dSnap(q, e), qc = sh ? sh.q : constrain(q, e); addPoint(sh ? sh.g : toGround(qc), qc);
       };
       plan.addEventListener('pointerup', up); plan.addEventListener('pointercancel', () => { mv = null; press = null; if (rd) { const was = rd; rd = null; plan.classList.remove('rotating'); SP.rotateShape(was.s, 0, was.c, was.base); renderSoon(); } });
       plan.addEventListener('dblclick', e => {
-        if (state.tool === 'poly' || state.tool === 'catline' || state.tool === 'catcut' || state.tool === 'polygon' || state.tool === 'imp' || state.tool === 'cat' || state.tool === 'struct' || state.tool === 'measure') { e.preventDefault(); finish(); return; }
+        if (state.tool === 'poly' || state.tool === 'svcl' || state.tool === 'catline' || state.tool === 'catcut' || state.tool === 'polygon' || state.tool === 'imp' || state.tool === 'cat' || state.tool === 'struct' || state.tool === 'measure') { e.preventDefault(); finish(); return; }
         if (!isEdit() || state.busy || !ok()) return; const s = state.sel && shape(state.sel); if (!s || fixedPts(s)) return;
         let vhi = -1;   // (the pointer is captured by the plan, so the corner under the pointer is found by position)
         for (const h of plan.querySelectorAll('.vh')) { const r = h.getBoundingClientRect(); if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= Math.max(10, r.width)) { vhi = +h.getAttribute('data-i'); break; } }
@@ -10972,6 +11073,7 @@ if (typeof document !== 'undefined') (() => {
           if (draft.type === 'callout') { const tp = tfNow()(draft.pts[0][0], draft.pts[0][1]), u = { id: state.noteSeq++, text: '', x: draft.pts[0][0], y: draft.pts[0][1], off: [q0[0] - tp[0], q0[1] - tp[1]] }; Object.assign(u, JSON.parse(JSON.stringify(state.noteDef))); u.ml = state.curLayer || 'm0'; draft = null; cur = null; undoPush(); state.userNotes.push(u); setTool(null); renderSoon('Adding callout…'); openNote(u); return; }
           const sh = dSnap(q0, e), qc = sh ? sh.q : constrain(q0, e); addPoint(sh ? sh.g : toGround(qc), qc); return;
         }
+        if ((state.tool === 'svcl' || state.tool === 'svcp') && !(e.target.closest && e.target.closest('.shph'))) { e.preventDefault(); svcAskKind(state.tool).then(k => { if (k) hint(); }); return; }   // right-click while placing services: change the kind
         if (!ok()) return;
         const t = e.target, q = toSheet(e); if (!q) return;
         { const C = SP.PG.col; if (C && !state.model.locality && q[0] >= C.x && q[0] <= C.x + C.w && q[1] >= C.y && q[1] <= C.y + C.h && !(t.closest && t.closest('.cn[data-uid]'))) {   // the legend / site details column: where it sits
@@ -11004,6 +11106,18 @@ if (typeof document !== 'undefined') (() => {
         let vi = vh ? +vh.getAttribute('data-i') : -1;
         if (vi < 0) { let bd = 12 / k; s.pts.forEach((p, i) => { const pp = tf(p[0], p[1]), d = Math.hypot(pp[0] - q[0], pp[1] - q[1]); if (d < bd) { bd = d; vi = i; } }); }
         const eh = vi < 0 && canIns(s) ? edgeHit(s, q) : null, items = [];
+        if (s.usvc) {   // a drawn-in existing service: its kind, size, material, note, whether it replaces the GIS one, and delete
+          const u = s.usvc, pt = s.type === 'circle', L = pt ? SP.SVC_PT_T : SP.SVC_LINE_T, T = L.find(o2 => o2.cat === u.cat && (pt ? o2.sym === u.sym : o2.kind === u.kind)) || L[0], set = fn => { undoPush(); fn(u); renderSoon(); };
+          const it2 = [{ head: T.label + ' (drawn in)' }];
+          if (!pt && eh) it2.push({ label: 'Insert vertex here', fn: () => { undoPush(); insertAt(s, eh); renderSoon(); } });
+          if (!pt && vi >= 0) it2.push({ label: 'Delete vertex', off: s.pts.length <= 2, fn: () => { undoPush(); const np = s.pts.map(p => p.slice()); np.splice(vi, 1); setPts(s, np); renderSoon(); } });
+          it2.push({ label: 'Change kind…', fn: async () => { const r = await window.__ask('Change kind', 'What is it?', L.map(o2 => ({ label: o2.label, value: o2.k, primary: o2 === T }))); if (!r) return; const N2 = L.find(o2 => o2.k === r.value); set(x => { x.cat = N2.cat; if (pt) x.sym = N2.sym; else { x.kind = N2.kind; if (!x.dia && N2.dia) x.dia = N2.dia; if (!x.mat && N2.mat) x.mat = N2.mat; } }); svcOn(N2.cat); } });
+          if (!pt && u.cat !== 'power' && u.cat !== 'ohpower') it2.push({ label: 'Diameter and material…' + (u.dia || u.mat ? '  (' + [u.dia ? u.dia : '', u.mat || ''].join(' ').trim() + ')' : ''), fn: () => window.__askText('Diameter and material', [['Diameter (mm)', u.dia ? String(u.dia) : ''], ['Material (e.g. PVC, DICL, AC, RCP, PE)', u.mat || '']], v => set(x => { x.dia = Math.max(0, Math.round(+String(v[0] || '').replace(/[^0-9.]/g, '')) || 0); x.mat = String(v[1] || '').trim().toUpperCase(); })) });
+          it2.push({ label: 'Note / label…' + (u.note ? '  (' + u.note + ')' : ''), fn: () => window.__askText('Note', [['Text shown with it (with Extended service details on for fittings), e.g. SV 100, IL 12.34', u.note || '']], v => set(x => { x.note = String(v[0] || '').trim().toUpperCase(); })) });
+          if (!pt) it2.push(u.cut > 0 ? { label: 'Show the GIS line along it again', fn: () => set(x => { delete x.cut; }) } : { label: 'Replace the GIS line along it (and fittings beside it)', fn: () => set(x => { x.cut = 3; }) });
+          it2.push('-', { label: 'Delete', key: 'Del', fn: () => { undoPush(); state.shapes = state.shapes.filter(x => x !== s); state.sel = null; renderSoon(); } });
+          cmShow(e.clientX, e.clientY, it2); return;
+        }
         if (eh) items.push({ label: 'Insert vertex here', key: 'Shift+click', fn: () => { undoPush(); insertAt(s, eh); if (s.type === 'line') s.type = 'poly'; s.touched = true; renderSoon('Adding corner…'); } });
         if (vi >= 0 && !fixedPts(s)) items.push({ label: 'Delete vertex', key: 'Shift+click', off: s.pts.length <= minPts(s) || (s.hose && vi === 0), fn: () => { undoPush(); const np = s.pts.map(p => p.slice()); np.splice(vi, 1); setPts(s, np); if (Array.isArray(s.fr)) s.fr.splice(vi, 1); renderSoon('Removing corner…'); } });
         if (s.hose) { items.push('-', { label: 'Reset this hose lay', off: !state.hoseOv[s.id], fn: () => { undoPush(); delete state.hoseOv[s.id]; state.sel = null; renderSoon(); } }); cmShow(e.clientX, e.clientY, items); return; }
@@ -11056,7 +11170,7 @@ if (typeof document !== 'undefined') (() => {
         const hoseOn = !!(m && !m.locality && $('hydAn').checked && $('svcWater').checked && m.hose && m.hose.ha && m.hose.ha.lays && m.hose.ha.lays.length);
         if (!hoseOn && state.tool === 'edithose') setTool(null);
         { const sh = state.sel && shape(state.sel); if (sh && (sh.imp || sh.cat) && !$('drainMode').checked) state.sel = null; }
-        for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'catpt' || n === 'catline' || n === 'pitpipe' || n === 'xsec' ? off || !m || !!m.locality : n === 'catcut' ? off || !m || !state.shapes.some(x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext))) : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !$('drainMode').checked) || ((n === 'struct' || n === 'editstruct') && !$('buildings').checked)); $('dPavAuto').disabled = off || !m || !!m.locality || !$('drainMode').checked || !fetchImagery.last || fetchImagery.lastFor !== m; $('dCatExt').disabled = off || !m || !!m.locality || catBusy; $('dCatClr').disabled = $('dCatCommon').disabled = off || !state.shapes.some(isCatch); if ($('dDrnCat')) $('dDrnCat').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.some(p => SP.pitType(p.type).inlet)); if ($('dDrnSize')) $('dDrnSize').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pipes.length); if ($('dDrnXls')) $('dDrnXls').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dDrnXml')) $('dDrnXml').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dCutFill')) $('dCutFill').disabled = off || !m || !!m.locality; $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
+        for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'catpt' || n === 'catline' || n === 'pitpipe' || n === 'xsec' || n === 'svcl' || n === 'svcp' ? off || !m || !!m.locality : n === 'catcut' ? off || !m || !state.shapes.some(x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext))) : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !$('drainMode').checked) || ((n === 'struct' || n === 'editstruct') && !$('buildings').checked)); $('dPavAuto').disabled = off || !m || !!m.locality || !$('drainMode').checked || !fetchImagery.last || fetchImagery.lastFor !== m; $('dCatExt').disabled = off || !m || !!m.locality || catBusy; $('dCatClr').disabled = $('dCatCommon').disabled = off || !state.shapes.some(isCatch); if ($('dDrnCat')) $('dDrnCat').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.some(p => SP.pitType(p.type).inlet)); if ($('dDrnSize')) $('dDrnSize').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pipes.length); if ($('dDrnXls')) $('dDrnXls').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dDrnXml')) $('dDrnXml').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dCutFill')) $('dCutFill').disabled = off || !m || !!m.locality; $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
         if (state.sel && !shape(state.sel)) state.sel = null; $('dDel').disabled = off || !state.sel; if (window.__aerBtn) window.__aerBtn(m); refresh(); hint();
       };
     })();
@@ -12238,6 +12352,11 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
 <details><summary>12. Services and hydrant coverage</summary>
 <ul>
 <li>Layers → Existing underground services: sewer, water, stormwater, electricity (underground and overhead) from council, water authority and Energex open data, with pipe size labels, property connection notes and extended information (levels and asset numbers) where published.</li>
+<li><b>Drawing in existing services</b> (Existing services in the tool palette, or Draw in the menu) – for services traced from a survey plan or a BYDA (DBYD) drawing added as an overlay:
+<ul><li><i>Existing service line</i>: pick what you are tracing – water main, water service (property connection), sewer gravity main, sewer rising main, sewer house connection, stormwater pipe, underground power or overhead power – then click along it (clicks snap to the overlay's linework) and double-click, Enter or right-click to finish. Keep clicking to draw more of the same kind; right-click the plan (away from a drawing) to change the kind. It is drawn exactly like the GIS services of that kind – colour, line weight by diameter, dashed rising mains and overhead lines, labelled with size and material (W-100 PVC, S-150 PVC …) – and goes on the same layers in the PDF and DXF. New lines start with a typical size and material (water 100 PVC, sewer 150 PVC, rising main 100 PE, stormwater 375 RCP).</li>
+<li><b>Replacing the GIS line</b>: when a line you draw (other than a property connection) runs along a GIS line of the same kind – within 3 m and roughly parallel, for at least 5 m or half its length – you are asked whether to <i>replace that section of the GIS service</i>. Yes hides the GIS line where it runs along yours, and the GIS fittings beside it (valves, hydrants, manholes, pits); property connections across it stay. Draw the real fittings with Existing fitting / node. Right-click your line → <i>Show the GIS line along it again</i> (or delete your line) to bring the GIS back, or <i>Replace the GIS line along it</i> to do it later.</li>
+<li><i>Existing fitting / node</i>: pick the kind – water valve, fire hydrant (labelled FH), water meter, end cap / bung, sewer manhole, sewer inspection opening / connection point, stormwater pit or manhole, power pillar, power pit, transformer / substation or power pole – then click each one. They use the same symbols as the GIS fittings.</li>
+<li>Right-click a drawn service for its kind, diameter and material, a note (shown with the line's label, or with fittings when Extended service details are on), inserting or deleting vertices, and Delete. Select one to drag it or its vertices. Drawn services follow their service's switch in Layers (drawing one turns its service on), are saved with the project and are listed in Sources.</li></ul></li>
 <li><b>Hydrant coverage check</b>: hose lay routes from the nearest hydrants (within 200 m) to the site. Edit hose lays to adjust a route.</li>
 <li>Gas and telecommunications are not published as open data: use a Before You Dig Australia (BYDA) enquiry.</li>
 </ul></details>
@@ -12344,6 +12463,8 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
     cutfill: S('<path d="M3 13c3-5 6-6 9-3s6 3 9-2"/><path d="M3 17h18"/><path d="M6 12l3 3M9 10l4 5" stroke-width="1.1"/><path d="M15 13l3-2M17 15l3-3" stroke-width="1.1"/>'),
     drnxml: S('<path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5l-2 2 2 2M15.5 12.5l2 2-2 2M13 11.5l-2 6"/>'),
     drnxls: S('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 8h16M4 13h16M4 18h16M10 3v18"/>'),
+    svcl: S('<path d="M3 17c4-1 6-6 9-6s5 4 9 3" stroke-width="2"/><path d="M4 7h4M6 5v4" stroke-width="1.2"/>'),
+    svcp: S('<path d="M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4.5"/><path d="M9 9l6 6M15 9l-6 6" stroke-width="1.1"/>'),
     pitpipe: S('<rect x="3" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><path d="M9 12h6" stroke-width="2.2"/>'),
     catcut: S('<path d="M4 6c4-3 12-3 16 1v10c-4 3-12 3-16 0z"/><path d="M2 15L22 9" stroke-dasharray="3 2"/>'),
     catclr: S('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 10c-1.5 2.2-2.5 3.6-2.5 4.8a2.5 2.5 0 005 0c0-1.2-1-2.6-2.5-4.8z"/>'),
@@ -12514,6 +12635,7 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
   tg('Sheets & sections', [[$('dDetail'), 'detail', 'Detail plan, full sheet'], [$('dDetailP'), 'detailp', 'Detail plan, part sheet'], [$('dXsec'), 'xsec', 'Cross section']]);
   tg('Edit', [[$('dEdit'), 'edit', 'Edit objects'], [$('dDel'), 'del', 'Delete selected'], [$('dClr'), 'clear', 'Clear all drawings']]);
   tg('Drainage', [[$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dDrnCat'), 'drncat', 'Network catchments'], [$('dDrnSize'), 'drnsize', 'Size pipes (Rational Method)'], [$('dDrnXls'), 'drnxls', 'Drainage calcs spreadsheet (.xlsx)'], [$('dDrnXml'), 'drnxml', 'DRAINS XML (import into DRAINS)'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
+  tg('Existing services', [[$('dSvcLine'), 'svcl', 'Existing service line (traced from a survey or DBYD)'], [$('dSvcPt'), 'svcp', 'Existing fitting / node (valve, hydrant, manhole, pit…)']]);
   tg('Structures & hose', [[$('dStruct'), 'struct', 'New structure'], [$('dEditStruct'), 'editstruct', 'Edit structures'], [$('dStructRestore'), 'restore', 'Restore mapped buildings'], [$('dEditHose'), 'hose', 'Edit hose lays'], [$('dHoseReset'), 'hosereset', 'Reset hose lays']]);
   for (const g of tools.querySelectorAll('.wsTg')) if (g.querySelector('.wsTt').textContent !== 'View') g.classList.add('needplan'); for (const id of ['panMode', 'panReset']) if ($(id)) $(id).classList.add('needplan');
   // what is left of the old page stays hidden (main is hidden by css)
@@ -12723,7 +12845,7 @@ The <b>section line stays on the layout</b> as A–A, B–B … (dash-dot, with 
         { label: 'Clean screen (hide all)', key: 'Ctrl+Shift+0', act: cleanScreen },
         { label: 'Open panel', sub: () => Object.keys(paneEl).filter(k => k !== 'view').map(k => ({ label: paneEl[k].name, icon: I[k], checked: (cur === k && !panel.classList.contains('closed') && !hidden('left')) || undefined, act: () => k === 'manual' ? paneEl.manual.b.click() : showPane(k) })) },
         { label: 'Close the side panel', disabled: panel.classList.contains('closed'), act: () => openPane(null) }]],
-      ['Draw', () => [...palItems('Markup'), { sep: true }, ...palItems('Sheets & sections')]],
+      ['Draw', () => [...palItems('Markup'), { sep: true }, ...palItems('Sheets & sections'), { sep: true }, ...palItems('Existing services')]],
       ['Drainage', () => [...palItems('Drainage'), { sep: true }, grpSub('settings', 'Drainage design', 'Drainage design settings'), grpSub('settings', 'Rational method', 'Rational method and IFD'), grpSub('settings', 'DRAINS export', 'DRAINS export settings'), { sep: true }, ...palItems('Structures & hose')]],
       ['Layers', () => [...paneItems('show').slice(0, -2), { sep: true }, paneSub('overlays', 'Overlays'), { sep: true }, { label: 'Open the Layers panel', icon: I.show, act: () => showPane('show') }]],
       ['Sheet', () => [paneSub('sheets', 'Sheets'), paneSub('presets', 'Sheet layout'), paneSub('layout', 'Layout & adjustments')]],
