@@ -822,7 +822,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
           <label class="wide">Aerial imagery date
             <select id="epoch"><option value="">(look up an address first)</option></select></label>
           <label>Orientation
-            <select id="orient"><option value="auto">Automatic (north up where possible)</option><option value="auto-flip">Automatic, flipped 180°</option><option value="north">North up</option></select></label>
+            <select id="orient"><option value="auto">Rotate to line up with lot</option><option value="auto-flip">Rotate to lot, flipped 180°</option><option value="north">North up</option></select></label>
           <label>Rotation override (°, clockwise)<input type="text" id="rotation" placeholder="auto" inputmode="decimal"></label>
         </div>
       </div>
@@ -1555,13 +1555,12 @@ function makePlan(pts, o, roadVec) {
   if (o.rotation !== undefined && o.rotation !== null && o.rotation !== '' && !isNaN(+o.rotation)) theta = (+o.rotation) * Math.PI / 180;
   else if (o.orient === 'north') theta = 0;
   else {
-    // north up as much as possible: of the four turns that square the sheet to the lot, the one nearest north up (never more than 45 degrees off); and north
-    // exactly up whenever the lot fits the sheet at the same scale that way
-    const t0 = autoTheta(pts); let tb = t0;
-    for (let k = -2; k <= 2; k++) { let t = t0 + k * Math.PI / 2; while (t > Math.PI) t -= 2 * Math.PI; while (t <= -Math.PI) t += 2 * Math.PI; if (Math.abs(t) < Math.abs(tb)) tb = t; }
-    const fitD = t => { const e = rotExtent(pts, t); for (const d of SCALES) if (e.w * 1000 / d <= FILL * PG.fit.w && e.h * 1000 / d <= FILL * PG.fit.h) return d; return SCALES[SCALES.length - 1]; };
-    theta = Math.abs(tb) < 4 * Math.PI / 180 || fitD(0) <= fitD(tb) ? 0 : tb;
-    if (o.orient === 'auto-flip') theta = theta > 0 ? theta - Math.PI : theta + Math.PI;   // the other way round
+    // long side of the lot horizontal; of the two ways round, the one with north pointing up the page (not down)
+    const t0 = autoTheta(pts), cands = [t0, t0 > 0 ? t0 - Math.PI : t0 + Math.PI];
+    let best = Math.abs(cands[0]) <= Math.abs(cands[1]) ? 0 : 1;
+    if (o.orient === 'auto-flip') best = 1 - best;
+    theta = cands[best];
+    if (Math.abs(theta) < 4 * Math.PI / 180) theta = 0;
   }
   const e = rotExtent(pts, theta);
   let D;
@@ -12299,7 +12298,7 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Layers</b>: what is drawn (aerial, road names, flow arrows, levels, buildings, kerbs, easements, house numbers, legend, site details box, drainage catchments box), the stormwater network, the existing underground services, and the markup layers.</li>
 <li><b>Surfaces</b> (the wavy-lines button on the rail; also Layers or Settings in the menu bar): everything about the ground surfaces in one place – the contour and contour label switches, the contour interval and which contours are labelled, the surfaces list (GIS contours, survey contours from a DXF or DWG, DEMs and TINs, top of the list wins), the design surface (import, its coordinates, show its contours, remove), and buttons for Cross section and Cut / fill.</li>
 <li><b>Overlays</b>: proposed plans, surveys and pictures laid over the site (section 6).</li>
-<li><b>Layout &amp; adjustments</b>: aerial imagery date, orientation and rotation of the plan, moving the aerial on its own, and adjusting the building outlines. <i>Orientation → Automatic</i> keeps north pointing up as much as possible: the plan is drawn north up whenever the lot fits the sheet at the same scale that way; otherwise it is turned only as far as needed to square the sheet to the lot (never more than 45° from north up). <i>Automatic, flipped 180°</i> turns that half way round, <i>North up</i> never turns it, and a Rotation typed in wins over all of them.</li>
+<li><b>Layout &amp; adjustments</b>: aerial imagery date, orientation and rotation of the plan, moving the aerial on its own, and adjusting the building outlines. <i>Orientation → Rotate to line up with lot</i> turns the plan so the lot's long side runs across the sheet, and of the two ways round picks the one with north pointing up the page rather than down; <i>flipped 180°</i> turns it the other way, <i>North up</i> never turns it, and a Rotation typed in wins over all of them.</li>
 <li><b>Settings</b>: a list of drop-down groups – click a heading to open or close it (only Units is open to start): units, drainage design (cover, grades, drops, pit sizing, freeboard), the Rational Method (IFD table, design storm, C10, uplift, pipe friction and Manning's n), DRAINS export, flow arrows, locality base map, and plan settings (north arrow size, red site highlight, aerial visibility). Contours and surfaces are in the Surfaces panel. A setting picked from the menu bar opens its group.</li>
 <li><b>Drainage analysis mode</b>: the drop button at the top of the Drainage group in the tool palette (and first in the Drainage menu) switches the drainage analysis on or off – the catchment hatching (roof, pavement, ground) and the catchments box, and the drainage tools under it, which are greyed out while it is off. It is the same switch as Drainage catchments in Sheet layout, and the Drainage analysis preset turns it on.</li>
 <li><b>Import</b>: load a project, add an overlay, paste a picture, upload a title block.</li>
