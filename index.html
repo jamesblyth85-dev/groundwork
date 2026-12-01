@@ -10072,6 +10072,51 @@ if (typeof document !== 'undefined') (() => {
         box.textContent = f.src + (f.label ? ' – ' + f.label : '') + (f.lat != null ? ' (' + f.lat.toFixed(4) + ', ' + f.lon.toFixed(4) + ')' : '') + ': ' + f.aeps.length + ' AEPs × ' + f.durs.length + ' durations, read as ' + (f.kind === 'depth' ? 'depths (mm) and turned into intensities' : 'intensities (mm/h)') + '. ¹I₁₀ (1 hour, 10% AEP) = ' + (i110 != null ? i110.toFixed(1) + ' mm/h' : '–') + ', so C10 at fi = 0 is ' + c10p.toFixed(2) + (o.c10p != null ? ' (typed in)' : ' (QUDM Table 4.5.4)') + ' and C10 at fi = 1 is 0.90 (Table 4.5.3).';
       }
       window.__ifdUi = ifdUi;
+      // the BoM 2016 IFD depths at the Brisbane CBD (-27.4698, 153.0251), kept in the page for a quick pipe size check when the site's own table has not been loaded
+      const BNE_IFD = `Copyright Commonwealth of Australia 2016 Bureau of Meteorology (ABN 92 637 533 532)
+
+IFD Design Rainfall Depth (mm)
+Issued:,02 December 2026
+Location Label:,
+Requested coordinate:,Latitude,-27.4698,Longitude,153.0251
+Nearest grid cell:,Latitude,27.4625 (S),Longitude,153.0375 (E)
+
+,,Annual Exceedance Probability (AEP)
+Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
+1 min,1,2.63,2.98,4.06,4.78,5.49,6.41,7.10
+2 min,2,4.37,4.95,6.80,8.08,9.33,11.0,12.3
+3 min,3,6.16,6.97,9.55,11.3,13.1,15.4,17.1
+4 min,4,7.83,8.87,12.1,14.3,16.5,19.4,21.5
+5 min,5,9.38,10.6,14.5,17.1,19.6,23.0,25.5
+10 min,10,15.4,17.5,23.7,27.9,32.0,37.2,41.2
+15 min,15,19.6,22.2,30.2,35.5,40.7,47.3,52.4
+20 min,20,22.8,25.8,35.1,41.3,47.3,55.1,61.0
+25 min,25,25.3,28.6,38.9,45.9,52.6,61.4,68.1
+30 min,30,27.3,30.9,42.1,49.7,57.0,66.6,74.0
+45 min,45,31.8,36.0,49.3,58.2,67.0,78.7,87.6
+1 hour,60,35.0,39.7,54.4,64.4,74.4,87.6,97.8
+1.5 hour,90,39.7,45.0,61.8,73.5,85.1,101,113
+2 hour,120,43.2,49.0,67.4,80.4,93.3,111,125
+3 hour,180,48.6,55.1,76.2,91.1,106,127,143
+4.5 hour,270,54.9,62.3,86.5,104,121,146,165
+6 hour,360,60.1,68.3,95.1,114,134,161,183
+9 hour,540,68.7,78.2,110,132,156,188,215
+12 hour,720,75.7,86.5,122,148,174,212,242
+18 hour,1080,87.3,100,143,174,206,251,288
+24 hour,1440,96.5,111,160,196,233,285,328
+30 hour,1800,104,121,175,215,256,314,362
+36 hour,2160,111,128,188,231,276,340,392
+48 hour,2880,121,141,208,258,309,382,442
+72 hour,4320,136,159,237,295,355,442,514
+96 hour,5760,145,170,255,318,384,479,558
+120 hour,7200,151,177,265,331,400,499,582
+144 hour,8640,156,182,271,337,407,508,594
+168 hour,10080,158,184,273,339,409,508,595`;
+      function ifdBrisbane() {
+        const f = SP.ifdParse(BNE_IFD); if (f.err) { setStatus('The Brisbane CBD IFD table could not be read.', 'err'); return false; }
+        if (f.kind !== 'depth') { f.I = f.I.map((row, i) => row.map(v => v == null ? null : +(v / (f.durs[i] / 60)).toFixed(3))); f.kind = 'depth'; }
+        f.label = 'Brisbane CBD (-27.4698, 153.0251) – quick check only'; f.quick = true; state.ifd = f; ifdUi(); if (window.__noteSel) window.__noteSel(); return true;
+      }
       async function ifdTake(text, name) {
         let t = text; try { const j = JSON.parse(text); if (j && typeof j === 'object') t = JSON.stringify(j, null, 1).replace(/[{}\[\]"]/g, ' '); } catch (_) { /* text, not JSON */ }
         const f = SP.ifdParse(t); if (f.err) { setStatus('That IFD table could not be read: ' + f.err + ' Copy the whole table from the ARR Data Hub or the BoM IFD page, including the row of AEPs.', 'err'); return false; }
@@ -10127,7 +10172,9 @@ if (typeof document !== 'undefined') (() => {
       // sizing: the smallest standard pipe that carries the flow full, worked down the network (bigger pipes change the cover, so the inverts and grades are worked out again until nothing changes)
       async function drnSize() {
         const n = N(); if (!n.pipes.length) { setStatus('Draw the pits and pipes first (Drainage → Pits and pipes).', 'warn'); return; }
-        if (!state.ifd) { const r = await window.__ask('No IFD table yet', 'The Rational Method needs the design rainfall intensities for this site. Paste or load the IFD table from the ARR Data Hub or the BoM first (Settings → Rational method).', [{ label: 'Paste IFD table…', value: 'paste', primary: true }, { label: 'Load IFD file…', value: 'load' }, { label: 'Open the ARR Data Hub at this site', value: 'hub' }]); if (!r) return; if (r.value === 'load') { $('ifdFile').click(); return; } if (r.value === 'hub') { ifdHubGuide(); return; } if (!(await window.__ifdPaste())) return; }
+        if (!state.ifd) { const r = await window.__ask('No IFD table yet', 'The Rational Method needs the design rainfall intensities for this site. Paste or load the IFD table from the ARR Data Hub or the BoM first (Settings → Rational method).', [{ label: 'Paste IFD table…', value: 'paste', primary: true }, { label: 'Load IFD file…', value: 'load' }, { label: 'Open the ARR Data Hub at this site', value: 'hub' }, { label: 'Quick check with Brisbane CBD IFDs', value: 'bne', note: 'BoM 2016 IFD depths at the Brisbane CBD (-27.47, 153.03), built in: for a quick pipe size check only – load this site\'s own IFD table for the design' }]); if (!r) return; if (r.value === 'load') { $('ifdFile').click(); return; } if (r.value === 'hub') { ifdHubGuide(); return; }
+          if (r.value === 'bne') { if (!ifdBrisbane()) return; setStatus('Using the Brisbane CBD IFD table for a quick check (¹I₁₀ = ' + (SP.ifdI(state.ifd, 60, 10) || 0).toFixed(1) + ' mm/h). Load this site\'s own IFD table for the design.', 'warn'); }
+          else if (!(await window.__ifdPaste())) return; }
         await ensureCats(); drnCompute();
         if (!n.pits.some(p => isInlet(p) && p.cat)) { const r = await window.__ask('No catchments on the inlet pits', 'None of the inlet pits has a catchment, so there is no flow to size the pipes for.', [{ label: 'Work out catchments for the network…', value: 'cat', primary: true }]); if (r) drnApplyCats(); return; }
         const o = ratOpt(), r = await window.__ask('Size pipes – Rational Method', 'Design storm ' + SP.aepLabel(o.aep) + ' (Fy ' + SP.fyOf(o.aep).toFixed(2) + '), Q = C·I·A / 360 with the catchments on the inlet pits, full-pipe capacity by ' + (o.fric === 'cw' ? 'Colebrook-White (ks by material)' : "Manning (n by material)") + '. Pipes no smaller than ' + o.dmin + ' mm, or than the pipes coming in.' + (o.uplift ? ' Rainfall increased by ' + o.uplift + '% for climate change.' : ''), [
@@ -12986,7 +13033,7 @@ Changing one works out every automatic invert again.</li>
 <li><i>Right-click</i> a pit for its type, size and catchment; right-click a pipe for its diameter and material.</li>
 <li><i>Reverse line</i> (right-click any pit or pipe of a line, or the button in Properties): turns the whole line (string) round – every pipe between the pits of that line flows the other way, the pits are numbered again from the new top end (pits you renamed keep their names), automatic inverts are worked out again and fixed inverts swap ends. Lines joining into it keep draining into the same pits. A line that joins into the middle of another line cannot be reversed while that joining pipe is there (the pit would drain two ways): delete that pipe first. Ctrl + Z undoes it.</li></ul></li>
 <li><b>Give the inlet pits their catchments.</b> An inlet pit takes the catchment that drains to it automatically (the one whose outlet it sits at, otherwise the lowest inlet pit inside it). If the network was drawn first, press <b>Network catchments</b> and choose either <i>Work out a catchment for every inlet pit</i> (from the surfaces: each pit takes the ground whose water reaches it first, so they never overlap; each is named after its pit and replaces any made this way before) or <i>Link the catchments already drawn</i>. To choose one by hand, right-click the pit, or use Catchment in its Properties. Each catchment's fraction impervious (worked out from the roofs and pavement, or typed in) and its time of concentration <i>tc</i> are in the catchment's Properties; a blank tc uses the default.</li>
-<li><b>Load the IFD table</b> (Settings → Rational method). Press <i>ARR Data Hub ↗</i> or <i>BoM IFD ↗</i>: it opens in a new tab with the site's coordinates already filled in (the middle of the catchments if there are any, otherwise of the site), and the Data Hub shows its results for that point straight away. <i>ARR Data Hub ↗</i> first shows the steps to follow there (what to tick if the form shows, where the IFD depths table is, how to copy it or download the .txt, and which table to use if climate change is wanted); press <i>Open the ARR Data Hub</i> to go. A whole Data Hub .txt can be loaded as it is: Groundwork finds the IFD table among the others in it. Copy the IFD table there (the whole table, with the row of AEPs) and press <i>Paste IFD table…</i>, or download it as a CSV and press <i>Load IFD file…</i>. Say whether the numbers are depths (mm, the usual download) or intensities (mm/h). The line above the buttons then shows the source, the size of the table, ¹I₁₀ (the 1 hour 10% AEP intensity) and the C10 for pervious areas that follows from it. <i>Clear</i> removes the table. The table is kept with the project, and dropped when another site is drawn.</li>
+<li><b>Load the IFD table</b> (Settings → Rational method). Press <i>ARR Data Hub ↗</i> or <i>BoM IFD ↗</i>: it opens in a new tab with the site's coordinates already filled in (the middle of the catchments if there are any, otherwise of the site), and the Data Hub shows its results for that point straight away. <i>ARR Data Hub ↗</i> first shows the steps to follow there (what to tick if the form shows, where the IFD depths table is, how to copy it or download the .txt, and which table to use if climate change is wanted); press <i>Open the ARR Data Hub</i> to go. A whole Data Hub .txt can be loaded as it is: Groundwork finds the IFD table among the others in it. Copy the IFD table there (the whole table, with the row of AEPs) and press <i>Paste IFD table…</i>, or download it as a CSV and press <i>Load IFD file…</i>. Say whether the numbers are depths (mm, the usual download) or intensities (mm/h). The line above the buttons then shows the source, the size of the table, ¹I₁₀ (the 1 hour 10% AEP intensity) and the C10 for pervious areas that follows from it. <i>Clear</i> removes the table. The table is kept with the project, and dropped when another site is drawn. For a <b>quick pipe size check</b> before the site's own table is in, press Size pipes and choose <i>Quick check with Brisbane CBD IFDs</i> in the No IFD table yet prompt: the BoM 2016 IFD depths at the Brisbane CBD (-27.4698, 153.0251) are built in and used straight away, labelled as a quick check only. Load the site's own IFD table for the design.</li>
 <li><b>Set the Rational Method</b> (Settings → Rational method):
 <ul><li><i>Development category</i> sets the minor system design storm from QUDM Table 7.3.1 (for example 39% AEP for low density residential, 18% for medium / high density, 10% for commercial and industrial, 63% for open space); the <i>design storm</i> can still be changed by hand (AEPs from the IFD table).</li>
 <li><i>Pervious land</i> (dense bushland, medium density grass, poor grass, bare ground …) and the ¹I₁₀ of the site give C10 at fi = 0 from QUDM Table 4.5.4; C10 at any other fraction impervious comes from QUDM Table 4.5.3 (C10 at fi = 1 is 0.90). Type a value in <i>C10 at fi = 0</i> to override it.</li>
