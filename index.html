@@ -5849,8 +5849,12 @@ function sectionSheetSvg(model, o, sec, prof, i, n) {
   let tagTop = Infinity;
   { const g = [`<g data-layer="PR-SECTION-TEXT" font-size="${FS}" fill="#000">`], kk = des ? 2 : 1, used = [];
     const top = c => { const zz = [lv(c, 1), lv(c, 2)].filter(v => v != null); return Y(zz.length ? Math.max(...zz) : z1); };
-    const tags = kp.map((p, j) => ({ c: p[0], z: p[1], low: j > 0 && j < kp.length - 1 && p[1] < kp[j - 1][1] && p[1] < kp[j + 1][1] }));
-    for (const b of prof.bdy) { const z = lv(b, kk); if (z != null && !tags.some(t => Math.abs(X(t.c) - X(b)) < 1)) tags.push({ c: b, z, bdy: true }); }
+    // only the main ones, about 6 to 10: the two ends, then the biggest changes of grade (lot boundaries only if there is room), kept apart on the sheet
+    const gOf = (p, q) => (q[1] - p[1]) / ((q[0] - p[0]) || 1e-9), cand = kp.map((p, j) => ({ c: p[0], z: p[1], low: j > 0 && j < kp.length - 1 && p[1] < kp[j - 1][1] && p[1] < kp[j + 1][1], sc: j === 0 || j === kp.length - 1 ? 1e9 : Math.abs(gOf(p, kp[j + 1]) - gOf(kp[j - 1], p)) }));
+    for (const b of prof.bdy) { const z = lv(b, kk); if (z != null) cand.push({ c: b, z, bdy: true, sc: 0.004 }); }
+    if (des) for (const c of [0, L]) if (lv(c, 2) == null || !kp.length || Math.abs(X(c) - X(c ? kp[kp.length - 1][0] : kp[0][0])) > 3) { const z = lv(c, 1); if (z != null) cand.push({ c, z, sc: 0.05 }); }   // the ends of the section on the existing ground, where the design stops short
+    cand.sort((a, b) => b.sc - a.sc); const MAXT = 10, MINT = 6, gap = Math.max(FS * 1.4, gw / 16), tags = [];
+    for (const t of cand) { if (tags.length >= MAXT) break; if (tags.length >= MINT && t.sc < 0.01) break; if (tags.some(u => Math.abs(X(u.c) - X(t.c)) < gap)) continue; tags.push(t); }
     tags.sort((a, b) => a.c - b.c);
     for (const t of tags) { const x = X(t.c), y = Y(t.z), txt = 'RL ' + t.z.toFixed(3) + 'm', tw = helvW(txt, FS);
       if (t.low) { if (used.some(u => Math.abs(u - x) < 2)) continue; const xe = x + (t.c > L / 2 ? 3 : -3), yl = y + 5; g.push(`<path d="M${f(x)} ${f(y + 0.4)}L${f(xe)} ${f(yl)}H${f(xe + (t.c > L / 2 ? 1.5 : -1.5))}" fill="none" stroke="#000" stroke-width="0.13"/><text x="${f(xe + (t.c > L / 2 ? 2 : -2))}" y="${f(yl + 0.9)}"${t.c > L / 2 ? '' : ' text-anchor="end"'}>${txt}</text>`); continue; }
@@ -5859,7 +5863,7 @@ function sectionSheetSvg(model, o, sec, prof, i, n) {
     g.push('</g>'); R.push(g.join('')); }
   // the lot boundaries it crosses: BDY over a short upright
   { const b = ['<g data-layer="PR-SECTION-BOUNDARY" font-size="2.2" fill="#000" text-anchor="middle">'];
-    for (const c of prof.bdy) { const zz = [lv(c, 1), lv(c, 2)].filter(v => v != null), z = zz.length ? Math.min(...zz) : (zDat + zTop) / 2, y = Y(z); b.push(`<line x1="${f(X(c))}" y1="${f(y + 1)}" x2="${f(X(c))}" y2="${f(y + 5)}" stroke="#000" stroke-width="0.25"/><text x="${f(X(c))}" y="${f(y + 7.6)}">BDY</text>`); }
+    let lastB = -1e9; for (const c of prof.bdy) { if (X(c) - lastB < 3) continue; lastB = X(c); const zz = [lv(c, 1), lv(c, 2)].filter(v => v != null), z = zz.length ? Math.min(...zz) : (zDat + zTop) / 2, y = Y(z); b.push(`<line x1="${f(X(c))}" y1="${f(y + 1)}" x2="${f(X(c))}" y2="${f(y + 5)}" stroke="#000" stroke-width="0.25"/><text x="${f(X(c))}" y="${f(y + 7.6)}">BDY</text>`); }
     b.push('</g>'); R.push(b.join('')); }
   // the ends (A and A') and the datum line
   { const xl = X0 - (band ? labW + 12 : 0), dt = 'DATUM RL ' + zDat.toFixed(3), dw = helvW(dt, 3.2, true);
@@ -8870,8 +8874,9 @@ if (typeof document !== 'undefined') (() => {
       await Promise.all(todo.map(async k => { try { m.povl[k] = await SP.getPlanOverlay(k, m); } catch (e) { m.povl[k] = { theme: k, results: [], count: 0, tried: 0, failed: 0, by: [], error: String(e.message || e) }; } finally { m.povlLoading[k] = false; } })); }
     if (state.model !== m) return;
     const site = []; for (const k of Object.keys(on)) if (m.povl[k] && m.povl[k].count) { const T = SP.POVL_T.find(t => t.k === k); for (const lb of SP.povlOnSite(m, m.povl[k])) site.push(T.short + ' (' + lb + ')'); }
+    const changed = todo.length > 0 || JSON.stringify(site) !== JSON.stringify(m._povlSite || []);   // render only when something new came in (render itself calls this)
     m._povlSite = site; povlNote(); if (todo.length) { const got = todo.filter(k => m.povl[k] && m.povl[k].count).length; setStatus('Planning overlays: ' + (site.length ? 'the site is in ' + site.length + ' overlay area' + (site.length > 1 ? 's' : '') : got ? 'overlays near the site, none over it' : 'none found for this site') + '.', 'ok'); }
-    render();
+    if (changed) render();
   }
   window.__ensurePovl = ensurePovl;
   async function ensureZone() {
@@ -11461,8 +11466,8 @@ if (typeof document !== 'undefined') (() => {
     ['numbers', 'buildings', 'showLegend', 'showInfo', 'showDrainBox', 'redSite', 'locDist'].forEach(id => $(id).addEventListener('change', () => renderSoon()));
     { const dbSync = () => { $('showDrainBox').disabled = !$('drainMode').checked; $('showDrainBox').closest('label').classList.toggle('off', !$('drainMode').checked); }; $('drainMode').addEventListener('change', dbSync); setInterval(dbSync, 500); dbSync(); }   // the box only exists with drainage catchments on
     Object.values(SVC_BOX).forEach(id => $(id).addEventListener('change', () => { syncSvcAll(); renderSoon('Updating services…'); ensureServices(); }));
-    if ($('povlAll')) { $('povlAll').addEventListener('change', () => { for (const b of povlBoxes()) b.checked = $('povlAll').checked; syncPovlAll(); ensurePovl(); });
-      for (const b of povlBoxes()) b.addEventListener('change', () => { syncPovlAll(); ensurePovl(); }); }
+    if ($('povlAll')) { $('povlAll').addEventListener('change', () => { for (const b of povlBoxes()) b.checked = $('povlAll').checked; syncPovlAll(); renderSoon(); });
+      for (const b of povlBoxes()) b.addEventListener('change', () => { syncPovlAll(); renderSoon(); }); }   // render asks for any theme not yet fetched
     $('svcAll').addEventListener('change', () => { Object.values(SVC_BOX).forEach(id => { $(id).checked = $('svcAll').checked; }); syncSvcAll(); renderSoon('Updating services…'); ensureServices(); });
     // scale: select, custom box and slider (a change redraws, because the map data depends on the scale)
     $('scDown').onclick = () => stepScale(-1); $('scUp').onclick = () => stepScale(1);
@@ -12578,7 +12583,7 @@ Changing one works out every automatic invert again.</li>
 <li><b>Import the design surface.</b> Add the design DXF or DWG like any overlay (Add overlay, drag it onto the page, or Import → <i>Design surface</i>, or Settings → Contours → <i>+ Design surface</i>) and answer <i>Design surface</i> when asked what it is. DWG or DXF files of nothing but 3D faces (for example a TIN exported from Civil 3D) are read too: the triangles are drawn as the overlay so it can be seen. It is taken to be made of <b>3D faces</b> (a TIN, shrink-wrapped to the faces; contour lines at their levels are used only if it has no faces) drawn in the <b>local survey coordinates</b> – the same coordinates as the survey plan – so it is placed through the survey plan's position, not fitted to the boundary. Import the survey plan first; a design surface read before the survey arrives moves onto the survey's coordinates when the survey is added (if there is no survey and the drawing is in MGA, it is read in MGA). If the designer used other coordinates, change <b>Settings → Contours → Design surface coordinates</b>: <i>Local survey coordinates</i> (default), <i>MGA</i> (the project zone), another MGA zone or GDA94 (converted to the project's), or <i>As placed on the plan</i> (where it landed on import, kept at true scale – a surface is never stretched to fit the lot). A Civil 3D surface object itself cannot be read: export it as 3D faces first (ExportToAutoCAD, or extract the TIN faces / explode the surface). Changing it reads the surface again; if it would not land on the site, the previous setting is kept. Its contours are drawn on the plan in brown (Settings → Contours → <i>Show the design contours on the plan</i>), and it is saved with the project (with its coordinate setting). Only one design surface is used at a time; <i>Remove</i> stops using it (the DXF stays as an overlay).</li>
 <li><b>Cut a cross section</b> with <b>Cross section</b> (Sheets &amp; sections in the tool palette, or Draw in the menu): click the start of the line, then its end. The section is generated on <b>its own sheet</b> (listed under Sheets after the detail plans), with the same frame and title block as the plans, and a message tells you which sheet it is on and asks whether to view it now (<i>View the section</i>) or stay on the plan to adjust the line. The sheet title reads SECTION A–A' and it is drawn in the usual civil style:
 <ul><li>the proposed finished (design) surface as a heavy black line, the existing surface as a grey dashed line, and the ground between them tinted pale red where it is cut and pale green where it is filled;</li>
-<li><b>RL tags</b> on thin upright leaders at every change of grade of the design (or of the existing ground when there is no design) and at lot boundaries, reading RL 36.227m; low points get their tag below the line on a short leader;</li>
+<li><b>RL tags</b> on thin upright leaders, reading RL 36.227m, kept to about 6 to 10 across the section so it stays readable: the ends of the section and of the design, then the biggest changes of grade of the design (or of the existing ground when there is no design), with lot boundaries only if there is room, and spaced apart on the sheet; low points get their tag below the line on a short leader;</li>
 <li>the <b>grade</b> of each straight run written along it (0.0%, 2.5% and so on; batters steeper than 1 in 5 as 1:x);</li>
 <li>a <b>BDY</b> mark wherever the line crosses a lot boundary;</li>
 <li>a dash-dot <b>datum line</b> under the section at a round level (DATUM RL 34.000, metres AHD), drawn at that true level, so the distance from it to any point on the section matches the RL tags;</li>
