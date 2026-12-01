@@ -609,6 +609,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
 
 /* a sheet just made (a new cross section): its row in Sheets is outlined in the logo colour for a moment */
 body.ws #sheetList .sheetRow.fresh { outline: 1.5px solid #a4532c; outline-offset: 1px; border-radius: 6px; transition: outline-color .6s; }
+body.ws #sheetList .sheetNew { align-self:flex-start; margin:2px 0 8px; }
 </style>
 </head>
 <body>
@@ -4515,7 +4516,7 @@ const SEC_PER_SHEET = 4;
 function detailModel(model, det, i, n) {   // the same site seen through the detail: centred on the rectangle, at its scale, titled DETAIL PLAN i OF n
   const m = Object.assign({}, model);
   m.plan = Object.assign({}, model.plan, { D: det.D, cx: det.c[0], cy: det.c[1], theta: det.theta });
-  m.titles = Object.assign({}, model.titles || {}, { sheet: 'DETAIL PLAN ' + i + ' OF ' + n, dwgno: dwgNo((model.titles || {}).dwgBase, i) });
+  m.titles = Object.assign({}, model.titles || {}, { sheet: 'DETAIL PLAN ' + i + ' OF ' + n, dwgno: dwgNo((model.titles || {}).dwgBase, i + ((model.titles || {}).dwgOff || 0)) });
   m.isDetail = i; m.detVp = det.vp || null; return m;
 }
 function detailOpts(o) { return Object.assign({}, o, { pan: [0, 0], details: null, infoBox: false, boxOver: {}, editing: false }); }
@@ -5917,7 +5918,7 @@ function sectionSheetSvg(model, o, secs, profs, info) {
       for (const c of ch) b.push(`<path d="M${f(X(c))} ${f(Y0)}v1.5M${f(X(c))} ${f(Y0 + bandH)}v-1.5" stroke="#000" stroke-width="0.18"/>`);
       b.push('</g>'); R.push(b.join('')); }
     // title: SECTION over the scale, beside the section marker (the letter over the drawing number of the sheet the section line is drawn on)
-    { const ty = Yd + bandH + 12, cx = X0 + gw / 2, sc = 'SCALE 1:' + D, tw = Math.max(helvW('SECTION', 6), helvW(sc, 3.6)) + 2, r = 6, x1 = cx - (tw + 4 + 2 * r) / 2, mx = x1 + tw + 4 + r, no = String(info.from || 'SK001'), nfs = Math.min(3, 1.5 * r / Math.max(0.1, helvW(no, 1, true)));
+    { const ty = Yd + bandH + 12, cx = X0 + gw / 2, sc = 'SCALE 1:' + D, tw = Math.max(helvW('SECTION', 6), helvW(sc, 3.6)) + 2, r = 6, x1 = cx - (tw + 4 + 2 * r) / 2, mx = x1 + tw + 4 + r, no = String((info.froms && info.froms[secs.indexOf(sec)]) || info.from || 'SK001'), nfs = Math.min(3, 1.5 * r / Math.max(0.1, helvW(no, 1, true)));
       R.push(`<g data-layer="PR-SECTION-TEXT" fill="#000"><text x="${f(x1)}" y="${f(ty - 1.5)}" font-size="6">SECTION</text><path d="M${f(x1)} ${f(ty)}H${f(mx - r)}" stroke="#000" stroke-width="0.3"/><text x="${f(x1)}" y="${f(ty + 5)}" font-size="3.6">${sc}</text>
 <circle cx="${f(mx)}" cy="${f(ty)}" r="${r}" fill="#fff" stroke="#000" stroke-width="0.35"/><path d="M${f(mx - r)} ${f(ty)}H${f(mx + r)}" stroke="#000" stroke-width="0.3"/><text x="${f(mx)}" y="${f(ty - 1.3)}" text-anchor="middle" font-size="5">${esc(sec.name)}</text><text x="${f(mx)}" y="${f(ty + 1.2 + nfs * 0.85)}" text-anchor="middle" font-size="${f(nfs)}" font-weight="700">${esc(no)}</text></g>`); }
     return { id: sec.id, X0, Yb, kx, kz, zDat, L, Yt, pts: prof.pts, des };
@@ -8350,7 +8351,7 @@ if (typeof module !== 'undefined') module.exports = SP;
    ========================================================================= */
 if (typeof document !== 'undefined') (() => {
   const $ = id => document.getElementById(id);
-  let state = { ovs: [], mlayers: [{ id: 'm0', name: 'MARKUP', on: true }], curLayer: 'm0', markupsOn: true, noteDef: {}, details: [], sheet: 0, selNote: null, hoseOv: {}, bldHide: false, viewOff: [0, 0], boxOver: {}, tipOver: {}, shapes: [], shapeSeq: 1, tool: null, sel: null, extra: [], preset: 'concept', frame: 'simple', sideTable: false, ts: 1, svcBefore: null, planType: 'clean', rec: null, model: null, imageHref: null, imageKey: null, busy: false, addrEdited: false, noteOver: {}, noteText: {}, userNotes: [], noteSeq: 1, tipIdx: 0, tipsOff: false };
+  let state = { ovs: [], mlayers: [{ id: 'm0', name: 'MARKUP', on: true }], curLayer: 'm0', markupsOn: true, noteDef: {}, details: [], sheet: 0, selNote: null, hoseOv: {}, bldHide: false, viewOff: [0, 0], boxOver: {}, tipOver: {}, shapes: [], shapeSeq: 1, tool: null, sel: null, extra: [], preset: 'concept', frame: 'pbg', sideTable: false, ts: 1, svcBefore: null, planType: 'sketch', rec: null, model: null, imageHref: null, imageKey: null, busy: false, addrEdited: false, noteOver: {}, noteText: {}, userNotes: [], noteSeq: 1, tipIdx: 0, tipsOff: false };
 
   const store = {   // nothing is remembered between sessions: every open starts from the defaults
     get(k, d) { return d; },
@@ -8416,6 +8417,7 @@ if (typeof document !== 'undefined') (() => {
     redrawTimer = setTimeout(() => { pendingRedraw = false; if (!state.rec) { hideLoading(); return; } if (state.busy) state.again = true; else run(state.rec, true); }, delay);
   }
   function commitScale() { syncScaleUI(); queueRedraw(0); }
+  window.__layIdle = async () => { for (let i = 0; i < 900; i++) { if (!state.busy && !pendingRedraw && !svcLoading) break; await new Promise(r => setTimeout(r, 100)); } await new Promise(r => setTimeout(r, 120)); };   // the plan has finished drawing (and its services are in)
   // + / - jump to the next standard scale: + zooms in (smaller number after the 1:), - zooms out
   function stepScale(dir) {
     const m = state.model, cur = +(scaleValue() || (m && m.plan.D) || 0); if (!cur) return;
@@ -8439,9 +8441,10 @@ if (typeof document !== 'undefined') (() => {
     const proj = [v('t_client')].concat(parts.length ? [parts[0], parts.slice(1).join(', ')] : []).filter(Boolean);
     let revs = v('t_revs').split('\n').map(l => l.split('|').map(x => x.trim())).filter(r => r[0] || r[1]).map(r => ({ rev: r[0], desc: r[1] || '', drwn: r[2] || '', appd: r[3] || '', date: r[4] || '' }));
     if (!revs.length && v('t_rev')) revs = [{ rev: v('t_rev'), desc: v('t_status') || 'ISSUED', drwn: v('t_by'), appd: v('t_approved'), date: v('t_date') }];   // nothing typed: one row from the fields above
-    return { sheet: v('t_title'), proj, disc: v('t_disc'), status: v('t_status'), projno: v('t_job'), dwgno: SP.dwgNo(v('t_dwg'), 0), dwgBase: v('t_dwg'), rev: v('t_rev'),
+    return { sheet: v('t_title'), proj, disc: v('t_disc'), status: v('t_status'), projno: v('t_job'), dwgno: SP.dwgNo(v('t_dwg'), state.lay || 0), dwgBase: v('t_dwg'), dwgOff: (state.layouts || [0]).length - 1, rev: v('t_rev'),
       addr: v('t_addr'), designed: v('t_designed'), drawn: v('t_by'), checked: v('t_checked'), approved: v('t_approved'), revs };
-  }
+  }  window.__titles = () => titles();
+
   const mlOn = id => { if (!state.markupsOn) return false; const L = (state.mlayers || []).find(l => l.id === (id || 'm0')); return !L || L.on !== false; };   // is this markup layer on show
   function drawOpts() {
     if (state.model && !state.model.locality && $('bFit')) SP.applyBldgFit(state.model, $('bFit').checked);
@@ -8449,7 +8452,7 @@ if (typeof document !== 'undefined') (() => {
       const m = state.model, st = (state.shapes || []).filter(x => x && x.struct), sig = JSON.stringify([!!state.bldHide, st.map(x => x.pts)]);
       if (m.structSig !== sig) { const first = m.structSig === undefined; m.structSig = sig; m.effBlds = !state.bldHide && !st.length ? null : (state.bldHide ? [] : (m.buildings || []).map(b => b.rings)).concat(st.map(x => [x.pts])); if (!first && m.hose && !m.hose.failed) m.hose = null; }
     }
-    return { povl: povlOn(), design: state.design && state.design.show !== false ? state.design : null, cutfill: state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], secDwg: (state.sections || []).map((x, i) => SP.dwgNo($('t_dwg').value, 1 + (state.details || []).length + Math.floor(i / SP.SEC_PER_SHEET))), selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
+    return { povl: povlOn(), design: state.design && state.design.show !== false ? state.design : null, cutfill: state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], secDwg: (state.sections || []).map((x, i) => SP.dwgNo($('t_dwg').value, (state.layouts || [0]).length + (state.details || []).length + Math.floor(i / SP.SEC_PER_SHEET))), selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, buildings: $('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
@@ -8799,6 +8802,59 @@ if (typeof document !== 'undefined') (() => {
   const planTypeOf = p => p.type === 'layout' ? (state.frame === 'pbg' ? 'sketch' : 'clean') : p.type;
   // the drawing title in the PBG title block follows the layout preset, unless the person has typed their own
   const PRESET_TITLE = { dd: 'DUE DILIGENCE PLAN', concept: 'CONCEPT SERVICES PLAN', drain: 'DRAINAGE ANALYSIS PLAN', extc: 'EXTERNAL CATCHMENT PLAN' };
+  // ---- layout sheets: the plan can have several layout sheets (a concept services plan, a catchment plan, an external catchment plan …), each with its own preset, layers,
+  // services, overlays, scale, view and sheet title; the drawings, detail plans and sections are shared. The settings of the sheet on screen are the live controls;
+  // the others are kept as a snapshot, with the plan last drawn for them (so going back to one does not fetch it again unless its scale or view changed)
+  state.layouts = [{ id: 'L' + Date.now().toString(36), name: '' }]; state.lay = 0;
+  const PRESET_NAME = { concept: 'Concept services plan', dd: 'Due diligence plan', drain: 'Catchment plan', extc: 'External catchment plan', loc: 'Locality plan', all: 'Infrastructure map', sewer: 'Sewer map', water: 'Water map', storm: 'Stormwater map' };
+  const LAY_BOX = ['detShow', 'detSvc', 'detPovl'], LAY_IDS = ['drainMode', 'detailMode', 't_title', 'opacity'];
+  const layName = j => { const L = state.layouts[j]; if (!L) return ''; if (L.name) return L.name; const pk = j === state.lay ? state.preset : L.snap && L.snap.preset; return PRESET_NAME[pk] || 'Layout'; };
+  function layGrab() {
+    const c = {}, put = el => { if (el && el.id) c[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; };
+    for (const b of LAY_BOX) if ($(b)) $(b).querySelectorAll('input[id], select[id]').forEach(put); for (const id of LAY_IDS) put($(id));
+    return { c, scale: $('scale').value, customScale, preset: state.preset, planType: state.planType, frame: state.frame, sideTable: !!state.sideTable, ts: state.ts, tsBefore: state.tsBefore || null, viewOff: state.viewOff.slice(), pan: [+$('panx').value || 0, +$('pany').value || 0] };
+  }
+  function layPut(S) {
+    if (!S) return; for (const id in S.c) { const el = $(id); if (!el) continue; if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!S.c[id]; else el.value = S.c[id]; }
+    if ([...$('scale').options].some(o => o.value === String(S.scale))) $('scale').value = String(S.scale); setCustom(S.customScale || '');
+    state.preset = PRESETS[S.preset] ? S.preset : 'concept'; state.frame = FRAME_IDS[S.frame] ? S.frame : 'pbg'; state.planType = S.planType || planTypeOf(PRESETS[state.preset]); state.sideTable = !!S.sideTable; state.ts = +S.ts || 1; state.tsBefore = S.tsBefore || null;
+    state.viewOff = Array.isArray(S.viewOff) ? S.viewOff.slice() : [0, 0]; $('panx').value = (S.pan || [0, 0])[0]; $('pany').value = (S.pan || [0, 0])[1];
+    $('opVal').textContent = $('opacity').value + '%'; syncSvcAll(); syncPovlAll(); updNudge(); syncScaleUI(); markPreset();
+  }
+  const layKey = () => JSON.stringify([state.rec && (state.rec.lotplan || state.rec.address), $('epoch').value, opts()]);
+  function layKeep() {   // the plan on screen is kept with the layout sheet it belongs to
+    const L = state.layouts[state.lay]; if (!L) return; L.snap = layGrab();
+    if (state.model) Object.defineProperty(L, 'cache', { value: { key: layKey(), model: state.model, imageHref: state.imageHref }, writable: true, configurable: true, enumerable: false });
+  }
+  async function layGo(j, quiet) {
+    const L = state.layouts[j]; if (!L || state.busy) return false; if (j === state.lay) { if (state.sheet !== 0) { state.sheet = 0; render(); } return true; }
+    layKeep(); const k0 = layKey(); state.lay = j; state.sheet = 0; state.selNote = null; if (window.__setTool) window.__setTool(null);
+    if (L.snap) layPut(L.snap); else { L.snap = layGrab(); }
+    const k1 = layKey();
+    if (k1 === k0 || !state.rec) { render(); }
+    else if (L.cache && L.cache.key === k1 && L.cache.model && state.rec) { state.model = L.cache.model; await setImage(L.cache.imageHref || null); render(); ensureServices(); }
+    else { if (!quiet) setStatus('Drawing ' + layName(j) + '…'); queueRedraw(0); }
+    return true;
+  }
+  window.__layGo = layGo; window.__layKeep = layKeep; window.__layName = layName;
+  async function layAdd() {
+    if (state.busy) return; const opts2 = Object.keys(PRESET_NAME).filter(k => PRESETS[k] && PRESETS[k].type === 'layout').map(k => ({ label: PRESET_NAME[k], value: k, primary: k === 'concept' }));
+    const r = await window.__ask('New layout sheet', 'A new layout sheet of the same site, with its own layers, scale and title. Your drawings, detail plans and sections are shared by all the layout sheets. What kind of plan is it?', opts2.concat([{ label: 'A copy of this layout sheet', value: '=' }]));
+    const v = r && (r.value || r); if (!v) return;
+    layKeep(); const cur = state.layouts[state.lay]; const L = { id: 'L' + Date.now().toString(36), name: '', snap: JSON.parse(JSON.stringify(cur.snap)) };
+    if (v === '=' && cur.name) L.name = cur.name + ' (copy)';
+    state.layouts.splice(state.lay + 1, 0, L); const j = state.lay + 1;
+    if (cur.cache) Object.defineProperty(L, 'cache', { value: cur.cache, writable: true, configurable: true, enumerable: false });
+    await layGo(j, true);
+    if (v !== '=') { const t = $('t_title').value.trim(); if (!t || Object.values(PRESET_TITLE).includes(t)) $('t_title').value = 'EXISTING SITE PLAN'; applyPreset(v); if (PRESET_TITLE[v]) $('t_title').value = PRESET_TITLE[v]; }
+    renderSheets(); setStatus('Layout sheet ' + window.__sheetDwg(0) + ' – ' + layName(j) + ' added. Its layers, scale and title are its own; switch between layout sheets in Sheets.', 'ok');
+  }
+  function layDelete(j) {
+    if (state.layouts.length < 2 || state.busy) return; const nm = layName(j);
+    if (j === state.lay) { const to = j > 0 ? j - 1 : 1; layGo(to).then(() => { state.layouts.splice(j, 1); if (state.lay > j) state.lay--; renderSheets(); render(); setStatus('Layout sheet ' + nm + ' deleted.', 'ok'); }); return; }
+    state.layouts.splice(j, 1); if (state.lay > j) state.lay--; render(); setStatus('Layout sheet ' + nm + ' deleted.', 'ok');
+  }
+  function layMove(j, d) { const t = j + d; if (t < 0 || t >= state.layouts.length) return; const L = state.layouts; [L[j], L[t]] = [L[t], L[j]]; if (state.lay === j) state.lay = t; else if (state.lay === t) state.lay = j; render(); }
   function syncTitle(prevKey, key) {
     const nt = PRESET_TITLE[key]; if (!nt) return; const cur = $('t_title').value.trim();
     if (!cur || cur === 'EXISTING SITE PLAN' || cur === PRESET_TITLE[prevKey]) $('t_title').value = nt;
@@ -8959,14 +9015,14 @@ if (typeof document !== 'undefined') (() => {
   const smallImg = async src => { if (aerSmall.src === src) return aerSmall.data; const im = new Image(); im.src = src; await im.decode(); const k = Math.min(1, 700 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); aerSmall = { src, data: c.toDataURL('image/jpeg', 0.75) }; return aerSmall.data; };
   let thumbVer = 0;
   async function grabThumb() {   // the sheet on screen; then (while the Sheets list is open) any other sheet with no preview or an old one, drawn off screen
-    const svg = $('plan') && $('plan').querySelector('svg'), k = state.sheet; if (!svg || !state.model || state.model.locality) return;
+    const svg = $('plan') && $('plan').querySelector('svg'), k = state.sheet === 0 ? 'L' + (state.lay || 0) : state.sheet; if (!svg || !state.model || state.model.locality) return;
     await thumbOf(svg, k, thumbVer);
     const list = $('sheetList'); if (!list || !list.offsetParent) return;
     for (let j = 0; j <= state.details.length + secPages(); j++) {
-      if (j === state.sheet || (thumbs[j] && thumbs[j].ver === thumbVer)) continue;
+      const tk = j === 0 ? 'L' + (state.lay || 0) : j; if (j === state.sheet || (thumbs[tk] && thumbs[tk].ver === thumbVer)) continue;
       const m = state.model, vp0 = SP.pgVp(); let str = '';
       try { const sx = secOf(j); str = sx ? (secSheet(j) || {}).svg || '' : j ? SP.buildSVG(SP.detailModel(m, state.details[j - 1], j, state.details.length), SP.detailOpts(drawOpts())) : SP.buildSVG(m, drawOpts()); } catch (e) { continue; } finally { SP.pgVp(vp0); }
-      const host = document.createElement('div'); host.innerHTML = str; const el = host.querySelector('svg'); if (el) await thumbOf(el, j, thumbVer);
+      const host = document.createElement('div'); host.innerHTML = str; const el = host.querySelector('svg'); if (el) await thumbOf(el, tk, thumbVer);
       await new Promise(r => setTimeout(r, 40)); if (state.busy) return;
     }
   }
@@ -8980,14 +9036,15 @@ if (typeof document !== 'undefined') (() => {
   }
   window.__sheetThumbs = () => thumbSoon();
   const thumbSoon = () => { clearTimeout(thumbT); thumbT = setTimeout(() => { if (!state.busy) grabThumb(); else thumbSoon(); }, 900); };
-  function paintThumbs() { for (const row of document.querySelectorAll('#sheetList .sheetRow')) { const k = +row.dataset.k, t = thumbs[k], im = row.querySelector('.sheetThumb'); if (!im) continue; if (t) { im.src = t.data; im.classList.remove('none'); } else { im.removeAttribute('src'); im.classList.add('none'); } } }
+  function paintThumbs() { for (const row of document.querySelectorAll('#sheetList .sheetRow')) { const k = row.dataset.k, t = thumbs[k], im = row.querySelector('.sheetThumb'); if (!im) continue; if (t) { im.src = t.data; im.classList.remove('none'); } else { im.removeAttribute('src'); im.classList.add('none'); } } }
   // cross sections: each one is a sheet after the detail plans (layout, detail plans, then sections)
   // section sheets: after the detail plans, up to four sections to a sheet (sections 1-4 on the first, 5-8 on the next …)
   const secPages = () => Math.ceil((state.sections || []).length / SP.SEC_PER_SHEET);
   const secPageOf = idx => state.details.length + 1 + Math.floor(idx / SP.SEC_PER_SHEET);   // the sheet a section is on
   const secOf = k => { const nd = state.details.length, L = state.sections || [], p = k - nd - 1; if (!(k > nd) || p >= secPages()) return null; const r = L.slice(p * SP.SEC_PER_SHEET, (p + 1) * SP.SEC_PER_SHEET); return r.length ? r : null; };
   window.__secOf = secOf; window.__secPageOf = secPageOf;
-  const sheetDwg = k => SP.dwgNo($('t_dwg').value, k);
+  const sheetDwg = k => SP.dwgNo($('t_dwg').value, k === 0 ? state.lay || 0 : k + (state.layouts || [0]).length - 1);   // layout sheets first (SK001 …), then the detail plans, then the section sheets
+  const layDwg = j => SP.dwgNo($('t_dwg').value, j);
   window.__sheetDwg = sheetDwg;
   function secSheet(k, oo) {
     const m = state.model, list = secOf(k); if (!m || m.locality || !list) return null; const o = oo || drawOpts(), SL = o.surfaces || (window.__surfOpts && window.__surfOpts()) || [];
@@ -8997,7 +9054,7 @@ if (typeof document !== 'undefined') (() => {
     const notes = ['Levels are in metres AHD.', 'Existing surface from ' + (window.__surfDesc ? window.__surfDesc() : 'the surfaces in use') + '.'];
     if (state.design) notes.push('Design surface from ' + state.design.name + '.'); notes.push('RL tags at the main changes of grade; grades in % (batters as 1:x).', 'BDY: lot boundary crossed by the section line (cadastre, not survey accurate).', 'Generated by Groundwork – check all levels before use.');
     const p = k - state.details.length, np = secPages();
-    return SP.sectionSheetSvg(m, o, secs, profs, { notes, from: sheetDwg(0), dwgno: sheetDwg(k), title: 'SECTIONS - SHEET ' + p + ' OF ' + np });
+    return SP.sectionSheetSvg(m, o, secs, profs, { notes, from: layDwg(secs[0].on || 0), froms: secs.map(x => layDwg(x.on || 0)), dwgno: sheetDwg(k), title: 'SECTIONS - SHEET ' + p + ' OF ' + np });
   }
   window.__secSheet = secSheet;
   function sheetDelete(k) {
@@ -9021,10 +9078,23 @@ if (typeof document !== 'undefined') (() => {
       box.appendChild(row);
     };
     if (!m || m.locality) { box.textContent = 'Detail plans and sections are for layout plans.'; return; }
-    add('Layout', sheetDwg(0) + ' · 1:' + m.plan.D, 0);
+    // the layout sheets (SK001 …), each its own preset, layers and scale; then a button for another one
+    state.layouts.forEach((L, j) => {
+      const on = state.sheet === 0 && state.lay === j, D = on ? m.plan.D : L.cache && L.cache.model && L.cache.model.plan ? L.cache.model.plan.D : null;
+      const row = document.createElement('div'); row.className = 'sheetRow' + (on ? ' on' : '') + (state._freshSheet === 'L' + j ? ' fresh' : ''); row.dataset.k = 'L' + j;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sheetBtn'; b.innerHTML = '<img class="sheetThumb none" alt=""><b></b><span></span>'; b.querySelector('b').textContent = layName(j); b.querySelector('span').textContent = layDwg(j) + (D ? ' · 1:' + D : '') + ' · layout';
+      b.onclick = () => { if (on) return; layGo(j); }; row.appendChild(b);
+      if (state.layouts.length > 1) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn sheetDel'; x.title = 'Delete this layout sheet (your drawings stay on the other layout sheets)'; x.textContent = '×'; x.onclick = () => layDelete(j); row.appendChild(x); }
+      row.addEventListener('contextmenu', e => { e.preventDefault(); if (!window.__cmShow) return;
+        window.__cmShow(e.clientX, e.clientY, [{ head: layName(j) + ' – ' + layDwg(j) }, { label: 'Open the sheet', fn: () => layGo(j) },
+          { label: 'Rename…', fn: () => window.__askText('Layout sheet name', [['Name (shown in Sheets; the title block uses the sheet title in Sheet layout)', layName(j)]], v => { const t = String(v[0] || '').trim(); state.layouts[j].name = t; renderSheets(); }) },
+          { label: 'New layout sheet…', fn: () => layAdd() }, '-', { label: 'Move up', off: j === 0, fn: () => layMove(j, -1) }, { label: 'Move down', off: j === state.layouts.length - 1, fn: () => layMove(j, 1) },
+          '-', { label: 'Delete this layout sheet', off: state.layouts.length < 2, fn: () => layDelete(j) }]); });
+      box.appendChild(row); });
+    { const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn sm sheetNew'; nb.textContent = '+ New layout sheet'; nb.title = 'Add another layout sheet of this site – for example a concept services plan, a catchment plan and an external catchment plan – each with its own layers, scale and title'; nb.onclick = () => layAdd(); box.appendChild(nb); }
     state.details.forEach((d, i) => add('Detail plan ' + (i + 1) + ' of ' + state.details.length, sheetDwg(i + 1) + ' · 1:' + d.D + (d.vp ? ' · part sheet' : ' · full sheet'), i + 1));
     for (let p = 1, np = secPages(); p <= np; p++) { const k = state.details.length + p, L = secOf(k) || []; add('Sections – Sheet ' + p + ' of ' + np, sheetDwg(k) + ' · ' + (L.length > 1 ? 'sections ' + L[0].name + '–' + L[L.length - 1].name : 'section ' + (L[0] ? L[0].name : '')), k); }
-    [...box.querySelectorAll('.sheetRow')].forEach((row, k) => { if (!k || k > state.details.length) return; const d = state.details[k - 1], sel = document.createElement('select'); sel.className = 'sheetSc'; sel.title = 'Scale of this detail plan (or turn on Move the layout and use the wheel on the detail sheet)';
+    [...box.querySelectorAll('.sheetRow')].forEach(row => { const k = +row.dataset.k; if (!(k > 0) || k > state.details.length) return; const d = state.details[k - 1], sel = document.createElement('select'); sel.className = 'sheetSc'; sel.title = 'Scale of this detail plan (or turn on Move the layout and use the wheel on the detail sheet)';
       for (const sc of SP.DETAIL_SCALES) { const o = document.createElement('option'); o.value = sc; o.textContent = '1:' + sc; sel.appendChild(o); } sel.value = String(d.D);
       sel.onchange = () => { if (window.__undoPush) window.__undoPush(); state.details[k - 1] = SP.detailZoom(state.details[k - 1], +sel.value, null, null, state.planType, state.frame, state.sideTable); render(); };
       row.insertBefore(sel, row.querySelector('.sheetDel')); });
@@ -10057,7 +10127,7 @@ if (typeof document !== 'undefined') (() => {
       window.__xsecAdd = pts => {
         if (!pts || pts.length < 2) { setStatus('A section line needs at least two points.', 'warn'); return; } const P = pts.map(q => q.map(v => +v.toFixed(3))); if (SP.pathLen(P) < 0.5) { setStatus('Draw a longer section line.', 'warn'); return; }
         const a = P[0], b = P[P.length - 1], keep = !!state.tool;   // still drawing sections: the new one is not selected (the next click starts another)
-        window.__undoPush(); const sec = { id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: secName(), a: a.slice(), b: b.slice(), pts: P }; state.sections.push(sec); if (!keep) state.selSec = sec.id; renderSoon();
+        window.__undoPush(); const sec = { id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: secName(), a: a.slice(), b: b.slice(), pts: P, on: state.lay || 0 }; state.sections.push(sec); if (!keep) state.selSec = sec.id; renderSoon();
         // stay on the plan; open the Sheets panel so the new (or updated) section sheet can be seen, and mark its row for a moment
         const idx = state.sections.indexOf(sec), pg = window.__secPageOf(idx), no = window.__sheetDwg(pg), fresh = idx % SP.SEC_PER_SHEET === 0, pn = pg - state.details.length;
         state._freshSheet = pg; setTimeout(() => { if (state._freshSheet === pg) { state._freshSheet = null; const r = document.querySelector('#sheetList .sheetRow.fresh'); if (r) r.classList.remove('fresh'); } }, 4000);
@@ -11510,7 +11580,8 @@ if (typeof document !== 'undefined') (() => {
     function settingsData() {
       const controls = {};
       document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => { if (SET_SKIP.has(el.id) || el.type === 'file') return; controls[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; });
-      return { app: 'Groundwork', format: 1, saved: new Date().toISOString(),
+      if (window.__layKeep) window.__layKeep();
+      return { app: 'Groundwork', format: 1, saved: new Date().toISOString(), layouts: { list: (state.layouts || []).map(L => ({ id: L.id, name: L.name || '', snap: L.snap || null })), lay: state.lay || 0 },
         site: { address: $('addr').value, rec: state.rec || null, extra: state.extra || [] },
         view: { scale: $('scale').value, customScale, epoch: $('epoch').value, preset: state.preset, frame: state.frame, planType: state.planType, sideTable: !!state.sideTable, ts: state.ts, viewOff: state.viewOff, addrEdited: !!state.addrEdited },
         overlay: window.__ovSave ? window.__ovSave() : null, surfaces: window.__surfSave ? window.__surfSave() : null,
@@ -11532,6 +11603,8 @@ if (typeof document !== 'undefined') (() => {
       state.frame = FRAME_IDS[V.frame] ? V.frame : 'pbg'; state.preset = PRESETS[V.preset] ? V.preset : 'concept'; state.planType = V.planType || planTypeOf(PRESETS[state.preset]); state.sideTable = !!V.sideTable; state.ts = Math.min(2.5, Math.max(0.5, +V.ts || 1)); state.viewOff = Array.isArray(V.viewOff) ? V.viewOff : [0, 0]; state.addrEdited = !!V.addrEdited;
       useTitleBlock(W.titleBlock && W.titleBlock.prims ? W.titleBlock : null, true); state.styleDef = W.styleDef && typeof W.styleDef === 'object' ? W.styleDef : {};
       state.mlayers = Array.isArray(W.mlayers) && W.mlayers.length ? W.mlayers : [{ id: 'm0', name: 'MARKUP', on: true }]; state.curLayer = state.mlayers.some(l => l.id === W.curLayer) ? W.curLayer : state.mlayers[0].id; state.markupsOn = W.markupsOn !== false; if (window.__renderMl) window.__renderMl(); if (W.noteDef && typeof W.noteDef === 'object') state.noteDef = W.noteDef; state.details = Array.isArray(W.details) ? W.details : []; state.drn = W.drn && Array.isArray(W.drn.pits) ? W.drn : { pits: [], pipes: [], seq: 1 }; state.sections = Array.isArray(W.sections) ? W.sections : []; state.selSec = null; if (window.__designLoad) window.__designLoad(W.design || null); { const RT = W.rat || {}; state.ifd = RT.ifd && Array.isArray(RT.ifd.durs) ? RT.ifd : null; for (const [id, k] of [['dnTc', 'tc'], ['dnC10p', 'c10p'], ['dnUplift', 'uplift'], ['dnDmin', 'dmin'], ['dnFric', 'fric']]) if ($(id) && RT[k] != null) $(id).value = RT[k]; if (RT.dx) for (const k in RT.dx) if ($(k) && RT.dx[k] != null) $(k).value = RT.dx[k]; if (RT.n) for (const mt in RT.n) if ($('dnN_' + mt) && RT.n[mt] != null && RT.n[mt] !== '') $('dnN_' + mt).value = RT.n[mt]; if (window.__ifdUi) window.__ifdUi(); if ($('dnAep') && RT.aep != null && [...$('dnAep').options].some(o => o.value === String(RT.aep))) $('dnAep').value = String(RT.aep); } state.selDrn = null; state.sheet = 0; state.selNote = null; state.shapes = Array.isArray(W.shapes) ? W.shapes : []; state.shapeSeq = Math.max(+W.shapeSeq || 1, ...state.shapes.map(x => (+x.id || 0) + 1)); state.userNotes = Array.isArray(W.userNotes) ? W.userNotes : []; state.noteSeq = Math.max(+W.noteSeq || 1, ...state.userNotes.map(x => (+x.id || 0) + 1));
+      if (d.layouts && Array.isArray(d.layouts.list) && d.layouts.list.length) { state.layouts = d.layouts.list.map(L => ({ id: L.id || 'L' + Math.random().toString(36).slice(2, 8), name: L.name || '', snap: L.snap || null })); state.lay = Math.min(Math.max(0, +d.layouts.lay || 0), state.layouts.length - 1); }
+      else { state.layouts = [{ id: 'L' + Date.now().toString(36), name: '' }]; state.lay = 0; }
       state.boxOver = W.boxOver || {}; state.noteOver = W.noteOver || {}; state.noteText = W.noteText || {}; state.tipOver = W.tipOver || {}; state.bldHide = !!W.bldHide; state.hoseOv = W.hoseOv || {}; state.sel = null; state.tipIdx = 0;
       if (window.__undoClear) window.__undoClear(); if (window.__setTool) window.__setTool(null);
       if (window.__ovLoad) await window.__ovLoad(d.overlay || null); if (window.__surfLoad && d.surfaces) window.__surfLoad(d.surfaces);   // the proposed site plan comes back with the project
@@ -12404,14 +12477,19 @@ if (typeof document !== 'undefined') (() => {
     };
     $('dlPdf').onclick = async () => {
       try {
-        setStatus('Creating PDF…'); const m = state.model; m.imageHref = state.imageHref;
+        setStatus('Creating PDF…'); let m = state.model; m.imageHref = state.imageHref;
         if (typeof CompressionStream !== 'undefined' && window.SP_PDFDATA) {
           const o = drawOpts(), dets = m.locality ? [] : state.details, mk = !!($('pdfMarkups') && $('pdfMarkups').checked), annots = [], meta = [];
           const sheet = (mm, oo) => { const a = mk ? [] : null; const svg = SP.buildSVG(mm, mk ? Object.assign({}, oo, { annots: a }) : oo); annots.push(a || []); meta.push(mm.locality ? null : { D: mm.plan.D, win: SP.planWindow() }); return svg; };   // planWindow: the plan window of the sheet just drawn
-          const svgs = [sheet(m, o)].concat(dets.map((d, i) => sheet(SP.detailModel(m, d, i + 1, dets.length), SP.detailOpts(o))));   // the layout, then each detail plan on its own page
-          let nSec = 0; if (!m.locality && window.__secSheet) for (let k = state.details.length + 1; window.__secOf(k); k++) { const r = window.__secSheet(k, o); if (!r) continue; svgs.push(r.svg); annots.push([]); meta.push(null); nSec++; }   // then each cross section
+          const svgs = [], nL = m.locality || !window.__layGo ? 1 : state.layouts.length, back = state.lay, back0 = state.sheet;
+          if (nL > 1) {   // every layout sheet: each one drawn as it is set up (its own plan is fetched first if it has not been drawn at its scale yet), then back to the one on screen
+            for (let j = 0; j < nL; j++) { setStatus('Creating PDF – layout sheet ' + (j + 1) + ' of ' + nL + '…'); if (j !== state.lay) { await window.__layGo(j, true); await window.__layIdle(); } const mm = state.model; mm.imageHref = state.imageHref; mm.titles = window.__titles(); svgs.push(sheet(mm, drawOpts())); }
+            if (state.lay !== back) { await window.__layGo(back, true); await window.__layIdle(); } if (back0) { state.sheet = back0; render(); } m = state.model; m.imageHref = state.imageHref; m.titles = window.__titles();
+          } else svgs.push(sheet(m, o));
+          const o2 = nL > 1 ? drawOpts() : o; dets.forEach((d, i) => svgs.push(sheet(SP.detailModel(m, d, i + 1, dets.length), SP.detailOpts(o2))));   // then each detail plan on its own page
+          let nSec = 0; if (!m.locality && window.__secSheet) for (let k = state.details.length + 1; window.__secOf(k); k++) { const r = window.__secSheet(k, o2); if (!r) continue; svgs.push(r.svg); annots.push([]); meta.push(null); nSec++; }   // then each cross section
           const bytes = await SP.svgToPdf(svgs, window.SP_PDFDATA, { DOMParser: window.DOMParser, deflate, pngToRaw, annots, meta });
-          download(new Blob([bytes], { type: 'application/pdf' }), fileBase() + '.pdf'); setStatus('PDF saved to your Downloads folder (vector, with EX- layers' + (svgs.length > 1 ? '; ' + svgs.length + ' sheets: the layout' + (dets.length ? ', ' + dets.length + ' detail plan' + (dets.length > 1 ? 's' : '') : '') + (nSec ? ', ' + nSec + ' section sheet' + (nSec > 1 ? 's' : '') : '') : '') + ').', 'ok');
+          download(new Blob([bytes], { type: 'application/pdf' }), fileBase() + '.pdf'); setStatus('PDF saved to your Downloads folder (vector, with EX- layers' + (svgs.length > 1 ? '; ' + svgs.length + ' sheets: ' + (nL > 1 ? nL + ' layout sheets' : 'the layout') + (dets.length ? ', ' + dets.length + ' detail plan' + (dets.length > 1 ? 's' : '') : '') + (nSec ? ', ' + nSec + ' section sheet' + (nSec > 1 ? 's' : '') : '') : '') + ').', 'ok');
         } else {
           const cv = await rasterise(outDpi()); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); const bytes = new Uint8Array(await blob.arrayBuffer());
           download(pdfFromJpeg(bytes, cv.width, cv.height), fileBase() + '.pdf'); setStatus('PDF saved to your Downloads folder.', 'ok');
@@ -12551,7 +12629,7 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Site</b>: the lot, area, scale and rotation, and Add lot.</li>
 <li><b>Sheets</b>: a preview of the layout and each detail plan. Click one to show it; change a detail's scale or delete it here.</li>
 <li><b>Properties</b>: the settings of the selected drawing, callout or text box (or of the tool in use). Only what applies to that kind of object is shown.</li>
-<li><b>Sheet layout</b>: the presets first (Due diligence, Concept services plan, Drainage analysis, External catchments), then the title block (PBG, simple frame or none, or upload your own as a DXF), the locality plan, infrastructure maps, the legend column and the display switches.</li>
+<li><b>Sheet layout</b>: the presets first (Due diligence, Concept services plan, Drainage analysis, External catchments), then the title block (PBG – on by default on every sheet – simple frame or none, or upload your own as a DXF), the locality plan, infrastructure maps, the legend column and the display switches.</li>
 <li><b>Layers</b>: what is drawn on the plan. Under <i>Stormwater network</i>: the pits and pipes themselves, pit names, pit levels (SL / IL), pipe size and grade, and <i>Pipe inverts at each end</i> (off by default) – the invert of every pipe written along the pipe near each pit, kept clear of the pit labels. Turning off <i>Pits and pipes</i> hides the whole network (on screen, in the PDF and the DXF) without deleting it.</li>
 <li><b>Planning zone</b> (in the Due diligence table): read from the council's zoning layer for Brisbane, Gold Coast, Moreton Bay, Logan, Sunshine Coast, Toowoomba, Townsville, Rockhampton, Noosa and Ipswich. The lot is sampled at points inside its boundary, so the zone covering most of the lot is reported (a neighbour's zone or the road reserve that only touches the boundary is ignored); a lot split between zones lists each with its share, and the precinct is added where the council gives one. Where a Moreton Bay lot is in a local plan area, the local plan is named instead. Councils without open zoning data show NOT AVAILABLE and the status bar says why. The Noosa and Ipswich layers are third-party copies (Noosa Plan 2020; Ipswich 2019 – superseded by Ipswich Plan 2025), so check them against the council's maps.</li>
 <li><b>Layers</b>: what is drawn (aerial, road names, flow arrows, levels, buildings, kerbs, easements, house numbers, legend, site details box, drainage catchments box), the stormwater network, the existing underground services, and the markup layers.</li>
@@ -12587,7 +12665,9 @@ if (typeof document !== 'undefined') (() => {
 <li><b>Detail plan, full sheet</b>: drag a rectangle on the layout; a new sheet shows that area at the largest standard scale that fits the sheet.</li>
 <li><b>Detail plan, part sheet</b>: the detail is drawn in a viewport the shape of your rectangle.</li>
 <li>The layout shows each detail's extent as a magenta box with REFER TO DETAIL SHEET n. Change a detail's scale in Sheets, or turn on Move the layout on the detail sheet and drag it or use the wheel to step through the scales.</li>
-<li><b>Sheets</b> lists the layout, then the detail plans, then the section sheets (up to four cross sections on each, titled Sections – Sheet 1 of 2 and so on; section 10), each with its <b>drawing number</b>: the layout is SK001 and each sheet after it counts on (SK002, SK003 …), or counts on from the drawing number you type in the title block. Click a sheet to show it. <b>Right-click a sheet</b> for more – on a section sheet, each section's own options (reverse it, band of levels, delete it) – or press its × to delete it: deleting a detail plan removes its box from the layout, deleting a section sheet removes its sections and their lines; Ctrl + Z brings either back. The layout itself cannot be deleted.</li>
+<li><b>Sheets</b> lists the <b>layout sheets</b> first, then the detail plans, then the section sheets (up to four cross sections on each, titled Sections – Sheet 1 of 2 and so on; section 10), each with its <b>drawing number</b>: the first layout sheet is SK001 and each sheet after it counts on (SK002, SK003 …), or counts on from the drawing number you type in the title block. Click a sheet to show it.
+<br><b>Several layout sheets</b>: press <b>+ New layout sheet</b> and pick the kind of plan – a concept services plan, a due diligence plan, a catchment plan, an external catchment plan, or a copy of the sheet on screen. Each layout sheet keeps its own preset, layers, services, planning overlays, scale, view and sheet title; your drawings, catchments, pits and pipes, detail plans and sections are shared by all of them. Switching back to a sheet that has already been drawn at its scale is instant. Right-click a layout sheet to rename it, add another, move it up or down, or delete it. The PDF has every layout sheet, then the detail plans, then the section sheets.
+<br><b>Right-click a sheet</b> for more – on a section sheet, each section's own options (reverse it, band of levels, delete it) – or press its × to delete it: deleting a detail plan removes its box from the layout, deleting a section sheet removes its sections and their lines; Ctrl + Z brings either back.</li>
 </ul></details>
 
 <details><summary>6. Overlays: proposed plans, surveys and pictures</summary>
