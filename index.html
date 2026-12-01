@@ -615,6 +615,17 @@ body.ws .eaCard { border:1px solid #3a3a3a; border-radius:6px; padding:8px; marg
 body.ws .eaHead { margin-bottom:6px; } body.ws .eaHead b { color: var(--hl, #d27a4c); }
 body.ws .eaRow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0; }
 body.ws .eaCorners { display:grid; grid-template-columns: 1fr; gap:3px; margin:6px 0; } body.ws .wsPane .eaCorners label { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:6px; text-align:left; } body.ws .eaCorners label span { min-width:96px; } body.ws .eaCorners small { color:#b4b4b4; }
+body.ws .povlGrp { border:1px solid var(--c4); border-radius:4px; padding:2px 6px 4px 4px; }
+body.ws .povlGrpHead { display:flex; align-items:center; gap:6px; padding:4px 0; }
+body.ws .povlTog { width:18px; height:18px; padding:0; border:0; background:none; cursor:pointer; color:var(--t0); display:inline-flex; align-items:center; justify-content:center; flex:none; }
+body.ws .povlTog::before { content:''; width:0; height:0; border-left:6px solid currentColor; border-top:5px solid transparent; border-bottom:5px solid transparent; transition:transform .15s; }
+body.ws .povlTog[aria-expanded="true"]::before { transform:rotate(90deg); }
+body.ws .povlGrpLbl { cursor:pointer; font-weight:600; user-select:none; font-size:14px; color:var(--t0); }
+body.ws .povlGrpBody { padding:2px 0 2px 24px; display:grid; gap:6px; }
+body.ws .povlGrpBody[hidden], body.ws .povlAreas[hidden] { display:none; }
+body.ws .povlAreas { padding:0 0 2px 22px; display:grid; gap:4px; }
+body.ws .wsPane .povlAreas label.povlArea { display:flex; flex-direction:row; align-items:center; gap:6px; font-size:12.5px; line-height:1.25; }
+body.ws .povlSw { display:inline-block; width:16px; height:11px; border:2px solid; border-radius:2px; flex:none; box-shadow: inset 0 0 0 20px rgba(255,255,255,0.25); }
 </style>
 </head>
 <body>
@@ -786,11 +797,18 @@ body.ws .eaCorners { display:grid; grid-template-columns: 1fr; gap:3px; margin:6
     <details id="detPovl">
       <summary>Planning overlays</summary>
       <div class="grp first">
-        <p class="hint" style="margin:0 0 4px">Planning scheme overlay mapping from the council's open data (ArcGIS REST), plus the state's regulated vegetation map. Tick an overlay to fetch and draw it for this site; it also goes in the legend and the DXF (layer EX-PLANNING-OVERLAYS). Overlays the site is in are listed in the site details box.</p>
+        <p class="hint" style="margin:0 0 4px">Planning scheme overlay mapping from the council's open data (ArcGIS REST), plus the state's regulated vegetation map. Tick an overlay to fetch and draw it for this site; each area gets its own contrasting colour, and goes in the legend and the DXF (layer EX-PLANNING-OVERLAYS). Overlays the site is in are listed in the site details box. Open <b>Flooding</b> to switch each flood area on or off.</p>
         <div class="grid">
           <label class="chk wide" style="font-weight:600"><input type="checkbox" id="povlAll"> All overlays</label>
-          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="floodr" id="povl_floodr"> <span>Flooding – river, creek and flood hazard <span class="povlN" id="povlN_floodr"></span></span></label>
-          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="floodo" id="povl_floodo"> <span>Flooding – overland flow <span class="povlN" id="povlN_floodo"></span></span></label>
+          <div class="povlGrp wide" id="povlFloodGrp">
+            <div class="povlGrpHead"><button type="button" class="povlTog" id="povlFloodTog" aria-expanded="false" title="Show or hide the flood overlays and their areas"></button><input type="checkbox" id="povlFlood" title="Every flood overlay and every flood area on (or all off)"><span id="povlFloodLbl" class="povlGrpLbl">Flooding <span class="povlN">– all flood overlays</span></span></div>
+            <div class="povlGrpBody" id="povlFloodBody" hidden>
+              <label class="chk wide"><input type="checkbox" class="povlBox" data-k="floodr" id="povl_floodr"> <span>River, creek and flood hazard (flood planning areas) <span class="povlN" id="povlN_floodr"></span></span></label>
+              <div class="povlAreas" id="povlAreas_floodr" hidden></div>
+              <label class="chk wide"><input type="checkbox" class="povlBox" data-k="floodo" id="povl_floodo"> <span>Overland flow <span class="povlN" id="povlN_floodo"></span></span></label>
+              <div class="povlAreas" id="povlAreas_floodo" hidden></div>
+            </div>
+          </div>
           <label class="chk wide"><input type="checkbox" class="povlBox" data-k="coast" id="povl_coast"> <span>Coastal hazard (storm tide, erosion, sea level rise) <span class="povlN" id="povlN_coast"></span></span></label>
           <label class="chk wide"><input type="checkbox" class="povlBox" data-k="water" id="povl_water"> <span>Waterways, wetlands and riparian corridors <span class="povlN" id="povlN_water"></span></span></label>
           <label class="chk wide"><input type="checkbox" class="povlBox" data-k="veg" id="povl_veg"> <span>Vegetation and biodiversity (incl. koala habitat) <span class="povlN" id="povlN_veg"></span></span></label>
@@ -4027,23 +4045,31 @@ async function getPlanOverlay(theme, model) {
   return { theme, results, count: results.reduce((a, r) => a + r.feats.length, 0), by: [...new Set(results.filter(r => r.feats.length).map(r => r.src.by))], tried: srcs.length, failed: results.filter(r => r.error).length };
 }
 // which overlay areas the site is in (sampled at points inside the lot): [{ theme, label }]
-function povlOnSite(model, data) {
+function povlOnSite(model, data, off) {   // off: a Set of 'theme|label' keys switched off (left out)
   const rings = subjOut(model).outer || model.subject.rings; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const r of rings) for (const p of r) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
   const inR = (R, x, y) => { let c = false; for (const r of R) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], q = r[j]; if ((a[1] > y) !== (q[1] > y) && x < (q[0] - a[0]) * (y - a[1]) / (q[1] - a[1]) + a[0]) c = !c; } return c; };
   const pts = []; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const x = x0 + (i + 0.5) / 9 * (x1 - x0), y = y0 + (j + 0.5) / 9 * (y1 - y0); if (inR(rings, x, y)) pts.push([x, y]); }
   const out = [], seen = new Set();
-  for (const r of (data && data.results) || []) for (const ft of r.feats) { const R = ft.geometry.rings; if (!R) continue; const lb = povlLabel(ft.attributes, r.lay); if (seen.has(lb)) continue; if (pts.some(p => inR(R, p[0], p[1]))) { seen.add(lb); out.push(lb); } }
+  for (const r of (data && data.results) || []) for (const ft of r.feats) { const R = ft.geometry.rings; if (!R) continue; const lb = povlLabel(ft.attributes, r.lay); if (seen.has(lb) || (off && off.has(data.theme + '|' + lb))) continue; if (pts.some(p => inR(R, p[0], p[1]))) { seen.add(lb); out.push(lb); } }
   return out;
 }
-// the overlays on the plan: each theme its own colour; the areas of a theme told apart by depth of tint (listed in the legend)
+// the overlays on the plan: every overlay area (a theme and its category, e.g. FLOOD – FLOOD PLANNING AREA 2) its own strongly contrasting colour, given in the order the areas
+// are first seen on the site and then kept (so switching one area off does not change the others' colours); an area can be switched off on its own (o.povlOff: 'theme|label' keys)
+const POVL_PAL = ['#0050ff', '#e6002e', '#00a33a', '#ff8a00', '#8a2be2', '#00b7d0', '#e000c8', '#8b5a2b', '#b8a300', '#00007a', '#ff5fa2', '#006b5f', '#ff4500', '#5a6b7a', '#7a0000', '#4bd000'];
+function povlCol(model, k, lb) { const M = model._povlCol || (model._povlCol = new Map()), key = k + '|' + lb; if (!M.has(key)) M.set(key, POVL_PAL[M.size % POVL_PAL.length]); return M.get(key); }
+function povlAreas(model, k) {   // a theme's areas near the site: [{ label, n (polygons), key, col }] in the order they came
+  const d = model && model.povl && model.povl[k], out = new Map(); if (!d) return [];
+  for (const r of d.results || []) for (const ft of r.feats) { const lb = povlLabel(ft.attributes, r.lay); if (!out.has(lb)) out.set(lb, { label: lb, n: 0, key: k + '|' + lb, col: povlCol(model, k, lb) }); out.get(lb).n++; }
+  return [...out.values()];
+}
 function povlSvg(model, o, tf) {
-  const on = o.povl || {}, data = model.povl || {}, g = [], leg = [];
+  const on = o.povl || {}, data = model.povl || {}, off = new Set(o.povlOff || []), g = [], leg = [], FO = 0.28;
   for (const T of POVL_T) { if (!on[T.k] || !data[T.k]) continue; const cls = new Map();
     for (const r of data[T.k].results) for (const ft of r.feats) { const lb = povlLabel(ft.attributes, r.lay); if (!cls.has(lb)) cls.set(lb, []); cls.get(lb).push(ft.geometry); }
-    let i = 0; for (const [lb, gs] of cls) { const fo = [0.16, 0.26, 0.1, 0.34, 0.2][i % 5], dash = i % 2 ? ' stroke-dasharray="1.6 0.8"' : ''; let d = '', dl = '';
+    for (const [lb, gs] of cls) { const col = povlCol(model, T.k, lb); if (off.has(T.k + '|' + lb)) continue; let d = '', dl = '';
       for (const gm of gs) { for (const rg of gm.rings || []) d += rg.map((q, j) => { const t = tf(q[0], q[1]); return (j ? 'L' : 'M') + f2(t[0]) + ' ' + f2(t[1]); }).join('') + 'Z'; for (const pth of gm.paths || []) dl += pth.map((q, j) => { const t = tf(q[0], q[1]); return (j ? 'L' : 'M') + f2(t[0]) + ' ' + f2(t[1]); }).join(''); }
-      if (d) g.push(`<path d="${d}" fill="${T.col}" fill-opacity="${fo}" fill-rule="evenodd" stroke="${T.col}" stroke-width="0.18" stroke-opacity="0.8"${dash}/>`); if (dl) g.push(`<path d="${dl}" fill="none" stroke="${T.col}" stroke-width="0.5"/>`);
-      if (leg.length < 24) leg.push({ t: T.short + ' – ' + String(lb).toUpperCase(), col: T.col, fo }); i++; } }
+      if (d) g.push(`<path d="${d}" fill="${col}" fill-opacity="${FO}" fill-rule="evenodd" stroke="${col}" stroke-width="0.35"/>`); if (dl) g.push(`<path d="${dl}" fill="none" stroke="${col}" stroke-width="0.6"/>`);
+      if (leg.length < 24) leg.push({ t: T.short + ' – ' + String(lb).toUpperCase(), col, fo: FO }); } }
   return { svg: g.length ? `<g data-layer="EX-PLANNING-OVERLAYS">${g.join('')}</g>` : '', leg };
 }
 // Easements: the easement parcels from the cadastre, each labelled EMT at a spot on the strip
@@ -7732,7 +7758,7 @@ function drawLegend(rows, M, o, D) {
     }
     if (l.sym === 'pline') { o2.push(`<line x1="${f(X + pad + 2)}" y1="${f(ly)}" x2="${f(X + pad + sw - 2)}" y2="${f(ly)}" stroke="${l.col}" stroke-width="${l.w}"${l.dash ? ' stroke-dasharray="4 1.5"' : ''}/>`); o2.push(txt(l, X + pad + sw + 2, yy, '#000')); return; }
     if (l.sym === 'pdot') { o2.push(`<circle cx="${f(X + pad + sw / 2)}" cy="${f(ly)}" r="1.3" fill="#fff" stroke="${l.col}" stroke-width="0.35"/>`); o2.push(txt(l, X + pad + sw + 2, yy, '#000')); return; }
-    if (l.sym === 'povl') { o2.push(`<rect data-lt="povl" x="${f(X + pad + 2)}" y="${f(ly - 1.6)}" width="${f(sw - 4)}" height="3.2" fill="${l.col}" fill-opacity="${l.fo}" stroke="${l.col}" stroke-width="0.2"/>`); o2.push(txt(l, X + pad + sw + 2, yy, '#000')); return; }
+    if (l.sym === 'povl') { o2.push(`<rect data-lt="povl" x="${f(X + pad + 2)}" y="${f(ly - 1.6)}" width="${f(sw - 4)}" height="3.2" fill="${l.col}" fill-opacity="${l.fo}" stroke="${l.col}" stroke-width="0.35"/>`); o2.push(txt(l, X + pad + sw + 2, yy, '#000')); return; }
     if (l.sym === 'cut' || l.sym === 'fill') {
       const cc = l.sym === 'cut' ? CF_CUT_L : CF_FILL_L, x1 = X + pad + 2, w0 = sw - 4, h0 = 3.2, y1 = ly - h0 / 2, sg = l.sym === 'cut' ? 1 : -1, hs2 = [];
       o2.push(`<rect data-lt="${l.sym}" x="${f(x1)}" y="${f(y1)}" width="${f(w0)}" height="${f(h0)}" fill="${l.sym === 'cut' ? CF_CUT : CF_FILL}" fill-opacity="0.95" stroke="${cc}" stroke-width="0.2"/>` + hs2.join(''));
@@ -7961,7 +7987,7 @@ function buildDXF(model, o) {
   }
   if (o.povl && model.povl && !model.locality) for (const T of POVL_T) {   // planning overlays: one layer per theme (E_OVL_<THEME>), polygon outlines clipped to nothing (whole areas: the DXF user can trim)
     if (!o.povl[T.k] || !model.povl[T.k]) continue; const ly = 'E_OVL_' + T.short.replace(/[^A-Z]+/g, '_').replace(/_+$/, ''); COLORS[ly] = T.aci;
-    for (const r of model.povl[T.k].results) for (const ft of r.feats) { for (const rg of ft.geometry.rings || []) { const q = rg.slice(); if (q.length > 1 && q[0][0] === q[q.length - 1][0] && q[0][1] === q[q.length - 1][1]) q.pop(); if (q.length > 2) poly(ly, q, true, 0, null, true); } for (const pth of ft.geometry.paths || []) if (pth.length > 1) poly(ly, pth, false, 0, null, true); }
+    const offA = new Set(o.povlOff || []); for (const r of model.povl[T.k].results) for (const ft of r.feats) { if (offA.has(T.k + '|' + povlLabel(ft.attributes, r.lay))) continue; for (const rg of ft.geometry.rings || []) { const q = rg.slice(); if (q.length > 1 && q[0][0] === q[q.length - 1][0] && q[0][1] === q[q.length - 1][1]) q.pop(); if (q.length > 2) poly(ly, q, true, 0, null, true); } for (const pth of ft.geometry.paths || []) if (pth.length > 1) poly(ly, pth, false, 0, null, true); }
   }
   LT_OF['E_LOT_BDY'] = dashed('DASHDOT2', 'Dash dot (.5x)', [2.5, -1.25, 0, -1.25]);   // other lots' boundaries: grey, DASHDOT2
   for (const l of model.lots || []) if (!model.subject.ids.has(l.attributes.lotplan)) for (const r of l.geometry.rings || []) { const p = r.slice(); if (p.length > 1 && p[0][0] === p[p.length - 1][0] && p[0][1] === p[p.length - 1][1]) p.pop(); poly('E_LOT_BDY', p, true, 0, null, true); }
@@ -8565,7 +8591,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -8747,7 +8773,7 @@ if (typeof document !== 'undefined') (() => {
       if (m.structSig !== sig) { const first = m.structSig === undefined; m.structSig = sig; m.effBlds = !state.bldHide && !st.length ? null : (state.bldHide ? [] : (m.buildings || []).map(b => b.rings)).concat(st.map(x => [x.pts])); if (!first && m.hose && !m.hose.failed) m.hose = null; }
     }
     const dE = desEff(), eC = (() => { try { return earthCalc(); } catch (e) { console.error(e); return null; } })();
-    return { earthTab: eC ? eC.tab : null, povl: povlOn(), design: dE && dE.show !== false ? dE : null, padGrid: state.padGrid || null, zeAt: state.model ? ((m, SL) => (x, y) => SP.surfLevel(m, SL, x, y))(state.model, zeSL()) : null, cutfill: eC && eC.cf ? eC.cf : state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], secDwg: (state.sections || []).map((x, i) => SP.dwgNo($('t_dwg').value, (state.layouts || [0]).length + (state.details || []).length + Math.floor(i / SP.SEC_PER_SHEET))), selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
+    return { earthTab: eC ? eC.tab : null, povl: povlOn(), povlOff: (state.povlOff || []).slice(), design: dE && dE.show !== false ? dE : null, padGrid: state.padGrid || null, zeAt: state.model ? ((m, SL) => (x, y) => SP.surfLevel(m, SL, x, y))(state.model, zeSL()) : null, cutfill: eC && eC.cf ? eC.cf : state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], secDwg: (state.sections || []).map((x, i) => SP.dwgNo($('t_dwg').value, (state.layouts || [0]).length + (state.details || []).length + Math.floor(i / SP.SEC_PER_SHEET))), selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, buildings: $('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
@@ -9109,13 +9135,13 @@ if (typeof document !== 'undefined') (() => {
   function layGrab() {
     const c = {}, put = el => { if (el && el.id) c[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; };
     for (const b of LAY_BOX) if ($(b)) $(b).querySelectorAll('input[id], select[id]').forEach(put); for (const id of LAY_IDS) put($(id));
-    return { c, scale: $('scale').value, customScale, preset: state.preset, planType: state.planType, frame: state.frame, sideTable: !!state.sideTable, ts: state.ts, tsBefore: state.tsBefore || null, viewOff: state.viewOff.slice(), pan: [+$('panx').value || 0, +$('pany').value || 0] };
+    return { c, scale: $('scale').value, customScale, preset: state.preset, planType: state.planType, frame: state.frame, sideTable: !!state.sideTable, ts: state.ts, tsBefore: state.tsBefore || null, viewOff: state.viewOff.slice(), pan: [+$('panx').value || 0, +$('pany').value || 0], povlOff: (state.povlOff || []).slice() };
   }
   function layPut(S) {
     if (!S) return; for (const id in S.c) { const el = $(id); if (!el) continue; if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!S.c[id]; else el.value = S.c[id]; }
     if ([...$('scale').options].some(o => o.value === String(S.scale))) $('scale').value = String(S.scale); setCustom(S.customScale || '');
     state.preset = PRESETS[S.preset] ? S.preset : 'concept'; state.frame = FRAME_IDS[S.frame] ? S.frame : 'pbg'; state.planType = S.planType || planTypeOf(PRESETS[state.preset]); state.sideTable = !!S.sideTable; state.ts = +S.ts || 1; state.tsBefore = S.tsBefore || null;
-    state.viewOff = Array.isArray(S.viewOff) ? S.viewOff.slice() : [0, 0]; $('panx').value = (S.pan || [0, 0])[0]; $('pany').value = (S.pan || [0, 0])[1];
+    state.viewOff = Array.isArray(S.viewOff) ? S.viewOff.slice() : [0, 0]; state.povlOff = Array.isArray(S.povlOff) ? S.povlOff.slice() : []; $('panx').value = (S.pan || [0, 0])[0]; $('pany').value = (S.pan || [0, 0])[1];
     $('opVal').textContent = $('opacity').value + '%'; syncSvcAll(); syncPovlAll(); updNudge(); syncScaleUI(); markPreset();
   }
   const layKey = () => JSON.stringify([state.rec && (state.rec.lotplan || state.rec.address), $('epoch').value, opts()]);
@@ -9279,9 +9305,23 @@ if (typeof document !== 'undefined') (() => {
   // ---- planning overlays: each ticked theme fetched once per site (kept on the model), drawn while ticked
   const povlBoxes = () => [...document.querySelectorAll('.povlBox')];
   function povlOn() { const o = {}; let n = 0; for (const b of povlBoxes()) if (b.checked) { o[b.dataset.k] = true; n++; } return n ? o : null; }
-  function syncPovlAll() { const bs = povlBoxes(), n = bs.filter(b => b.checked).length, a = $('povlAll'); if (!a) return; a.checked = n === bs.length; a.indeterminate = n > 0 && n < bs.length; }
+  function syncPovlAll() { const bs = povlBoxes(), n = bs.filter(b => b.checked).length, a = $('povlAll'), off = (state.povlOff || []).length > 0; if (!a) return; a.checked = n === bs.length && !off; a.indeterminate = n > 0 && !(n === bs.length && !off); if (typeof syncPovlFlood === 'function') syncPovlFlood(); }
+  // the flooding group: one tick for every flood overlay, and each flood area (e.g. flood planning area 1 … 5, overland flow) switched on or off on its own
+  const POVL_FLOOD = ['floodr', 'floodo'], povlOffSet = () => new Set(state.povlOff || []);
+  function syncPovlFlood() { const a = $('povlFlood'); if (!a) return; const bs = POVL_FLOOD.map(k => $('povl_' + k)).filter(Boolean), n = bs.filter(b => b.checked).length, off = (state.povlOff || []).some(x => POVL_FLOOD.includes(x.split('|')[0]));
+    a.checked = n === bs.length && !off; a.indeterminate = n > 0 && !(n === bs.length && !off); }
+  function povlAreasUi() {   // the list of a ticked flood overlay's areas, each with its colour on the plan and a tick
+    const m = state.model, off = povlOffSet();
+    for (const k of POVL_FLOOD) { const box = $('povlAreas_' + k); if (!box) continue; const on = $('povl_' + k) && $('povl_' + k).checked, L = on && m && !m.locality ? SP.povlAreas(m, k) : [];
+      const sig = JSON.stringify([L.map(a => [a.key, a.col]), L.map(a => off.has(a.key))]); if (box.dataset.sig === sig) continue; box.dataset.sig = sig; box.textContent = ''; box.hidden = !L.length;
+      for (const a of L) { const lb = document.createElement('label'), cb = document.createElement('input'), sw = document.createElement('span'), tx = document.createElement('span');
+        lb.className = 'chk wide povlArea'; cb.type = 'checkbox'; cb.checked = !off.has(a.key); cb.dataset.key = a.key; sw.className = 'povlSw'; sw.style.background = a.col; sw.style.borderColor = a.col; tx.textContent = a.label + (a.n > 1 ? ' (' + a.n + ')' : '');
+        cb.addEventListener('change', () => { const S = povlOffSet(); if (cb.checked) S.delete(a.key); else S.add(a.key); state.povlOff = [...S]; syncPovlFlood(); syncPovlAll(); renderSoon(); });
+        lb.append(cb, sw, tx); box.append(lb); } }
+    syncPovlFlood();
+  }
   function povlNote() {
-    const m = state.model, st = $('povlStatus'); if (!st) return; const lines = [];
+    povlAreasUi(); const m = state.model, st = $('povlStatus'); if (!st) return; const lines = [];
     for (const T of SP.POVL_T) { const nEl = $('povlN_' + T.k), d = m && m.povl && m.povl[T.k], ld = m && m.povlLoading && m.povlLoading[T.k];
       let txt = ''; if (ld) txt = '– loading…'; else if (d) txt = !d.tried ? '– none for this council' : d.count ? '– ' + d.count + ' area' + (d.count > 1 ? 's' : '') + ' nearby' : d.failed === d.tried ? '– service not responding' : '– none here';
       if (nEl) { nEl.textContent = txt; nEl.style.opacity = 0.7; } }
@@ -9293,7 +9333,7 @@ if (typeof document !== 'undefined') (() => {
     if (todo.length) { for (const k of todo) m.povlLoading[k] = true; povlNote();
       await Promise.all(todo.map(async k => { try { m.povl[k] = await SP.getPlanOverlay(k, m); } catch (e) { m.povl[k] = { theme: k, results: [], count: 0, tried: 0, failed: 0, by: [], error: String(e.message || e) }; } finally { m.povlLoading[k] = false; } })); }
     if (state.model !== m) return;
-    const site = []; for (const k of Object.keys(on)) if (m.povl[k] && m.povl[k].count) { const T = SP.POVL_T.find(t => t.k === k); for (const lb of SP.povlOnSite(m, m.povl[k])) site.push(T.short + ' (' + lb + ')'); }
+    const site = []; for (const k of Object.keys(on)) if (m.povl[k] && m.povl[k].count) { const T = SP.POVL_T.find(t => t.k === k); for (const lb of SP.povlOnSite(m, m.povl[k], new Set(state.povlOff || []))) site.push(T.short + ' (' + lb + ')'); }
     const changed = todo.length > 0 || JSON.stringify(site) !== JSON.stringify(m._povlSite || []);   // render only when something new came in (render itself calls this)
     m._povlSite = site; povlNote(); if (todo.length) { const got = todo.filter(k => m.povl[k] && m.povl[k].count).length; setStatus('Planning overlays: ' + (site.length ? 'the site is in ' + site.length + ' overlay area' + (site.length > 1 ? 's' : '') : got ? 'overlays near the site, none over it' : 'none found for this site') + '.', 'ok'); }
     if (changed) render();
@@ -12106,8 +12146,11 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
     ['numbers', 'buildings', 'showLegend', 'showInfo', 'showDrainBox', 'redSite', 'locDist'].forEach(id => $(id).addEventListener('change', () => renderSoon()));
     { const dbSync = () => { $('showDrainBox').disabled = !$('drainMode').checked; $('showDrainBox').closest('label').classList.toggle('off', !$('drainMode').checked); }; $('drainMode').addEventListener('change', dbSync); setInterval(dbSync, 500); dbSync(); }   // the box only exists with drainage catchments on
     Object.values(SVC_BOX).forEach(id => $(id).addEventListener('change', () => { syncSvcAll(); renderSoon('Updating services…'); ensureServices(); }));
-    if ($('povlAll')) { $('povlAll').addEventListener('change', () => { for (const b of povlBoxes()) b.checked = $('povlAll').checked; syncPovlAll(); renderSoon(); });
-      for (const b of povlBoxes()) b.addEventListener('change', () => { syncPovlAll(); renderSoon(); }); }   // render asks for any theme not yet fetched
+    if ($('povlAll')) { $('povlAll').addEventListener('change', () => { for (const b of povlBoxes()) b.checked = $('povlAll').checked; if ($('povlAll').checked) state.povlOff = []; syncPovlAll(); povlAreasUi(); renderSoon(); });
+      for (const b of povlBoxes()) b.addEventListener('change', () => { syncPovlAll(); povlAreasUi(); renderSoon(); }); }   // render asks for any theme not yet fetched
+    if ($('povlFlood')) $('povlFlood').addEventListener('change', () => { const v = $('povlFlood').checked; for (const k of POVL_FLOOD) if ($('povl_' + k)) $('povl_' + k).checked = v;   // every flood overlay (and every flood area) on, or all off
+      state.povlOff = (state.povlOff || []).filter(x => !POVL_FLOOD.includes(x.split('|')[0])); syncPovlAll(); povlAreasUi(); renderSoon(); if (v) { const g = $('povlFloodBody'); if (g) { g.hidden = false; const c = $('povlFloodTog'); if (c) c.setAttribute('aria-expanded', 'true'); } } });
+    if ($('povlFloodTog')) { const tg = () => { const g = $('povlFloodBody'), o = g.hidden; g.hidden = !o; $('povlFloodTog').setAttribute('aria-expanded', String(o)); }; $('povlFloodTog').addEventListener('click', tg); if ($('povlFloodLbl')) $('povlFloodLbl').addEventListener('click', tg); }
     $('svcAll').addEventListener('change', () => { Object.values(SVC_BOX).forEach(id => { $(id).checked = $('svcAll').checked; }); syncSvcAll(); renderSoon('Updating services…'); ensureServices(); });
     // scale: select, custom box and slider (a change redraws, because the map data depends on the scale)
     $('scDown').onclick = () => stepScale(-1); $('scUp').onclick = () => stepScale(1);
@@ -13274,7 +13317,8 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 
 <details><summary>12a. Planning overlays (flooding, vegetation, waterways and more)</summary>
 <p>The <b>Planning overlays</b> panel (left rail, the square map icon with a hatched area, below Layers) lists the planning scheme overlay themes: flooding (river, creek and flood hazard), overland flow, coastal hazard (storm tide, erosion, sea level rise), waterways, wetlands and riparian corridors, vegetation and biodiversity (including koala habitat), bushfire, landslide and steep land, acid sulfate soils, and heritage. Tick a theme to fetch it from the council's open ArcGIS REST services for this site, or tick <b>All overlays</b> for every theme. Nothing is fetched until you tick something.</p>
-<p>Each theme is drawn in its own colour as a light tint over the aerial, with the different areas of a theme (for example high, medium and low flood risk) told apart by depth of tint. Each area goes in the legend, the overlays the site sits in are listed in the site details box (PLANNING OVERLAYS (SITE)) and beside each tick box is how many areas were found nearby. In the DXF each theme is a layer of its own (E_OVL_FLOOD, E_OVL_OVERLAND_FLOW, E_OVL_BUSHFIRE and so on).</p>
+<p>The two flood themes sit together in an expanding <b>Flooding</b> group: its tick turns every flood overlay (and every flood area) on, or all of them off, and the arrow (or the word Flooding) opens it. Inside are the river, creek and flood hazard overlay and the overland flow overlay, and under each ticked one a list of its areas found near the site (for example flood planning areas 1 to 5, or high, medium and low flood risk), each with its colour on the plan and its own tick to switch just that area on or off. A switched-off area is left off the plan, the legend, the site details box and the DXF; each layout sheet keeps its own choice, and so does a saved project. Ticking <b>All overlays</b> turns every area back on.</p>
+<p>Every area (a theme and its category) is drawn in its own strongly contrasting colour – blue, red, green, orange, purple, cyan and so on – as a see-through tint with a solid outline, so neighbouring areas are easy to tell apart. Colours are given in the order the areas first appear and then kept, so switching one area off does not change the others. Each area goes in the legend, the overlays the site sits in are listed in the site details box (PLANNING OVERLAYS (SITE)) and beside each tick box is how many areas were found nearby. In the DXF each theme is a layer of its own (E_OVL_FLOOD, E_OVL_OVERLAND_FLOW, E_OVL_BUSHFIRE and so on).</p>
 <p>Coverage: Brisbane, Gold Coast, Moreton Bay, Sunshine Coast and Toowoomba for most themes; Logan and Rockhampton for flooding; and the state's regulated vegetation management map (categories A, B, C and R; category X is left out) everywhere in Queensland. Councils not listed publish no open overlay services, so check their planning scheme mapping directly. The data is indicative only: confirm with the council's planning scheme and a flood search (for example Brisbane's FloodWise Property Report) before relying on it.</p>
 </details>
 <details><summary>13. Keyboard shortcuts</summary>
