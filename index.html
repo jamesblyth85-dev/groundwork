@@ -112,6 +112,18 @@
   }
   /* user callouts: edit box, and the arrowhead handle */
   #tbDlg { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:300; display:flex; align-items:center; justify-content:center; padding:14px; }
+  #locDlg { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:290; display:flex; align-items:center; justify-content:center; padding:18px; }
+  #locDlg[hidden] { display:none; }
+  #locDlg .locBox { background:#fff; color:#000; border:1.5px solid #000; width:min(1400px,100%); height:min(960px,100%); display:flex; flex-direction:column; }
+  #locDlg .locHead { display:flex; align-items:center; gap:10px; padding:8px 10px; border-bottom:1px solid #000; flex-wrap:wrap; }
+  #locDlg .locHead b { text-transform:uppercase; letter-spacing:.04em; }
+  #locDlg .locMsg { flex:1; font-size:12px; color:#444; min-width:120px; }
+  #locDlg .locCtl { display:flex; align-items:center; gap:6px; }
+  #locDlg #locScale { min-width:90px; text-align:center; font-size:13px; }
+  #locDlg .btn { background:#fff; color:#000; border:1px solid #000; }
+  #locDlg .btn:hover { background:#000; color:#fff; }
+  #locDlg .locView { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#e9e9e9; padding:10px; }
+  #locDlg .locView img { max-width:100%; max-height:100%; box-shadow:0 1px 6px rgba(0,0,0,.35); background:#fff; }
   #tbDlg[hidden] { display:none; }
   #tbDlg .ndbox { background:#fff; border:1.5px solid #000; width:min(440px,100%); padding:12px; display:flex; flex-direction:column; gap:8px; }
   #tbDlg .ndt { font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
@@ -627,6 +639,16 @@ body.ws .povlGrpBody[hidden], body.ws .povlAreas[hidden] { display:none; }
 body.ws .povlAreas { padding:0 0 2px 22px; display:grid; gap:4px; }
 body.ws .wsPane .povlAreas label.povlArea { display:flex; flex-direction:row; align-items:center; gap:6px; font-size:12.5px; line-height:1.25; }
 body.ws .povlSw { display:inline-block; width:16px; height:11px; border:2px solid; border-radius:2px; flex:none; box-shadow: inset 0 0 0 20px rgba(255,255,255,0.25); }
+#sheetTabs { position:absolute; left:10px; bottom:10px; z-index:60; display:flex; align-items:stretch; gap:1px; max-width:calc(100% - 300px); overflow-x:auto; overflow-y:hidden; scrollbar-width:none; background:rgba(28,28,28,.92); border:1px solid #555; border-radius:6px; padding:2px; }
+#sheetTabs::-webkit-scrollbar { display:none; }
+#sheetTabs[hidden] { display:none; }
+#sheetTabs .sTab { flex:none; border:0; background:transparent; color:#cfcfcf; font:500 12.5px/1 Helvetica, Arial, sans-serif; padding:6px 12px; border-radius:4px; cursor:pointer; white-space:nowrap; max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+#sheetTabs .sTab:hover { background:#3a3a3a; color:#fff; }
+#sheetTabs .sTab.on { background:#fff; color:#000; font-weight:700; }
+#sheetTabs .sTab.fresh:not(.on) { box-shadow: inset 0 0 0 1.5px #d27a4c; color:#fff; }
+#sheetTabs .sAdd { font-size:16px; font-weight:400; padding:3px 11px; color:#fff; }
+body.wsPhone #sheetTabs { left:8px; bottom:8px; max-width:calc(100% - 200px); }
+body.ws #tipBox { bottom:52px; }
 </style>
 </head>
 <body>
@@ -969,8 +991,6 @@ body.ws .povlSw { display:inline-block; width:16px; height:11px; border:2px soli
           <button class="preset" id="frPbg" type="button" title="Plan with the full Pitch Black Group title block">PBG title block</button>
           <button class="preset" id="frSimple" type="button" title="A simple frame: the site details, a scale bar and the date the plan was generated">Simple frame</button>
           <button class="preset" id="frNone" type="button" title="No title block: the plan fills the frame, with the legend and site information strip">No title block</button></span></div>
-        <div class="prow"><span class="plabel">Locality</span><span class="pbtns">
-          <button class="preset" id="prLoc" type="button" title="Locality plan: street map around the site with the subject site outlined and called out (PDF / JPG only, no DXF)">Locality plan</button></span></div>
         <div class="prow"><span class="plabel">Infrastructure maps</span><span class="pbtns">
           <button class="preset" id="prAll" type="button" title="Infrastructure map: subject site highlighted in red, all services shown, larger text, no legend or site details box">Infrastructure map – all services</button>
           <button class="preset" id="prSewer" type="button" title="Infrastructure map: subject site highlighted in red, sewer only, larger text, no legend or site details box">Infrastructure map – sewer only</button>
@@ -982,6 +1002,8 @@ body.ws .povlSw { display:inline-block; width:16px; height:11px; border:2px soli
         <div class="prow"><span class="plabel">Display</span><span class="pbtns">
           <label class="switch" title="Adds the additional service data to any preset: invert levels, surface levels, pit details and asset numbers, where the council or water authority publishes them."><input type="checkbox" id="detailMode"><span class="sl"></span>Show detailed service information</label>
           <label class="switch" title="Shows the drainage catchments of the subject site: transparent colour over the roof areas (the buildings), the pavement areas (drawn by you, or a first pass from the aerial) and the ground (pervious balance), and a box under the legend with the catchment areas split into roof, pavement and ground, and the fraction impervious. Layout plans only."><input type="checkbox" id="drainMode"><span class="sl"></span>Drainage catchments</label></span></div>
+        <div class="prow" id="locRow"><span class="plabel">Locality plan</span><span class="pbtns">
+          <button class="btn sm" id="locPopBtn" type="button" title="Makes a locality plan of this site – a street map round it with the site called out – in its own window, without changing your layout sheets. Zoom it and export it as a JPG.">Locality plan…</button></span></div>
       </div>
     </details>
   </div>
@@ -1116,6 +1138,11 @@ body.ws .povlSw { display:inline-block; width:16px; height:11px; border:2px soli
     <textarea id="noteTxt" rows="4" placeholder="Type the callout text (one line per row)"></textarea>
     <div class="ndb"><button class="btn" id="noteDel" type="button">Delete callout</button><span style="flex:1"></span><button class="btn" id="noteCancel" type="button">Cancel</button><button class="btn primary" id="noteOk" type="button">OK</button></div>
   </div></div>
+  <div id="locDlg" hidden><div class="locBox" role="dialog" aria-label="Locality plan">
+    <div class="locHead"><b>Locality plan</b><span id="locMsg" class="locMsg"></span>
+      <span class="locCtl"><button class="btn sm" id="locOut" type="button" title="Zoom out (a smaller scale)">−</button><span id="locScale">–</span><button class="btn sm" id="locIn" type="button" title="Zoom in (a larger scale)">+</button>
+      <button class="btn sm" id="locJpg" type="button" title="Save the locality plan as a JPG (A1)">Export JPG</button><button class="btn sm" id="locClose" type="button" title="Close">×</button></span></div>
+    <div class="locView" id="locView"></div></div></div>
   <div id="tbDlg" hidden><div class="ndbox">
     <div class="ndt" id="tbTitle">Title block</div>
     <div id="tbBody"></div>
@@ -9112,7 +9139,7 @@ if (typeof document !== 'undefined') (() => {
     extc: { type: 'layout', cfg: CFG_EXTC, extFit: true },                                    // external catchments: worked out if there are none yet, and the plan zoomed out to show them all
     earth: { type: 'layout', cfg: CFG_EARTH }                                                  // earthworks concept plan: cut / fill hatching over the pads and batters, design contours, the earthworks summary                                     // external catchments: worked out if there are none yet, and the plan zoomed out to show them all
   };
-  const PRESET_IDS = { dd: 'prDD', loc: 'prLoc', all: 'prAll', sewer: 'prSewer', water: 'prWater', storm: 'prStorm', concept: 'prConcept', drain: 'prDrain', extc: 'prExtC', earth: 'prEarth' };
+  const PRESET_IDS = { dd: 'prDD', all: 'prAll', sewer: 'prSewer', water: 'prWater', storm: 'prStorm', concept: 'prConcept', drain: 'prDrain', extc: 'prExtC', earth: 'prEarth' };
   const FRAME_IDS = { pbg: 'frPbg', simple: 'frSimple', none: 'frNone' };
   const isLayout = () => state.planType === 'sketch' || state.planType === 'clean';
   function markPreset() {
@@ -9499,6 +9526,23 @@ if (typeof document !== 'undefined') (() => {
     if (state.sheet > 0 && secOf(state.sheet)) { const p = document.createElement('div'); p.className = 'hint'; p.textContent = 'On a section sheet, point at the drawing to read the chainage and levels, and click two points to measure between them (Esc clears). Right-click a sheet for more.'; box.appendChild(p); }
     else if (state.sheet > 0) { const p = document.createElement('div'); p.className = 'hint'; p.textContent = 'Turn on Move the layout to drag this detail around, and use the wheel to step through the standard scales. Its rectangle on the layout follows.'; box.appendChild(p); }
     if (!state.details.length && !(state.sections || []).length) { const p = document.createElement('div'); p.className = 'hint'; p.textContent = 'No other sheets yet: pick Detail plan in the drawing tools and drag a rectangle on the layout, or draw a Cross section line. Right-click a sheet to delete it.'; box.appendChild(p); }
+    sheetTabs();
+  }
+  // sheet tabs along the bottom left of the drawing area (as in CAD): one tab per sheet – the layout sheets, the detail plans and the section sheets – and + for a new layout sheet.
+  // A tab does what its row in Sheets does: click to open the sheet, right-click for the same menu.
+  function sheetTabs() {
+    const plan = $('plan'); if (!plan) return; let bar = $('sheetTabs'); const host = document.body.classList.contains('ws') ? plan.parentElement : null; if (!host) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'sheetTabs'; host.appendChild(bar); bar.addEventListener('wheel', e => { e.stopPropagation(); if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { bar.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+      for (const ev of ['pointerdown', 'mousedown', 'dblclick']) bar.addEventListener(ev, e => e.stopPropagation()); }
+    const m = state.model, rows = [...document.querySelectorAll('#sheetList .sheetRow')]; bar.innerHTML = ''; bar.hidden = !m || m.locality || !rows.length;
+    for (const row of rows) { const k = row.dataset.k, lab = (row.querySelector('.sheetBtn b') || {}).textContent || '', sub = (row.querySelector('.sheetBtn span') || {}).textContent || '';
+      const t = document.createElement('button'); t.type = 'button'; t.className = 'sTab' + (row.classList.contains('on') ? ' on' : '') + (row.classList.contains('fresh') ? ' fresh' : ''); t.dataset.k = k;
+      const short = /^L\d+$/.test(k) ? lab : lab.replace(/^Detail plan (\d+) of \d+$/, 'Detail $1').replace(/^Sections – Sheet (\d+) of \d+$/, 'Sections $1'); t.textContent = short; t.title = lab + (sub ? ' – ' + sub : '') + '. Right-click for more.';
+      t.onclick = () => { const b = row.querySelector('.sheetBtn'); if (b) b.click(); };
+      t.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); });
+      bar.appendChild(t); }
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'sTab sAdd'; add.textContent = '+'; add.title = 'New layout sheet'; add.onclick = () => layAdd(); bar.appendChild(add);
+    const on = bar.querySelector('.sTab.on'); if (on) { const r = on.getBoundingClientRect(), br = bar.getBoundingClientRect(); if (r.left < br.left || r.right > br.right) bar.scrollLeft += r.left - br.left - 20; }
   }
   function syncUnits() { if ($('colSide') && $('colW')) SP.setColumn($('colSide').value, $('colW').value); if ($('setFlowG')) SP.setFlowGrades($('setFlowG').checked); if ($('setLen')) SP.setUnits({ len: $('setLen').value, area: $('setArea').value }); if ($('setNorthK')) SP.setNorthScale(0.75 * (+$('setNorthK').value || 100) / 100); /* 100 % on the slider is three quarters of the original arrow */ if ($('setFlowD')) SP.setFlowDensity((+$('setFlowD').value || 100) / 100); }
   if ($('setFlowG')) $('setFlowG').addEventListener('change', () => { syncUnits(); if (state.model && $('showFlow').checked) renderSoon($('setFlowG').checked ? 'Adding the grades…' : 'Taking the grades off…'); });
@@ -13093,6 +13137,32 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         }
       } catch (e) { setStatus(e.message, 'err'); }
     };
+    // ---- the locality plan on its own: drawn in a popup (the layout sheets are left as they are), zoomed with − / +, and saved as a JPG
+    { const LOC_SC = [500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000]; let LP = null;
+      const msg = t => { if ($('locMsg')) $('locMsg').textContent = t || ''; };
+      const draw = async D => {
+        if (!LP || LP.busy || !state.rec) return; LP.busy = true; const me = LP; ['locOut', 'locIn', 'locJpg'].forEach(id => $(id).disabled = true);
+        try {
+          if (!me.lm) me.lm = await SP.generateLocality(state.rec, Object.assign(opts(), { planType: 'locality', scale: D || '', viewOff: [0, 0] }), msg); else me.lm.plan.D = D;
+          if (LP !== me) return; me.o = Object.assign({}, drawOpts(), { planType: 'locality', textScale: 1.6, legend: false, infoBox: false, noteOver: {} }); let note = '';
+          try { const r = await fetchLocalityBase(me.lm, (d, n) => msg(typeof d === 'string' ? d : 'Fetching street map tiles – ' + d + ' of ' + n + '…')); me.lm.baseAttr = r.attr; me.lm.imageHref = r.url; note = (r.failed ? r.failed + ' map tile(s) could not be loaded. ' : '') + (r.note || ''); }
+          catch (e) { me.lm.imageHref = null; note = 'Drawn without the street map: ' + (e.message || e); }
+          if (LP !== me) return; msg('Drawing…'); const cv = await rasterise(60, me.lm, me.o), url = cv.toDataURL('image/jpeg', 0.85); if (LP !== me) return;
+          $('locView').innerHTML = ''; const im = new Image(); im.alt = 'Locality plan'; im.src = url; $('locView').appendChild(im);
+          $('locScale').textContent = '1:' + me.lm.plan.D + ' @ A1'; msg(note || (me.lm.baseAttr ? 'Street map ' + me.lm.baseAttr + '.' : ''));
+        } catch (e) { msg('The locality plan could not be drawn: ' + (e.message || e)); }
+        finally { me.busy = false; ['locOut', 'locIn', 'locJpg'].forEach(id => { if ($(id)) $(id).disabled = false; }); if (state.model) render(); }   // the plan on screen is drawn again in its own sheet layout
+      };
+      const step = sg => { if (!LP || !LP.lm || LP.busy) return; const D = LP.lm.plan.D; let i = LOC_SC.findIndex(v => v >= D); if (i < 0) i = LOC_SC.length - 1; if (LOC_SC[i] !== D && sg < 0) i--; const n = Math.max(0, Math.min(LOC_SC.length - 1, i + sg)); if (LOC_SC[n] !== D) draw(LOC_SC[n]); };
+      const close = () => { LP = null; $('locDlg').hidden = true; $('locView').innerHTML = ''; };
+      if ($('locPopBtn')) $('locPopBtn').onclick = () => { if (!state.rec) { setStatus('Find a site first: the locality plan is made for the site on the plan.', 'warn'); return; } LP = { busy: false }; $('locDlg').hidden = false; $('locScale').textContent = '–'; $('locView').innerHTML = ''; draw(null); };
+      if ($('locOut')) $('locOut').onclick = () => step(1); if ($('locIn')) $('locIn').onclick = () => step(-1);
+      if ($('locClose')) $('locClose').onclick = close; if ($('locDlg')) $('locDlg').addEventListener('click', e => { if (e.target === $('locDlg')) close(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('locDlg') && !$('locDlg').hidden) close(); });
+      if ($('locJpg')) $('locJpg').onclick = async () => { if (!LP || !LP.lm || LP.busy) return; const me = LP; me.busy = true; msg('Creating the JPG…');
+        try { const cv = await rasterise(outDpi(), me.lm, me.o), blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93)); download(blob, fileBase() + '_Locality_plan_1-' + me.lm.plan.D + '.jpg'); msg('JPG saved (A1, 1:' + me.lm.plan.D + ').'); }
+        catch (e) { msg('The JPG could not be made: ' + (e.message || e)); } finally { me.busy = false; if (state.model) render(); } };
+      window.__locPop = () => $('locPopBtn') && $('locPopBtn').click(); }
     $('dlJpg').onclick = async () => {
       try { setStatus('Creating JPG…'); const m = state.model, sx = m && !m.locality && window.__secOf ? window.__secOf(state.sheet) : null, det = m && !m.locality && !sx && state.sheet > 0 ? state.details[state.sheet - 1] : null; if (det) m.imageHref = state.imageHref;
         if (sx) { const r = window.__secSheet(state.sheet); if (!r) throw new Error('Those sections have no levels to draw.'); const cv = await rasterSvg(r.svg, outDpi()); const blob = await new Promise(rs => cv.toBlob(rs, 'image/jpeg', 0.93)); const dn = window.__sheetDwg ? window.__sheetDwg(state.sheet) : 'sections'; download(blob, fileBase() + ' – ' + dn + ' sections.jpg'); setStatus('JPG of sections sheet ' + dn + ' saved.', 'ok'); return; }
@@ -13224,9 +13294,9 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
 <details><summary>3. The panels</summary>
 <ul>
 <li><b>Site</b>: the lot, area, scale and rotation, and Add lot.</li>
-<li><b>Sheets</b>: a preview of the layout and each detail plan. Click one to show it; change a detail's scale or delete it here.</li>
+<li><b>Sheets</b>: a preview of the layout and each detail plan. Click one to show it; change a detail's scale or delete it here. The same sheets are also <b>tabs along the bottom left of the drawing area</b>, as in CAD: click a tab to open that sheet, right-click it for the same menu as in Sheets (rename, move, delete…), and press <b>+</b> for a new layout sheet. Scroll the wheel over the tabs to move along them when there are many.</li>
 <li><b>Properties</b>: the settings of the selected drawing, callout or text box (or of the tool in use). Only what applies to that kind of object is shown.</li>
-<li><b>Sheet layout</b>: the presets first (Due diligence, Concept services plan, Drainage analysis, External catchments), then the title block (PBG – on by default on every sheet – simple frame or none, or upload your own as a DXF), the locality plan, infrastructure maps, the legend column and the display switches.</li>
+<li><b>Sheet layout</b>: the presets first (Due diligence, Concept services plan, Drainage analysis, External catchments), then the title block (PBG – on by default on every sheet – simple frame or none, or upload your own as a DXF), infrastructure maps, the legend column and the display switches, and last <b>Locality plan…</b>, which makes the locality plan in its own window.</li>
 <li><b>Layers</b>: what is drawn on the plan. Under <i>Stormwater network</i>: the pits and pipes themselves, pit names, pit levels (SL / IL), pipe size and grade, and <i>Pipe inverts at each end</i> (off by default) – the invert of every pipe written along the pipe near each pit, kept clear of the pit labels. Turning off <i>Pits and pipes</i> hides the whole network (on screen, in the PDF and the DXF) without deleting it.</li>
 <li><b>Planning zone</b> (in the Due diligence table): read from the council's zoning layer for Brisbane, Gold Coast, Moreton Bay, Logan, Sunshine Coast, Toowoomba, Townsville, Rockhampton, Noosa and Ipswich. The lot is sampled at points inside its boundary, so the zone covering most of the lot is reported (a neighbour's zone or the road reserve that only touches the boundary is ignored); a lot split between zones lists each with its share, and the precinct is added where the council gives one. Where a Moreton Bay lot is in a local plan area, the local plan is named instead. Councils without open zoning data show NOT AVAILABLE and the status bar says why. The Noosa and Ipswich layers are third-party copies (Noosa Plan 2020; Ipswich 2019 – superseded by Ipswich Plan 2025), so check them against the council's maps.</li>
 <li><b>Layers</b>: what is drawn (aerial, road names, flow arrows, levels, buildings, kerbs, easements, house numbers, lot on plan – off to start with, the lot and plan (L12 RP123456) in smaller text under each house number, or in the middle of a lot with no house number – legend, site details box, drainage catchments box), the stormwater network, the existing underground services, and the markup layers. To move a house number (with its lot on plan), hold <b>Shift</b> and drag it; right-click it to put it back (or all of them). The move is kept in metres on the ground, so the label stays put at any scale, and it is saved with the project.</li>
@@ -13372,7 +13442,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 <li><b>JPG</b>: the sheet on screen as a picture.</li>
 <li><b>DXF</b>: the plan in real-world MGA (GDA2020) coordinates, layers for every feature, and the title block and a viewport in paper space. Optionally include the aerial (ZIP). <i>Coordinates</i> chooses MGA or the <b>local coordinates of a DXF overlay</b>: the whole plan (and the overlay itself, back on its original coordinates) is written in that drawing's datum, with the paper-space viewport turned to match, so it lines up with the survey in CAD. With the aerial, its world file is in the same local coordinates (rotated, so use software that reads rotated world files).</li>
 <li><b>Infrastructure maps</b>: all services, sewer, water and stormwater maps of the site in one ZIP.</li>
-<li><b>Locality plan</b> (Sheet layout): a street map round the site with the site called out.</li>
+<li><b>Locality plan…</b> (the last row of Sheet layout): makes a locality plan of the site – a street map round it with the site called out and the distance indicators – in its own window, without changing your layout sheets. Use − and + to zoom out and in (1:500 to 1:25,000 on A1), and <b>Export JPG</b> to save it (A1). The base map and the distance indicators are in Settings → Locality plan. Close the window with × or Esc.</li>
 </ul></details>
 
 <details><summary>12. Services and hydrant coverage</summary>
@@ -13681,14 +13751,14 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   setInterval(() => { const b = $('dSnap'), on = !!(b && b.classList.contains('on')); snapInd.textContent = on ? 'SNAP ON' : 'SNAP OFF'; snapInd.classList.toggle('on', on); if (window.__fillCoordSel && document.activeElement !== xySys) window.__fillCoordSel(xySys); }, 400);
   // canvas: tips, loading, plan, drawing bar, zoom box
   canvas.append($('loading'), $('plan'), $('drawBar'), $('tipBox'));
-  for (const id of ['pgDlg', 'noteDlg', 'tbDlg', 'survDlg', 'askDlg', 'ifdDlg']) if ($(id)) body.appendChild($(id));
+  for (const id of ['pgDlg', 'noteDlg', 'tbDlg', 'survDlg', 'askDlg', 'ifdDlg', 'locDlg']) if ($(id)) body.appendChild($(id));
   const zb = el('div', { id: 'wsZoomBox' }); canvas.appendChild(zb);
   // the cursor over the plan: CAD-style crosshairs right across the drawing area, with a small pick circle in the middle (the hand tool and panning keep the hand)
   const xh = el('div', { id: 'wsXH' }, [el('i', { class: 'h' }), el('i', { class: 'v' }), el('b')]); canvas.appendChild(xh);
   const xhOff = () => { xh.style.display = 'none'; canvas.classList.remove('xhOn'); };
   canvas.addEventListener('pointermove', e => {
     const t = e.target, plan = $('plan');
-    if (e.pointerType === 'touch' || canvas.classList.contains('hand') || canvas.classList.contains('panning') || (plan && plan.classList.contains('panmode')) || !t.closest || !t.closest('#plan') || t.closest('#drawBar, #tipBox, #wsZoomBox, #loading, .cn, .pbx, .colh, .dett, .detr, .drnp, .drnl') || !(t.closest('svg'))) { xhOff(); return; }
+    if (e.pointerType === 'touch' || canvas.classList.contains('hand') || canvas.classList.contains('panning') || (plan && plan.classList.contains('panmode')) || !t.closest || !t.closest('#plan') || t.closest('#drawBar, #tipBox, #wsZoomBox, #sheetTabs, #loading, .cn, .pbx, .colh, .dett, .detr, .drnp, .drnl') || !(t.closest('svg'))) { xhOff(); return; }
     const r = canvas.getBoundingClientRect(), x = Math.round(e.clientX - r.left) + 0.5, y = Math.round(e.clientY - r.top) + 0.5;
     xh.style.display = 'block'; xh.style.setProperty('--x', x + 'px'); xh.style.setProperty('--y', y + 'px'); canvas.classList.add('xhOn');
   });
@@ -13757,7 +13827,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   function zbUpd() { zPct.textContent = Math.round((view.fit ? 1 : view.s / fitS()) * 100) + '%'; }
   // wheel: zooms the view (in panning mode the wheel keeps changing the plan scale, as before)
   canvas.addEventListener('wheel', e => {
-    if ($('panMode').classList.contains('on') || !svgEl()) return;
+    if ($('panMode').classList.contains('on') || !svgEl() || (e.target.closest && e.target.closest('#sheetTabs'))) return;
     e.preventDefault(); e.stopPropagation(); const r = plan.getBoundingClientRect();
     zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 33 : 1) * 0.0016), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false, capture: true });
@@ -13766,7 +13836,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   const setHand = v => { hand = v; vHand.classList.toggle('on', v); canvas.classList.toggle('hand', v || space); if (v && window.__setTool) window.__setTool(null); if (v && $('panMode').classList.contains('on')) $('panMode').click(); };
   vHand.onclick = () => setHand(!hand);
   canvas.addEventListener('pointerdown', e => {
-    if (!svgEl() || !(hand || space || e.button === 1)) return;
+    if (!svgEl() || !(hand || space || e.button === 1) || (e.target.closest && e.target.closest('#sheetTabs'))) return;
     e.preventDefault(); e.stopPropagation(); if (view.fit) { view.s = fitS(); view.fit = false; }
     pan = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy, id: e.pointerId }; canvas.classList.add('panning'); try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
   }, true);
@@ -13824,7 +13894,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     const tp = new Map(); let pz = null, dr = null;
     const startDrag = () => { const [p] = [...tp.values()]; dr = p ? { x: p[0], y: p[1], cx: view.cx, cy: view.cy } : null; };
     canvas.addEventListener('pointerdown', e => {
-      if (!svgEl() || (e.target.closest && e.target.closest('#wsZoomBox'))) return;
+      if (!svgEl() || (e.target.closest && e.target.closest('#wsZoomBox, #sheetTabs'))) return;
       e.preventDefault(); e.stopPropagation(); try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
       if (view.fit) { view.s = fitS(); view.cx = base[0] + base[2] / 2; view.cy = base[1] + base[3] / 2; view.fit = false; }
       tp.set(e.pointerId, [e.clientX, e.clientY]);
@@ -13840,7 +13910,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     }, true);
     const endT = e => { if (!tp.has(e.pointerId)) return; e.stopPropagation(); tp.delete(e.pointerId); if (tp.size < 2) pz = null; if (tp.size === 1) startDrag(); if (!tp.size) { dr = null; refreshHandles(); } };
     canvas.addEventListener('pointerup', endT, true); canvas.addEventListener('pointercancel', endT, true);
-    for (const ev of ['dblclick', 'click', 'contextmenu']) canvas.addEventListener(ev, e => { if (!(e.target.closest && e.target.closest('#wsZoomBox'))) e.stopPropagation(); }, true);
+    for (const ev of ['dblclick', 'click', 'contextmenu']) canvas.addEventListener(ev, e => { if (!(e.target.closest && e.target.closest('#wsZoomBox, #sheetTabs'))) e.stopPropagation(); }, true);
     document.addEventListener('paste', e => { e.stopImmediatePropagation(); }, true);   // no importing on a phone
     window.addEventListener('resize', () => { if (view.fit) fitSoon(); });
     { const m = document.querySelector('meta[name=viewport]'); if (m) m.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'); }   // the page itself never zooms: pinching zooms the plan
