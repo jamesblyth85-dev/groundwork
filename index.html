@@ -877,8 +877,8 @@ body.ws #tipBox { bottom:52px; }
             <label class="chk" title="Takes out every hatch and solid fill (and lines that are really an exploded hatch pattern), so only the linework and text are left"><input type="checkbox" id="ovNoHatch"> Remove all hatches</label>
             <label class="chk" title="Takes out all the text (notes, dimensions, labels and tags) so only the linework is left. Vector plans only"><input type="checkbox" id="ovNoText"> Remove all text</label>
             <label class="chk" title="Draws all the linework, fills and text of the proposed plan in one colour, so it stands out from the existing plan. Vector plans only"><input type="checkbox" id="ovForceCol"> Force all to one colour <input type="color" id="ovCol" value="#ff0000" disabled style="width:34px;height:20px;padding:0;vertical-align:middle"></label>
-            <label class="wide">Transparency: <b id="ovTrVal">40%</b>
-              <input type="range" id="ovTr" min="0" max="90" step="5" value="40" title="0% is solid, higher is more see-through"></label>
+            <label class="wide">Transparency: <b id="ovTrVal">0%</b>
+              <input type="range" id="ovTr" min="0" max="90" step="5" value="0" title="0% is solid, higher is more see-through"></label>
           </div>
           <div id="ovContBox" hidden style="margin-top:6px;padding:6px 8px;border:1px solid #bbb;border-radius:6px">
             <span class="plabel">Contours on the proposed plan</span>
@@ -2685,7 +2685,7 @@ function buildSVG(model, o, px) {
   const flowSlot = R.length; R.push('');
   const dc = o.drain && !model.locality && PG.mode !== 'map' ? drainCatch(model, o, tf, M) : null; if (dc && !model.isDetail) model._cats = dc.cats || []; if (dc) o._catFi = new Map((dc.cats || []).map(c => [String(c.id), c.fi]));   // drainage analysis: catchment hatching goes just above the flow arrows, under everything else
   R.push(dc ? dc.svg : '');   // direction-of-fall arrows are filled in here later
-  if (o.povl && model.povl && !model.locality) { const pv = povlSvg(model, o, tf); R.push(pv.svg); o._povlLeg = pv.leg; } else o._povlLeg = [];   // planning overlays: tinted areas over the aerial, under the linework: above the aerial, under every other drawing object
+  if (o.povl && model.povl && !model.locality) { const pv = povlSvg(model, o, tf, M); R.push(pv.svg); o._povlLeg = pv.leg; } else o._povlLeg = [];   // planning overlays: tinted areas over the aerial, under the linework: above the aerial, under every other drawing object
 
   // contours
   const labels = [], obst = [];   // obst: label boxes (sheet mm) that later labels keep clear of
@@ -4111,12 +4111,27 @@ function povlAreas(model, k) {   // a theme's areas near the site: [{ label, n (
   for (const r of d.results || []) for (const ft of r.feats) { const lb = povlLabel(ft.attributes, r.lay); if (!out.has(lb)) out.set(lb, { label: lb, n: 0, key: k + '|' + lb, col: povlCol(model, k, lb) }); out.get(lb).n++; }
   return [...out.values()];
 }
-function povlSvg(model, o, tf) {
+// a ring (sheet coordinates) cut down to a rectangle (Sutherland–Hodgman): areas that run on far past the map are drawn only over the map
+function clipRingRect(P, r) {
+  let pts = P;
+  for (const [ax, lim, keepBelow] of [[0, r.x0, false], [0, r.x1, true], [1, r.y0, false], [1, r.y1, true]]) {
+    const inside = q => keepBelow ? q[ax] <= lim : q[ax] >= lim, out = [];
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], ia = inside(a), ib = inside(b);
+      if (ia) out.push(a);
+      if (ia !== ib) { const t = (lim - a[ax]) / (b[ax] - a[ax]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }
+    pts = out; if (pts.length < 3) return [];
+  }
+  return pts;
+}
+function povlSvg(model, o, tf, M) {
   const on = o.povl || {}, data = model.povl || {}, off = new Set(o.povlOff || []), g = [], leg = [], FO = 0.28;
+  const vis = M ? { x0: M.x - 10, y0: M.y - 10, x1: M.x + M.w + 10, y1: M.y + M.h + 10 } : null;   // (only what is on, or just around, the map is drawn: an overlay area can run on for kilometres)
+  const ringD = rg => { let P = rg.map(q => tf(q[0], q[1])); if (vis) P = clipRingRect(P, vis); return P.length < 3 ? '' : P.map((t, j) => (j ? 'L' : 'M') + f2(t[0]) + ' ' + f2(t[1])).join('') + 'Z'; };
+  const lineD = pth => { const P = pth.map(q => tf(q[0], q[1])); return (vis ? clipLine(P, vis) : [P]).map(pc => pc.map((t, j) => (j ? 'L' : 'M') + f2(t[0]) + ' ' + f2(t[1])).join('')).join(''); };
   for (const T of POVL_T) { if (!on[T.k] || !data[T.k]) continue; const cls = new Map();
     for (const r of data[T.k].results) for (const ft of r.feats) { const lb = povlLabel(ft.attributes, r.lay); if (!cls.has(lb)) cls.set(lb, []); cls.get(lb).push(ft.geometry); }
     for (const [lb, gs] of cls) { const col = povlCol(model, T.k, lb); if (off.has(T.k + '|' + lb)) continue; let d = '', dl = '';
-      for (const gm of gs) { for (const rg of gm.rings || []) d += rg.map((q, j) => { const t = tf(q[0], q[1]); return (j ? 'L' : 'M') + f2(t[0]) + ' ' + f2(t[1]); }).join('') + 'Z'; for (const pth of gm.paths || []) dl += pth.map((q, j) => { const t = tf(q[0], q[1]); return (j ? 'L' : 'M') + f2(t[0]) + ' ' + f2(t[1]); }).join(''); }
+      for (const gm of gs) { for (const rg of gm.rings || []) d += ringD(rg); for (const pth of gm.paths || []) dl += lineD(pth); }
       if (d) g.push(`<path d="${d}" fill="${col}" fill-opacity="${FO}" fill-rule="evenodd" stroke="${col}" stroke-width="0.35"/>`); if (dl) g.push(`<path d="${dl}" fill="none" stroke="${col}" stroke-width="0.6"/>`);
       if (leg.length < 24) leg.push({ t: T.short + ' – ' + String(lb).toUpperCase(), col, fo: FO }); } }
   return { svg: g.length ? `<g data-layer="EX-PLANNING-OVERLAYS">${g.join('')}</g>` : '', leg };
@@ -7720,7 +7735,7 @@ const connNotesSvg = (notes, editing, annots) => {
 function drawServices(model, o, tf, M, obst) {   // obst: label boxes already on the plan (house numbers, contour and easement labels) that the service labels keep clear of
   const obstA = obst || [], lbl = [], flip = b => ({ x: b.x, y: -b.y, a: -b.a, x0: -b.hw, x1: b.hw, y0: -b.hh, y1: b.hh }), clear = (b, m) => !obstA.some(q => boxHit(b, q, m)) && !lbl.some(q => boxHit(b, q, m));
   const out = [], legend = [], placed = [], placedP = [], placedPC = [], segs = [], boxes = obstA.map(flip), ptJobs = []; let nPt = 0, nFH = 0;
-  const inset = { x0: M.x + 4, y0: M.y + 4, x1: M.x + M.w - 4, y1: M.y + M.h - 4 };
+  const inset = { x0: M.x + 4, y0: M.y + 4, x1: M.x + M.w - 4, y1: M.y + M.h - 4 }, vis = { x0: M.x - 10, y0: M.y - 10, x1: M.x + M.w + 10, y1: M.y + M.h + 10 };   // vis: what is drawn (the map, with a margin past its clip)
   let nLab = 0;
   for (const cat of UG_ORDER) {
     const on = o.services && o.services[cat], data = svcView(model, cat);
@@ -7757,11 +7772,12 @@ function drawServices(model, o, tf, M, obst) {   // obst: label boxes already on
           const key = w + (dash ? 'd' : 's'); if (cat === 'sewer' && dash && !it.thin) pump.add(it.by);
           for (const p of g.paths || []) {
             const P = p.map(q => tf(q[0], q[1]));
-            let d = ''; for (let i = 0; i < P.length; i++) d += (i ? 'L' : 'M') + f2(P[i][0]) + ' ' + f2(P[i][1]);
-            for (let i = 1; i < P.length; i++) segs.push([P[i - 1][0], -P[i - 1][1], P[i][0], -P[i][1], Math.max(0.3, w / 2)]);
-            groups.set(key, (groups.get(key) || '') + d);
-            if (cat === 'storm' && dia > 0 && !it.thin) for (const sd of [1, -1]) {   // outer faces of the pipe, from the centreline and the diameter
-              const O = offsetLine(p, sd * dia / 2000).map(q => tf(q[0], q[1])); let od = ''; for (let i = 0; i < O.length; i++) od += (i ? 'L' : 'M') + f2(O[i][0]) + ' ' + f2(O[i][1]);
+            // only the part of the line on (or just around) the map is drawn: a feeder or main can run on for kilometres past the sheet, and drawn whole it made every
+            // mouse move slow (the browser works out the whole dashed line, off the sheet too, to see what the pointer is over)
+            let d = ''; for (const pc of clipLine(P, vis)) { for (let i = 0; i < pc.length; i++) d += (i ? 'L' : 'M') + f2(pc[i][0]) + ' ' + f2(pc[i][1]); for (let i = 1; i < pc.length; i++) segs.push([pc[i - 1][0], -pc[i - 1][1], pc[i][0], -pc[i][1], Math.max(0.3, w / 2)]); }
+            if (d) groups.set(key, (groups.get(key) || '') + d);
+            if (cat === 'storm' && dia > 0 && !it.thin && d) for (const sd of [1, -1]) {   // outer faces of the pipe, from the centreline and the diameter
+              const O = offsetLine(p, sd * dia / 2000).map(q => tf(q[0], q[1])); let od = ''; for (const pc of clipLine(O, vis)) for (let i = 0; i < pc.length; i++) od += (i ? 'L' : 'M') + f2(pc[i][0]) + ' ' + f2(pc[i][1]);
               outl += od;
             }
             const cd = connOn(cat, it, a) ? connDia(a) : 0;
@@ -13283,13 +13299,17 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         const cl = doc.raster ? [w / 2, h / 2] : [(doc.bbox[0] + doc.bbox[2]) / 2, (doc.bbox[1] + doc.bbox[3]) / 2], cr = Math.cos(rg.r) * s, sr = Math.sin(rg.r) * s;
         placeOnSite.last = rg; return { s, r: rg.r, tx: cx - (cr * cl[0] - sr * cl[1]), ty: cy - (sr * cl[0] + cr * cl[1]) };
       }
+      const OV_COLS = ['#ff0000', '#0000ff', '#009e3a', '#ff00ff', '#ff7f00', '#00a7c4', '#7f00ff', '#a0522d'];   // the colours new overlays are forced to, in turn
+      const nextOvCol = () => { const used = new Set((state.ovs || []).map(v => String(v.lineCol || '').toLowerCase())); return OV_COLS.find(c => !used.has(c)) || OV_COLS[(state.ovs || []).filter(v => v.doc).length % OV_COLS.length]; };
       async function setDoc(doc, name, bytes, page, replace) {   // a new overlay (on top of the others), or (replace) a new page for the current one
         let T, info = {};
         if (doc.type === 'img') { const f = SP.ovFit(doc, state.model); if ((f.info.method === 'boundary' && f.info.iou >= 0.88) || (f.info.method === 'linework' && f.info.cov >= 0.8 && (f.info.covN >= 0.35 || !(state.model.lots || []).length))) { T = f.T; info = f.info; } else { T = placeOnSite(doc); info = { method: 'imgcentre', best: f.info.iou || 0, aligned: !!(placeOnSite.last && placeOnSite.last.aligned) }; } }   // a picture is only placed by its lines when they match the site closely
         else if (doc.raster) { T = placeOnSite(doc); info = { method: 'imgcentre', aligned: false }; } else { const f = SP.ovFit(doc, state.model); T = f.T; info = f.info; }
         const prev = replace ? state.ov : null;
-        const nv = { doc, T, crop: defaultCrop(doc, info), tr: prev ? prev.tr : 40, op: prev ? prev.op : 0.6, noHatch: false, show: true, name, bytes, page: page || 1, fit: info, frame: frameOf(doc, info) };
-        if (nv.tr == null) { nv.tr = 40; nv.op = 0.6; }
+        // a new overlay starts solid (0% transparent) and, if it is a vector drawing, forced to one colour of its own: red for the first, then blue, green, magenta… (a new page keeps the overlay's settings)
+        const vec = !doc.raster && doc.type !== 'img', lineCol = prev ? prev.lineCol || null : vec ? nextOvCol() : null;
+        const nv = { doc, T, crop: defaultCrop(doc, info), tr: prev ? prev.tr : 0, op: prev ? prev.op : 1, noHatch: false, show: true, name, bytes, page: page || 1, fit: info, frame: frameOf(doc, info), lineCol };
+        if (nv.tr == null) { nv.tr = 0; nv.op = 1; }
         const at = prev ? state.ovs.indexOf(prev) : -1; if (at >= 0) { nv.id = prev.id; state.ovs[at] = nv; } else { ovId(nv); state.ovs.push(nv); } state.ov = nv;
         return info;
       }
@@ -14009,7 +14029,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
 <li>Add a PDF, DXF, DWG or picture with <b>Add overlay</b> (Overlays or Import panel), by dragging the files onto the page, or by copying a picture and pressing Ctrl+V. Several overlays can be added; each has its own settings.</li>
 <li><b>What is it?</b> Every DXF or DWG added (by Add overlay or dragged onto the page) asks whether it is the <i>existing survey plan</i> (its 3D faces or contours can become the existing surface, and you choose whether the project uses its local survey coordinates), a <i>proposed design layout</i> such as an architectural or site layout (shown as an overlay only), or the <i>design surface</i> (its 3D faces become the design surface, read in the survey's local coordinates – see section 10).</li>
 <li><b>Placement</b>: a DXF or DWG in MGA coordinates goes straight into place. Otherwise Groundwork looks for the site boundary on the drawing and fits it to the site, using: matching outlines – in a DXF or DWG, outlines on layers named for the boundary (LOT, BOUNDARY, BDY, BNDY, RP, CADASTRE, PARCEL, TITLE, PROPERTY …, but not their text or label layers) are taken to be the site boundary and are tried first; otherwise the heavier the line, the more likely it is the lot boundary – the lines of the neighbouring lots and road edges, lot numbers, street names beside the right road, the drawing scale, and the <b>north arrow</b> – an N (or NORTH, TN, MGA NORTH …) beside an arrow, a pointed or half-filled shape or a needle. When a north arrow is found the drawing is turned so its north points north, which settles a lot that looks the same either way round; the status line says when it was used and by how much it turned the drawing. A picture with no close match is laid over the middle of the site, about the size of the plan, turned to line up with the roads. The status bar says how it was placed; always check it.</li>
-<li><b>Settings</b> (the Settings button on an overlay's row): Move / rotate / scale on screen; Locate with 3 points (click a point on the overlay, then where it belongs, three times); Fit to site boundary; Crop to area; remove all hatches; remove all text; draw it all in one colour; transparency; rotation and scale boxes; which page of a PDF.</li>
+<li><b>Settings</b> (the Settings button on an overlay's row): Move / rotate / scale on screen; Locate with 3 points (click a point on the overlay, then where it belongs, three times); Fit to site boundary; Crop to area; remove all hatches; remove all text; draw it all in one colour; transparency; rotation and scale boxes; which page of a PDF. A new overlay starts solid (0% transparent), and a drawing (DXF, DWG or vector PDF) starts drawn all in one colour of its own: red for the first, then blue, green, magenta, orange, cyan, purple and brown (the first not used by another overlay). Untick <i>Force all to one colour</i> for its own colours.</li>
 <li>Tick or untick an overlay to show or hide it; × removes it. Markup snaps to the overlays' linework.</li>
 <li>DWG files are converted on your computer (nothing is uploaded). Civil 3D objects (surfaces, pipe networks) need EXPORTTOAUTOCAD first.</li>
 </ul></details>
