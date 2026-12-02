@@ -8092,6 +8092,207 @@ function viewportClip(win, obst) {
   if (!best || best.length < 4) return null;
   return best.filter((p, i) => { const a = best[(i + best.length - 1) % best.length], b = best[(i + 1) % best.length]; return (b[0] - p[0]) * (p[1] - a[1]) - (b[1] - p[1]) * (p[0] - a[0]) !== 0; });   // drop collinear points
 }
+/* ---- the proposed stormwater network in 3D, for the DXF: invert strings and ACIS solids of the pits and pipes
+   Pits are hollow, open-topped chambers (100 mm walls, 150 mm for a manhole, a 150 mm base) from the surface level down to just below the lowest pipe,
+   with each pipe's bore cut through the wall; a headwall is a wall with wings that the pipe passes through. Pipes are hollow tubes (32 flat sides, the
+   outside diameter by material) on their inverts, running to the outside faces of the pit walls. Each solid is a block inserted at its own point,
+   so the ACIS numbers stay small. */
+const RCP_OD_MM = { 225: 284, 300: 362, 375: 445, 450: 534, 525: 616, 600: 698, 675: 781, 750: 864, 825: 946, 900: 1029, 1050: 1194, 1200: 1359, 1350: 1524, 1500: 1689, 1800: 2026 };   // AS/NZS 4058 RCP outside diameters (typical, class 2-4)
+const PIPE_OD_K = { uPVC: 1.08, HDPE: 1.15, PP: 1.15, GRP: 1.05, DICL: 1.1, CSP: 1.03 };   // outside diameter / nominal diameter, typical
+function pipeSect(q) {   // n sides, bore and outside radii to the corners (m), angle of the first corner from straight up, height of the centre above the invert
+  const mat = q.mat || 'RCP', D = (+q.dia || 375) / 1000;
+  if (mat === 'RCBC') { const t = Math.max(0.1, 0.08 * D + 0.05); return { n: 4, ri: D / Math.SQRT2, ro: (D + 2 * t) / Math.SQRT2, ph: Math.PI / 4, hb: D / 2, t }; }   // a box culvert: square, the floor on the invert
+  let od;
+  if (mat === 'RCP' || mat === 'FRC') {
+    const dn = D * 1000, ks = Object.keys(RCP_OD_MM).map(Number), lo = ks.filter(k => k <= dn).pop(), hi = ks.find(k => k >= dn);
+    od = (lo && hi ? (lo === hi ? RCP_OD_MM[lo] : RCP_OD_MM[lo] + (RCP_OD_MM[hi] - RCP_OD_MM[lo]) * (dn - lo) / (hi - lo)) : dn * (dn < 225 ? 1.26 : 1.125)) / 1000;
+    if (mat === 'FRC') od = D + (od - D) * 0.6;
+  } else od = D * (PIPE_OD_K[mat] || 1.1);
+  od = Math.max(od, D + 0.012);
+  return { n: 32, ri: D / 2, ro: od / 2, ph: Math.PI, hb: D / 2, t: (od - D) / 2 };   // a corner on the invert
+}
+function drn3D(drn) {
+  const pits = (drn && drn.pits) || [], pipes = (drn && drn.pipes) || [], byId = new Map(pits.map(p => [p.id, p])), out = { strings: [], solids: [] };
+  const fin = v => v != null && v !== '' && isFinite(+v);
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], scl = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => Math.hypot(a[0], a[1], a[2]), nrm = a => scl(a, 1 / len(a));
+  const r3 = v => Math.round(v * 1000) / 1000;
+  // ---- invert strings: from the top of each line down to the outlet, or to the pit where it joins a line already written (a vertical step where the inverts drop at a pit)
+  const outOf = new Map(); for (const q of pipes) if (!outOf.has(q.us)) outOf.set(q.us, q);
+  const hasIn = new Set(pipes.map(q => q.ds)), done = new Set();
+  const downLen = id => { let L = 0; const seen = new Set(); for (let q = outOf.get(id); q && !seen.has(q); q = outOf.get(q.ds)) { seen.add(q); const a = byId.get(q.us), b = byId.get(q.ds); if (a && b) L += Math.hypot(b.x - a.x, b.y - a.y); } return L; };
+  const walk = q0 => { let cur = []; const flush = () => { if (cur.length > 1) out.strings.push(cur); cur = []; };
+    for (let q = q0; q && !done.has(q); q = outOf.get(q.ds)) {
+      done.add(q); const a = byId.get(q.us), b = byId.get(q.ds);
+      if (!a || !b || !fin(q.usIL) || !fin(q.dsIL)) { flush(); continue; }
+      const last = cur[cur.length - 1];
+      if (!last || Math.abs(last[0] - a.x) > 1e-6 || Math.abs(last[1] - a.y) > 1e-6) { flush(); cur.push([a.x, a.y, +q.usIL]); }
+      else if (Math.abs(last[2] - q.usIL) > 5e-4) cur.push([a.x, a.y, +q.usIL]);
+      cur.push([b.x, b.y, +q.dsIL]);
+    }
+    flush(); };
+  for (const t of pits.filter(p => outOf.has(p.id) && !hasIn.has(p.id)).sort((x, y) => ((+x.line || 1e6) - (+y.line || 1e6)) || downLen(y.id) - downLen(x.id))) walk(outOf.get(t.id));   // line 1 first
+  for (const q of pipes) if (!done.has(q)) walk(q);   // (anything not reached from a top pit: a loop, or a pit's second outgoing pipe)
+  // ---- pipe axes: a straight line between the pit centres, the centre of the bore its height above the inverts
+  const P = [];
+  for (const q of pipes) {
+    const a = byId.get(q.us), b = byId.get(q.ds); if (!a || !b || !fin(q.usIL) || !fin(q.dsIL)) continue;
+    const s = pipeSect(q), A = [a.x, a.y, +q.usIL + s.hb], B = [b.x, b.y, +q.dsIL + s.hb], L = len(sub(B, A)); if (!(L > 0.3) || Math.hypot(b.x - a.x, b.y - a.y) < 0.3) continue;
+    const d = scl(sub(B, A), 1 / L), u = nrm(sub([0, 0, 1], scl(d, d[2]))), v = crs(d, u), dp = Math.hypot(d[0], d[1]);
+    P.push({ q, a, b, s, A, B, d, u, v, dp: [d[0] / dp, d[1] / dp], ends: [null, null] });
+  }
+  const radial = (pp, phi) => add(scl(pp.u, Math.cos(phi)), scl(pp.v, Math.sin(phi)));
+  const phiOf = (pp, k) => pp.s.ph + 2 * Math.PI * k / pp.s.n;
+  const sec = (pp, r, pl) => {   // the pipe's n-gon of radius r where it meets plane pl: points, and the distance along the axis of each
+    const pts = [], ts = [], den = dot(pl.n, pp.d); if (Math.abs(den) < 1e-6) return null;
+    for (let k = 0; k < pp.s.n; k++) { const X0 = add(pp.A, scl(radial(pp, phiOf(pp, k)), r)), t = dot(pl.n, sub(pl.p, X0)) / den; ts.push(t); pts.push(add(X0, scl(pp.d, t))); }
+    return { pts, ts };
+  };
+  const midN = pp => { const R = []; for (let k = 0; k < pp.s.n; k++) R.push(radial(pp, phiOf(pp, k + 0.5))); return R; };   // each flat side's outward direction
+  // ---- the pits: plan rings (CCW), each pipe's end plane at the pit, and the holes through the walls
+  const ccw = r => { let A = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; A += p[0] * q[1] - q[0] * p[1]; } return A < 0 ? r.slice().reverse() : r; };
+  const rayHits = (ring, c, dir) => { const hits = []; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], ex = b[0] - a[0], ey = b[1] - a[1], den = dir[0] * ey - dir[1] * ex; if (Math.abs(den) < 1e-12) continue; const wx = a[0] - c[0], wy = a[1] - c[1], t = (wx * ey - wy * ex) / den, s = (wx * dir[1] - wy * dir[0]) / den; if (t > -1e-7 && s >= -1e-9 && s <= 1 + 1e-9) hits.push({ e: i, t }); } return hits.sort((x, y) => x.t - y.t); };
+  const edgePlane = (ring, e) => { const a = ring[e], b = ring[(e + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return { n: [(b[1] - a[1]) / L, -(b[0] - a[0]) / L, 0], p: [a[0], a[1], 0] }; };   // outward, for a CCW ring
+  const faceBox = (ring, e, pts) => { const a = ring[e], b = ring[(e + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L; let s0 = Infinity, s1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const p of pts) { const s = (p[0] - a[0]) * ux + (p[1] - a[1]) * uy; s0 = Math.min(s0, s); s1 = Math.max(s1, s); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); } return { L, s0, s1, z0, z1 }; };
+  const circRing = (cx, cy, R, cuts) => {   // a 48-sided circle with a flat across each cut ([angle, half width])
+    const arcs = cuts.map(([th, w]) => { const h = Math.asin(w / R); return [th - h, th + h]; }), TAU = 2 * Math.PI, inArc = (a, lo, hi) => ((a - lo) % TAU + TAU) % TAU <= hi - lo;
+    const A = []; for (let k = 0; k < 48; k++) { const a = TAU * k / 48; if (!arcs.some(([lo, hi]) => inArc(a, lo - 0.035, hi + 0.035))) A.push(a); }
+    for (const [lo, hi] of arcs) A.push(lo, hi);
+    return A.map(a => ((a % TAU) + TAU) % TAU).sort((x, y) => x - y).map(a => [cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+  };
+  const at = new Map(); for (const pp of P) for (const k of [0, 1]) { const p = k ? pp.b : pp.a; if (!at.has(p.id)) at.set(p.id, []); at.get(p.id).push({ pp, k, dir: k ? [-pp.dp[0], -pp.dp[1]] : pp.dp }); }
+  const perp = (p, dir) => ({ n: [dir[0], dir[1], 0], p: [p.x, p.y, 0] });
+  for (const p of pits) {
+    const ends = at.get(p.id); if (!ends) continue;
+    const t = pitType(p.type).k, ft = pitFoot(p), q0 = pipes.find(q => q.us === p.id) || pipes.find(q => q.ds === p.id), nb = q0 ? byId.get(q0.us === p.id ? q0.ds : q0.us) : null;
+    const an = (nb ? Math.atan2(nb.y - p.y, nb.x - p.x) : 0) - (+p.rot || 0) * Math.PI / 180, c = Math.cos(an), sn = Math.sin(an), W = q => [p.x + q[0] * c - q[1] * sn, p.y + q[0] * sn + q[1] * c];
+    const setEnd = (e, pl) => { e.pp.ends[e.k] = pl; };
+    if (t === 'ND' || ft.dot) {   // a node / bend: pipes meet on the plane halfway between their directions (a mitre), otherwise square
+      const inn = ends.filter(e => e.k === 1), oo = ends.filter(e => e.k === 0);
+      if (inn.length === 1 && oo.length === 1) { const m = [inn[0].pp.dp[0] + oo[0].pp.dp[0], inn[0].pp.dp[1] + oo[0].pp.dp[1]], ml = Math.hypot(m[0], m[1]); if (ml > 0.3) { const pl = perp(p, [m[0] / ml, m[1] / ml]); setEnd(inn[0], pl); setEnd(oo[0], pl); continue; } }
+      for (const e of ends) setEnd(e, perp(p, e.dir)); continue;
+    }
+    const holes = [], dia = (q0 || {}).dia;
+    if (t === 'HW') {   // a headwall: the wall across the pipe with splayed wings; the pipe passes through and ends flush with its face
+      const w = Math.max(1.2, (dia || 375) / 1000 + 0.9), lw = 0.65 * w, sp = 0.9 * lw, tw = 0.2, Q = [[-lw, -(w / 2 + sp)], [0, -w / 2], [0, w / 2], [-lw, w / 2 + sp]];
+      const off = i => { const a = Q[i], b = Q[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / L * tw, -(b[0] - a[0]) / L * tw]; return [[a[0] + n[0], a[1] + n[1]], [b[0] - a[0], b[1] - a[1]]]; };
+      const meet = (l1, l2) => { const [p1, r1] = l1, [p2, r2] = l2, den = r1[0] * r2[1] - r1[1] * r2[0], tt = ((p2[0] - p1[0]) * r2[1] - (p2[1] - p1[1]) * r2[0]) / den; return [p1[0] + r1[0] * tt, p1[1] + r1[1] * tt]; };
+      const o0 = off(0), o1 = off(1), o2 = off(2), O = ccw([Q[0], Q[1], Q[2], Q[3], [Q[3][0] + o2[0][0] - Q[2][0], Q[3][1] + o2[0][1] - Q[2][1]], meet(o1, o2), meet(o0, o1), o0[0]].map(W));
+      let zb = Infinity, zt = -Infinity;
+      for (const e of ends) {
+        const h = rayHits(O, [p.x, p.y], e.dir); if (h.length < 2) { setEnd(e, perp(p, e.dir)); continue; }
+        const pf = edgePlane(O, h[0].e), pb = edgePlane(O, h[1].e), il = e.k ? +e.pp.q.dsIL : +e.pp.q.usIL;
+        if (Math.abs(pf.n[0] * e.dir[0] + pf.n[1] * e.dir[1]) < 0.25 || Math.abs(dot(pf.n, pb.n)) < 0.999) { setEnd(e, perp(p, e.dir)); zb = Math.min(zb, il - e.pp.s.t - 0.3); zt = Math.max(zt, il + 2 * e.pp.s.hb + e.pp.s.t + 0.3); continue; }
+        setEnd(e, pf); const s1 = sec(e.pp, e.pp.s.ro, pf), s2 = sec(e.pp, e.pp.s.ro, pb); if (!s1 || !s2) continue;
+        holes.push({ e, f1: ['O', h[0].e], f2: ['O', h[1].e], p1: s1.pts, p2: s2.pts });
+        for (const q of s1.pts.concat(s2.pts)) { zb = Math.min(zb, q[2] - 0.3); zt = Math.max(zt, q[2] + 0.3); }
+      }
+      if (isFinite(zb) && zt > zb + 0.3) { const ok = holes.filter(hh => [hh.f1, hh.f2].every(([, ei], j) => { const b = faceBox(O, ei, j ? hh.p2 : hh.p1); return b.s0 > 0.02 && b.s1 < b.L - 0.02 && b.z0 > zb + 0.02 && b.z1 < zt - 0.02; }));
+        out.solids.push({ kind: 'pit', name: 'PIT_' + (p.name || p.id), org: [r3(p.x), r3(p.y), r3(zb)], build: () => prismSolid(O, null, zb, null, zt, ok) }); }
+      continue;
+    }
+    // a chamber: a box (or a manhole's circle), walls 100 mm (150 mm for a manhole)
+    let O, I;
+    if (ft.circ) {
+      const Ro = ft.circ / 2, ri = Ro - 0.15, cuts = [], arcs = [];
+      for (const e of ends) { const w = e.pp.s.ri * (e.pp.s.n === 4 ? Math.SQRT1_2 : 1) + 0.05, th = Math.atan2(e.dir[1], e.dir[0]); if (w > 0.92 * ri) continue; const h = Math.asin(w / ri) + 0.06;
+        if (arcs.some(([a0, h0]) => Math.abs(((th - a0) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) < h + h0)) continue; arcs.push([th, h]); cuts.push([th, w]); }
+      O = circRing(p.x, p.y, Ro, cuts); I = circRing(p.x, p.y, ri, cuts);
+    } else {
+      const [A0, B0] = t === 'KIP' || t === 'KIL' ? [0.9, ft.rect[0]] : ft.rect, box = (a, b) => [[-a / 2, -b / 2], [a / 2, -b / 2], [a / 2, b / 2], [-a / 2, b / 2]];
+      if (!(A0 > 0.35 && B0 > 0.35)) { for (const e of ends) setEnd(e, perp(p, e.dir)); continue; }
+      O = box(A0, B0).map(W); I = box(A0 - 0.2, B0 - 0.2).map(W);
+    }
+    let minIL = Infinity; const cand = [];
+    for (const e of ends) {
+      minIL = Math.min(minIL, e.k ? +e.pp.q.dsIL : +e.pp.q.usIL);
+      const ho = rayHits(O, [p.x, p.y], e.dir), hi = rayHits(I, [p.x, p.y], e.dir); if (!ho.length) { setEnd(e, perp(p, e.dir)); continue; }
+      const po = edgePlane(O, ho[0].e), cs = po.n[0] * e.dir[0] + po.n[1] * e.dir[1];
+      if (cs < 0.25) { const t0 = ho[0].t; setEnd(e, { n: [e.dir[0], e.dir[1], 0], p: [p.x + e.dir[0] * t0, p.y + e.dir[1] * t0, 0] }); continue; }
+      setEnd(e, po); if (!hi.length) continue;
+      const pi = edgePlane(I, hi[0].e); e.pin = pi; if (dot(po.n, pi.n) < 0.999) continue;
+      const s1 = sec(e.pp, e.pp.s.ri, po), s2 = sec(e.pp, e.pp.s.ri, pi); if (s1 && s2) cand.push({ e, f1: ['O', ho[0].e], f2: ['I', hi[0].e], p1: s1.pts, p2: s2.pts });
+    }
+    if (!fin(p.sl) || !isFinite(minIL)) continue;
+    let zf = minIL - 0.03; for (const h of cand) for (const q of h.p2) zf = Math.min(zf, q[2] - 0.03);   // the floor just below the lowest invert
+    const zt = +p.sl; let zb = zf - 0.15; if (!(zt > zf + 0.2) || zt - zf > 30) continue;
+    for (const h of cand) {   // a hole goes in where it fits inside both faces of the wall and clear of the other holes
+      const b1 = faceBox(O, h.f1[1], h.p1), b2 = faceBox(I, h.f2[1], h.p2), m = 0.02;
+      if (!(b1.s0 > m && b1.s1 < b1.L - m && b1.z0 > zb + m && b1.z1 < zt - m && b2.s0 > m && b2.s1 < b2.L - m && b2.z0 > zf + m && b2.z1 < zt - m)) continue;
+      const clash = holes.some(g => [[g.f1, g.b1, h.f1, b1], [g.f2, g.b2, h.f2, b2]].some(([fa, ba, fb, bb]) => fa[0] === fb[0] && fa[1] === fb[1] && ba.s0 < bb.s1 + m && bb.s0 < ba.s1 + m && ba.z0 < bb.z1 + m && bb.z0 < ba.z1 + m));
+      if (!clash) holes.push(Object.assign(h, { b1, b2 }));
+    }
+    const shift = (pl, d) => ({ n: pl.n, p: [pl.p[0] - pl.n[0] * d, pl.p[1] - pl.n[1] * d, 0] });
+    for (const e of ends) {   // a pipe with a hole stops just inside the wall's outside face (the bore carries on through the hole); with no room for a hole (coming in near a corner) it runs on through the wall and 30 mm into the pit
+      const h = holes.find(g => g.e === e);
+      if (h) setEnd(e, shift(e.pp.ends[e.k], 0.003));
+      else if (e.pin && Math.abs(e.pin.n[0] * e.dir[0] + e.pin.n[1] * e.dir[1]) >= 0.25) { setEnd(e, shift(e.pin, 0.03)); zf = Math.min(zf, (e.k ? +e.pp.q.dsIL : +e.pp.q.usIL) - e.pp.s.t - 0.03); }
+    }
+    zb = zf - 0.15;
+    out.solids.push({ kind: 'pit', name: 'PIT_' + (p.name || p.id), org: [r3(p.x), r3(p.y), r3(zb)], build: () => prismSolid(O, I, zb, zf, zt, holes) });
+  }
+  // ---- a prism (hollow above the floor when I is given), with holes through its walls lined by the pipe's flat sides
+  const orient = (loop, n, outer) => { let x = 0, y = 0, z = 0; for (let i = 0; i < loop.length; i++) { const a = loop[i].p, b = loop[(i + 1) % loop.length].p; x += (a[1] - b[1]) * (a[2] + b[2]); y += (a[2] - b[2]) * (a[0] + b[0]); z += (a[0] - b[0]) * (a[1] + b[1]); } return ((x * n[0] + y * n[1] + z * n[2]) > 0) === outer ? loop : loop.slice().reverse(); };
+  const mkFace = (n, loops) => ({ n, loops: loops.map((l, i) => orient(l, n, i === 0).map(v => v.i)) });
+  function prismSolid(O, I, zb, zf, zt, holes) {
+    const V = [], vx = p => ({ i: V.push(p) - 1, p }), F = [];
+    const Ob = O.map(q => vx([q[0], q[1], zb])), Ot = O.map(q => vx([q[0], q[1], zt])), If = I ? I.map(q => vx([q[0], q[1], zf])) : null, It = I ? I.map(q => vx([q[0], q[1], zt])) : null;
+    F.push(mkFace([0, 0, -1], [Ob]), mkFace([0, 0, 1], I ? [Ot, It] : [Ot])); if (I) F.push(mkFace([0, 0, 1], [If]));
+    const extra = new Map(), addTo = (f, l) => { const k = f[0] + f[1]; if (!extra.has(k)) extra.set(k, []); extra.get(k).push(l); };
+    for (const h of holes) {
+      const a = h.p1.map(vx), b = h.p2.map(vx), R = midN(h.e.pp), n = a.length; addTo(h.f1, a); addTo(h.f2, b);
+      for (let k = 0; k < n; k++) F.push(mkFace(scl(R[k], -1), [[a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]]]));   // the lining faces the hole's centre
+    }
+    for (let i = 0; i < O.length; i++) { const j = (i + 1) % O.length, pl = edgePlane(O, i); F.push(mkFace(pl.n, [[Ob[i], Ob[j], Ot[j], Ot[i]], ...(extra.get('O' + i) || [])])); }
+    if (I) for (let i = 0; i < I.length; i++) { const j = (i + 1) % I.length, pl = edgePlane(I, i); F.push(mkFace(scl(pl.n, -1), [[If[j], If[i], It[i], It[j]], ...(extra.get('I' + i) || [])])); }
+    return { V, F };
+  }
+  // ---- the pipes: hollow tubes between their end planes
+  for (const pp of P) {
+    const [p0, p1] = pp.ends.map((pl, k) => pl || perp(k ? pp.b : pp.a, k ? [-pp.dp[0], -pp.dp[1]] : pp.dp));
+    const So = sec(pp, pp.s.ro, p0), Si = sec(pp, pp.s.ri, p0), Eo = sec(pp, pp.s.ro, p1), Ei = sec(pp, pp.s.ri, p1); if (!So || !Si || !Eo || !Ei) continue;
+    if (So.ts.some((t, k) => !(Eo.ts[k] - t > 0.02)) || Si.ts.some((t, k) => !(Ei.ts[k] - t > 0.02))) continue;   // the pits overlap: no room for the pipe
+    const q = pp.q, nm = 'PIPE_' + ((pp.a.name || pp.a.id) + '-' + (pp.b.name || pp.b.id));
+    out.solids.push({ kind: 'pipe', name: nm, org: [r3(pp.A[0]), r3(pp.A[1]), r3(+q.usIL)], build: () => {
+      const V = [], vx = p => ({ i: V.push(p) - 1, p }), F = [], so = So.pts.map(vx), si = Si.pts.map(vx), eo = Eo.pts.map(vx), ei = Ei.pts.map(vx), R = midN(pp), n = so.length;
+      const n0 = dot(p0.n, pp.d) < 0 ? p0.n : scl(p0.n, -1), n1 = dot(p1.n, pp.d) > 0 ? p1.n : scl(p1.n, -1);
+      F.push(mkFace(n0, [so, si]), mkFace(n1, [eo, ei]));
+      for (let k = 0; k < n; k++) { const k1 = (k + 1) % n; F.push(mkFace(R[k], [[so[k], so[k1], eo[k1], eo[k]]]), mkFace(scl(R[k], -1), [[si[k], si[k1], ei[k1], ei[k]]])); }
+      return { V, F };
+    } });
+  }
+  return out;
+}
+// AutoCAD's ACIS (SAT 7.0) text for one closed polyhedral body: V points, F faces { n: outward normal, loops: [outer (anticlockwise seen from outside), holes...] of vertex indices }
+const satNum = v => { if (!isFinite(v)) throw new Error('SAT: a number is not finite'); if (Math.abs(v) < 1e-12) return '0.0'; if (Number.isInteger(v) && Math.abs(v) < 1e15) return v.toFixed(1); return String(v); };
+function satDate(d) { const p2 = n => String(n).padStart(2, '0'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ' ' + d.getFullYear(); }
+function satBody(V, F, date) {
+  let idx = 3; const N = satNum;
+  const faces = F.map(sf => { const f = { sf, face: idx++, surf: idx++, loops: [] }; for (const loop of sf.loops) { if (loop.length < 3) throw new Error('SAT: a loop has fewer than 3 corners'); const L = { loop, lp: idx++, co: [] }; for (let k = 0; k < loop.length; k++) L.co.push(idx++); f.loops.push(L); } return f; });
+  const edges = new Map(), coInfo = [];
+  for (const f of faces) for (const L of f.loops) { const m = L.loop.length; for (let k = 0; k < m; k++) { const a = L.loop[k], b = L.loop[(k + 1) % m], lo = Math.min(a, b), hi = Math.max(a, b), key = lo + ',' + hi; if (a === b) throw new Error('SAT: a zero-length edge');
+    let e = edges.get(key); if (!e) { e = { lo, hi, co: [], fw: [] }; edges.set(key, e); } e.co.push(L.co[k]); e.fw.push(a === lo); coInfo[L.co[k]] = { next: L.co[(k + 1) % m], prev: L.co[(k - 1 + m) % m], e, sense: a === lo ? 'forward' : 'reversed', loop: L.lp }; } }
+  for (const e of edges.values()) { if (e.co.length !== 2 || e.fw[0] === e.fw[1]) throw new Error('SAT: the body is not closed'); e.idx = idx++; e.curve = idx++; }
+  const verts = new Map(); for (const e of edges.values()) for (const vi of [e.lo, e.hi]) if (!verts.has(vi)) verts.set(vi, { edge: e.idx });
+  for (const v of verts.values()) { v.idx = idx++; v.pt = idx++; }
+  const rec = new Array(idx);
+  rec[0] = 'body $-1 -1 $-1 $1 $-1 $-1 #'; rec[1] = 'lump $-1 -1 $-1 $-1 $2 $0 #'; rec[2] = 'shell $-1 -1 $-1 $-1 $-1 $' + (faces.length ? faces[0].face : -1) + ' $-1 $1 #';
+  faces.forEach((f, i) => {
+    rec[f.face] = 'face $-1 -1 $-1 $' + (i + 1 < faces.length ? faces[i + 1].face : -1) + ' $' + f.loops[0].lp + ' $2 $-1 $' + f.surf + ' forward single #';
+    f.loops.forEach((L, li) => { rec[L.lp] = 'loop $-1 -1 $-1 $' + (li + 1 < f.loops.length ? f.loops[li + 1].lp : -1) + ' $' + L.co[0] + ' $' + f.face + ' #';
+      for (const c of L.co) { const ci = coInfo[c], partner = ci.e.co[0] === c ? ci.e.co[1] : ci.e.co[0]; rec[c] = 'coedge $-1 -1 $-1 $' + ci.next + ' $' + ci.prev + ' $' + partner + ' $' + ci.e.idx + ' ' + ci.sense + ' $' + ci.loop + ' $-1 #'; } });
+    const ol = f.loops[0].loop, o = V[ol[0]], n0 = f.sf.n, nl = Math.hypot(n0[0], n0[1], n0[2]), n = [n0[0] / nl, n0[1] / nl, n0[2] / nl];
+    let u = [V[ol[1]][0] - o[0], V[ol[1]][1] - o[1], V[ol[1]][2] - o[2]]; const k = u[0] * n[0] + u[1] * n[1] + u[2] * n[2]; u = [u[0] - k * n[0], u[1] - k * n[1], u[2] - k * n[2]]; const ul = Math.hypot(u[0], u[1], u[2]); u = [u[0] / ul, u[1] / ul, u[2] / ul];
+    rec[f.surf] = 'plane-surface $-1 -1 $-1 ' + [o[0], o[1], o[2], n[0], n[1], n[2], u[0], u[1], u[2]].map(N).join(' ') + ' forward_v I I I I #';
+  });
+  for (const e of edges.values()) { const a = V[e.lo], b = V[e.hi], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (!(L > 1e-7)) throw new Error('SAT: a zero-length edge');
+    rec[e.idx] = 'edge $-1 -1 $-1 $' + verts.get(e.lo).idx + ' 0.0 $' + verts.get(e.hi).idx + ' ' + N(L) + ' $' + e.co[0] + ' $' + e.curve + ' forward @7 unknown #';
+    rec[e.curve] = 'straight-curve $-1 -1 $-1 ' + [a[0], a[1], a[2], (b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L].map(N).join(' ') + ' I I #'; }
+  for (const [vi, v] of verts) { rec[v.idx] = 'vertex $-1 -1 $-1 $' + v.edge + ' $' + v.pt + ' #'; rec[v.pt] = 'point $-1 -1 $-1 ' + V[vi].map(N).join(' ') + ' #'; }
+  const prod = 'Groundwork v1.0 ACIS Builder';
+  return ['700 0 1 0', '@' + prod.length + ' ' + prod + ' @12 ACIS 32.0 NT @24 ' + satDate(date || new Date()), '1 9.9999999999999995e-007 1e-010', ...rec, 'End-of-ACIS-data'];
+}
+const satEnc = s => { let o = ''; for (const ch of s) { const c = ch.charCodeAt(0); if (ch === ' ') o += ' '; else if (ch === '_') o += '@'; else if (ch === '@') o += '_'; else if (c >= 0x41 && c <= 0x5e) { o += String.fromCharCode(0x5e - (c - 0x41)); if (ch === 'A') o += ' '; } else o += String.fromCharCode(c ^ 0x5f); } return o; };   // AutoCAD's SAT "encryption" for DXF R2000-R2010
 function buildDXF(model, o) {
   o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
   model._usvc = (o.shapes || []).filter(s => s && s.usvc);
@@ -8558,6 +8759,21 @@ function buildDXF(model, o) {
       const off = Math.max(hs(2.6), sy.ext + hs(1.4)), cT = Math.cos(plan.theta), sT = Math.sin(plan.theta);
       lines.forEach((t, i) => { const dx = off, dy = off * 0.6 - i * hs(2.6 * TS * 1.15); text(LT, p.x + dx * cT - dy * sT + hs(2.6 * TS) * 0 , p.y + dx * sT + dy * cT, hs(2.6 * TS), t, thdG); });
     }
+    // the same network in 3D: each line as a 3D polyline on its inverts, and the pits and pipes as ACIS solids (both layers off when the file opens; the plan above stays flat at elevation 0)
+    const L3 = 'PR_SW_INVERT_3D', LS = 'PR_SW_SOLIDS_3D'; COLORS[L3] = COLORS[LS] = 5;
+    const N3 = drn3D(o.drn), now = new Date(), bUsed = new Set();
+    for (const s of N3.strings) poly3(L3, s, false);
+    for (const S of N3.solids) {
+      let sat; try { const g = S.build(), V = g.V.map(q => [q[0] - S.org[0], q[1] - S.org[1], q[2] - S.org[2]]); sat = satBody(V, g.F, now); } catch (e) { continue; }   // (a solid that would not close is left out rather than written broken)
+      let nm = ('GW_SW_' + S.name).toUpperCase().replace(/[^A-Z0-9_-]+/g, '_').slice(0, 64), b0 = nm, i = 2; while (bUsed.has(nm)) nm = b0 + '_' + i++; bUsed.add(nm);
+      const rh = HD(), bh = HD();
+      BREC.push('0', 'BLOCK_RECORD', '5', rh, '330', '9', '100', 'AcDbSymbolTableRecord', '100', 'AcDbBlockTableRecord', '2', nm, '340', '0');
+      BLK.push('0', 'BLOCK', '5', bh, '330', rh, '100', 'AcDbEntity', '8', '0', '100', 'AcDbBlockBegin', '2', nm, '70', '0', '10', '0.0', '20', '0.0', '30', '0.0', '3', nm, '1', '');
+      BLK.push('0', '3DSOLID', '5', HD(), '330', rh, '100', 'AcDbEntity', '8', LS, '100', 'AcDbModelerGeometry', '70', '1');
+      for (const raw of sat) { const ln = satEnc(raw); BLK.push('1', ln.slice(0, 255)); for (let t = ln.slice(255); t.length; t = t.slice(255)) BLK.push('3', t.slice(0, 255)); }
+      BLK.push('0', 'ENDBLK', '5', HD(), '330', rh, '100', 'AcDbEntity', '8', '0', '100', 'AcDbBlockEnd');
+      used.set(LS, 1); E.push('0', 'INSERT', '5', HD(), '330', MS, '100', 'AcDbEntity', '8', LS, '100', 'AcDbBlockReference', '2', nm, '10', f(S.org[0]), '20', f(S.org[1]), '30', f(S.org[2]), '41', '1.0', '42', '1.0', '43', '1.0', '50', '0.0');
+    }
   }
   for (const s of o.shapes || []) {   // drawn markup: lines, polylines, polygons and circles, on a layer for each colour (impervious areas, in drainage mode, on the drainage layer)
     if (s && s.usvc) continue;   // (drawn-in services are written with the services)
@@ -8812,7 +9028,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { drnLsPack, pipeFull, pipeFric, drnLsSheetSvg, lotInterior, propLots, PLB_COL, CATE, isExCat, catKind, CAT_KIND, padGeom, POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { drn3D, satBody, satEnc, pipeSect, drnLsPack, pipeFull, pipeFric, drnLsSheetSvg, lotInterior, propLots, PLB_COL, CATE, isExCat, catKind, CAT_KIND, padGeom, POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -13821,6 +14037,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 <li><b>PDF</b>: every sheet (layout, detail plans and section sheets) in one vector PDF with named layers (EX- for existing features). Tick <i>Editable markups</i> to get your drawings as Bluebeam-style markups.</li>
 <li><b>JPG</b>: the sheet on screen as a picture.</li>
 <li><b>DXF</b>: the plan in real-world MGA (GDA2020) coordinates, layers for every feature, and the title block and a viewport in paper space. Optionally include the aerial (ZIP). <i>Coordinates</i> chooses MGA or the <b>local coordinates of a DXF overlay</b>: the whole plan (and the overlay itself, back on its original coordinates) is written in that drawing's datum, with the paper-space viewport turned to match, so it lines up with the survey in CAD. With the aerial, its world file is in the same local coordinates (rotated, so use software that reads rotated world files).</li>
+<li><b>The stormwater network in the DXF</b> is written three ways. <b>Flat</b>: the pipes as 2D lines and the pits as their plan symbols, all at elevation 0, with the names and levels (PR_SW_PIPE, PR_SW_PIT, PR_SW_TEXT). <b>On the inverts</b>: each line of the network as a 3D polyline through the pipe inverts, from the top pit down to the outlet (or to the pit where it joins another line), with a vertical step at a pit where the outgoing invert is lower than the incoming one (PR_SW_INVERT_3D). <b>As 3D solids</b> (ACIS, PR_SW_SOLIDS_3D): each pit is a hollow chamber open at the top, from its surface level down to just below its lowest invert, with 100 mm walls (150 mm for a manhole) and a 150 mm base, and a hole through the wall for each pipe's bore where it fits clear of the corners (a pipe that comes in near a corner runs on through the wall into the pit); a headwall is a wall with splayed wings that the pipe passes through; a node / bend has no structure (the pipes meet on a mitre). Each pipe is a hollow tube on its inverts, with the outside diameter of its material (AS/NZS 4058 for RCP; box culverts are square). Every solid is a block (named after its pit, or its two pits for a pipe) inserted at its own point, so it stays exact in real-world coordinates and lines up in local coordinates too. Pits or pipes without levels (no surface level or inverts yet) are left out of the 3D. Both 3D layers are switched off when the file opens: turn them on to see the network in 3D.</li>
 <li><b>Infrastructure maps</b>: all services, sewer, water and stormwater maps of the site in one ZIP.</li>
 <li><b>Locality plan…</b> (the last row of Sheet layout): makes a locality plan of the site – a street map round it with the site called out and the distance indicators – in its own window, without changing your layout sheets. Use − and + to zoom out and in (1:500 to 1:25,000 on A1), and <b>Export JPG</b> to save it (A1). The base map and the distance indicators are in Settings → Locality plan. Close the window with × or Esc.</li>
 </ul></details>
