@@ -7735,7 +7735,7 @@ function drawServices(model, o, tf, M, obst) {   // obst: label boxes already on
   const obstA = obst || [], lbl = [], flip = b => ({ x: b.x, y: -b.y, a: -b.a, x0: -b.hw, x1: b.hw, y0: -b.hh, y1: b.hh }), clear = (b, m) => !obstA.some(q => boxHit(b, q, m)) && !lbl.some(q => boxHit(b, q, m));
   const out = [], legend = [], placed = [], placedP = [], placedPC = [], segs = [], boxes = obstA.map(flip), ptJobs = []; let nPt = 0, nFH = 0;
   const inset = { x0: M.x + 4, y0: M.y + 4, x1: M.x + M.w - 4, y1: M.y + M.h - 4 }, vis = { x0: M.x - 10, y0: M.y - 10, x1: M.x + M.w + 10, y1: M.y + M.h + 10 };   // vis: what is drawn (the map, with a margin past its clip)
-  let nLab = 0;
+  let nLab = 0, nC = 0;
   for (const cat of UG_ORDER) {
     const on = o.services && o.services[cat], data = svcView(model, cat);
     if (!on) continue;
@@ -7796,7 +7796,20 @@ function drawServices(model, o, tf, M, obst) {   // obst: label boxes already on
                 break;
               }
             }
-            if (o.svcLabels !== false && it.lab && !it.thin) {
+            if (o.svcLabels !== false && it.lab && !it.thin && cat === 'comms' && !it.lab(a) && !(o.svcExt && it.x2)) {   // communications: the C repeats along the line every 20 mm (on paper), as its linetype does
+              const txt = prefixOf(cat), sp = 20 * Math.max(1, TS), bw = helvW(txt, 5.0 * TS);
+              for (const piece of clipLine(P, inset)) {
+                let L = 0; for (let i = 1; i < piece.length; i++) L += Math.hypot(piece[i][0] - piece[i - 1][0], piece[i][1] - piece[i - 1][1]);
+                if (L < bw + 4) continue; const n = Math.max(1, Math.floor(L / sp)), st = (L - (n - 1) * sp) / 2;
+                for (let k = 0; k < n && nC < 400; k++) {
+                  const p = pointAlong(piece, L, (st + k * sp) / L); if (!p) continue;
+                  const b = mkBox(p[0], p[1], p[2], -bw / 2 - 0.5, bw / 2 + 0.5, -2.2 * TS, 2.9 * TS); if (!clear(b, 0.3)) continue;
+                  lbl.push(b); nC++;
+                  labels.push(`<text data-layer="${SVC_LAYER[cat]}" transform="translate(${f2(p[0])} ${f2(p[1])}) rotate(${f2(p[2])})" text-anchor="middle" dy="${f2(1.7 * TS)}" font-size="${f2(5.0 * TS)}" fill="${def.color}" stroke="#fff" stroke-width="${f2(1.4 * TS)}" stroke-linejoin="round" paint-order="stroke">${esc(txt)}</text>`);
+                  boxes.push({ x: p[0], y: -p[1], a: -p[2] * Math.PI / 180, x0: -bw / 2, x1: bw / 2, y0: -2.6 * TS, y1: 2.2 * TS });
+                }
+              }
+            } else if (o.svcLabels !== false && it.lab && !it.thin) {
               const pre = prefixOf(cat, cat === 'sewer' && dash), lt0 = it.lab(a), txt = pre + (lt0 ? ' ' + lt0 : '');
               for (const piece of clipLine(P, inset)) {
                 let L = 0; for (let i = 1; i < piece.length; i++) L += Math.hypot(piece[i][0] - piece[i - 1][0], piece[i][1] - piece[i - 1][1]);
@@ -7864,7 +7877,7 @@ function drawServices(model, o, tf, M, obst) {   // obst: label boxes already on
 // PBG-style legend, top left of the map: line samples with their descriptions. Returns { svg, box }.
 const SVC_CODE = { storm: 'SWD', sewer: 'SE', water: 'W', power: 'E', ohpower: 'E(OH)', comms: 'C', gas: 'G' };
 // authorities as they are written on a plan: short forms keep the legend narrow
-const AUTH_ABBR = { 'brisbane city council': 'BCC', 'city of gold coast': 'CoGC', 'gold coast city council': 'CoGC', 'city of moreton bay': 'CMB', 'moreton bay council': 'CMB', 'moreton bay regional council': 'MBRC', 'logan city council': 'LCC',
+const AUTH_ABBR = { 'drawn in (traced)': 'FROM GROUND SURVEY', 'brisbane city council': 'BCC', 'city of gold coast': 'CoGC', 'gold coast city council': 'CoGC', 'city of moreton bay': 'CMB', 'moreton bay council': 'CMB', 'moreton bay regional council': 'MBRC', 'logan city council': 'LCC',
   'noosa shire council': 'NSC', 'redland city council': 'RCC', 'sunshine coast council': 'SCC', 'toowoomba regional council': 'TRC', 'ipswich city council': 'ICC', 'urban utilities': 'UU', 'queensland urban utilities': 'QUU', 'unitywater': 'UNITYWATER', 'energex': 'ENERGEX', 'ergon energy': 'ERGON' };
 const authAbbr = n => AUTH_ABBR[String(n || '').trim().toLowerCase()] || String(n || '').toUpperCase();
 const SVC_WHAT = { storm: 'EXISTING STORMWATER DRAINAGE', sewer: 'EXISTING SEWER', water: 'EXISTING WATER', power: 'EXISTING ELECTRICAL', ohpower: 'EXISTING OVERHEAD ELECTRICAL', comms: 'EXISTING COMMUNICATIONS', gas: 'EXISTING GAS' }   // (the E(OH) code on its line sample says overhead);
@@ -8389,9 +8402,9 @@ function buildDXF(model, o) {
   const needLT = new Map();
   const dashLT = () => { if (!needLT.has('DASHED')) { needLT.set('DASHED', 1); LTYPES.push(['0', 'LTYPE', '5', HD(), '330', '2', '100', 'AcDbSymbolTableRecord', '100', 'AcDbLinetypeTableRecord', '2', 'DASHED', '70', '0', '3', 'Dashed __ __ __', '72', '65', '73', '2', '40', f5(hs(9.2)), '49', f5(hs(6.4)), '74', '0', '49', f5(-hs(2.8)), '74', '0']); } return 'DASHED'; };
   // dsh = overhead / pressure: the solid runs are dashed (2.4 mm dash, 1.2 mm gap on paper) with the letter code between
-  const textLT = (name, desc, str, dsh) => {
+  const textLT = (name, desc, str, dsh, rep) => {   // rep: the length of one repeat on paper (mm), 60 unless given
     if (needLT.has(name)) return name; needLT.set(name, 1);
-    const h = hs(2.7), w = 0.8 * h * str.length, gap = w + 2 * hs(1.8), total = hs(60), els = [];   // AutoCAD allows 12 pattern elements at most
+    const h = hs(2.7), w = 0.8 * h * str.length, gap = w + 2 * hs(1.8), total = hs(rep || 60), els = [];   // AutoCAD allows 12 pattern elements at most
     if (dsh) { const n = 5; for (let i = 0; i < n; i++) { if (i) els.push([-hs(1.2), 0]); els.push([hs(2.4), 0]); } }
     else els.push([Math.max(hs(9), total - gap), 0]);
     els.push([-gap / 2, 1], [-gap / 2, 0]);
@@ -8565,7 +8578,7 @@ function buildDXF(model, o) {
           const isDash = !!(it.dash && it.dash(a)), pressure = cat === 'sewer' && isDash, code = pressure ? 'SE(PUMP)' : CODE[cat], layer = svcLayer(cat, !!it.thin, isDash, pressure);
           if (!LT_OF[layer]) {
             if (it.thin) LT_OF[layer] = isDash ? dashed('SERV_CONN_DASHED', 'Service connection (dashed)', [2.4, -1.2]) : 'Continuous';   // house connections and stubs: plain line, no code
-            else LT_OF[layer] = textLT(layer.slice(2), WHAT[cat] + (pressure ? ' (pressure main)' : '') + ' __ ' + code + ' __ ' + code + ' __', code, isDash);
+            else LT_OF[layer] = textLT(layer.slice(2), WHAT[cat] + (pressure ? ' (pressure main)' : '') + ' __ ' + code + ' __ ' + code + ' __', code, isDash, cat === 'comms' ? 20 : 60);   // (communications: the C every 20 mm)
           }
           for (const p of g.paths || []) {
             const dia = it.dia ? (+it.dia(a) || 0) : 0;
@@ -8581,7 +8594,7 @@ function buildDXF(model, o) {
               }
               if (o.svcLabels !== false && it.lab && !it.thin) {
                 const lt0 = it.lab(a), txt = prefixOf(cat, !!pressure) + (lt0 ? ' ' + lt0 : ''); let L = 0; for (let i = 1; i < piece.length; i++) L += Math.hypot(piece[i][0] - piece[i - 1][0], piece[i][1] - piece[i - 1][1]);
-                if (!txt || L < Math.max(hs(32), hs(txt.length * 2.9 * TS + 11))) continue;
+                if (!txt || (cat === 'comms' && !lt0) || L < Math.max(hs(32), hs(txt.length * 2.9 * TS + 11))) continue;
                 const pos = pointAlong(piece, L, 0.5);
                 if (pos && !placedT.some(q => Math.hypot(q[0] - pos[0], q[1] - pos[1]) < hs(28))) {
                   placedT.push(pos); const an = pos[2] * Math.PI / 180;
@@ -14146,7 +14159,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 <ul>
 <li>Layers → Services: sewer, water, stormwater, electricity (underground and overhead) from council, water authority and Energex open data, with pipe size labels, property connection notes and extended information (levels and asset numbers) where published.</li>
 <li><b>Drawing in existing services</b> (Existing services in the tool palette, or Draw in the menu) – for services traced from a survey plan or a BYDA (DBYD) drawing added as an overlay:
-<ul><li><i>Existing service line</i>: pick what you are tracing – water main, water service (property connection), sewer gravity main, sewer rising main, sewer house connection, stormwater pipe, underground power, overhead power, communications (telecoms / NBN conduit or cable), overhead communications cable, gas main or gas service – then click along it (clicks snap to the overlay's linework) and double-click, Enter or right-click to finish. Keep clicking to draw more of the same kind; right-click the plan (away from a drawing) to change the kind. It is drawn exactly like the GIS services of that kind – colour, line weight by diameter, dashed rising mains and overhead lines, labelled with size and material (W-100 PVC, S-150 PVC …) – and goes on the same layers in the PDF and DXF. New lines start with a typical size and material (water 100 PVC, sewer 150 PVC, rising main 100 PE, stormwater 375 RCP).</li>
+<ul><li><i>Existing service line</i>: pick what you are tracing – water main, water service (property connection), sewer gravity main, sewer rising main, sewer house connection, stormwater pipe, underground power, overhead power, communications (telecoms / NBN conduit or cable), overhead communications cable, gas main or gas service – then click along it (clicks snap to the overlay's linework) and double-click, Enter or right-click to finish. Keep clicking to draw more of the same kind; right-click the plan (away from a drawing) to change the kind. It is drawn exactly like the GIS services of that kind – colour, line weight by diameter, dashed rising mains and overhead lines, labelled with size and material (W-100 PVC, S-150 PVC …) – and goes on the same layers in the PDF and DXF. New lines start with a typical size and material (water 100 PVC, sewer 150 PVC, rising main 100 PE, stormwater 375 RCP). In the legend, a service with lines drawn in reads <b>– FROM GROUND SURVEY</b> (after the authority, where there is GIS data as well). Communications lines, drawn in or from the GIS, carry their C every 20 mm along the line (on the plan, and in the DXF linetype).</li>
 <li><b>Drawing new (proposed) services</b> (Services in the tool palette, or Draw in the menu): <b>New service line</b> draws a proposed water main, water service (property connection), sewer gravity or rising main, sewer house connection, stormwater pipe, power, communications or gas line – pick the kind, click along it and double-click (or press Enter) to finish. It is drawn as a heavier solid line in the colour of that service, labelled PROP. with its size and material, and listed in the legend as PROPOSED …. <b>New fitting</b> places proposed manholes, pits, inspection openings, valves, hydrants, meters and so on. Right-click one for its kind, size and material, a note, or to delete it. Proposed services never replace the existing (GIS) ones.</li>
 <li><b>Proposed lots</b> (Lots in the tool palette → <i>Proposed lot boundary</i>): click along a new boundary right across the site – turn Snap on (F3) to land on the site boundary – and right-click to finish; the tool stays on for the next boundary (Esc ends it). The site boundary is the outside of the new lots: each boundary that runs across the site cuts the piece it crosses in two, so one line makes two lots, a second line across one of them makes three, and so on. A line that stops short of the site boundary cuts nothing until it reaches it. The new boundaries are drawn red, dash-dot (only inside the site), and each lot is labelled <b>PROPOSED LOT 1</b>, 2 … (top row first, then left to right) with its area. Right-click (or double-click) a lot's label to rename it, or to give it back its number; the name stays with that lot. Select a boundary to move its points, or delete it. In the DXF the boundaries are on PR_LOT_BDY and the labels on PR_LOT_TEXT.
 <ul><li><b>Sewer and water connections</b>: as soon as there are new lots, each one gets a sewer and a water connection, each with a callout. Where an <b>existing</b> property connection (from the GIS, or one you drew in) already reaches a lot, that one is used and called out as EXISTING … TO BE RETAINED FOR PROPOSED LOT n. Otherwise a <b>proposed</b> one is drawn from a main into the lot, set out by the SEQ Code: a 100 mm sewer property connection ending 0.5 m inside the lot (0.3 to 0.75 m in) 1.0 m from its downstream side boundary (the lower one), and a 20 mm water property service with its meter 0.3 m from a side boundary (on the other side from the sewer where it can be), each square to the main where it can be. A connection never runs through a neighbouring property – only through the road, or through one of the other proposed lots if it has to (a rear lot); where no main can be reached that way, none is drawn and the status bar says so. Callouts are written out in full (PROPOSED 100 mm SEWER PROPERTY CONNECTION TO PROPOSED LOT 1 …). The connections follow the lots: change the boundaries or the names and they are drawn again; any you move, edit or retype are kept as they are, and one you delete stays deleted. <b>Recalculate lot connections</b> (Lots in the tool palette) draws them all again – including any you moved, edited or deleted – for example after moving the lots. Mains that are not loaded yet (switch the service on in Layers) get their connections when they load.</li>
