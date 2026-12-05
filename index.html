@@ -2305,20 +2305,120 @@ function envelope(b, wkid, pad) {
   return { xmin: b[0] - p, ymin: b[1] - p, xmax: b[2] + p, ymax: b[3] + p, spatialReference: { wkid } };
 }
 
-async function getContours(bbox, wkid, D, mode) {
+/* ----------------------------------------------------------------- contours
+ * The State's contour layers hold each contour as one line that can run for tens of kilometres, and a query sends every line that touches the window whole: some 130 MB of JSON for one
+ * suburban lot, nearly all of it thrown away once it has arrived. So the lines are fetched another way:
+ *   1. the lines that touch the window are listed first, without their geometry (their ids and levels);
+ *   2. only the lines not already held are fetched, a few at a time, as PBF with the coordinates on a 50 mm grid: about a fourteenth of the JSON;
+ *   3. whole lines are held, compactly, while the page is open, so moving or widening the window needs little or no new download;
+ *   4. the drawing is given only the part of each line within CONT_KEEP metres of the window, not the kilometres beyond it.
+ * A server that will not answer one of these is asked the next plainer way, ending with the old single JSON query. */
+const CONT_KEEP = 180;          // m of each line kept past the window asked for (a level is read off contours up to 160 m away)
+const CONT_MOST = 250;          // 'auto': more 1 m lines than this across the window (some 50 MB) and the next interval up is used
+const CONT_HOLD = 7e6;          // vertices of whole lines held (about 56 MB)
+const CONT_LINES = new Map();   // 'layer address|wkid|id' -> { z, ox, oy, parts: [Float32Array of x, y offsets from (ox, oy)], n }
+let CONT_HELD = 0;
+
+// the answer to an ArcGIS query asked for with f=pbf (Esri's FeatureCollection): the field names, the quantisation, and for each feature its attributes, the vertex count of each part
+// and the coordinate numbers (the first vertex of a part as it stands, each later one as a step from the one before)
+function pbfFeatures(b) {
+  let p = 0; const N = b.length, dv = new DataView(b.buffer, b.byteOffset, N), td = new TextDecoder();
+  const vi = () => { let r = 0, m = 1, c; do { if (p >= N) throw new Error('PBF: cut short'); c = b[p++]; r += (c & 127) * m; m *= 128; } while (c & 128); return r; };
+  const zz = v => v % 2 ? -(v + 1) / 2 : v / 2, dbl = () => { const v = dv.getFloat64(p, true); p += 8; return v; }, str = () => { const n = vi(), s = td.decode(b.subarray(p, p + n)); p += n; return s; };
+  const skip = wt => { if (wt === 0) vi(); else if (wt === 1) p += 8; else if (wt === 2) { const n = vi(); p += n; } else if (wt === 5) p += 4; else throw new Error('PBF: wire type ' + wt); };
+  const each = (end, on) => { if (end > N) throw new Error('PBF: cut short'); while (p < end) { const k = vi(), wt = k % 8; if (!on((k - wt) / 8, wt)) skip(wt); } if (p !== end) throw new Error('PBF: a part overran'); };
+  const msg = on => { const n = vi(); each(p + n, on); };
+  const value = () => { let v = null; msg((f, wt) => { if (f === 1 && wt === 2) v = str(); else if (f === 2 && wt === 5) { v = dv.getFloat32(p, true); p += 4; } else if (f === 3 && wt === 1) v = dbl(); else if ((f === 4 || f === 8) && wt === 0) v = zz(vi()); else if (f >= 5 && f <= 7 && wt === 0) v = vi(); else if (f === 9 && wt === 0) v = !!vi(); else return false; return true; }); return v; };
+  const out = { fields: [], feats: [], exceeded: false, tf: { up: true, sx: 1, sy: 1, tx: 0, ty: 0 } }, pair = (a, b2) => msg((f, wt) => { if (wt !== 1 || f > 2) return false; out.tf[f === 1 ? a : b2] = dbl(); return true; });
+  each(N, (f, wt) => f === 2 && wt === 2 && (msg((f, wt) => f === 1 && wt === 2 && (msg((f, wt) => {   // FeatureCollection > queryResult > featureResult
+    if (f === 9 && wt === 0) out.exceeded = !!vi();
+    else if (f === 12 && wt === 2) msg((f, wt) => { if (f === 1 && wt === 0) out.tf.up = vi() !== 1; else if (f === 2 && wt === 2) pair('sx', 'sy'); else if (f === 3 && wt === 2) pair('tx', 'ty'); else return false; return true; });
+    else if (f === 13 && wt === 2) { let name = ''; msg((f, wt) => { if (f !== 1 || wt !== 2) return false; name = str(); return true; }); out.fields.push(name); }
+    else if (f === 15 && wt === 2) { const F = { attrs: [], lengths: [], xy: null };
+      msg((f, wt) => { if (wt !== 2) return false; if (f === 1) F.attrs.push(value()); else if (f === 2) msg((f, wt) => { if (wt !== 2 || (f !== 2 && f !== 3)) return false; const n = vi(), end = p + n; if (end > N) throw new Error('PBF: cut short');
+        if (f === 2) while (p < end) F.lengths.push(vi()); else { const C = new Float64Array(n); let m = 0; while (p < end) C[m++] = zz(vi()); F.xy = C.subarray(0, m); } return true; }); else return false; return true; });
+      out.feats.push(F); }
+    else return false; return true; }), true)), true));
+  return out;
+}
+// a whole line as it is held: each part's vertices as 32-bit offsets from the line's first vertex (good to a few millimetres over 100 km)
+function contLine(parts, z) {   // parts: one function per part that calls back with each vertex
+  const L = { z, ox: null, oy: null, parts: [], n: 0 };
+  for (const [len, walk] of parts) { if (len < 2) continue; const a = new Float32Array(len * 2); let i = 0; walk((X, Y) => { if (L.ox === null) { L.ox = X; L.oy = Y; } a[i++] = X - L.ox; a[i++] = Y - L.oy; }); L.parts.push(a); L.n += len; }
+  return L.n ? L : null;
+}
+const contLineOfPaths = (paths, z) => contLine((paths || []).map(P => [P.length, put => { for (const q of P) put(+q[0], +q[1]); }]), z);
+function contLineOfPbf(F, tf, z) {
+  let k = 0; return contLine(F.lengths.map(len => [len, put => { let x = 0, y = 0; for (let i = 0; i < len; i++) { const cx = F.xy[k++], cy = F.xy[k++]; if (i) { x += cx; y += cy; } else { x = cx; y = cy; } put(tf.tx + x * tf.sx, tf.up ? tf.ty - y * tf.sy : tf.ty + y * tf.sy); } }]), z);
+}
+// the runs of a held line inside a box (one vertex kept either side of each run, so nothing is cut short at the edge), as [x, y] pairs to the millimetre
+function contClip(L, K) {
+  const out = [], r3 = v => Math.round(v * 1000) / 1000;
+  for (const a of L.parts) { let run = null, pin = false; for (let i = 0, n = a.length; i < n; i += 2) { const X = L.ox + a[i], Y = L.oy + a[i + 1], cin = X >= K[0] && X <= K[2] && Y >= K[1] && Y <= K[3];
+    if (cin || pin) { if (!run) { run = []; if (i) run.push([r3(L.ox + a[i - 2]), r3(L.oy + a[i - 1])]); out.push(run); } run.push([r3(X), r3(Y)]); } else run = null; pin = cin; } }
+  return out.filter(r => r.length > 1);
+}
+function contHold(key, L) {   // keep a whole line; the longest-unused go when too much is held
+  const was = CONT_LINES.get(key); if (was) { CONT_HELD -= was.n; CONT_LINES.delete(key); } CONT_LINES.set(key, L); CONT_HELD += L.n;
+  for (const [k, v] of CONT_LINES) { if (CONT_HELD <= CONT_HOLD || k === key) break; CONT_LINES.delete(k); CONT_HELD -= v.n; }
+}
+// lines by their ids, as PBF: a Map of id -> held line. Throws if the answer is not what was asked for, so that the plain way can be tried
+async function contPbf(url, ids, wkid, oid) {
+  if (!((wkid >= 7846 && wkid <= 7859) || (wkid >= 28346 && wkid <= 28359))) throw new Error('PBF: not a metre grid');   // the 50 mm grid below is in the units of the coordinates
+  const qs = new URLSearchParams({ objectIds: ids.join(','), outFields: oid + ',elevation_m', outSR: String(wkid), quantizationParameters: JSON.stringify({ mode: 'view', originPosition: 'upperLeft', tolerance: 0.05, extent: { xmin: 0, ymin: 0, xmax: 1000000, ymax: 10000000, spatialReference: { wkid } } }), f: 'pbf' });
+  try {
+    const r = await _fetch(url + '?' + qs.toString()); if (!r.ok) throw new Error('HTTP ' + r.status); const b = new Uint8Array(await r.arrayBuffer()); if (!b.length || b[0] === 123 || b[0] === 60) throw new Error('PBF: not sent');   // ({ or <: an error page)
+    const d = pbfFeatures(b), io = d.fields.indexOf(oid), iz = d.fields.indexOf('elevation_m'), want = new Set(ids), out = new Map(); if (io < 0 || iz < 0 || !(d.tf.sx > 0 && d.tf.sy > 0)) throw new Error('PBF: not the fields asked for');
+    for (const F of d.feats) { const id = F.attrs[io], z = +F.attrs[iz]; let n = 0; for (const l of F.lengths) n += l; if (!want.has(id) || !isFinite(z) || !F.xy || F.xy.length !== 2 * n) throw new Error('PBF: a line does not add up');
+      const L = contLineOfPbf(F, d.tf, z); if (!L) continue; if (!(L.ox > 1e5 && L.ox < 9e5 && L.oy > 1e6 && L.oy < 1e7)) throw new Error('PBF: a line is off the map'); out.set(id, L); }
+    logSrc(url, true, out.size); return out;
+  } catch (e) { logSrc(url, false); throw e; }
+}
+async function contJson(url, ids, wkid, oid) {   // the same lines as JSON (to the centimetre): several times the download, for a server that does not send PBF
+  const j = await getJSON(url, { objectIds: ids.join(','), outFields: oid + ',elevation_m', outSR: wkid, geometryPrecision: 2 }), out = new Map();
+  for (const f of j.features || []) { const id = f.attributes && f.attributes[oid], z = f.attributes ? +f.attributes.elevation_m : NaN; if (id == null || !isFinite(z) || !f.geometry) continue; const L = contLineOfPaths(f.geometry.paths, z); if (L) out.set(id, L); }
+  return out;
+}
+// the contours of one layer across a window: [] if there are none, null if there are more lines than `most`
+async function contourLines(lay, q, wkid, bbox, most, say, iv) {
+  const url = lay + '/query', key = id => lay + '|' + wkid + '|' + id; let oid = 'objectid', ids;
+  // 1. which lines touch the window. A count grouped by id is answered from the index in a second or so; asking for the ids outright takes several
+  try { const j = await getJSON(url, Object.assign({}, q, { outStatistics: [{ statisticType: 'count', onStatisticField: oid, outStatisticFieldName: 'n' }], groupByFieldsForStatistics: oid }));
+    ids = (j.features || []).map(f => f.attributes && f.attributes[oid]); if (j.exceededTransferLimit || ids.some(id => id == null)) throw new Error('not a list of ids'); }
+  catch (e) { const j = await getJSON(url, Object.assign({}, q, { returnIdsOnly: true })); oid = j.objectIdFieldName || oid; ids = j.objectIds || []; }
+  if (!ids.length) return []; if (ids.length > most) return null;
+  // 2. the lines not held yet, twelve to a request, three requests at a time
+  const need = ids.filter(id => !CONT_LINES.has(key(id))), got = new Map(), per = 12, batches = []; for (let i = 0; i < need.length; i += per) batches.push(need.slice(i, i + per));
+  let next = 0, done = 0; const tell = () => { if (say && batches.length > 1) say('Fetching the ' + iv + ' m contours: ' + done + ' of ' + need.length + ' lines…'); };
+  const one = async b => { let left = b; for (let turn = 0; turn < 3 && left.length; turn++) { let m; try { m = await contPbf(url, left, wkid, oid); } catch (e) { m = await contJson(url, left, wkid, oid); } if (!m.size) break; for (const [id, L] of m) got.set(id, L); left = left.filter(id => !m.has(id)); } };
+  const worker = async () => { while (next < batches.length) { const b = batches[next++]; await one(b); done += b.length; tell(); } };
+  tell(); await Promise.all([worker(), worker(), worker()]);
+  // 3. the part of each line near the window
+  const K = [bbox[0] - CONT_KEEP, bbox[1] - CONT_KEEP, bbox[2] + CONT_KEEP, bbox[3] + CONT_KEEP], lines = ids.map(id => got.get(id) || CONT_LINES.get(key(id))), feats = [];
+  if (lines.some(L => !L)) throw new Error('some contour lines did not arrive');
+  for (const L of lines) { const paths = contClip(L, K); if (paths.length) feats.push({ attributes: { elevation_m: L.z }, geometry: { paths } }); }
+  ids.forEach((id, i) => contHold(key(id), lines[i])); return feats;
+}
+async function contoursPlain(lay, q, wkid, bbox) {   // the old way: one JSON query for every line whole. Still trimmed to the window once it is here
+  const feats = await queryAll(lay, Object.assign({ outFields: 'elevation_m', outSR: wkid }, q)), K = [bbox[0] - CONT_KEEP, bbox[1] - CONT_KEEP, bbox[2] + CONT_KEEP, bbox[3] + CONT_KEEP], out = [];
+  for (const f of feats) { const L = f.geometry && contLineOfPaths(f.geometry.paths, f.attributes && +f.attributes.elevation_m), paths = L ? contClip(L, K) : []; if (paths.length) out.push({ attributes: f.attributes, geometry: { paths } }); }
+  return out;
+}
+async function getContours(bbox, wkid, D, mode, say) {
   if (mode === 'off') return { interval: null, feats: [] };
   // auto = 1 m wherever the state has 1 m LiDAR contours, falling back to 5 m then 10 m
   const pref = mode === 'auto' ? 1 : parseInt(mode, 10);
   const order = pref === 1 ? [1, 5, 10] : pref === 5 ? [5, 10] : [10];
+  const one = async (iv, most) => { const lay = SVC.cont + '/' + CONTOUR_LAYER[iv], q = { where: '1=1', geometry: envelope(bbox, wkid, 5), geometryType: 'esriGeometryEnvelope', inSR: wkid, spatialRel: 'esriSpatialRelIntersects' };
+    try { return await contourLines(lay, q, wkid, bbox, most, typeof say === 'function' ? say : null, iv); } catch (e) { return contoursPlain(lay, q, wkid, bbox); } };
+  let many = false;
   for (const iv of order) {
-    const q = { where: '1=1', geometry: envelope(bbox, wkid, 5), geometryType: 'esriGeometryEnvelope', inSR: wkid, spatialRel: 'esriSpatialRelIntersects', outFields: 'elevation_m', outSR: wkid };
-    if (mode === 'auto' && iv === 1) {
-      // very wide areas (huge lots / tiny scales) would return an unmanageable number of 1 m lines
-      try { const c = await getJSON(SVC.cont + '/' + CONTOUR_LAYER[iv] + '/query', Object.assign({}, q, { returnCountOnly: true })); if (c.count > 9000) continue; } catch (e) { /* fall through and just try the query */ }
-    }
-    const feats = await queryAll(SVC.cont + '/' + CONTOUR_LAYER[iv], q);
+    // very wide areas (huge lots / tiny scales) cross an unmanageable number of 1 m lines: auto then moves up to 5 m
+    const feats = await one(iv, mode === 'auto' && iv === 1 ? CONT_MOST : Infinity);
+    if (feats === null) { many = true; continue; }
     if (feats.length) return { interval: iv, feats };
   }
+  if (many) { const feats = await one(1, Infinity); if (feats && feats.length) return { interval: 1, feats }; }   // too many 1 m lines for auto, but nothing coarser here: the 1 m lines after all
   return { interval: null, feats: [] };
 }
 
@@ -2414,7 +2514,7 @@ async function getEpochs(subj) {
 
 function defaultEpoch(eps) { return eps.find(e => e.res <= 20) || eps[0] || null; }
 
-async function gatherVectors(subj, plan, opts) {
+async function gatherVectors(subj, plan, opts, log) {
   const bbox = groundBBox(plan);
   const env = envelope(bbox, subj.wkid, plan.D / 1000 * 3);
   const common = { where: '1=1', geometry: env, geometryType: 'esriGeometryEnvelope', inSR: subj.wkid, spatialRel: 'esriSpatialRelIntersects', outSR: subj.wkid };
@@ -2422,7 +2522,7 @@ async function gatherVectors(subj, plan, opts) {
     queryAll(SVC.cad + '/' + LYR.lot, Object.assign({ outFields: 'lotplan' }, common)),
     queryAll(SVC.cad + '/' + LYR.road, Object.assign({ outFields: 'objectid' }, common)).catch(() => []),
     opts.numbers === false ? Promise.resolve([]) : queryAll(SVC.cad + '/' + LYR.address, Object.assign({ outFields: 'street_number,lotplan,unit_number' }, common)).catch(() => []),
-    getContours(bbox, subj.wkid, plan.D, opts.contours || 'auto'),
+    getContours(bbox, subj.wkid, plan.D, opts.contours || 'auto', log),
     opts.streets === false ? Promise.resolve([]) : queryAll(SVC.roads, Object.assign({ outFields: 'road_name,road_type,road_suffix,road_name_full' }, common, { geometry: envelope(bbox, subj.wkid, 25) })).catch(() => []),
     queryAll(SVC.cad + '/' + LYR.easement, Object.assign({ outFields: 'lot,plan,lotplan,statedarea' }, common)).catch(() => [])   // easement parcels (the purpose of each easement is on the title, not in the open data)
   ]);
@@ -9930,11 +10030,11 @@ async function generate(rec, opts, log) {
   if (R && R.subject && R.rec === rec) {   // the same site again round another part of it (model space moved): only what depends on the area is fetched
     const plan = makePlan(ringPts(R.subject.rings), opts, null), tf = makeTransform(plan), bb = groundBBox(plan), ob = R.imgBBox;
     if (ob && R.lots && bb[0] >= ob[0] && bb[1] >= ob[1] && bb[2] <= ob[2] && bb[3] <= ob[3]) {   // zoomed in, inside what was fetched: the lots and roads are already here (the contours again if the scale changed their spacing)
-      const cont = R.plan && R.plan.D === plan.D ? R.cont : await getContours(bb, R.subject.wkid, plan.D, opts.contours || 'auto');
+      const cont = R.plan && R.plan.D === plan.D ? R.cont : await getContours(bb, R.subject.wkid, plan.D, opts.contours || 'auto', log);
       return { rec, subject: R.subject, plan, tf, lots: R.lots, roads: R.roads, addrs: R.addrs, cont, streets: R.streets, easements: R.easements || [], buildings: R.buildings || [], imgBBox: bb, epochs: R.epochs || [], within: true };
     }
     log('Fetching the lots, contours and roads round the view…');
-    const v = await gatherVectors(R.subject, plan, opts);
+    const v = await gatherVectors(R.subject, plan, opts, log);
     return { rec, subject: R.subject, plan, tf, lots: v.lots, roads: v.roads, addrs: v.addrs, cont: v.cont, streets: v.streets, easements: v.easements || [], buildings: R.buildings || [], imgBBox: v.bbox, epochs: R.epochs || [] };
   }
   log('Finding the lot boundary…');
@@ -9955,7 +10055,7 @@ async function generate(rec, opts, log) {
   const plan = makePlan(pts, opts, rv);
   const tf = makeTransform(plan);
   log('Fetching neighbouring lots, contours and house numbers…');
-  const v = await gatherVectors(subj, plan, opts);
+  const v = await gatherVectors(subj, plan, opts, log);
   const buildings = opts.buildings === false ? [] : await getBuildings(subj);
   let epochs = [];
   if (opts.aerial !== false) { try { epochs = await getEpochs(subj); } catch (e) { log('Could not list aerial imagery dates: ' + e.message); } }   // with the aerial layer off, nothing is asked of the imagery service
@@ -16522,7 +16622,7 @@ return api;
 
 <details><summary>7. Contours and survey contours</summary>
 <ul>
-<li>GIS contours come from the Queensland Government (1 m LiDAR where it exists, otherwise 5 m or 10 m). Choose the interval and which contours are labelled in Settings → Contours.</li>
+<li>GIS contours come from the Queensland Government (1 m LiDAR where it exists, otherwise 5 m or 10 m). Choose the interval and which contours are labelled in Settings → Contours. The State keeps each contour as one line that can run for kilometres, so the lines are fetched in a compact form (to the nearest 50 mm), only the part near the plan is kept, and a line already fetched is not fetched again while the page stays open: moving or redrawing the plan needs little new download. On <i>Auto</i>, a plan wide enough to cross more than 250 one-metre contours uses the 5 m contours; choose 1 m yourself to have them anyway.</li>
 <li><b>Survey contours</b>: Settings → <i>Survey contours from a DXF or DWG…</i>, then pick an overlay (or import one). Its contours replace the GIS contours over the area the survey covers (its outline is shrink-wrapped round the contours), and the GIS contours carry on round it. Settings → Contours switches between Survey and GIS. <b>A survey with 3D faces</b> (a TIN in the DXF or DWG) is used for its surface instead of its contour lines: when you say it is the survey plan (with <i>Also use its 3D faces as the survey surface</i> ticked), or import it through Survey contours, the faces become a TIN surface named after the file: every face is kept (thin ones too), and the surface is trimmed to a shrink-wrap round all of them – any gap or crack inside the wrap is filled from the levels round it, nothing outside it is kept – so the GIS contours carry on right up to it. The levels, contours and fall arrows over the survey then come from the faces, and the survey's own contour lines are hidden.</li>
 <li><b>Surfaces</b> (Settings → Contours): the ground the contours, fall arrows, levels and catchments come from. The list starts with the GIS contours; add <b>survey contours</b> (a DXF or DWG with contour polylines), a <b>DEM</b> (GeoTIFF – uncompressed, LZW or Deflate – an ESRI ASCII grid .asc, or x y z points on a grid) or a <b>TIN</b> (a DXF or DWG of 3D faces). When you add a DEM or TIN (from the button, or by dragging a GeoTIFF, ASCII grid or XYZ file onto the page) you are asked what <b>coordinate system</b> it is in: MGA on GDA2020 or GDA94 in any Queensland zone, latitude / longitude, or the <b>local survey datum</b> of a DXF overlay already on the site (a GeoTIFF's own coordinate system is offered first). If it is in a different system from the project (for example GDA94 MGA56 when the project is GDA2020 MGA56, or another zone) you are asked whether to <b>reproject</b> it: an exact zone and GDA94 → GDA2020 conversion. each choice shows where the surface would land, and the likely one is highlighted. A local surface is placed on MGA through that survey's placement (a TIN in millimetres is recognised); their contours are drawn at the plan's contour interval. Tick a surface to use it, and use ▲ ▼ to set the order: where surfaces overlap the one higher in the list wins, and those below show only outside it. × removes a surface (a survey DXF stays on the plan as an overlay). Imported surfaces are saved in the project file.</li>
 <li>Flow arrows (direction of fall), surface levels at the lot corners and catchments all use whichever contours are in use.</li>
