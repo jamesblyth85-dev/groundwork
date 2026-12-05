@@ -281,6 +281,8 @@
 #drawBar [hidden],#cardDraw [hidden]{display:none!important}
 #survDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}#survDlg[hidden]{display:none}#survDlg .ndbox{background:#fff;color:#000;border:1.5px solid #000;width:min(460px,100%);padding:12px;display:flex;flex-direction:column;gap:8px}#survDlg .ndt{font-weight:700;text-transform:uppercase;letter-spacing:.04em}#survDlg .ndb{display:flex;gap:8px;align-items:center}#survDlg .survSub{font-size:12px}
 #ifdDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}#ifdDlg[hidden]{display:none}#ifdDlg .ndbox{background:#fff;color:#000;border:1.5px solid #000;width:min(640px,100%);padding:14px;display:flex;flex-direction:column;gap:9px}#ifdDlg .ndt{font-weight:700;text-transform:uppercase;letter-spacing:.04em}#ifdDlg .ndb{display:flex;gap:8px;align-items:center}#ifdDlg .survSub{font-size:12.5px;line-height:1.45}
+#srcDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}#srcDlg[hidden]{display:none}#srcDlg .ndbox{background:#fff;color:#000;border:1.5px solid #000;width:min(680px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px}#srcDlg .ndt{font-weight:700;text-transform:uppercase;letter-spacing:.04em}#srcDlg .ndb{display:flex;gap:8px;align-items:center}#srcDlg .survSub{font-size:12.5px;line-height:1.45;word-break:break-all}#srcDlgL{display:flex;flex-direction:column;gap:4px;max-height:55vh;overflow:auto}.srcLay{display:flex;gap:8px;align-items:center;border:1px solid #ddd;padding:5px 7px}.srcLayN{flex:1;min-width:0;display:flex;flex-direction:column}.srcLayN small{font-size:11px;opacity:.7}.srcLay select{width:auto;max-width:190px}.srcLay select[hidden]{display:none}
+.srcOwn{border:1px solid #ccc;padding:8px 10px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.srcAdd{display:flex;gap:6px}.srcAdd input{flex:1;min-width:0}.srcOwnRow{display:flex;gap:6px;align-items:center;border-top:1px solid #e3e3e3;padding-top:5px}.srcOwnT{flex:1;min-width:0;display:flex;flex-direction:column}.srcOwnT small{font-size:11.5px;opacity:.7}
 #askDlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}#askDlg[hidden]{display:none}#askDlg .ndbox{background:#fff;color:#000;border:1.5px solid #000;width:min(560px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px}#askDlg .ndt{font-weight:700;text-transform:uppercase;letter-spacing:.04em}#askDlg .ndb{display:flex;gap:8px;align-items:center}#askDlg .survSub{font-size:12.5px;line-height:1.45}#askX{white-space:pre-line;max-height:60vh;overflow:auto}#askC{display:flex;flex-direction:column;gap:6px}#askC button{text-align:left;justify-content:flex-start;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px}#askC button small{font-weight:400;font-size:11.5px;opacity:.75}#askC button.pri{border-width:2px}#askChkL[hidden]{display:none!important}
 #survList{display:flex;flex-direction:column;gap:6px}#survList button{text-align:left;justify-content:flex-start}#survList .none{font-size:12px;font-style:italic}
 body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::after{content:'Drop PDF, DXF, DWG or picture files to add them as overlays';position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#111;color:#fff;padding:14px 20px;border-radius:8px;font:600 15px/1.3 Helvetica,Arial,sans-serif;z-index:400;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.4)}
@@ -412,7 +414,7 @@ body.ovDrop #plan{outline:3px dashed #a4532c;outline-offset:-6px}body.ovDrop::af
   #wsSnap { height:20px; padding:0 9px; font:700 11px/18px inherit; letter-spacing:.06em; border-radius:4px; border:1px solid var(--c4,#444); background:transparent; color:var(--t2,#999); cursor:pointer; }
   #wsSnap.on { background:#fff; color:#000; border-color:#fff; }
   body.ws.noplan .needplan { opacity:.3; pointer-events:none; }
-  body.ws #pgDlg, body.ws #noteDlg, body.ws #tbDlg, body.ws #survDlg, body.ws #askDlg, body.ws #ifdDlg { z-index:100; }
+  body.ws #pgDlg, body.ws #noteDlg, body.ws #tbDlg, body.ws #survDlg, body.ws #askDlg, body.ws #ifdDlg, body.ws #srcDlg { z-index:100; }
   body.ws .ndbox { color:#111; } body.ws .ndbox .btn { background:#fff; color:#000; border-color:#000; } body.ws .ndbox .btn.primary { background:#000; color:#fff; }
   body.ws .ndbox input, body.ws .ndbox textarea, body.ws .ndbox select { background:#fff; color:#111; border-color:#999; }
   body.ws #dlbar { display:contents; }
@@ -974,6 +976,40 @@ body.ws #tipBox { bottom:52px; }
   .fsRawT { word-break:break-word; }
   #floodOpts { margin-top:8px; }
   body.ws .wsPane .fsCard, body.ws .wsPane .fsCard div, body.ws .wsPane .fsTbl td, body.ws .wsPane .fsTbl th, body.ws .wsPane #floodFam div { color:var(--t0); }
+/* model space (Groundwork): no sheet, so the area beyond what has been fetched is a quiet grey; a badge at the top left */
+body.msOn #wsCanvas { background:#d9d9d9; }
+#wsMsHud { position:absolute; left:10px; top:10px; z-index:7; display:flex; align-items:center; gap:8px; background:rgba(28,28,28,.9); color:#eee; border:1px solid #555; border-radius:6px; padding:4px 5px 4px 9px; font:500 12px/1 Helvetica, Arial, sans-serif; }
+#wsMsHud[hidden] { display:none; }
+#wsMsHud .msN svg { width:12px; height:12px; fill:#fff; display:block; }
+#wsMsHud .msBusy { width:8px; height:8px; border-radius:50%; border:2px solid #a4532c; border-right-color:transparent; display:none; animation:msSpin .8s linear infinite; }
+#wsMsHud.busy .msBusy { display:inline-block; }
+#wsMsHud .msHome { background:#3a3a3a; color:#fff; border:1px solid #666; border-radius:4px; font:500 11.5px/1 Helvetica, Arial, sans-serif; padding:4px 8px; cursor:pointer; }
+#wsMsHud .msHome:hover { background:#a4532c; border-color:#a4532c; }
+@keyframes msSpin { to { transform:rotate(360deg); } }
+#sheetTabs .sTab.ms { display:inline-flex; align-items:center; gap:5px; box-shadow:inset 0 0 0 1px #777; margin-right:9px; position:relative; overflow:visible; }
+#sheetTabs .sTab.ms.on { box-shadow:none; }
+#sheetTabs .sTab.ms svg { width:10px; height:10px; fill:currentColor; flex:none; }
+#sheetTabs .sTab.ms::after { content:''; position:absolute; right:-6px; top:4px; bottom:4px; width:1px; background:#777; }
+.sheetRow.msRow { border-bottom:1px solid #ddd; padding-bottom:6px; margin-bottom:6px; }
+.msHint { margin:6px 0 2px; padding:6px 8px; border-left:3px solid #a4532c; background:#f6f6f6; }
+.msHint[hidden] { display:none; }
+#wsHero .hOpen { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 14px; }
+#wsHero .hOpen .hPrimary { padding:12px 14px; } #wsHero .hOpen .hPrimary b { font-size:15px; }
+@media (max-width:900px) { #wsHero .hOpen { grid-template-columns:1fr; } }
+/* Generate plans (step 8): a tick for each plan type */
+.stPlans { display:flex; flex-direction:column; gap:4px; margin:4px 0 10px; }
+.stPlan { display:flex; align-items:flex-start; gap:8px; padding:6px 8px; border:1px solid var(--line, #ddd); border-radius:6px; cursor:pointer; }
+.stPlan input { margin-top:2px; flex:none; accent-color:#a4532c; }
+.stPlan span { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; } .stPlan b { font-size:13px; } .stPlan small { font-size:11.5px; opacity:.7; line-height:1.3; }
+.stPlan.on { border-color:#a4532c; } .stPlan.off { opacity:.5; cursor:default; }
+.stPlan .stOpen { flex:none; align-self:center; }
+#wsSteps .stPlan { flex-direction:row !important; flex-wrap:nowrap !important; align-items:flex-start; padding:7px 9px; margin:0; font-size:13px; }
+#wsSteps .stPlan input { width:auto !important; margin:2px 0 0 !important; }
+#wsSteps .stPlan span { color:var(--t0); }
+/* the sheet on screen (or model space) in Sheets: a light card, as the tab at the bottom */
+body.ws #sheetList .sheetRow.on .sheetBtn { background:#fff; border-color:#fff; }
+body.ws #sheetList .sheetRow.on .sheetBtn b { color:#000 !important; } body.ws #sheetList .sheetRow.on .sheetBtn span { color:#555 !important; }
+body.ws #sheetList .sheetRow.msRow { border-bottom:1px solid #444; padding-bottom:10px; margin-bottom:10px; }
 </style>
 </head>
 <body>
@@ -1332,6 +1368,7 @@ body.ws #tipBox { bottom:52px; }
     </details>
     <details id="detTypes" open>
       <summary>Sheet layout</summary>
+      <p class="hint msHint" id="msPresetHint" hidden>You are in model space, which has no sheet. Pick a plan type below to open that layout sheet (or add it), or pick a sheet from the tabs at the bottom.</p>
       <div class="ptypes" style="margin-top:5px">
         <div class="prow"><span class="plabel">Presets</span><span class="pbtns">
           <button class="preset" id="prExSite" type="button" title="Existing site plan: the site as it is now – services, levels and flow arrows, with the existing and external catchments. Proposed lots, proposed services and proposed catchments are left off.">Existing site plan</button>
@@ -1344,6 +1381,10 @@ body.ws #tipBox { bottom:52px; }
           <button class="preset" id="frPbg" type="button" title="Plan with the full Pitch Black Group title block">PBG title block</button>
           <button class="preset" id="frSimple" type="button" title="A simple frame: the site details, a scale bar and the date the plan was generated">Simple frame</button>
           <button class="preset" id="frNone" type="button" title="No title block: the plan fills the frame, with the legend and site information strip">No title block</button></span></div>
+        <div class="prow"><span class="plabel">Overlay maps</span><span class="pbtns">
+          <button class="preset" id="prPovlMap" type="button" title="Planning overlays map: the council planning scheme overlays over the aerial (coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils and heritage), with their legend. No services or contours.">Planning overlays map</button>
+          <button class="preset" id="prFloodMap" type="button" title="Flooding overlays map: the planning scheme flood overlays over the aerial (flood planning areas and overland flow), with their legend">Flooding overlays map</button>
+          <button class="preset" id="prFsMap" type="button" title="Flood study map (Brisbane): the council flood study results that cover the site, over the aerial – every study found for the site is ticked">Flood study map</button></span></div>
         <div class="prow"><span class="plabel">Infrastructure maps</span><span class="pbtns">
           <button class="preset" id="prAll" type="button" title="Infrastructure map: subject site highlighted in red, all services shown, larger text, no legend or site details box">Infrastructure map – all services</button>
           <button class="preset" id="prSewer" type="button" title="Infrastructure map: subject site highlighted in red, sewer only, larger text, no legend or site details box">Infrastructure map – sewer only</button>
@@ -1724,7 +1765,16 @@ PG.COL_W = 136; PG.colSide = 'left';    // layout plans: the column down the lef
 PG.BAND_H = 18;    // height of the site information band along the bottom of the simple frame   // width of the side table on the due diligence plan
 // m: sketch (PBG title block) | clean (full frame) | map | locality. frame: 'pbg' | 'simple' | 'none' - the furniture drawn on a layout plan. The geometry of a layout plan (centre, fitted scale, data extent)
 // does not depend on the frame, so switching frames only redraws the picture: the plan always covers the whole sheet area and the frame just masks / adds around it.
+// model space (Groundwork): no sheet at all – the plan fills a 'paper' the size of the screen at true size (PG.msPaper, mm), true north up, with the data drawn out past
+// it by the pan allowance so it can be moved around before more is fetched. Nothing on it but the plan: no frame, title block, legend, side column or north arrow.
+PG.msPaper = { w: 400, h: 250 };
+PG.setModel = function (paper) { if (paper && +paper.w > 40 && +paper.h > 40) PG.msPaper = { w: Math.round(+paper.w * 10) / 10, h: Math.round(+paper.h * 10) / 10 }; };
 PG.setMode = function (m, frame, side) {
+  if (m === 'model') {
+    const P = PG.msPaper, g = PG.pan; PG.mode = 'model'; PG.clean = true; PG.frame = null; PG.side = false; PG.col = null;
+    PG.outer = { x: 0, y: 0, w: P.w, h: P.h }; PG.map = { x: -g, y: -g, w: P.w + 2 * g, h: P.h + 2 * g }; PG.fit = { x: 0, y: 0, w: P.w, h: P.h }; PG.canvas = PG.fit;
+    PG.cx = P.w / 2; PG.cy = P.h / 2; PG.north = { r: 0, k: 1, x: -1e5, y: -1e5 }; return;
+  }
   m = PG.modes[m] ? m : 'sketch'; PG.mode = m; PG.clean = m !== 'sketch';
   const lay = m === 'sketch' || m === 'clean';
   PG.frame = lay ? (m === 'sketch' ? 'pbg' : frame === 'simple' ? 'simple' : 'none') : null; PG.side = lay && !!side;
@@ -2039,17 +2089,20 @@ function makePlan(pts, o, roadVec) {
   if (o.scale && +o.scale > 0) D = +o.scale;
   else {
     D = SCALES[SCALES.length - 1];
-    for (const d of SCALES) { if (e.w * 1000 / d <= FILL * PG.fit.w && e.h * 1000 / d <= FILL * PG.fit.h) { D = d; break; } }
+    const MP = o.planType === 'model' && o.msPaper, FL = MP ? 0.55 : FILL, FW = MP ? MP.w : PG.fit.w, FH = MP ? MP.h : PG.fit.h;   // (model space opens with some of the land around the site in view)
+    for (const d of SCALES) { if (e.w * 1000 / d <= FL * FW && e.h * 1000 / d <= FL * FH) { D = d; break; } }
     if (o.zoomOut > 0) D = SCALES[Math.min(SCALES.indexOf(D) + o.zoomOut, SCALES.length - 1)];
   }
   const vo = o.viewOff || [0, 0];   // the view moved by panning mode: ground metres from the middle of the site
-  return { theta, cx: e.cx + vo[0], cy: e.cy + vo[1], cx0: e.cx, cy0: e.cy, D, lotW: e.w, lotH: e.h };
+  const MP = o.planType === 'model' && o.msPaper, ms = MP ? { ms: true, paper: { w: MP.w, h: MP.h }, pc: [MP.w / 2, MP.h / 2] } : {};   // model space: true north, and its own paper and centre
+  return Object.assign({ theta, cx: e.cx + vo[0], cy: e.cy + vo[1], cx0: e.cx, cy0: e.cy, D, lotW: e.w, lotH: e.h }, ms);
 }
 
+const pcOf = plan => plan && plan.pc ? plan.pc : [PG.cx, PG.cy];   // where the plan centre sits on the sheet (a model space plan keeps its own)
 function makeTransform(plan) {
-  const c = Math.cos(plan.theta), s = Math.sin(plan.theta), k = 1000 / plan.D;
+  const c = Math.cos(plan.theta), s = Math.sin(plan.theta), k = 1000 / plan.D, P = pcOf(plan);
   const px = plan.panX || 0, py = plan.panY || 0;   // manual pan of the whole layout, in mm on the sheet
-  return (x, y) => { const dx = x - plan.cx, dy = y - plan.cy; return [PG.cx + px + (c * dx + s * dy) * k, PG.cy + py - (-s * dx + c * dy) * k]; };
+  return (x, y) => { const dx = x - plan.cx, dy = y - plan.cy; return [P[0] + px + (c * dx + s * dy) * k, P[1] + py - (-s * dx + c * dy) * k]; };
 }
 
 /* ------------------------------------------------ direction of fall and surface levels (estimated from the contours, indicative only) */
@@ -2132,8 +2185,8 @@ function levelAtRaw(model, x, y) {   // not rounded: for sections and volumes
 }
 // ground -> sheet is makeTransform(); this is the way back
 function makeInverse(plan) {
-  const c = Math.cos(plan.theta), s = Math.sin(plan.theta), k = 1000 / plan.D, px = plan.panX || 0, py = plan.panY || 0;
-  return (X, Y) => { const u = (X - PG.cx - px) / k, v = (PG.cy + py - Y) / k; return [plan.cx + c * u - s * v, plan.cy + s * u + c * v]; };
+  const c = Math.cos(plan.theta), s = Math.sin(plan.theta), k = 1000 / plan.D, px = plan.panX || 0, py = plan.panY || 0, P = pcOf(plan);
+  return (X, Y) => { const u = (X - P[0] - px) / k, v = (P[1] + py - Y) / k; return [plan.cx + c * u - s * v, plan.cy + s * u + c * v]; };
 }
 const FLOW_GAP = 46, FLOW_LEN = 8;   // mm on the sheet between arrows, and the length of an arrow
 // staggered lattice of arrow positions, fixed to the land (so panning the layout moves them with it), lined up with the sheet
@@ -2202,10 +2255,10 @@ function levelPoints(model, ins) {
 
 function groundBBox(plan) {
   // ground extent (symmetric about the plan centre) needed to fill the picture window, plus the pan allowance
-  const c = Math.cos(plan.theta), s = Math.sin(plan.theta), k = 1000 / plan.D, d = PG.canvas, pd = PG.pan;
+  const c = Math.cos(plan.theta), s = Math.sin(plan.theta), k = 1000 / plan.D, d = plan.paper ? { x: 0, y: 0, w: plan.paper.w, h: plan.paper.h } : PG.canvas, pd = PG.pan, P = pcOf(plan);
   let ex = 0, ey = 0;
   for (const [X, Y] of [[d.x - pd, d.y - pd], [d.x + d.w + pd, d.y - pd], [d.x - pd, d.y + d.h + pd], [d.x + d.w + pd, d.y + d.h + pd]]) {
-    const u = (X - PG.cx) / k, v = (PG.cy - Y) / k;
+    const u = (X - P[0]) / k, v = (P[1] - Y) / k;
     ex = Math.max(ex, Math.abs(c * u - s * v)); ey = Math.max(ey, Math.abs(s * u + c * v));
   }
   return [plan.cx - ex, plan.cy - ey, plan.cx + ex, plan.cy + ey];
@@ -2884,6 +2937,7 @@ function describeSrc(url) {
   if (/openstreetmap\.org/i.test(u)) return { group: 'Locality plan', name: 'OpenStreetMap tiles', by: 'OpenStreetMap contributors', lic: 'ODbL' };
   const z = ZONE_SRC.find(x => u.startsWith(x.url)); if (z) return { group: 'Planning', name: 'Planning scheme zoning', by: z.by, lic: 'Council open data' };
   const pv = POVL_SRC.find(x => u === x.url || u.startsWith(x.url + '/')); if (pv) return { group: 'Planning', name: 'Planning overlay – ' + (POVL_T.find(t => t.k === pv.t) || {}).label, by: pv.by, lic: pv.lga ? 'Council open data' : QLD_LIC };
+  for (const cat of UG_ORDER) for (const it of (UG[cat] && UG[cat].items) || []) if (it.custom && it.srcUrl && srcKey(it.srcUrl) === u) return { group: 'Existing underground services', name: UG[cat].label + ' – your data source', by: it.by, lic: 'Added by you (check its licence and currency)' };
   for (const cat of UG_ORDER) for (const it of (UG[cat] && UG[cat].items) || []) if (it.url && srcKey(it.url) === u) return { group: 'Existing underground services', name: UG[cat].label + (it.sym === 'hyd' ? ' (fire hydrants)' : it.kind === 'point' ? (/power|comms/.test(cat) ? ' (pits, poles, equipment)' : ' (pits, manholes, fittings)') : /power|comms/.test(cat) ? ' (cables)' : ' (pipes)'), by: it.by, lic: 'Open data (indicative only)' };
   if (u === NOOSA_PIPE_ZIP || u === srcKey(NOOSA_WFS)) return { group: 'Existing underground services', name: 'Stormwater (' + (u === NOOSA_PIPE_ZIP ? 'pipes' : 'pits') + ')', by: 'Noosa Shire Council (data.gov.au)', lic: 'Open data (indicative only)' };
   if (/data\.brisbane\.qld\.gov\.au\/api\//i.test(u)) { const sl = (/datasets\/([a-z0-9-]+)/i.exec(u) || [])[1] || ''; return { group: 'Flood studies', name: /overland-flow-reference/.test(sl) ? 'Citywide overland flow study – sub-model areas' : 'Flood study results – ' + sl.replace(/^flood-study-/, '').replace(/citywide-overland-flow-/, 'overland flow, ').replace(/-/g, ' '), by: 'Brisbane City Council (open data hub)', lic: 'CC BY 4.0' }; }
@@ -3034,7 +3088,7 @@ function buildLocalitySVG(model, o, px) {
 
 function buildSVG(model, o, px) {
   if (model && model.locality) return buildLocalitySVG(model, o || {}, px);
-  o = o || {}; PG.setMode(o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
+  o = o || {}; if (o.planType === 'model' && model.plan && model.plan.paper) PG.setModel(model.plan.paper); PG.setMode(o.planType === 'model' && !(model.plan && model.plan.ms) ? 'clean' : o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
   model._usvc = (o.shapes || []).filter(s => s && s.usvc);   // existing services drawn in by the person: they join the GIS services
   const pan = o.pan || [0, 0];
   const tf = makeTransform(Object.assign({}, model.plan, { panX: pan[0], panY: pan[1] }));
@@ -3042,12 +3096,13 @@ function buildSVG(model, o, px) {
   const OB = PG.outer;
   const M = PG.map;
   const R = [];
-  const W = px ? px.w : '841mm', H = px ? px.h : '594mm';
-  R.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${PG.W} ${PG.H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">`);
-  const GAPF = PG.mode === 'map' ? 0 : PG.gap;   // layout plans: a gap between the frame and the map content; everything (aerial, linework, services, labels) is trimmed there
+  const W = px ? px.w : '841mm', H = px ? px.h : '594mm', MS = PG.mode === 'model';
+  if (MS) R.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${PG.msPaper.w} ${PG.msPaper.h}" width="${f2(PG.msPaper.w)}mm" height="${f2(PG.msPaper.h)}mm" data-ms="1" data-ext="${f2(M.x)} ${f2(M.y)} ${f2(M.w)} ${f2(M.h)}" font-family="Arial, Helvetica, sans-serif">`);
+  else R.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${PG.W} ${PG.H}" width="${W}" height="${H}" font-family="Arial, Helvetica, sans-serif">`);
+  const GAPF = PG.mode === 'map' || MS ? 0 : PG.gap;   // layout plans: a gap between the frame and the map content; everything (aerial, linework, services, labels) is trimmed there
   const VPR = model.detVp ? detailVpRect(model.detVp) : null; PG.vp = VPR ? [VPR.x, VPR.y, VPR.w, VPR.h] : null;   // a part-sheet detail is only drawn inside its viewport
   R.push(`<defs><clipPath id="mapclip"><path d="${VPR ? windowPath(VPR) : windowPath({ x: M.x + GAPF, y: M.y + GAPF, w: M.w - 2 * GAPF, h: M.h - 2 * GAPF })}"/></clipPath></defs>`);
-  R.push(`<rect width="${PG.W}" height="${PG.H}" fill="#fff"/>`);
+  if (MS) R.push(`<rect id="msExt" x="${f2(M.x)}" y="${f2(M.y)}" width="${f2(M.w)}" height="${f2(M.h)}" fill="#fff"/>`); else R.push(`<rect width="${PG.W}" height="${PG.H}" fill="#fff"/>`);
 
   // ---- map content (the inner group is what panning mode moves / scales while dragging, so the frame, legend, north arrow and title block stay put)
   R.push(`<g clip-path="url(#mapclip)"><g id="mapcontent">`);
@@ -3323,7 +3378,8 @@ function buildSVG(model, o, px) {
   if (o.editing && COL && PG.mode !== 'map') { const t = 3, hx = COL.side === 'right' ? [COL.x - t / 2, COL.y, t, COL.h] : COL.side === 'top' ? [COL.x, COL.y + COL.h - t / 2, COL.w, t] : COL.side === 'bottom' ? [COL.x, COL.y - t / 2, COL.w, t] : [COL.x + COL.w - t / 2, COL.y, t, COL.h]; R.push(`<rect class="colh" x="${f2(hx[0])}" y="${f2(hx[1])}" width="${f2(hx[2])}" height="${f2(hx[3])}" fill="#000" fill-opacity="0" pointer-events="all" style="cursor:${COL.band ? 'ns-resize' : 'ew-resize'}"><title>Drag to resize the legend and site details; right-click the column to move it</title></rect>`); }
   if (o.editing) { if (!COL) R.push(boxHandles('legend', LG.box.w > 0 ? LG : null), boxHandles('info', IB.box.w > 0 ? IB : null), boxHandles('drain', DB), boxHandles('cat', CB), boxHandles('earth', EB)); if (CB && CB.hits) R.push(`<g class="cbh">${CB.hits}</g>`); }   // the boxes in the information column stay where they are
 
-  // ---- north arrow (top right of the map; turns with the plan) and the PBG title block
+  // ---- north arrow (top right of the map; turns with the plan) and the PBG title block (model space has neither: it is always true north, with no sheet)
+  if (MS) { R.push(`</svg>`); return R.join('\n'); }
   {
     const NX = PG.north.x, NY = PG.north.y;
     R.push(`<g data-layer="EX-NORTH-ARROW" transform="translate(${NX} ${NY}) rotate(${f2(thetaDeg)}) scale(${f2(1.8 * PG.north.k)})"><circle cx="0" cy="0" r="10.5" fill="#fff" stroke="#000" stroke-width="0.14"/>`
@@ -4029,6 +4085,66 @@ async function getServices(cat, model, opt) {   // opt: { bbox, filter }: a diff
   const by = new Set(); let n = 0, err = 0;
   for (const r of results) { if (r.feats.length) { n += r.feats.length; by.add(r.item.by); } if (r.error) err++; }
   return { cat, results, count: n, by: [...by], failed: err, tried: results.length };
+}
+
+// ---- your own data sources: the layers of an ArcGIS REST service (a MapServer or FeatureServer pasted in), each given the kind of service it holds.
+// They join the open data services of that kind – fetched for the same window, drawn and labelled the same way, and in the legend, the DXF and the PDF.
+// list: [{ id, url, name, by, layers: [{ id, url, name, geom, cat, sym, gda94, noPage }] }] (layers with no kind are left out)
+const CUSTOM_DIA = /^(nom(inal)?[_ ]?)?(pipe[_ ]?|main[_ ]?)?(dia(m|meter)?|size|nominal[_ ]?size)([_ ]?mm)?$/i, CUSTOM_MAT = /^(pipe[_ ]?)?mat(l|erial)?([_ ]?(abb|code|type|desc))?$/i;
+const customKey = (a, re) => { for (const k in a || {}) if (re.test(k) && a[k] != null && String(a[k]).trim() !== '') return k; return null; };
+const CUSTOM_SYM = { sewer: 'mh', water: 'valve', storm: 'pit', power: 'pit', ohpower: 'pole', comms: 'pit', gas: 'valve' };
+function customItem(src, L) {
+  const pt = /Point/.test(L.geom || ''), poly = /Polygon/.test(L.geom || ''), url = L.url;
+  const dia = a => { const k = customKey(a, CUSTOM_DIA); return k ? mmNum(a[k]) : 0; };
+  const it = { by: src.by || src.name || 'Your data source', custom: true, srcId: src.id, srcUrl: url, kind: pt ? 'point' : 'line' };
+  if (pt) it.sym = L.sym || CUSTOM_SYM[L.cat] || 'pit';
+  else { it.dia = dia; it.lab = a => { const d = dia(a), k = customKey(a, CUSTOM_MAT); return d ? Math.round(d) + (k ? ' ' + String(a[k]).trim().toUpperCase().slice(0, 8) : '') : ''; }; if (L.cat === 'ohpower') it.dash = () => true; }
+  it.load = async (bb, wkid) => {   // the features in the window, in the site's MGA coordinates (a GDA94 layer is moved onto GDA2020 like the built-in ones)
+    const sh = L.gda94 ? GDA94_TO_2020 : [0, 0], qw = L.gda94 ? wkid - 7800 + 28300 : wkid, wb = [bb[0] - sh[0], bb[1] - sh[1], bb[2] - sh[0], bb[3] - sh[1]];
+    const qp = { where: L.where || '1=1', geometryType: 'esriGeometryEnvelope', inSR: qw, spatialRel: 'esriSpatialRelIntersects', outFields: '*', outSR: qw, returnGeometry: true };
+    const feats = L.noPage ? await queryTiled(url, qp, wb, qw, 0, 0) : await queryAll(url, Object.assign({ geometry: envelope(wb, qw, 0) }, qp), 4);
+    for (const f of feats) { if (!f.geometry) continue; if (L.gda94) shiftGeom(f.geometry, sh); if (poly && f.geometry.rings) { f.geometry = { paths: f.geometry.rings.map(r => r.slice()) }; } if (f.geometry.points && f.geometry.points.length) f.geometry = { x: f.geometry.points[0][0], y: f.geometry.points[0][1] }; }
+    return feats;
+  };
+  return it;
+}
+function setCustomSources(list) {
+  for (const c of Object.keys(UG)) UG[c].items = UG[c].items.filter(it => !it.custom);
+  for (const src of list || []) for (const L of src.layers || []) if (L.cat && UG[L.cat] && L.url) UG[L.cat].items.push(customItem(src, L));
+}
+// what is at a pasted address: a service (its layers), a single layer, or a folder of services (its services, to pick from)
+async function readArcRest(url) {
+  url = String(url || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, ''); if (!/^https?:\/\/.+\/rest\/services/i.test(url)) throw new Error('that is not an ArcGIS REST address (it should have /rest/services/ in it, e.g. https://…/arcgis/rest/services/Water/MapServer)');
+  const j = await getJSON(url, {}); if (j && j.error) throw new Error((j.error.message || 'the server said no') + (j.error.code ? ' (' + j.error.code + ')' : ''));
+  const srOf = x => { const sr = (x && (x.spatialReference || (x.extent && x.extent.spatialReference))) || {}; return +(sr.latestWkid || sr.wkid) || 0; }, isG94 = w => (w >= 28348 && w <= 28358) || w === 4283;
+  const lay = (base, x, svcSr) => { const w = srOf(x) || svcSr; return { id: x.id, url: base + '/' + x.id, name: x.name || 'Layer ' + x.id, geom: x.geometryType || '', gda94: isG94(w), noPage: !!(x.advancedQueryCapabilities && x.advancedQueryCapabilities.supportsPagination === false) }; };
+  if (/\/(MapServer|FeatureServer)\/\d+$/i.test(url)) { const base = url.replace(/\/\d+$/, ''); return { kind: 'service', url: base, name: (j.name || '') , by: hostOf(url), layers: [lay(base, j, 0)] }; }
+  if (/\/(MapServer|FeatureServer)$/i.test(url)) {
+    const svcSr = srOf(j), list = (j.layers || []).filter(x => !(x.subLayerIds && x.subLayerIds.length)), out = [];
+    let det = null; try { det = await getJSON(url + '/layers', {}); } catch (e) { /* the layer list from the service is enough */ }
+    const dmap = new Map(((det && det.layers) || []).map(x => [x.id, x]));
+    for (const x of list) { const d = dmap.get(x.id); out.push(lay(url, Object.assign({}, x, d || {}), svcSr)); }
+    return { kind: 'service', url, name: j.documentInfo && j.documentInfo.Title || j.mapName || url.split('/').slice(-2, -1)[0] || '', by: hostOf(url), layers: out.filter(x => !x.geom || /Point|Polyline|Polygon|Multipoint/.test(x.geom)) };
+  }
+  const svcs = (j.services || []).filter(x => /MapServer|FeatureServer/.test(x.type)).map(x => ({ name: x.name, type: x.type, url: url.replace(/\/rest\/services.*$/i, '/rest/services') + '/' + x.name + '/' + x.type }));
+  const folders = (j.folders || []).map(f => ({ name: f, url: url + '/' + f.split('/').pop() }));
+  if (!svcs.length && !folders.length) throw new Error('nothing that can be drawn was found there');
+  return { kind: 'folder', url, services: svcs, folders };
+}
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'Your data source'; } };
+// a first guess at the kind of service a layer holds, from its name (and the service's): the person checks and changes it
+function guessSvcCat(name, svcName) {
+  const t = (String(name || '') + ' ' + String(svcName || '')).toLowerCase(), n = String(name || '').toLowerCase();
+  const by = s => /sewer|sewage|wastewater|waste water|sanitary|\bsm\b|rising main|pump station/.test(s) ? 'sewer' : /storm|drainage|\bdrain|gully|culvert|\bsw\b|headwall/.test(s) ? 'storm' : /\bgas\b/.test(s) ? 'gas'
+    : /overhead|\bpole|\bohl?\b|aerial cable/.test(s) && /power|electric|energy|elec|line|pole|ohl/.test(s) ? 'ohpower' : /power|electric|energy|substation|transformer|\belec/.test(s) ? 'power' : /telstra|telecom|comms|communication|nbn|fibre|fiber|optic/.test(s) ? 'comms'
+    : /water|hydrant|\bwm\b|valve|meter|reservoir/.test(s) ? 'water' : '';
+  if (/parcel|cadast|\blots?\b|boundar|\bzon(e|ing)|contour|building|\broads?\b|suburb|locality|imagery|aerial|label|annotation|grid|index/.test(n)) return by(n);   // not a service: only if its own name says so
+  return by(n) || by(t) || '';
+}
+function guessSvcSym(name, cat) {
+  const n = String(name || '').toLowerCase();
+  return /hydrant/.test(n) ? 'hyd' : /valve/.test(n) ? 'valve' : /meter/.test(n) ? 'meter' : /manhole|maintenance hole|access chamber|\bmh\b/.test(n) ? 'mh' : /pit|gully|inlet|field inlet/.test(n) ? 'pit'
+    : /\bpole/.test(n) ? 'pole' : /pillar|cabinet|kiosk/.test(n) ? 'pillar' : /substation|transformer/.test(n) ? 'sub' : /\bcap\b|bung|end ?cap/.test(n) ? 'cap' : /inspection|\bio\b|connection point/.test(n) ? 'io' : CUSTOM_SYM[cat] || 'pit';
 }
 
 // ---- existing services drawn in by the person (traced from a survey plan or a DBYD overlay): drawings (shapes) carrying s.usvc. They join the GIS services of their kind,
@@ -9794,7 +9910,7 @@ function buildDXF(model, o) {
 
 /* ------------------------------------------------------------ orchestration */
 async function generate(rec, opts, log) {
-  log = log || (() => {}); PG.setMode(opts && opts.planType, opts && opts.frame, opts && opts.sideTable);
+  log = log || (() => {}); if (opts && opts.planType === 'model' && opts.msPaper) PG.setModel(opts.msPaper); PG.setMode(opts && opts.planType, opts && opts.frame, opts && opts.sideTable);
   log('Finding the lot boundary…');
   const subj = await getSubject(rec);
   subj.nums = {}; if (rec.lotplan && rec.number) subj.nums[rec.lotplan] = rec.number;   // the number searched for each lot of the site
@@ -9820,8 +9936,8 @@ async function generate(rec, opts, log) {
   return { rec, subject: subj, plan, tf, lots: v.lots, roads: v.roads, addrs: v.addrs, cont: v.cont, streets: v.streets, easements: v.easements || [], buildings, imgBBox: v.bbox, epochs };
 }
 
-const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], u = (X - PG.cx - pn[0]) / k, v = (PG.cy + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { setFloodHook, isSpShape, spKindName, catchRoute, bsFollow, hatchPath, inPoly, ringLen, ringProj, ringAt, batSplits, batSlopeFn, flZ, flClosed, is3dLine, z3Of, surfPrep, surfCore, surfFuse, surfPaste, surfFacesDxf, offsetPts, drnLsScale, buildingsIn, landxmlPipes, drn3D, satBody, satEnc, pipeSect, drnLsPack, pipeFull, pipeFric, drnLsSheetSvg, lotInterior, propLots, PLB_COL, CATE, isExCat, catKind, CAT_KIND, padGeom, POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, arrIfdUrl, arrIfdTables, arrIfdTable, arrIfdNote, arrIfdAt, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], P = pcOf(p), u = (X - P[0] - pn[0]) / k, v = (P[1] + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
+return { setCustomSources, readArcRest, guessSvcCat, guessSvcSym, setFloodHook, isSpShape, spKindName, catchRoute, bsFollow, hatchPath, inPoly, ringLen, ringProj, ringAt, batSplits, batSlopeFn, flZ, flClosed, is3dLine, z3Of, surfPrep, surfCore, surfFuse, surfPaste, surfFacesDxf, offsetPts, drnLsScale, buildingsIn, landxmlPipes, drn3D, satBody, satEnc, pipeSect, drnLsPack, pipeFull, pipeFric, drnLsSheetSvg, lotInterior, propLots, PLB_COL, CATE, isExCat, catKind, CAT_KIND, padGeom, POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, arrIfdUrl, arrIfdTables, arrIfdTable, arrIfdNote, arrIfdAt, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -9911,11 +10027,20 @@ if (typeof document !== 'undefined') (() => {
     $('svcAll').checked = n === t; $('svcAll').indeterminate = n > 0 && n < t;
   }
   function opts() {
-    return {
+    const o = {
       aerial: $('showAerial').checked, orient: $('orient').value, rotation: $('rotation').value.trim(), scale: scaleValue(), viewOff: state.viewOff.slice(),
       contours: $('contours').value, planType: state.planType, frame: state.frame, sideTable: state.sideTable, extra: state.extra.slice(), zoomOut: state.planType === 'map' ? 2 : (state.planType === 'sketch' || state.planType === 'clean') && !state.noFitSteps ? (state.zoomOut || 0) : 0   // service maps open two standard scales further out, to show the surrounding infrastructure
     };
+    if (state.ms) { SP.PG.setModel(msPaperNow()); Object.assign(o, { planType: 'model', frame: 'none', sideTable: false, rotation: '0', orient: 'north', zoomOut: 0, msPaper: Object.assign({}, SP.PG.msPaper) }); }   // model space: true north, no sheet
+    return o;
   }
+  // ---- model space (Groundwork): the plan on its own, true north, no title block, legend or frame – a canvas to move around and look at the data and overlays.
+  // It has its own layers, scale and view (like a layout sheet, kept in state.msL) and is drawn on a 'paper' the size of the drawing area at true size; moving or
+  // zooming far enough fetches the plan again around the new view (msNav), and the view stays where it was while that happens.
+  const MS_ON = true, MS_K = 96 / 25.4;   // (both tools)   CSS px per mm at true size
+  state.ms = false; state.msL = { id: 'MS', name: 'Model space', snap: null };
+  function msPaperNow() { const p = $('wsCanvas') || $('plan'), w = p ? p.clientWidth : 0, h = p ? p.clientHeight : 0; return w > 150 && h > 150 ? { w: w / MS_K, h: h / MS_K } : { w: 400, h: 250 }; }   // (the drawing area: the plan itself is hidden until the first site is drawn)
+  const MS_DRAW = { planType: 'model', frame: 'none', sideTable: false, legend: false, infoBox: false, drainBox: false, earthTab: null };   // what model space leaves off
   function titles() {
     const v = id => $(id).value.trim(), parts = v('t_addr').split(',').map(x => x.trim()).filter(Boolean);
     const proj = [v('t_client')].concat(parts.length ? [parts[0], parts.slice(1).join(', ')] : []).filter(Boolean);
@@ -10534,6 +10659,8 @@ if (typeof document !== 'undefined') (() => {
   const CFG_DRAIN = { svc: ['storm'], conn: false, hyd: false, flow: true, lev: true, drain: true, ext: true };
   const CFG_EARTH = { svc: [], conn: false, hyd: false, flow: false, lev: false, drain: false, ext: false };
   const CFG_EXTC = { svc: ['storm'], conn: false, hyd: false, flow: true, lev: false, drain: true, ext: false };
+  const CFG_MAP = { svc: [], conn: false, hyd: false, flow: false, lev: false, drain: false, ext: false };   // the overlay maps: no services, levels or flow – the overlays over the aerial
+  const POVL_PLAN = ['coast', 'water', 'veg', 'fire', 'slide', 'acid', 'herit'];
   const CFG_EXSITE = { svc: ALL_SVC, conn: false, hyd: false, flow: true, lev: true, drain: true, ext: false };   // existing site plan: the site as it is – services, levels, flow, existing and external catchments
   const CFG_PRSITE = { svc: ALL_SVC, conn: true, hyd: false, flow: false, lev: false, drain: true, ext: false };   // proposed site plan: the proposed lots and services, proposed and external catchments
   const PRESETS = {
@@ -10548,15 +10675,19 @@ if (typeof document !== 'undefined') (() => {
     extc: { type: 'layout', cfg: CFG_EXTC, extFit: true },                                    // external catchments: worked out if there are none yet, and the plan zoomed out to show them all
     exsite: { type: 'layout', cfg: CFG_EXSITE },
     prsite: { type: 'layout', cfg: CFG_PRSITE },
-    earth: { type: 'layout', cfg: CFG_EARTH }                                                  // earthworks concept plan: cut / fill hatching over the pads and batters, design contours, the earthworks summary                                     // external catchments: worked out if there are none yet, and the plan zoomed out to show them all
+    earth: { type: 'layout', cfg: CFG_EARTH },
+    povlmap: { type: 'layout', cfg: CFG_MAP, povl: POVL_PLAN, flood: 'off', cont: false },             // planning overlays map: every planning scheme overlay but the flood ones, over the aerial
+    floodmap: { type: 'layout', cfg: CFG_MAP, povl: ['floodr', 'floodo'], flood: 'off', cont: false },  // flooding overlays map: the flood overlays (flood planning areas, overland flow)
+    fsmap: { type: 'layout', cfg: CFG_MAP, povl: [], flood: 'auto', cont: false }                       // flood study map: the council flood study results that cover the site (Brisbane)                                                  // earthworks concept plan: cut / fill hatching over the pads and batters, design contours, the earthworks summary                                     // external catchments: worked out if there are none yet, and the plan zoomed out to show them all
   };
   const SP_PRESETS = new Set(['prsite', 'concept', 'drain', 'extc', 'earth']);   // Sandpit's sheets (in Groundwork they are shown as they are in Sandpit)
-  const PRESET_IDS = { exsite: 'prExSite', prsite: 'prPrSite', dd: 'prDD', all: 'prAll', sewer: 'prSewer', water: 'prWater', storm: 'prStorm', concept: 'prConcept', drain: 'prDrain', extc: 'prExtC', earth: 'prEarth' };
+  const PRESET_IDS = { povlmap: 'prPovlMap', floodmap: 'prFloodMap', fsmap: 'prFsMap', exsite: 'prExSite', prsite: 'prPrSite', dd: 'prDD', all: 'prAll', sewer: 'prSewer', water: 'prWater', storm: 'prStorm', concept: 'prConcept', drain: 'prDrain', extc: 'prExtC', earth: 'prEarth' };
   const FRAME_IDS = { pbg: 'frPbg', simple: 'frSimple', none: 'frNone' };
   const isLayout = () => state.planType === 'sketch' || state.planType === 'clean';
   function markPreset() {
-    for (const k of Object.keys(PRESET_IDS)) $(PRESET_IDS[k]).classList.toggle('active', state.preset === k);
-    for (const k of Object.keys(FRAME_IDS)) { const b = $(FRAME_IDS[k]); b.classList.toggle('active', isLayout() && state.frame === k); b.disabled = !isLayout(); }   // the title block styles belong to the layout presets
+    for (const k of Object.keys(PRESET_IDS)) $(PRESET_IDS[k]).classList.toggle('active', state.preset === k && !state.ms);
+    for (const k of Object.keys(FRAME_IDS)) { const b = $(FRAME_IDS[k]); b.classList.toggle('active', isLayout() && state.frame === k && !state.ms); b.disabled = !isLayout() || state.ms; }   // the title block styles belong to the layout presets (and the layout sheets: not model space)
+    if ($('msPresetHint')) $('msPresetHint').hidden = !state.ms;
     $('redSite').disabled = isLayout();   // only the layout and locality plans have a highlight
     $('details').style.display = state.planType !== 'sketch' ? 'none' : '';   // no PBG title block, so no project information to fill in
     $('tsVal').textContent = Math.round(state.ts * 100) + '%';
@@ -10587,9 +10718,16 @@ if (typeof document !== 'undefined') (() => {
     { w: () => true, t: 'Pan / Zoom: drag the plan to move it and use the scroll wheel (or pinch) to zoom. The scale buttons step through the standard scales.' },
     { w: () => true, t: 'Text size − and + change the size of the text on the plan. Services are indicative only, so confirm them with BYDA before any digging.' }
   ];
+  // model space has tips of its own (the sheet ones – title block, legend, boxes – are for the layout sheets)
+  const MS_TIPS = [
+    { w: () => true, t: 'Model space: drag the plan to move around it and use the wheel to zoom. More of the plan is fetched around the view as you go. Zoom to site (top left) brings you back.' },
+    { w: () => true, t: 'Model space is always true north and has no sheet: the layout sheets (the tabs to the right of Model at the bottom) keep their own scale, rotation, title block and layers.' },
+    { w: () => APPN === 'Groundwork', t: 'Each step on the left sets model space up for itself: its layers on, the others off, centred on the site. Generate plans (step 8) turns the plans you tick into sheets.' },
+    { w: () => true, t: 'Right-click any drawing for more: insert or delete corners, round corners off (fillet), change the draw order, convert it to another kind, duplicate or delete it.' }
+  ];
   function showTip(step) {
     const box = $('tipBox'); if (!box) return;
-    const on = state.model && !state.tipsOff, list = on ? TIPS.filter(x => { try { return x.w(); } catch (e) { return false; } }) : [];
+    const on = state.model && !state.tipsOff, list = on ? (state.ms && !state.sheet ? MS_TIPS : TIPS).filter(x => { try { return x.w(); } catch (e) { return false; } }) : [];
     if (!list.length) { box.hidden = true; return; }
     if (step) state.tipIdx++;
     $('tipTxt').textContent = list[state.tipIdx % list.length].t; box.hidden = false;
@@ -10601,14 +10739,14 @@ if (typeof document !== 'undefined') (() => {
   const catOf = p => p.type === 'layout' ? '' : p.loc ? 'loc' : 'svc';   // '' = a layout plan
   const planTypeOf = p => p.type === 'layout' ? (state.frame === 'pbg' ? 'sketch' : 'clean') : p.type;
   // the drawing title in the PBG title block follows the layout preset, unless the person has typed their own
-  const PRESET_TITLE = { exsite: 'EXISTING SITE PLAN', prsite: 'PROPOSED SITE PLAN', dd: 'DUE DILIGENCE PLAN', concept: 'CONCEPT SERVICES PLAN', drain: 'DRAINAGE ANALYSIS PLAN', extc: 'EXTERNAL CATCHMENT PLAN', earth: 'EARTHWORKS CONCEPT PLAN' };
+  const PRESET_TITLE = { povlmap: 'PLANNING OVERLAYS MAP', floodmap: 'FLOODING OVERLAYS MAP', fsmap: 'FLOOD STUDY MAP', exsite: 'EXISTING SITE PLAN', prsite: 'PROPOSED SITE PLAN', dd: 'DUE DILIGENCE PLAN', concept: 'CONCEPT SERVICES PLAN', drain: 'DRAINAGE ANALYSIS PLAN', extc: 'EXTERNAL CATCHMENT PLAN', earth: 'EARTHWORKS CONCEPT PLAN' };
   // ---- layout sheets: the plan can have several layout sheets (a concept services plan, a catchment plan, an external catchment plan …), each with its own preset, layers,
   // services, overlays, scale, view and sheet title; the drawings, detail plans and sections are shared. The settings of the sheet on screen are the live controls;
   // the others are kept as a snapshot, with the plan last drawn for them (so going back to one does not fetch it again unless its scale or view changed)
   state.layouts = [{ id: 'L' + Date.now().toString(36), name: '' }]; state.lay = 0;
-  const PRESET_NAME = { exsite: 'Existing site plan', prsite: 'Proposed site plan', concept: 'Concept services plan', dd: 'Due diligence plan', drain: 'Catchment plan', extc: 'External catchment plan', earth: 'Earthworks concept plan', loc: 'Locality plan', all: 'Infrastructure map', sewer: 'Sewer map', water: 'Water map', storm: 'Stormwater map' };
+  const PRESET_NAME = { povlmap: 'Planning overlays map', floodmap: 'Flooding overlays map', fsmap: 'Flood study map', exsite: 'Existing site plan', prsite: 'Proposed site plan', concept: 'Concept services plan', dd: 'Due diligence plan', drain: 'Catchment plan', extc: 'External catchment plan', earth: 'Earthworks concept plan', loc: 'Locality plan', all: 'Infrastructure map', sewer: 'Sewer map', water: 'Water map', storm: 'Stormwater map' };
   const LAY_BOX = ['detShow', 'detSvc', 'detPovl', 'detFlood'], LAY_IDS = ['drainMode', 'detailMode', 't_title', 'opacity'];
-  const layName = j => { const L = state.layouts[j]; if (!L) return ''; if (L.name) return L.name; const pk = j === state.lay ? state.preset : L.snap && L.snap.preset; return PRESET_NAME[pk] || 'Layout'; };
+  const layName = j => { const L = state.layouts[j]; if (!L) return ''; if (L.name) return L.name; const pk = j === state.lay && !state.ms ? state.preset : L.snap && L.snap.preset; return PRESET_NAME[pk] || 'Layout'; };
   function layGrab() {
     const c = {}, put = el => { if (el && el.id) c[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; };
     for (const b of LAY_BOX) if ($(b)) $(b).querySelectorAll('input[id], select[id]').forEach(put); for (const id of LAY_IDS) put($(id));
@@ -10622,13 +10760,13 @@ if (typeof document !== 'undefined') (() => {
     $('opVal').textContent = $('opacity').value + '%'; syncSvcAll(); syncPovlAll(); updNudge(); syncScaleUI(); markPreset();
   }
   const layKey = () => JSON.stringify([state.rec && (state.rec.lotplan || state.rec.address), $('epoch').value, opts()]);
-  function layKeep() {   // the plan on screen is kept with the layout sheet it belongs to
-    const L = state.layouts[state.lay]; if (!L) return; L.snap = layGrab();
+  function layKeep() {   // the plan on screen is kept with the layout sheet it belongs to (or with model space)
+    const L = state.ms ? state.msL : state.layouts[state.lay]; if (!L) return; L.snap = layGrab();
     if (state.model) Object.defineProperty(L, 'cache', { value: { key: layKey(), model: state.model, imageHref: state.imageHref }, writable: true, configurable: true, enumerable: false });
   }
   async function layGo(j, quiet) {
-    const L = state.layouts[j]; if (!L || state.busy) return false; if (j === state.lay) { if (state.sheet !== 0) { state.sheet = 0; render(); } return true; }
-    layKeep(); const k0 = layKey(); state.lay = j; state.sheet = 0; state.selNote = null; if (window.__setTool) window.__setTool(null);
+    const L = state.layouts[j]; if (!L || state.busy) return false; if (j === state.lay && !state.ms) { if (state.sheet !== 0) { state.sheet = 0; render(); } return true; }
+    layKeep(); const k0 = layKey(); msTok++; state.ms = false; state._msPlan = null; state.lay = j; state.sheet = 0; state.selNote = null; if (window.__setTool) window.__setTool(null); msBody();
     if (L.snap) layPut(L.snap); else { L.snap = layGrab(); }
     const k1 = layKey();
     if (k1 === k0 || !state.rec) { render(); }
@@ -10637,23 +10775,138 @@ if (typeof document !== 'undefined') (() => {
     return true;
   }
   window.__layGo = layGo; window.__layKeep = layKeep; window.__layName = layName;
+  // ---- model space: opened from its box at the left of the sheet tabs (or the top row of Sheets); a new site in Groundwork opens in it
+  let msTok = 0;
+  function msPg() { const m = state.model; if (state.ms && m && m.plan && m.plan.ms && !state.sheet) { SP.PG.setModel(m.plan.paper); SP.PG.setMode('model'); } }   // the sheet geometry back to model space (the sheet lists work theirs out in between)
+  window.__msPg = msPg;
+  function msHome(quiet) {   // model space back on the site: centred on it, at the scale that fits it
+    if (!state.ms || !state.rec) return; const m = state.model, at = !scaleValue() && !state.viewOff[0] && !state.viewOff[1] && m && m.plan && m.plan.ms;
+    state.viewOff = [0, 0]; $('scale').value = ''; setCustom(''); syncScaleUI(); msTok++;
+    if (at) { const V = window.__wsView; if (V && V.fitView) V.fitView(); return; }
+    if (!quiet) setStatus('Zooming to the site…'); queueRedraw(0);
+  }
+  window.__msHome = msHome;
+  // a step of the site investigation opened (ws.js): model space with that step's layers – services, contours and labels, levels, flow arrows, planning overlays,
+  // flood studies, connection callouts – and everything else off; then back on the site at the scale that fits it
+  let stepTry = 0;
+  window.__stepLayers = async (P, title) => {
+    if (!state.rec) return; if (state.busy || pendingRedraw) { if (++stepTry < 120) setTimeout(() => window.__stepLayers(P, title), 400); return; } stepTry = 0;   // (a site still being drawn: once it is)
+    if (!state.ms) { await msGo(true); }
+    if (P.svc) setSvcTicks(P.svc === 'all' ? Object.keys(SVC_BOX) : P.svc);
+    if ('cont' in P) $('showContours').checked = !!P.cont; if ('lab' in P && $('showContLabels')) $('showContLabels').checked = !!P.lab;
+    if ('lev' in P) $('showLevels').checked = !!P.lev; if ('flow' in P) $('showFlow').checked = !!P.flow; if ('conn' in P) $('connNotes').checked = !!P.conn;
+    if ('povl' in P) { for (const b of povlBoxes()) b.checked = P.povl === 'all' || (Array.isArray(P.povl) && P.povl.includes(b.dataset.k)); state.povlOff = []; syncPovlAll(); }
+    if ('flood' in P) floodStep(!!P.flood);
+    const m = state.model, home = !scaleValue() && !state.viewOff[0] && !state.viewOff[1] && m && m.plan && m.plan.ms && !state.sheet;
+    state.viewOff = [0, 0]; $('scale').value = ''; setCustom(''); syncScaleUI(); msTok++; layKeep();
+    if (home) { renderSoon(title ? title + '…' : 'Updating…'); ensureServices(); const V = window.__wsView; if (V && V.fitView) V.fitView(); }
+    else { setStatus((title ? title + ': ' : '') + 'back on the site…'); queueRedraw(0); }
+  };
+  // the flood studies for a step: off keeps the studies chosen (and their results) but draws none; on draws them again, or every study found for the site the first time
+  function floodStep(on) {
+    const e = $('floodSet'); if (!e) return; let set; try { set = JSON.parse(e.value || '{}'); } catch (x) { set = {}; } if (!set || typeof set !== 'object' || !set.L) set = { L: {} };
+    const ids = Object.keys(set.L);
+    if (on) { if (ids.length) for (const id of ids) set.L[id].on = set.L[id].off !== true; else set.auto = true; }
+    else { for (const id of ids) { if (!set.L[id].on) set.L[id].off = true; else delete set.L[id].off; set.L[id].on = false; } delete set.auto; }
+    e.value = JSON.stringify(set);
+  }
+  // model space for a new site. Groundwork: just the site – the aerial, the cadastre, road names and house numbers – with no services, contours, flow arrows, levels or
+  // overlays (the steps turn on what each needs). Sandpit: a base plan to design on, with the services and contours.
+  const msBase = () => {
+    const sn = laySetup(APPN === 'Sandpit' ? 'concept' : 'exsite'), keep = layGrab();
+    try { layPut(sn); $('showFlow').checked = $('showLevels').checked = $('connNotes').checked = $('hydAn').checked = false;
+      if (APPN === 'Groundwork') { setSvcTicks([]); $('showContours').checked = false; }
+      return layGrab(); } finally { layPut(keep); }
+  };
+  function msNewSite() {
+    msTok++; const sn = msBase();
+    state.layouts = []; state.lay = 0; state.msL = { id: 'MS', name: 'Model space', snap: sn }; state.ms = true; state.sheet = 0; state._msPlan = null; layPut(sn); msBody();
+  }
+  function msBody() { document.body.classList.toggle('msOn', !!state.ms); msHud(); }
+  function msHud(busy) { const h = $('wsMsHud'); if (!h) return; const m = state.model; h.hidden = !state.ms || !m || m.locality; if (h.hidden) return;
+    const t = h.querySelector('.msT'); if (t) t.textContent = 'Model space · true north · about 1:' + (m && m.plan ? m.plan.D : '–'); if (busy != null) h.classList.toggle('busy', !!busy); }
+  async function msGo(quiet) {
+    if (!MS_ON || state.busy) return false;
+    if (state.ms) { if (state.sheet !== 0) { state.sheet = 0; render(); } return true; }
+    layKeep(); const k0 = layKey(); state.ms = true; state.sheet = 0; state.selNote = null; state._msPlan = null; if (window.__setTool) window.__setTool(null); msBody();
+    const L = state.msL; if (L.snap) layPut(L.snap); else L.snap = layGrab();
+    const k1 = layKey();
+    if (k1 === k0 || !state.rec) render();
+    else if (L.cache && L.cache.key === k1 && L.cache.model && state.rec) { state.model = L.cache.model; await setImage(L.cache.imageHref || null); render(); ensureServices(); }
+    else { if (!quiet) setStatus('Drawing model space…'); queueRedraw(0); }
+    return true;
+  }
+  window.__msGo = msGo; window.__msOn = () => !!state.ms;
+  // model space was moved or zoomed (ws.js tells us when the view settles): when the view gets near the edge of what was fetched, or has been zoomed in or out a fair
+  // way, the plan is fetched again around the middle of the view at a scale that brings the text back to its size. The old plan stays until the new one is ready.
+  const niceD = d => { if (!(d > 0)) return 500; const e = Math.pow(10, Math.floor(Math.log10(d)) - 1); return Math.max(20, Math.min(10000, Math.round(d / e) * e)); };
+  function msCheck() {
+    const V = window.__wsView, m = state.model, plan = $('plan'); if (!state.ms || !V || !V.cur || !m || m.locality || !m.plan || !m.plan.ms || state.sheet || !state.rec || state.busy) return;
+    const c = V.cur(), P = m.plan.paper, g = SP.PG.pan, W = plan.clientWidth, H = plan.clientHeight; if (!c || !W || !H) return;
+    const s0 = Math.min(W / P.w, H / P.h), r = c.s / s0, hw = W / 2 / c.s, hh = H / 2 / c.s, room = Math.min(c.cx - hw + g, P.w + g - (c.cx + hw), c.cy - hh + g, P.h + g - (c.cy + hh));
+    const np = msPaperNow(), resized = Math.abs(np.w - P.w) > 25 || Math.abs(np.h - P.h) > 25;
+    if (!(r > 1.6 || r < 0.62 || room < 0.4 * g || resized)) return;
+    const G = SP.sheetToGround(m, { pan: [0, 0] }, c.cx, c.cy), D1 = niceD(m.plan.D / r);
+    msNav(G, D1);
+  }
+  window.__msViewChanged = () => { try { msCheck(); } catch (e) { console.error(e); } };
+  async function msNav(G, D1) {
+    const m0 = state.model; if (!state.ms || !m0 || m0.locality || !m0.plan.ms || !state.rec) return;
+    const tok = ++msTok, stale = () => tok !== msTok || !state.ms || state.model !== m0 || state.busy;
+    state.viewOff = [G[0] - m0.plan.cx0, G[1] - m0.plan.cy0]; $('scale').value = 'custom'; setCustom(D1); syncScaleUI(); msHud(true);
+    try {
+      const o = opts(), model = await SP.generate(state.rec, o, () => {}); if (stale()) return;
+      model.svc = {}; model.zone = m0.zone; model.zoneWhy = m0.zoneWhy; model.zoneTried = m0.zoneTried; if (m0.hose) model.hose = m0.hose;
+      const ep = currentEpoch(); let href = null;
+      const jobs = [ep && $('showAerial').checked ? fetchImagery(model, ep, () => {}).then(h => { href = h; }, () => {}) : null];   // the aerial, the services and the overlays on show are all fetched before the plan is swapped, so nothing blinks
+      for (const c of SP.UG_ORDER.filter(c => $(SVC_BOX[c]).checked)) jobs.push(SP.getServices(c, model).then(v => { model.svc[c] = v; }, () => { model.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; }));
+      const on = povlOn() || {}; model.povl = {}; model.povlLoading = {};
+      for (const k of Object.keys(on)) jobs.push(SP.getPlanOverlay(k, model).then(v => { model.povl[k] = v; }, e => { model.povl[k] = { theme: k, results: [], count: 0, tried: 0, failed: 0, by: [], error: String(e.message || e) }; }));
+      await Promise.all(jobs.filter(Boolean)); if (stale()) return;
+      state._msKeep = true; state.model = model; await setImage(href); if (href) fitBuildings(model);
+      render(); setTimeout(ensureServices, 0);
+    } catch (e) { if (!stale()) setStatus('Model space could not be fetched around the view: ' + (e.message || e), 'warn'); }
+    finally { if (tok === msTok) msHud(false); }
+  }
   async function layAdd() {
     if (state.busy) return; const opts2 = Object.keys(PRESET_NAME).filter(k => PRESETS[k] && PRESETS[k].type === 'layout').map(k => ({ label: PRESET_NAME[k], value: k, primary: k === 'concept' }));
     const r = await window.__ask('New layout sheet', 'A new layout sheet of the same site, with its own layers, scale and title. Your drawings, detail plans and sections are shared by all the layout sheets. What kind of plan is it?', opts2.concat([{ label: 'A copy of this layout sheet', value: '=' }]));
-    const v = r && (r.value || r); if (!v) return;
-    layKeep(); const cur = state.layouts[state.lay]; const L = { id: 'L' + Date.now().toString(36), name: '', snap: JSON.parse(JSON.stringify(cur.snap)) };
-    if (v === '=' && cur.name) L.name = cur.name + ' (copy)';
-    state.layouts.splice(state.lay + 1, 0, L); const j = state.lay + 1;
-    if (cur.cache) Object.defineProperty(L, 'cache', { value: cur.cache, writable: true, configurable: true, enumerable: false });
+    const v = r && (r.value || r); if (!v) return; await layAddAs(v);
+  }
+  async function layAddAs(v) {   // v: a preset key, or '=' for a copy of the current layout sheet
+    if (state.busy) return; layKeep(); const cur = state.layouts[state.lay] || null; if (cur && !cur.snap) cur.snap = layGrab(); const L = { id: 'L' + Date.now().toString(36), name: '', snap: JSON.parse(JSON.stringify(cur ? cur.snap : laySetup(v === '=' ? 'exsite' : v))) };   // (no layout sheet yet, in model space: one set up from scratch)
+    if (v === '=' && cur && cur.name) L.name = cur.name + ' (copy)';
+    const j = state.layouts.length ? state.lay + 1 : 0; state.layouts.splice(j, 0, L);
+    if (cur && cur.cache) Object.defineProperty(L, 'cache', { value: cur.cache, writable: true, configurable: true, enumerable: false });
     await layGo(j, true);
     if (v !== '=') { const t = $('t_title').value.trim(); if (!t || Object.values(PRESET_TITLE).includes(t)) $('t_title').value = 'EXISTING SITE PLAN'; applyPreset(v); if (PRESET_TITLE[v]) $('t_title').value = PRESET_TITLE[v]; }
     renderSheets(); setStatus('Layout sheet ' + window.__sheetDwg(0) + ' – ' + layName(j) + ' added. Its layers, scale and title are its own; switch between layout sheets in Sheets.', 'ok');
   }
+  // a layout sheet set up from scratch for a plan type (its preset, the PBG title block, its own title, the automatic scale centred on the site, legend and site details on;
+  // the overlays and flood studies only where the plan type has them). The controls on screen are put back afterwards.
+  function laySetup(key) {
+    const keep = layGrab(), ms = state.ms; state.ms = false;
+    try {
+      state.frame = 'pbg'; state.preset = 'exsite'; state.planType = 'sketch'; applyPreset(key, true);
+      const p = PRESETS[key] || {}; if (!p.povl) { for (const b of povlBoxes()) b.checked = false; state.povlOff = []; syncPovlAll(); } if (!p.flood) floodPick('off');
+      $('showLegend').checked = $('showInfo').checked = true; $('t_title').value = PRESET_TITLE[key] || PRESET_TITLE.exsite;
+      $('scale').value = ''; setCustom(''); state.viewOff = [0, 0]; $('panx').value = 0; $('pany').value = 0; state.ts = 1; state.tsBefore = null;
+      return layGrab();
+    } finally { state.ms = ms; layPut(keep); }
+  }
+  function layAddBg(key, quiet) {   // a new layout sheet of this type at the end, in the background: the plan is fetched when the sheet is opened (or exported)
+    if (!PRESETS[key]) return -1; layKeep(); const L = { id: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), name: '', snap: laySetup(key) };
+    state.layouts.push(L); const j = state.layouts.length - 1, fk = 'L' + j; state._freshSheet = fk;
+    setTimeout(() => { if (state._freshSheet === fk) { state._freshSheet = null; renderSheets(); } }, 4000);
+    renderSheets(); if (!quiet) setStatus('Added the layout sheet ' + layDwg(j) + ' – ' + layName(j) + '. Open it from the tabs at the bottom (its plan is drawn then).', 'ok'); return j;
+  }
+  window.__layKinds = () => state.layouts.map((L, j) => j === state.lay && !state.ms ? state.preset : L.snap && L.snap.preset);
+  window.__layAddBg = layAddBg; window.__layDelete = layDelete; window.__layAddAs = layAddAs;
   // an Earthworks concept plan made by itself the first time earthworks appear on a site (a pad, a retaining wall or an imported design surface): a new layout sheet
   // set up like the Earthworks concept preset, added at the end of the layout sheets. The plan on screen stays as it is; the Sheets panel opens with the new sheet picked out.
   function earthPlanAuto(why) {
-    if (!state.model || state.model.locality || state._earthAuto || !isLayout()) return false;
-    const has = (state.layouts || []).some((L, j) => j === state.lay ? state.preset === 'earth' : L.snap && L.snap.preset === 'earth'); if (has) { state._earthAuto = true; return false; }
+    if (APPN === 'Groundwork' || !state.model || state.model.locality || state._earthAuto || !isLayout()) return false;
+    const has = (state.layouts || []).some((L, j) => j === state.lay && !state.ms ? state.preset === 'earth' : L.snap && L.snap.preset === 'earth'); if (has) { state._earthAuto = true; return false; }
     layKeep(); const keep = layGrab(); applyPreset('earth', true); $('t_title').value = PRESET_TITLE.earth; const snapE = layGrab(); layPut(keep);
     const L = { id: 'L' + Date.now().toString(36), name: '', snap: snapE }; state.layouts.push(L); const j = state.layouts.length - 1; state._earthAuto = true;
     const fk = 'L' + j; state._freshSheet = fk; setTimeout(() => { if (state._freshSheet === fk) { state._freshSheet = null; const r = document.querySelector('#sheetList .sheetRow.fresh'); if (r) r.classList.remove('fresh'); } }, 4000);
@@ -10662,7 +10915,9 @@ if (typeof document !== 'undefined') (() => {
   }
   window.__earthPlanAuto = why => setTimeout(() => earthPlanAuto(why), 0);
   function layDelete(j) {
-    if (state.layouts.length < 2 || state.busy) return; const nm = layName(j);
+    if (state.layouts.length < (MS_ON ? 1 : 2) || state.busy || !state.layouts[j]) return; const nm = layName(j);
+    if (j === state.lay && !state.ms && state.layouts.length < 2) { msGo().then(() => { state.layouts.splice(j, 1); state.lay = 0; renderSheets(); render(); sheetFit(); setStatus('Layout sheet ' + nm + ' deleted. There are no layout sheets now: add one with + at the bottom, or in Generate plans.', 'ok'); }); return; }   // (the last one, in Groundwork: back to model space)
+    if (j === state.lay && state.ms) { state.layouts.splice(j, 1); state.lay = Math.max(0, Math.min(state.lay, state.layouts.length - 1)); render(); setStatus('Layout sheet ' + nm + ' deleted.', 'ok'); return; }
     if (j === state.lay) { const to = j > 0 ? j - 1 : 1; layGo(to).then(() => { state.layouts.splice(j, 1); if (state.lay > j) state.lay--; renderSheets(); render(); setStatus('Layout sheet ' + nm + ' deleted.', 'ok'); }); return; }
     state.layouts.splice(j, 1); if (state.lay > j) state.lay--; render(); setStatus('Layout sheet ' + nm + ' deleted.', 'ok');
   }
@@ -10750,12 +11005,15 @@ if (typeof document !== 'undefined') (() => {
   if ($('eaPad')) $('eaPad').onclick = () => { if ($('dPad')) $('dPad').click(); }; if ($('eaWall')) $('eaWall').onclick = () => { if ($('dWall')) $('dWall').click(); }; if ($('eaFl')) $('eaFl').onclick = () => { if ($('dFl')) $('dFl').click(); }; if ($('eaPave')) $('eaPave').onclick = () => { if ($('dDpave')) $('dDpave').click(); };   // the Earthworks panel's draw buttons are the drawing tools
   if ($('dCatExtZoom')) $('dCatExtZoom').onclick = () => { if (state.busy) return; extFit(true); };   // Drainage: zoom the plan to the site and every external catchment
   function applyPreset(key, init) {
+    if (state.ms && !init) { msPreset(key); return; }
     const p = PRESETS[key]; if (!p || (!init && state.preset === key)) { if (p && p.extFit && !init) extFit(); return; }
     syncTitle(state.preset, key);
     const prev = PRESETS[state.preset] || PRESETS.concept, pc = catOf(prev), nc = catOf(p), wasLay = pc === '', isLay = nc === '';
     if (isLay) {
       if (!wasLay && !init) { state.ts = state.tsBefore || 1; state.tsBefore = null; $('showLegend').checked = $('showInfo').checked = true; }
       const c = p.cfg; setSvcTicks(c.svc); $('connNotes').checked = c.conn; $('hydAn').checked = c.hyd; $('showFlow').checked = c.flow; $('showLevels').checked = c.lev; $('drainMode').checked = c.drain; setDetail(c.ext);
+      if (p.povl) { for (const b of povlBoxes()) b.checked = p.povl.includes(b.dataset.k); state.povlOff = []; syncPovlAll(); }
+      if (p.flood) floodPick(p.flood); if ('cont' in p) $('showContours').checked = !!p.cont;
     } else {
       if (wasLay && !init) { state.tsBefore = state.ts; setDetail(false); }
       setSvcTicks(p.svc || ALL_SVC); $('showFlow').checked = $('showLevels').checked = $('drainMode').checked = $('hydAn').checked = false;
@@ -10770,6 +11028,14 @@ if (typeof document !== 'undefined') (() => {
     if (sameExtent) { setStatus('Updating…'); render(); const r = boxFit(); if (r !== 'redraw') setStatus(r ? 'Some of the information boxes cover part of the site at this scale: move them, or zoom out with the scale – button.' : 'Done.', r ? 'warn' : 'ok'); return; }
     if (state.rec) { setStatus('Redrawing…'); queueRedraw(0); } else render();
   }
+  // model space has no sheet of its own: a sheet type picked there opens the layout sheet of that kind, or adds one
+  async function msPreset(key) {
+    if (!PRESETS[key] || state.busy) return; const j = state.layouts.findIndex(L => L.snap && L.snap.preset === key);
+    if (j >= 0) { await layGo(j); sheetFit(); setStatus('Opened the layout sheet ' + layDwg(j) + ' – ' + layName(j) + '.', 'ok'); return; }
+    await layAddAs(key); sheetFit();
+  }
+  // the flood studies on a sheet: 'auto' ticks every study found for the site (once they are found), 'off' none
+  function floodPick(how) { const e = $('floodSet'); if (!e) return; e.value = JSON.stringify(how === 'auto' ? { L: {}, auto: true } : { L: {} }); }
   // the three title block styles: only the masking and the furniture change, so the plan is not fetched or laid out again
   function setFrame(fr) {
     if (!FRAME_IDS[fr] || !isLayout() || state.frame === fr) return;
@@ -10881,8 +11147,9 @@ if (typeof document !== 'undefined') (() => {
   const smallImg = async src => { if (aerSmall.src === src) return aerSmall.data; const im = new Image(); im.src = src; await im.decode(); const k = Math.min(1, 700 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); aerSmall = { src, data: c.toDataURL('image/jpeg', 0.75) }; return aerSmall.data; };
   let thumbVer = 0;
   async function grabThumb() {   // the sheet on screen; then (while the Sheets list is open) any other sheet with no preview or an old one, drawn off screen
-    const svg = $('plan') && $('plan').querySelector('svg'), k = state.sheet === 0 ? 'L' + (state.lay || 0) : state.sheet; if (!svg || !state.model || state.model.locality) return;
-    await thumbOf(svg, k, thumbVer);
+    const svg = $('plan') && $('plan').querySelector('svg'), k = state.ms && state.sheet === 0 ? 'MS' : state.sheet === 0 ? 'L' + (state.lay || 0) : state.sheet; if (!svg || !state.model || state.model.locality) return;
+    if (state.ms && !(state.model.plan && state.model.plan.ms)) return;
+    await thumbOf(svg, k, thumbVer); if (state.ms) return;   // (in model space the sheets keep the previews they have: each is drawn from its own plan)
     const list = $('sheetList'); if (!list || !list.offsetParent) return;
     for (let j = 0; j <= state.details.length + secPages() + drnPages(); j++) {
       const tk = j === 0 ? 'L' + (state.lay || 0) : j; if (j === state.sheet || (thumbs[tk] && thumbs[tk].ver === thumbVer)) continue;
@@ -11011,7 +11278,7 @@ if (typeof document !== 'undefined') (() => {
     const add = (label, sub, k) => {
       const row = document.createElement('div'); row.className = 'sheetRow' + (state.sheet === k ? ' on' : '') + (state._freshSheet === k ? ' fresh' : '');
       row.dataset.k = k; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sheetBtn'; b.innerHTML = '<img class="sheetThumb none" alt=""><b></b><span></span>'; b.querySelector('b').textContent = label; b.querySelector('span').textContent = sub;
-      b.onclick = () => { if (state.sheet === k) { sheetFit(); return; } state.sheet = k; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); sheetFit(); }; row.appendChild(b);
+      b.onclick = async () => { if (state.sheet === k && !state.ms) { sheetFit(); return; } if (state.ms) { await layGo(state.lay, true); } state.sheet = k; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); sheetFit(); }; row.appendChild(b);   // (from model space: the layout sheet's plan first, as the detail plans and sections are drawn from it)
       if (k > 0) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn sheetDel'; x.title = secOf(k) ? 'Delete this section sheet (its sections and their lines on the plan)' : drnLsOf(k) ? 'Delete this long section sheet (the network stays as it is)' : 'Delete this detail plan'; x.textContent = '×'; x.onclick = () => sheetDelete(k); row.appendChild(x); }
       row.addEventListener('contextmenu', e => { e.preventDefault(); if (!window.__cmShow) return; const sx = secOf(k); const items = [{ head: label }, { label: 'Open the sheet', fn: () => { state.sheet = k; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); sheetFit(); } }];
         if (sx) for (const q of sx) items.push('-', { head: 'Section ' + q.name }, { label: 'Reverse its direction', fn: () => { if (window.__undoPush) window.__undoPush(); [q.a, q.b] = [q.b, q.a]; if (Array.isArray(q.pts)) q.pts.reverse(); render(); } }, { label: 'Band of levels under it' + (q.band ? '  ✓' : ''), fn: () => { if (window.__undoPush) window.__undoPush(); if (q.band) delete q.band; else q.band = true; render(); } }, { label: 'Delete section ' + q.name, fn: () => { if (window.__undoPush) window.__undoPush(); state.sections = state.sections.filter(x => x !== q); if (state.sheet > state.details.length + secPages()) state.sheet = Math.max(0, state.details.length + secPages()); render(); } });
@@ -11020,9 +11287,17 @@ if (typeof document !== 'undefined') (() => {
       box.appendChild(row);
     };
     if (!m || m.locality) { box.textContent = 'Detail plans and sections are for layout plans.'; return; }
+    if (MS_ON) {   // model space first: the plan on its own, true north, with no sheet round it
+      const row = document.createElement('div'); row.className = 'sheetRow msRow' + (state.ms ? ' on' : ''); row.dataset.k = 'MS';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sheetBtn'; b.innerHTML = '<img class="sheetThumb none" alt=""><b>Model space</b><span></span>';
+      b.querySelector('span').textContent = 'True north · no title block' + (state.ms && m.plan && m.plan.ms ? ' · about 1:' + m.plan.D : '');
+      b.onclick = async () => { if (state.ms) { sheetFit(); return; } await msGo(); sheetFit(); }; row.appendChild(b);
+      row.addEventListener('contextmenu', e => { e.preventDefault(); if (!window.__cmShow) return; window.__cmShow(e.clientX, e.clientY, [{ head: 'Model space' }, { label: 'Open model space', fn: () => msGo().then(sheetFit) }, { label: 'Zoom to the site', fn: () => msHome() }, { label: 'New layout sheet…', fn: () => layAdd() }]); });
+      box.appendChild(row);
+    }
     // the layout sheets (SK001 …), each its own preset, layers and scale; then a button for another one
     state.layouts.forEach((L, j) => {
-      const on = state.sheet === 0 && state.lay === j, D = on ? m.plan.D : L.cache && L.cache.model && L.cache.model.plan ? L.cache.model.plan.D : null;
+      const on = state.sheet === 0 && state.lay === j && !state.ms, D = on ? m.plan.D : L.cache && L.cache.model && L.cache.model.plan ? L.cache.model.plan.D : null;
       const row = document.createElement('div'); row.className = 'sheetRow' + (on ? ' on' : '') + (state._freshSheet === 'L' + j ? ' fresh' : ''); row.dataset.k = 'L' + j;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sheetBtn'; b.innerHTML = '<img class="sheetThumb none" alt=""><b></b><span></span>'; b.querySelector('b').textContent = layName(j); b.querySelector('span').textContent = layDwg(j) + (D ? ' · 1:' + D : '') + ' · layout';
       b.onclick = async () => { if (on) { if (state.sheet === 0) sheetFit(); return; } await layGo(j); sheetFit(); }; row.appendChild(b);
@@ -11057,7 +11332,8 @@ if (typeof document !== 'undefined') (() => {
     const m = state.model, rows = [...document.querySelectorAll('#sheetList .sheetRow')]; bar.innerHTML = ''; bar.hidden = !m || m.locality || !rows.length;
     for (const row of rows) { const k = row.dataset.k, lab = (row.querySelector('.sheetBtn b') || {}).textContent || '', sub = (row.querySelector('.sheetBtn span') || {}).textContent || '';
       const t = document.createElement('button'); t.type = 'button'; t.className = 'sTab' + (row.classList.contains('on') ? ' on' : '') + (row.classList.contains('fresh') ? ' fresh' : ''); t.dataset.k = k;
-      const short = /^L\d+$/.test(k) ? lab : lab.replace(/^Detail plan (\d+) of \d+$/, 'Detail $1').replace(/^Sections – Sheet (\d+) of \d+$/, 'Sections $1').replace(/^Long sections – Sheet (\d+) of \d+$/, 'Long sections $1'); t.textContent = short; t.title = lab + (sub ? ' – ' + sub : '') + '. Right-click for more.';
+      const short = k === 'MS' ? 'Model' : /^L\d+$/.test(k) ? lab : lab.replace(/^Detail plan (\d+) of \d+$/, 'Detail $1').replace(/^Sections – Sheet (\d+) of \d+$/, 'Sections $1').replace(/^Long sections – Sheet (\d+) of \d+$/, 'Long sections $1'); t.textContent = short; t.title = lab + (sub ? ' – ' + sub : '') + '. Right-click for more.';
+      if (k === 'MS') { t.classList.add('ms'); t.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 9.6 11 6 8.6 2.4 11Z"/></svg>Model'; t.title = 'Model space: the plan on its own, true north, with no sheet round it – move around it and check the data and overlays. The layout sheets are to the right.'; }
       t.onclick = () => { const b = row.querySelector('.sheetBtn'); if (b) b.click(); };
       t.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); });
       bar.appendChild(t); }
@@ -11129,6 +11405,7 @@ if (typeof document !== 'undefined') (() => {
     if (window.__drnCompute) try { window.__drnCompute(); } catch (e) { /* the network is drawn as it is */ }
     try { const nA = drnLsAuto(); if (nA && !state.tool && !state.busy) setStatus((nA === 1 ? 'The new drainage line is' : nA + ' drainage lines are') + ' on the long section sheets (Sheets, or the tabs along the bottom). Every line goes on by itself; × on a long section sheet takes its lines off.', 'ok'); } catch (e) { console.error(e); }
     syncUnits(); { const sb = $('srcBox'); if (sb && sb.offsetParent) setTimeout(srcRender, 0); } const m = state.model; if (!m) { markPreset(); return; }
+    if (!m.locality && !!(m.plan && m.plan.ms) !== !!state.ms) { markPreset(); renderSheets(); msHud(); return; }   // model space and a sheet each wait for their own plan (it is on its way)
     setTimeout(ensureHose, 0); setTimeout(ensureZone, 0); setTimeout(ensurePovl, 0); if (window.__floodEnsure) setTimeout(window.__floodEnsure, 0);
     // the preview uses a short blob URL so panning stays fast
     m.imageHref = state.imageBlob || state.imageHref; m.titles = titles();
@@ -11149,19 +11426,28 @@ if (typeof document !== 'undefined') (() => {
     const sx = !m.locality ? secOf(state.sheet) : null, lx = !m.locality && !sx ? drnLsOf(state.sheet) : null, det = !m.locality && !sx && !lx && state.sheet > 0 ? state.details[state.sheet - 1] : null; if (!det && !sx && !lx) state.sheet = 0;
     let sxr = null; if (sx || lx) { try { sxr = sx ? secSheet(state.sheet) : drnSheet(state.sheet, null, true); } catch (e) { console.error(e); sxr = null; } if (!sxr) { state.sheet = 0; } }
     state._secMap = sxr && sx ? sxr.maps : null;
-    $('plan').innerHTML = sxr ? sxr.svg : det ? SP.buildSVG(SP.detailModel(m, det, state.sheet, state.details.length), SP.detailOpts(drawOpts())) : SP.buildSVG(m, Object.assign(drawOpts(), { editing: true }));
+    const msNow = state.ms && !det && !sxr && m.plan.ms, V = window.__wsView; let keepV = null;
+    if (msNow && V && V.cur) {   // model space: the plan fetched again around a moved view keeps the view on the same ground (msNav); otherwise a new model space plan starts fitted
+      const P0 = state._msPlan, P1 = m.plan, moved = !P0 || P0.cx !== P1.cx || P0.cy !== P1.cy || P0.D !== P1.D || P0.pc[0] !== P1.pc[0] || P0.pc[1] !== P1.pc[1];
+      if (moved && P0 && state._msKeep) { const c = V.cur(); if (c) keepV = { G: [P0.cx + (c.cx - P0.pc[0]) * P0.D / 1000, P0.cy - (c.cy - P0.pc[1]) * P0.D / 1000], mpp: P0.D / 1000 / c.s }; }
+      else if (moved) keepV = 'fit';
+      state._msKeep = false; state._msPlan = { cx: P1.cx, cy: P1.cy, D: P1.D, pc: P1.pc.slice() };
+    }
+    $('plan').innerHTML = sxr ? sxr.svg : det ? SP.buildSVG(SP.detailModel(m, det, state.sheet, state.details.length), SP.detailOpts(drawOpts())) : SP.buildSVG(m, Object.assign(drawOpts(), { editing: true }, msNow ? MS_DRAW : {}));
+    if (keepV === 'fit') V.fitView(); else if (keepV) { const P1 = m.plan, k1 = 1000 / P1.D; V.put(P1.pc[0] + (keepV.G[0] - P1.cx) * k1, P1.pc[1] - (keepV.G[1] - P1.cy) * k1, P1.D / 1000 / keepV.mpp); }
+    msHud();
     $('plan').classList.remove('empty'); $('plan').classList.toggle('detailview', !!det || !!sxr); $('plan').classList.toggle('secview', !!sxr);
-    $('panReset').disabled = !!det || !!sxr; if ($('panMode')) $('panMode').disabled = !!sxr;
+    $('panReset').disabled = !!det || !!sxr || msNow; if ($('panMode')) { $('panMode').disabled = !!sxr || msNow; if (msNow && $('panMode').classList.contains('on') && window.__setPanMode) window.__setPanMode(false); }   // (model space moves by itself: drag it, and the wheel zooms)
     if (state.selCnKey != null) { const g = $('plan').querySelector('.cn[data-key="' + state.selCnKey + '"]'); if (g) g.classList.add('sel'); else { state.selCnKey = null; state.selNote = null; } }
     if (state.selBox != null) { const g = $('plan').querySelector('.pbx[data-pbox="' + state.selBox + '"]'); if (g) g.classList.add('sel'); else state.selBox = null; }
-    renderSheets(); catPropsUi();
+    renderSheets(); catPropsUi(); msPg();
     if (window.__markupRefresh) window.__markupRefresh(m);
     if (window.__ovRefresh) window.__ovRefresh();
     $('actions').hidden = false; $('dlbar').hidden = false;
     const ar = m.subject.area ? Math.round(m.subject.area) + ' m²' : '—';
     $('info').innerHTML =
       '<span class="ii"><b>' + escapeHtml(SP.lotOnPlan(m.subject.lotplan || '')) + '</b> · ' + ar + ' · ' + escapeHtml(m.subject.tenure || '') + '</span>' +
-      ' <span class="sep">&nbsp;|&nbsp;</span> <span class="ii"><span class="scalebadge">Scale 1:' + m.plan.D + ' @ A1</span></span> <span class="sep">&nbsp;|&nbsp;</span> <span class="ii">Rotation ' + (Math.round(m.plan.theta * 1800 / Math.PI) / 10) + '°</span> ' +
+      ' <span class="sep">&nbsp;|&nbsp;</span> <span class="ii"><span class="scalebadge">' + (m.plan.ms ? 'Model space, about 1:' + m.plan.D : 'Scale 1:' + m.plan.D + ' @ A1') + '</span></span> <span class="sep">&nbsp;|&nbsp;</span> <span class="ii">' + (m.plan.ms ? 'True north' : 'Rotation ' + (Math.round(m.plan.theta * 1800 / Math.PI) / 10) + '°') + '</span> ' +
       '<span class="sep">&nbsp;|&nbsp;</span> <span class="ii">Contours: ' + (m.cont && m.cont.interval ? m.cont.interval + ' m' : 'none available') + '</span>';
     if (m.locality) $('info').innerHTML = '<b>' + escapeHtml(SP.lotOnPlan(m.subject.lotplan || '')) + '</b> · ' + ar + ' &nbsp;|&nbsp; <span class="scalebadge">Locality plan 1:' + m.plan.D + ' @ A1</span> &nbsp;|&nbsp; Street map: ' + (m.baseAttr ? escapeHtml(m.baseAttr) : 'loading…');
     $('dlDxf').disabled = $('dxfAerial').disabled = !!m.locality;
@@ -11193,6 +11479,7 @@ if (typeof document !== 'undefined') (() => {
     document.body.classList.add('started');   // an address has been entered: show the rest of the page
     setBusy(true);
     try {
+      if (MS_ON && !state.keepSettings && !(state.model && state.model.rec === rec)) msNewSite();   // Groundwork: a new site opens in model space, with no sheets until plans are generated
       state.rec = rec; $('extraBox').hidden = false;
       const o = opts();
       const keepEpoch = state.pendingEpoch != null ? +state.pendingEpoch : state.model && state.model.rec === rec ? +$('epoch').value : null; state.pendingEpoch = null;
@@ -11234,14 +11521,16 @@ if (typeof document !== 'undefined') (() => {
       }
       render();
       ensureServices();
-      { const r = boxFit(); if (r === 'redraw') return; if (r === 'warn') { setStatus('Done. Some of the information boxes cover part of the site at this scale: move them, or zoom out with the scale – button.', 'warn'); if (!quiet) $('plan').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } }
+      { const r = boxFit(); if (r === 'redraw') return; if (r === 'warn') { setStatus('Done. Some of the information boxes cover part of the site at this scale: move them, or zoom out with the scale – button.', 'warn'); if (!quiet) $('plan').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (window.__surveyPending) window.__surveyPending(); return; } }
       setStatus('Done. Check the plan, adjust the details below, then save.', 'ok');
       if (!quiet) $('plan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.__surveyPending) window.__surveyPending();   // a survey picked on the start screen: laid over the site now it is drawn
     } catch (e) {
       setStatus(e.message || String(e), 'err');
     } finally { setBusy(false); if (state.again && state.rec) { state.again = false; setTimeout(() => run(state.rec, true), 0); } }
   }
 
+  window.__runRec = rec => newSite(rec);
   // further lots for the same site (the bold outline and highlight wrap all of them)
   const niceRec = r => { const loc = String(r.locality || '').replace(/\s*\(.*\)\s*$/, ''); return (r.unit ? r.unit + '/' : '') + r.number + ' ' + r.street + (r.type ? ' ' + r.type : '') + (loc ? ', ' + loc : ''); };
   function renderExtra() {
@@ -11502,6 +11791,74 @@ if (typeof document !== 'undefined') (() => {
     return { groups, attr: m ? attribution(m, m.locality ? null : ep) : '', site: m ? ((state.rec && state.rec.address) || $('addr').value || '') : '', lot: m && m.subject ? (m.subject.lotplan || (state.rec && state.rec.lotplan) || '') : '' };
   }
   const SRC_ORDER = ['Queensland Government spatial data', 'Existing underground services', 'Planning', 'Locality plan', 'Other web services', 'Your files', 'Worked out by Groundwork', 'Design guidelines', 'Also checked – nothing found for this site', 'Could not be reached'];
+  // ---- your own data sources (Sources panel): an ArcGIS REST service pasted in, its layers each given the kind of service they hold (SP.setCustomSources)
+  state.srcCustom = [];
+  const SRC_CATS = [['', 'Not used'], ['sewer', 'Sewer'], ['water', 'Water'], ['storm', 'Stormwater'], ['power', 'Electrical – underground'], ['ohpower', 'Electrical – overhead'], ['comms', 'Communications'], ['gas', 'Gas']];
+  const SRC_SYMS = [['mh', 'Manhole'], ['pit', 'Pit'], ['valve', 'Valve'], ['hyd', 'Fire hydrant'], ['meter', 'Meter'], ['cap', 'End cap'], ['io', 'Inspection opening'], ['pole', 'Pole'], ['pillar', 'Pillar / cabinet'], ['sub', 'Substation / transformer']];
+  const geomName = g => /Point/.test(g || '') ? 'points' : /Polyline/.test(g || '') ? 'lines' : /Polygon/.test(g || '') ? 'areas (drawn as outlines)' : 'no geometry';
+  function srcApply(cats) {
+    SP.setCustomSources(state.srcCustom); const all = [state.model].concat(state.layouts.map(L => L.cache && L.cache.model), [state.msL && state.msL.cache && state.msL.cache.model]);
+    for (const m of all) if (m && m.svc) for (const c of cats) delete m.svc[c];   // fetched again with the new layers
+    for (const c of cats) if ($(SVC_BOX[c])) $(SVC_BOX[c]).checked = true; syncSvcAll();
+    srcOwnUi(); if (state.model && !state.model.locality) { ensureServices(); renderSoon('Adding your data…'); }
+  }
+  window.__srcLoad = list => { state.srcCustom = (list || []).filter(x => x && x.url && Array.isArray(x.layers)); SP.setCustomSources(state.srcCustom); srcOwnUi(); };
+  function srcOwnUi() {
+    const box = $('srcOwnList'); if (!box) return; box.innerHTML = '';
+    for (const src of state.srcCustom) {
+      const used = src.layers.filter(L => L.cat), row = document.createElement('div'); row.className = 'srcOwnRow';
+      const t = document.createElement('div'); t.className = 'srcOwnT'; t.innerHTML = '<b></b><small></small>'; t.querySelector('b').textContent = src.name || src.by || src.url;
+      t.querySelector('small').textContent = used.length ? used.length + ' of ' + src.layers.length + ' layer' + (src.layers.length > 1 ? 's' : '') + ': ' + [...new Set(used.map(L => (SRC_CATS.find(c => c[0] === L.cat) || [0, ''])[1]))].join(', ') : 'No layers used yet';
+      const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn sm'; ed.textContent = 'Layers…'; ed.title = 'Change which layers are used, and as what'; ed.onclick = () => srcDlg(src);
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn sm'; rm.textContent = '×'; rm.title = 'Remove this data source';
+      rm.onclick = () => { const cats = [...new Set(src.layers.map(L => L.cat).filter(Boolean))]; state.srcCustom = state.srcCustom.filter(x => x !== src); srcApply(cats); setStatus('Data source ' + (src.name || src.url) + ' removed.', 'ok'); };
+      row.append(t, ed, rm); box.appendChild(row);
+    }
+  }
+  // the layers of a service, each with the kind of service it holds (a first guess from its name) and, for points, the symbol
+  function srcDlg(src) {
+    const dlg = $('srcDlg'); if (!dlg) return; $('srcDlgT').textContent = src.name || src.by || 'Data source'; $('srcDlgX').textContent = src.url;
+    const list = $('srcDlgL'); list.innerHTML = ''; const rows = [];
+    if (!src.layers.length) list.textContent = 'This service has no layers that can be drawn.';
+    for (const L of src.layers) {
+      const r = document.createElement('div'); r.className = 'srcLay'; const nm = document.createElement('div'); nm.className = 'srcLayN'; nm.innerHTML = '<b></b><small></small>'; nm.querySelector('b').textContent = L.name; nm.querySelector('small').textContent = 'Layer ' + L.id + ' · ' + geomName(L.geom) + (L.gda94 ? ' · GDA94 (moved to GDA2020)' : '');
+      const sel = document.createElement('select'); sel.title = 'What kind of service this layer holds (Not used leaves it out)'; for (const [v, t] of SRC_CATS) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); } sel.value = L.cat || '';
+      const sym = document.createElement('select'); sym.title = 'The symbol the points are drawn with'; for (const [v, t] of SRC_SYMS) { const o = document.createElement('option'); o.value = v; o.textContent = t; sym.appendChild(o); } sym.value = L.sym || SP.guessSvcSym(L.name, L.cat); sym.hidden = !/Point/.test(L.geom || '') || !sel.value;
+      sel.onchange = () => { sym.hidden = !/Point/.test(L.geom || '') || !sel.value; if (sel.value && !L.symSet) sym.value = SP.guessSvcSym(L.name, sel.value); };
+      sym.onchange = () => { L.symSet = true; };
+      r.append(nm, sel, sym); list.appendChild(r); rows.push([L, sel, sym]);
+    }
+    const close = () => { dlg.hidden = true; };
+    $('srcDlgCancel').onclick = () => { close(); if (!state.srcCustom.includes(src)) setStatus('Data source not added.'); };
+    $('srcDlgNone').onclick = () => { for (const [, sel, sym] of rows) { sel.value = ''; sym.hidden = true; } };
+    $('srcDlgOk').onclick = () => {
+      const before = new Set(src.layers.map(L => L.cat).filter(Boolean));
+      for (const [L, sel, sym] of rows) { L.cat = sel.value; if (/Point/.test(L.geom || '') && sel.value) L.sym = sym.value; else delete L.sym; }
+      if (!state.srcCustom.includes(src)) state.srcCustom.push(src);
+      const now = src.layers.filter(L => L.cat), cats = [...new Set([...before, ...now.map(L => L.cat)])]; close(); srcApply(cats);
+      setStatus(now.length ? (src.name || 'Your data source') + ': ' + now.length + ' layer' + (now.length > 1 ? 's' : '') + ' added to the services' + (state.model ? '' : ' (they are drawn once a site is found)') + '.' : 'No layers of ' + (src.name || 'that service') + ' are used: give a layer a kind to draw it.', now.length ? 'ok' : 'warn');
+    };
+    dlg.hidden = false; setTimeout(() => { const f = list.querySelector('select'); if (f) f.focus(); }, 30);
+  }
+  async function srcRead() {
+    const inp = $('srcUrl'), url = inp ? inp.value.trim() : ''; if (!url) { setStatus('Paste the address of an ArcGIS REST service first.', 'warn'); return; }
+    const btn = $('srcRead'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Reading…';
+    try {
+      let r = await SP.readArcRest(url);
+      if (r.kind === 'folder') {   // a folder of services: pick one (or a folder in it)
+        const opts2 = r.services.slice(0, 40).map(x => ({ label: x.name.split('/').pop() + ' (' + x.type + ')', value: x.url })).concat(r.folders.slice(0, 20).map(f => ({ label: 'Folder: ' + f.name, value: f.url })));
+        const a = await window.__ask('Which service?', 'That address holds ' + r.services.length + ' service' + (r.services.length === 1 ? '' : 's') + (r.folders.length ? ' and ' + r.folders.length + ' folder' + (r.folders.length > 1 ? 's' : '') : '') + '. Pick the one with the layers you want.', opts2);
+        const v = a && (a.value || a); if (!v) return; if (inp) inp.value = v; btn.disabled = false; btn.textContent = old; return srcRead();
+      }
+      if (state.srcCustom.some(x => x.url === r.url)) { setStatus('That service is already one of your data sources: use its Layers… button to change it.', 'warn'); return; }
+      const src = { id: 'src' + Date.now().toString(36), url: r.url, name: r.name || r.by, by: r.by, layers: r.layers.map(L => Object.assign(L, { cat: SP.guessSvcCat(L.name, r.name), sym: undefined })) };
+      for (const L of src.layers) if (!L.cat) L.cat = ''; if (inp) inp.value = '';
+      srcDlg(src);
+    } catch (e) { setStatus('Could not read that service: ' + (e.message || e), 'err'); }
+    finally { btn.disabled = false; btn.textContent = old; }
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#srcRead')) srcRead(); });   // (the Sources panel comes after this script in the page)
+  document.addEventListener('keydown', e => { if (e.target && e.target.id === 'srcUrl') { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); srcRead(); } } }, true);
   function srcRender() {
     const box = $('srcBox'); if (!box) return; box.innerHTML = ''; const m = state.model;
     if (!m) { box.innerHTML = '<p class="hint">Search an address: the data sources of the plan are listed here as they are used.</p>'; $('srcPdf').disabled = true; return; }
@@ -14077,7 +14434,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         if ((state.tool === 'svcl' || state.tool === 'svcp') && !(e.target.closest && e.target.closest('.shph'))) { e.preventDefault(); svcAskKind(state.tool).then(k => { if (k) hint(); }); return; }   // right-click while placing services: change the kind
         if (!ok()) return;
         const t = e.target, q = toSheet(e); if (!q) return;
-        { const C = SP.PG.col; if (C && !state.model.locality && q[0] >= C.x && q[0] <= C.x + C.w && q[1] >= C.y && q[1] <= C.y + C.h && !(t.closest && t.closest('.cn[data-uid]'))) {   // the legend / site details column: where it sits
+        { const C = SP.PG.col; if (C && !state.ms && !state.model.locality && q[0] >= C.x && q[0] <= C.x + C.w && q[1] >= C.y && q[1] <= C.y + C.h && !(t.closest && t.closest('.cn[data-uid]'))) {   // the legend / site details column: where it sits
           e.preventDefault(); const cur0 = $('colSide').value, pick = v => { if (cur0 === v) return; $('colSide').value = v; $('colSide').dispatchEvent(new Event('change')); };
           cmShow(e.clientX, e.clientY, [{ head: 'Legend and site details' }, ...[['left', 'Left side'], ['right', 'Right side'], ['top', 'Along the top'], ['bottom', 'Along the bottom']].map(([v, l]) => ({ label: (cur0 === v ? '✓ ' : '\u2003 ') + l, fn: () => pick(v) })), '-',
             { label: 'Default width', fn: () => { $('colW').value = 136; $('colW').dispatchEvent(new Event('input')); $('colW').dispatchEvent(new Event('change')); } }]);
@@ -14219,16 +14576,16 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
       };
     })();
     // ---- save all settings to a file, and load them back
-    const SET_SKIP = new Set(['uiMode', 'dRot', 'dUn', 'dAu', 'addr', 'addr2', 'noteTxt', 'setFile', 'scale', 'scaleCustom', 'epoch', 'ovShow', 'ovTr', 'ovNoHatch', 'ovNoText', 'ovForceCol', 'ovCol', 'ovContShow', 'ovContForce', 'ovContCol', 'ovContUnit', 'ovContUse', 'ovRot', 'ovScale', 'ovPage']);
+    const SET_SKIP = new Set(['uiMode', 'srcUrl', 'dRot', 'dUn', 'dAu', 'addr', 'addr2', 'noteTxt', 'setFile', 'scale', 'scaleCustom', 'epoch', 'ovShow', 'ovTr', 'ovNoHatch', 'ovNoText', 'ovForceCol', 'ovCol', 'ovContShow', 'ovContForce', 'ovContCol', 'ovContUnit', 'ovContUse', 'ovRot', 'ovScale', 'ovPage']);
     function settingsData() {
       const controls = {};
       document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => { if (SET_SKIP.has(el.id) || el.type === 'file') return; controls[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; });
       if (window.__layKeep) window.__layKeep();
-      return { app: APPN, kind: APP_EXT.slice(1), format: 2, saved: new Date().toISOString(), from: APPN === 'Sandpit' ? state.fromGwk || null : undefined, fromSpt: APPN === 'Groundwork' ? state.fromSpt || null : undefined, layouts: { list: (state.layouts || []).map(L => ({ id: L.id, name: L.name || '', snap: L.snap || null })), lay: state.lay || 0 },
+      return { app: APPN, kind: APP_EXT.slice(1), format: 2, saved: new Date().toISOString(), from: APPN === 'Sandpit' ? state.fromGwk || null : undefined, fromSpt: APPN === 'Groundwork' ? state.fromSpt || null : undefined, layouts: { list: (state.layouts || []).map(L => ({ id: L.id, name: L.name || '', snap: L.snap || null })), lay: state.lay || 0, ms: MS_ON ? !!state.ms : undefined, msSnap: MS_ON && state.msL && state.msL.snap ? state.msL.snap : undefined },
         site: { address: $('addr').value, rec: state.rec || null, extra: state.extra || [] },
         view: { scale: $('scale').value, customScale, epoch: $('epoch').value, preset: state.preset, frame: state.frame, planType: state.planType, sideTable: !!state.sideTable, ts: state.ts, viewOff: state.viewOff, addrEdited: !!state.addrEdited },
         overlay: window.__ovSave ? window.__ovSave() : null, surfaces: window.__surfSave ? window.__surfSave() : null,
-        work: { mlayers: state.mlayers, curLayer: state.curLayer, markupsOn: state.markupsOn !== false, styleDef: state.styleDef || {}, noteDef: state.noteDef || {}, titleBlock: state.customTB || null, details: state.details, sections: state.sections || [], design: window.__designSave ? window.__designSave() : null, drn: state.drn || null, rat: { ifd: state.ifd || null, aep: $('dnAep') ? $('dnAep').value : null, tc: $('dnTc') ? $('dnTc').value : null, c10p: $('dnC10p') ? $('dnC10p').value : null, uplift: $('dnUplift') ? $('dnUplift').value : null, dmin: $('dnDmin') ? $('dnDmin').value : null, fric: $('dnFric') ? $('dnFric').value : null, dx: Object.fromEntries(['dxFamF', 'dxSizeF', 'dxFamK', 'dxSizeK', 'dxTypeC', 'dxTypeP', 'dxTcPa', 'dxPond', 'dxSafeMin', 'dxSafeMaj'].filter(k => $(k)).map(k => [k, $(k).value])), n: Object.fromEntries(SP.PIPE_MAT.filter(mt => $('dnN_' + mt)).map(mt => [mt, $('dnN_' + mt).value])) }, shapes: state.shapes, shapeSeq: state.shapeSeq, surfs: state.surfs || [], surfCur: state.surfCur || null, surfSeq: state.surfSeq || 0, userNotes: state.userNotes, noteSeq: state.noteSeq, boxOver: state.boxOver, noteOver: state.noteOver, noteText: state.noteText, tipOver: state.tipOver, cfOp: state.cfOp != null ? state.cfOp : 100, numOff: state.numOff || {}, plotNames: state.plotNames || [], lotSvc: state.lotSvc || null, drnLs: state.drnLs || [], drnLsOff: state.drnLsOff || [], bldHide: !!state.bldHide, hoseOv: state.hoseOv },
+        work: { srcCustom: state.srcCustom && state.srcCustom.length ? state.srcCustom : undefined, mlayers: state.mlayers, curLayer: state.curLayer, markupsOn: state.markupsOn !== false, styleDef: state.styleDef || {}, noteDef: state.noteDef || {}, titleBlock: state.customTB || null, details: state.details, sections: state.sections || [], design: window.__designSave ? window.__designSave() : null, drn: state.drn || null, rat: { ifd: state.ifd || null, aep: $('dnAep') ? $('dnAep').value : null, tc: $('dnTc') ? $('dnTc').value : null, c10p: $('dnC10p') ? $('dnC10p').value : null, uplift: $('dnUplift') ? $('dnUplift').value : null, dmin: $('dnDmin') ? $('dnDmin').value : null, fric: $('dnFric') ? $('dnFric').value : null, dx: Object.fromEntries(['dxFamF', 'dxSizeF', 'dxFamK', 'dxSizeK', 'dxTypeC', 'dxTypeP', 'dxTcPa', 'dxPond', 'dxSafeMin', 'dxSafeMaj'].filter(k => $(k)).map(k => [k, $(k).value])), n: Object.fromEntries(SP.PIPE_MAT.filter(mt => $('dnN_' + mt)).map(mt => [mt, $('dnN_' + mt).value])) }, shapes: state.shapes, shapeSeq: state.shapeSeq, surfs: state.surfs || [], surfCur: state.surfCur || null, surfSeq: state.surfSeq || 0, userNotes: state.userNotes, noteSeq: state.noteSeq, boxOver: state.boxOver, noteOver: state.noteOver, noteText: state.noteText, tipOver: state.tipOver, cfOp: state.cfOp != null ? state.cfOp : 100, numOff: state.numOff || {}, plotNames: state.plotNames || [], lotSvc: state.lotSvc || null, drnLs: state.drnLs || [], drnLsOff: state.drnLsOff || [], bldHide: !!state.bldHide, hoseOv: state.hoseOv },
         controls };
     }
     const projName = () => (fileBase().replace(/^SitePlan_/, '') || 'Site') + APP_EXT;
@@ -14260,9 +14617,17 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
       if ([...$('scale').options].some(o => o.value === String(V.scale))) $('scale').value = String(V.scale); setCustom(V.customScale || '');
       state.frame = FRAME_IDS[V.frame] ? V.frame : 'pbg'; state.preset = PRESETS[V.preset] ? V.preset : 'concept'; state.planType = V.planType || planTypeOf(PRESETS[state.preset]); state.sideTable = !!V.sideTable; state.ts = Math.min(2.5, Math.max(0.5, +V.ts || 1)); state.viewOff = Array.isArray(V.viewOff) ? V.viewOff : [0, 0]; state.addrEdited = !!V.addrEdited;
       useTitleBlock(W.titleBlock && W.titleBlock.prims ? W.titleBlock : null, true); state.styleDef = W.styleDef && typeof W.styleDef === 'object' ? W.styleDef : {};
+      if (Array.isArray(W.srcCustom) && window.__srcLoad) window.__srcLoad(W.srcCustom);   // your own data sources come with the project
       state.mlayers = Array.isArray(W.mlayers) && W.mlayers.length ? W.mlayers : [{ id: 'm0', name: 'MARKUP', on: true }]; state.curLayer = state.mlayers.some(l => l.id === W.curLayer) ? W.curLayer : state.mlayers[0].id; state.markupsOn = W.markupsOn !== false; if (window.__renderMl) window.__renderMl(); if (W.noteDef && typeof W.noteDef === 'object') state.noteDef = W.noteDef; state.details = Array.isArray(W.details) ? W.details : []; state.drn = W.drn && Array.isArray(W.drn.pits) ? W.drn : { pits: [], pipes: [], seq: 1 }; state.sections = Array.isArray(W.sections) ? W.sections : []; state.selSec = null; if (window.__designLoad) window.__designLoad(W.design || null); { const RT = W.rat || {}; state.ifd = RT.ifd && Array.isArray(RT.ifd.durs) ? RT.ifd : null; for (const [id, k] of [['dnTc', 'tc'], ['dnC10p', 'c10p'], ['dnUplift', 'uplift'], ['dnDmin', 'dmin'], ['dnFric', 'fric']]) if ($(id) && RT[k] != null) $(id).value = RT[k]; if (RT.dx) for (const k in RT.dx) if ($(k) && RT.dx[k] != null) $(k).value = RT.dx[k]; if (RT.n) for (const mt in RT.n) if ($('dnN_' + mt) && RT.n[mt] != null && RT.n[mt] !== '') $('dnN_' + mt).value = RT.n[mt]; if (window.__ifdUi) window.__ifdUi(); if ($('dnAep') && RT.aep != null && [...$('dnAep').options].some(o => o.value === String(RT.aep))) $('dnAep').value = String(RT.aep); } state.selDrn = null; state.sheet = 0; state.selNote = null; state.shapes = Array.isArray(W.shapes) ? W.shapes : []; state.shapeSeq = Math.max(+W.shapeSeq || 1, ...state.shapes.map(x => (+x.id || 0) + 1)); for (const x of state.shapes) if (x && x.cat && x.bldImp == null && SP.catKind(x) === 'ext') x.bldImp = -1;   /* external catchments saved before their building outlines came in by themselves: left as they were (right-click one to bring them in) */ state.userNotes = Array.isArray(W.userNotes) ? W.userNotes : []; state.noteSeq = Math.max(+W.noteSeq || 1, ...state.userNotes.map(x => (+x.id || 0) + 1));
-      if (d.layouts && Array.isArray(d.layouts.list) && d.layouts.list.length) { state.layouts = d.layouts.list.map(L => ({ id: L.id || 'L' + Math.random().toString(36).slice(2, 8), name: L.name || '', snap: L.snap || null })); state.lay = Math.min(Math.max(0, +d.layouts.lay || 0), state.layouts.length - 1); }
+      if (d.layouts && Array.isArray(d.layouts.list) && (d.layouts.list.length || MS_ON)) { state.layouts = d.layouts.list.map(L => ({ id: L.id || 'L' + Math.random().toString(36).slice(2, 8), name: L.name || '', snap: L.snap || null })); state.lay = Math.min(Math.max(0, +d.layouts.lay || 0), Math.max(0, state.layouts.length - 1)); }
       else { state.layouts = [{ id: 'L' + Date.now().toString(36), name: '' }]; state.lay = 0; }
+      if (MS_ON) {   // Groundwork opens in model space: the model space saved with the project, or (an older project, or one from Sandpit) one like its first sheet with the overlays off
+        const L0 = state.layouts[state.lay], saved = d.layouts && d.layouts.msSnap;
+        if (L0 && !L0.snap && !(d.layouts && d.layouts.ms)) L0.snap = layGrab();   // (the controls in the file are the layout sheet's)
+        state.msL = { id: 'MS', name: 'Model space', snap: saved || null }; state.ms = true; state._msPlan = null;
+        if (!saved) state.msL.snap = msBase();
+        if (!(d.layouts && d.layouts.ms) || !saved) layPut(state.msL.snap); msBody();
+      }
       state.boxOver = W.boxOver || {}; state.noteOver = W.noteOver || {}; state.noteText = W.noteText || {}; state.tipOver = W.tipOver || {}; state.numOff = W.numOff || {}; state.cfOp = W.cfOp != null ? +W.cfOp : 100; if (window.__cfOpUi) window.__cfOpUi(); state.plotNames = W.plotNames || []; state.lotSvc = W.lotSvc || null; state.drnLs = W.drnLs || []; state.drnLsOff = Array.isArray(W.drnLsOff) ? W.drnLsOff : []; state.surfs = Array.isArray(W.surfs) ? W.surfs : []; state.surfCur = W.surfCur || null; state.surfSeq = +W.surfSeq || 0; state.bldHide = !!W.bldHide; state.hoseOv = W.hoseOv || {}; state.sel = null; state.tipIdx = 0;
       if (window.__undoClear) window.__undoClear(); if (window.__setTool) window.__setTool(null);
       if (window.__ovLoad) await window.__ovLoad(d.overlay || null); if (window.__surfLoad && d.surfaces) window.__surfLoad(d.surfaces);   // the proposed site plan comes back with the project
@@ -14980,6 +15345,33 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         const f = $('survFile').files && $('survFile').files[0]; if (!f) return; if (!/\.(dxf|dwg)$/i.test(f.name)) { setStatus('Survey contours have to come from a DXF or DWG.', 'warn'); return; }
         const n0 = state.ovs.length; await importFile(f, null, { survey: true }); const v = state.ovs.length > n0 ? state.ovs[state.ovs.length - 1] : null; if (v) { v.isSurvey = true; if (!(await useSurveyFaces(v))) setSurvey(v); }
       });
+      // ---- start from a survey plan (the start screen, before there is a site): a DXF or DWG in MGA coordinates finds its own site – the lot under the middle of the
+      // survey – and once that is drawn the survey is laid over it (and its contours used). A PDF, a picture or a drawing in local coordinates waits for an address to be searched.
+      async function surveyPending() {
+        const P = state._pendImport; if (!P || !state.model || state.model.locality) return; state._pendImport = null;
+        if (P.dxf) { const n0 = state.ovs.length; await importFile(P.file, null, { survey: true }); const v = state.ovs.length > n0 ? state.ovs[state.ovs.length - 1] : null; if (v) { v.isSurvey = true; try { if (!(await useSurveyFaces(v))) setSurvey(v); } catch (e) { console.error(e); } } }
+        else await importFile(P.file);
+      }
+      window.__surveyPending = () => { if (state._pendImport) setTimeout(surveyPending, 60); };
+      window.__surveyStart = async file => {
+        if (!file || state.busy) return; const hold = (dxf, why) => { state._pendImport = { file, dxf }; setStatus(why + ' Search for the site\'s address (or lot on plan): ' + file.name + ' is laid over the site as soon as the plan is drawn.', 'warn'); const a = $('addr'); if (a) { a.focus(); a.select(); } };
+        try {
+          setStatus('Reading ' + file.name + '…'); showLoading('Reading the survey…'); await new Promise(r => setTimeout(r, 30));
+          const bytes = new Uint8Array(await file.arrayBuffer()), head = String.fromCharCode(...bytes.slice(0, 5)), isPdf = /\.pdf$/i.test(file.name) || head === '%PDF-';
+          if (isPdf || isImg(bytes, file.name)) { hideLoading(); hold(false, file.name + ' is a ' + (isPdf ? 'PDF' : 'picture') + ', so it has no coordinates to find the site from.'); return; }
+          const doc = isDwg(bytes, file.name) ? await dwgToDoc(bytes) : SP.parseDxf(new TextDecoder('utf-8').decode(bytes)); hideLoading();
+          const bb = doc && doc.bbox, inR = (b, k) => b && Math.abs(b[0]) > 1e5 * k && Math.abs(b[2]) < 9e5 * k && Math.abs(b[1]) > 6.4e6 * k && Math.abs(b[3]) < 9.4e6 * k, u = inR(bb, 1) ? 1 : inR(bb, 1000) ? 0.001 : 0;
+          if (!u) { hold(true, file.name + ' is not in MGA coordinates, so it cannot find its own site.'); return; }
+          let E = (bb[0] + bb[2]) / 2 * u, N = (bb[1] + bb[3]) / 2 * u;
+          if (Math.hypot(bb[2] - bb[0], bb[3] - bb[1]) * u > 3000) { const c = (doc.cands || []).filter(q => q.area * u * u > 100 && q.area * u * u < 5e5).sort((a, b) => b.area - a.area)[0]; if (c && c.ring && c.ring.length) { E = c.ring.reduce((a, q) => a + q[0], 0) / c.ring.length * u; N = c.ring.reduce((a, q) => a + q[1], 0) / c.ring.length * u; } }   // (a drawing spread far and wide: the middle of its biggest outline)
+          const zr = await window.__ask('Which MGA zone is ' + file.name + ' in?', 'Its coordinates (E ' + Math.round(E).toLocaleString('en-AU') + ', N ' + Math.round(N).toLocaleString('en-AU') + ') say where the site is, once the zone is known.', [{ label: 'Zone 56', value: '56', primary: true, note: 'South East Queensland, and everything east of 150° E (Brisbane, the Gold and Sunshine Coasts, Toowoomba, Rockhampton)' }, { label: 'Zone 55', value: '55', note: '144° to 150° E: Mackay, Townsville, Cairns' }, { label: 'Zone 54', value: '54', note: 'West of 144° E: Mount Isa and the west' }]);
+          const zone = +((zr && (zr.value || zr)) || 0); if (!zone) { setStatus('Survey not used.'); return; }
+          const ll = SP.tmInv(E, N, zone); setStatus('Finding the lot under the middle of the survey…'); showLoading('Finding the site…');
+          let subj; try { subj = await SP.getSubject({ lon: ll[1], lat: ll[0] }); } finally { hideLoading(); }
+          state._pendImport = { file, dxf: true }; const rec = { address: 'Lot/Plan ' + subj.lotplan, lotplan: subj.lotplan, lotOnly: true };
+          if ($('addr')) $('addr').value = rec.address; setStatus('The survey is over ' + SP.lotOnPlan(subj.lotplan) + ': drawing the site…'); window.__runRec(rec);
+        } catch (e) { hideLoading(); setStatus('Could not start from that survey: ' + (e.message || e) + ' Search for the site\'s address instead.', 'err'); }
+      };
       $('ovCol').onchange = () => { if (!state.ov) return; pushUndo(); state.ov.lineCol = $('ovCol').value; $('ovForceCol').checked = true; apply('Colouring the proposed plan…'); };
       $('ovTr').addEventListener('input', () => { if (!state.ov) return; state.ov.tr = +$('ovTr').value; state.ov.op = 1 - state.ov.tr / 100; $('ovTrVal').textContent = $('ovTr').value + '%'; const ix = state.ovs.filter(v => v.doc).indexOf(state.ov), g = document.getElementById('ovl' + (ix > 0 ? ix + 1 : '')); if (g) g.setAttribute('opacity', String(Math.max(0.05, state.ov.op))); });
       $('ovTr').addEventListener('change', () => { if (state.ov) renderSoon(); });
@@ -15147,14 +15539,16 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         if (typeof CompressionStream !== 'undefined' && window.SP_PDFDATA) {
           const o = drawOpts(), dets = m.locality ? [] : state.details, mk = !!($('pdfMarkups') && $('pdfMarkups').checked), annots = [], meta = [];
           const sheet = (mm, oo) => { const a = mk ? [] : null; const svg = SP.buildSVG(mm, mk ? Object.assign({}, oo, { annots: a }) : oo); annots.push(a || []); meta.push(mm.locality ? null : { D: mm.plan.D, win: SP.planWindow() }); return svg; };   // planWindow: the plan window of the sheet just drawn
-          const svgs = [], nL = m.locality || !window.__layGo ? 1 : state.layouts.length, back = state.lay, back0 = state.sheet;
-          if (nL > 1) {   // every layout sheet: each one drawn as it is set up (its own plan is fetched first if it has not been drawn at its scale yet), then back to the one on screen
-            for (let j = 0; j < nL; j++) { setStatus('Creating PDF – layout sheet ' + (j + 1) + ' of ' + nL + '…'); if (j !== state.lay) { await window.__layGo(j, true); await window.__layIdle(); } const mm = state.model; mm.imageHref = state.imageHref; mm.titles = window.__titles(); svgs.push(sheet(mm, drawOpts())); }
+          const msB = !!(window.__msOn && window.__msOn()), svgs = [], nL = m.locality || !window.__layGo ? 1 : state.layouts.length, back = state.lay, back0 = state.sheet;
+          if (msB && !nL) { setStatus('There are no sheets yet: tick the plans you want in Generate plans (step 8), or add one with + at the bottom.', 'warn'); return; }
+          if (nL > 1 || msB) {   // every layout sheet: each one drawn as it is set up (its own plan is fetched first if it has not been drawn at its scale yet), then back to the one on screen
+            for (let j = 0; j < nL; j++) { setStatus('Creating PDF – layout sheet ' + (j + 1) + ' of ' + nL + '…'); if (j !== state.lay || (window.__msOn && window.__msOn())) { await window.__layGo(j, true); await window.__layIdle(); } const mm = state.model; mm.imageHref = state.imageHref; mm.titles = window.__titles(); svgs.push(sheet(mm, drawOpts())); }
             if (state.lay !== back) { await window.__layGo(back, true); await window.__layIdle(); } if (back0) { state.sheet = back0; render(); } m = state.model; m.imageHref = state.imageHref; m.titles = window.__titles();
           } else svgs.push(sheet(m, o));
           const o2 = nL > 1 ? drawOpts() : o; dets.forEach((d, i) => svgs.push(sheet(SP.detailModel(m, d, i + 1, dets.length), SP.detailOpts(o2))));   // then each detail plan on its own page
           let nSec = 0; if (!m.locality && window.__secSheet) for (let k = state.details.length + 1; window.__secOf(k); k++) { const r = window.__secSheet(k, o2); if (!r) continue; svgs.push(r.svg); annots.push([]); meta.push(null); nSec++; }   // then each cross section
           let nLs = 0; if (!m.locality && window.__drnSheet) for (let i = 0, np = window.__drnPages ? window.__drnPages() : 0; i < np; i++) { const r = window.__drnSheet(window.__drnLsK(i), o2); if (!r) continue; svgs.push(r.svg); annots.push([]); meta.push(null); nLs++; }   // then each drainage long section
+          if (msB) window.__msGo(true);   // back to model space (its plan is fetched again while the PDF is put together)
           const bytes = await SP.svgToPdf(svgs, window.SP_PDFDATA, { DOMParser: window.DOMParser, deflate, pngToRaw, annots, meta });
           download(new Blob([bytes], { type: 'application/pdf' }), fileBase() + '.pdf'); setStatus('PDF saved to your Downloads folder (vector, with EX- layers' + (svgs.length > 1 ? '; ' + svgs.length + ' sheets: ' + (nL > 1 ? nL + ' layout sheets' : 'the layout') + (dets.length ? ', ' + dets.length + ' detail plan' + (dets.length > 1 ? 's' : '') : '') + (nSec ? ', ' + nSec + ' section sheet' + (nSec > 1 ? 's' : '') : '') + (nLs ? ', ' + nLs + ' long section sheet' + (nLs > 1 ? 's' : '') : '') : '') + ').', 'ok');
         } else {
@@ -15189,7 +15583,8 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         try { const cv = await rasterise(outDpi(), me.lm, me.o), blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93)); download(blob, fileBase() + '_Locality_plan_1-' + me.lm.plan.D + '.jpg'); msg('JPG saved (A1, 1:' + me.lm.plan.D + ').'); }
         catch (e) { msg('The JPG could not be made: ' + (e.message || e)); } finally { me.busy = false; if (state.model) render(); } };
       window.__locPop = () => $('locPopBtn') && $('locPopBtn').click(); }
-    $('dlJpg').onclick = async () => {
+    const msNoSheet = () => { if (!(window.__msOn && window.__msOn() && !state.sheet)) return false; setStatus(state.layouts.length ? 'Model space has no sheet to download: open a sheet from the tabs at the bottom, then download it (or use PDF for every sheet).' : 'There are no sheets yet: tick the plans you want in Generate plans (step 8), or add one with + at the bottom.', 'warn'); return true; };
+    $('dlJpg').onclick = async () => { if (msNoSheet()) return;
       try { setStatus('Creating JPG…'); const m0 = state.model, lx = m0 && !m0.locality && window.__drnLsOf ? window.__drnLsOf(state.sheet) : null; if (lx) { const r = window.__drnSheet(state.sheet); if (!r) throw new Error('That long section has nothing to draw.'); const cv = await rasterSvg(r.svg, outDpi()); const blob = await new Promise(rs => cv.toBlob(rs, 'image/jpeg', 0.93)); download(blob, fileBase() + ' – ' + window.__sheetDwg(state.sheet) + ' long section.jpg'); setStatus('JPG of the long section saved.', 'ok'); return; }
         const m = state.model, sx = m && !m.locality && window.__secOf ? window.__secOf(state.sheet) : null, det = m && !m.locality && !sx && state.sheet > 0 ? state.details[state.sheet - 1] : null; if (det) m.imageHref = state.imageHref;
         if (sx) { const r = window.__secSheet(state.sheet); if (!r) throw new Error('Those sections have no levels to draw.'); const cv = await rasterSvg(r.svg, outDpi()); const blob = await new Promise(rs => cv.toBlob(rs, 'image/jpeg', 0.93)); const dn = window.__sheetDwg ? window.__sheetDwg(state.sheet) : 'sections'; download(blob, fileBase() + ' – ' + dn + ' sections.jpg'); setStatus('JPG of sections sheet ' + dn + ' saved.', 'ok'); return; }
@@ -15205,7 +15600,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         if (state.planType === 'map' && state.model && !state.model.locality) { m = state.model; img = state.imageHref; }
         else {   // the plan on screen is not an infrastructure map: draw one for the ZIP (the screen is left as it is)
           own = true; setStatus('Drawing the infrastructure maps…');
-          m = await SP.generate(state.rec, Object.assign(opts(), { planType: 'map', zoomOut: 2, scale: '' }), msg => setStatus(msg));
+          m = await SP.generate(state.rec, Object.assign(opts(), { planType: 'map', zoomOut: 2, scale: '' }, state.ms ? { rotation: $('rotation').value.trim(), orient: $('orient').value, viewOff: [0, 0] } : {}), msg => setStatus(msg));
           const ep = m.epochs.find(e => e.id === +$('epoch').value) || SP.defaultEpoch(m.epochs);
           if ($('showAerial').checked && ep && fmt !== 'dxf') { try { img = await fetchImagery(m, ep, (d, n) => setStatus('Fetching aerial imagery (' + ep.year + ') – ' + d + ' of ' + n + ' tiles…')); } catch (e) { setStatus('Maps drawn without the aerial: ' + e.message, 'warn'); } }
         }
@@ -15256,7 +15651,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         download(zipStore(files), fileBase() + '_infrastructure_maps_' + fmt + '.zip');
         setStatus('ZIP saved: all services, sewer, water and stormwater maps (' + fmt.toUpperCase() + ').', 'ok');
       } catch (e) { setStatus(e.message || String(e), 'err'); }
-      finally { setBusy(false); }
+      finally { setBusy(false); if (window.__msPg) window.__msPg(); }
     };
     $('dlMapsLoc').onclick = async () => {   // the four infrastructure maps and the locality plan, in one ZIP
       if (!state.rec) { setStatus('Search for an address first.', 'err'); return; }
@@ -15268,9 +15663,9 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         download(zipStore(files), fileBase() + '_maps_and_locality_' + fmt + '.zip');
         setStatus('ZIP saved: all services, sewer, water and stormwater maps and the locality plan (' + fmt.toUpperCase() + (fmt === 'dxf' ? '; the locality plan is a street map, so it is a PDF' : '') + ').', 'ok');
       } catch (e) { setStatus(e.message || String(e), 'err'); }
-      finally { setBusy(false); }
+      finally { setBusy(false); if (window.__msPg) window.__msPg(); }
     };
-    $('dlDxf').onclick = async () => {
+    $('dlDxf').onclick = async () => { if (msNoSheet()) return;
       try {
         const cs = $('dxfCoords') ? $('dxfCoords').value : 'mga', lov = cs !== 'mga' ? (state.ovs || []).find(v => String(v.id) === cs && v.T) : null;
         if (cs !== 'mga' && !lov) { setStatus('That overlay is no longer on the plan: pick the coordinates again.', 'warn'); return; }
@@ -15809,8 +16204,9 @@ if (typeof document !== 'undefined') (() => {
   function ensure() {
     const m = model(); if (!$('detFlood')) return; if (!m) { paintUi(null); return; }
     const F = getF(m), set = getSet(), D = disp(); F.set = D; if ($('floodOpVal') && $('floodOp')) $('floodOpVal').textContent = $('floodOp').value + '%';
+    if (set.auto && F.found && !F.found.outside) { for (const st of F.found.studies) set.L[st.id] = Object.assign({ on: true }, set.L[st.id] || {}); delete set.auto; putSet(set); }   // a flood study map: every study found for the site is ticked
     const ticked = Object.keys(set.L).filter(id => set.L[id] && set.L[id].on), onIds = F.found ? ticked.filter(id => F.found.studies.some(s => s.id === id)) : [];   // (a study ticked for another site is left alone here)
-    if (!F.found && !F.finding && !F.findErr && (ticked.length || showing) && inBrisbane(m)) find(true);   // (layers kept with a project or a layout sheet are found again by themselves)
+    if (!F.found && !F.finding && !F.findErr && (ticked.length || showing || set.auto) && inBrisbane(m)) find(true);   // (layers kept with a project or a layout sheet are found again by themselves)
     let changed = false;
     for (const id of Object.keys(F.layers)) { const L = F.layers[id], want = onIds.includes(id); if (!!L.on !== want) { L.on = want; changed = true; } }
     const rank = id => { const s = F.found && F.found.studies.find(x => x.id === id); return s ? (s.kind === 'coastal' ? 0 : s.kind === 'creek' ? 1 : 2) : 3; };
@@ -15948,9 +16344,10 @@ if (typeof document !== 'undefined') (() => {
     opv();
     if (typeof IntersectionObserver !== 'undefined') new IntersectionObserver(es => { showing = es[es.length - 1].isIntersecting; if (showing) ensure(); }).observe($('detFlood'));
     window.__floodEnsure = () => { try { ensure(); } catch (e) { console.error(e); } };
+    window.__floodBrisbane = () => { const m = model(); return !!(m && inBrisbane(m)); };
     window.__floodAt = (x, y) => { try { return at(model(), x, y); } catch (e) { return ''; } };
     window.__floodBusy = () => {   // a flood layer chosen for the plan on screen is still on its way (each layout sheet has its own choices: an export of several sheets waits for each one's)
-      try { const m = model(); if (!m || !$('detFlood') || !inBrisbane(m)) return false; const set = getSet(); if (!Object.keys(set.L).some(id => set.L[id] && set.L[id].on)) return false;
+      try { const m = model(); if (!m || !$('detFlood') || !inBrisbane(m)) return false; const set = getSet(); if (!set.auto && !Object.keys(set.L).some(id => set.L[id] && set.L[id].on)) return false;
         ensure(); const F = getF(m); if (F.findErr) return false; if (F.finding || !F.found) return true;
         return Object.keys(F.layers).some(id => { const L = F.layers[id]; return L.on && L.loading; }); } catch (e) { return false; } };
     window.__floodCredit = () => { const m = model(), F = m && m.flood; return F && Object.values(F.layers || {}).some(L => L.on && L.pic) ? ' Flood study results © Brisbane City Council (open data, CC BY 4.0), indicative only.' : ''; };
@@ -15965,20 +16362,23 @@ return api;
 <script>document.getElementById('hdrLogo').src = window.SP_LOGO;</script>
 <details id="detManual" class="card"><summary>User manual</summary><div id="manualBox" class="manual">
 <p class="manIntro" data-app="groundwork"><b>Groundwork</b> draws a true-to-scale site plan for any Queensland property from an address: the lot and the lots round it, the aerial photo, contours, buildings, kerbs, easements and the existing underground services. It is for the site as it is – the planning overlays, services, levels and drainage – with markups, detail sheets, surveys and plans laid over it, and exports as PDF, JPG or DXF. When the site is investigated, <i>Push to Sandpit</i> sends it on to <b>Sandpit</b> for the concept design.</p>
-<p class="manIntro" data-app="sandpit"><b>Sandpit</b> is the concept design tool for a site investigated in <b>Groundwork</b>: earthworks (pads, retaining walls, feature lines, design surfaces and pavements, sections and cut / fill), stormwater drainage (catchments, pits and pipes, the Rational Method), new services and proposed lots, on the same A1 sheets, with markups, and exports as PDF, JPG or DXF.</p>
+<p class="manIntro" data-app="sandpit"><b>Sandpit</b> is the concept design tool: earthworks (pads, retaining walls, feature lines, design surfaces and pavements, sections and cut / fill), stormwater drainage (catchments, pits and pipes, the Rational Method), new services and proposed lots, drawn in model space and put on A1 sheets, with markups, and exports as PDF, JPG or DXF. Start it on its own from an address (or a survey plan), or with a site investigated in <b>Groundwork</b>.</p>
 <p class="manBtns"><button class="btn sm" id="manOpen" type="button">Open in its own window</button> <button class="btn sm" id="manPrint" type="button">Print / save the manual as a PDF</button></p>
-<p><b>Groundwork and Sandpit.</b> They are two tools that look and work the same way and go one after the other. <b>Groundwork</b> (the G mark) is the site investigation: the <i>Steps</i> panel on the left takes you through it one step at a time – find the property (and any other lots), check the planning overlays, check the flood studies (Brisbane sites), look at the existing services (and the hydrant coverage), levels (contours, spot levels, a survey's contours or TIN), drainage, lay a survey or plan over the site, choose the drawing (existing site plan, due diligence plan, infrastructure maps, locality plan) and export. Each step has its own switches and buttons, <i>Next</i> and <i>Back</i> move between them, and a tick shows the ones done; click a step's heading to jump to it. Its tools are the existing-site ones: markups, measuring, tracing existing services from a survey or BYD plan, and detail plans. <b>Sandpit</b> (the S mark) is the concept design: earthworks, drainage, new services, proposed lots, cross sections, cut / fill and the design drawings, with the tools listed by name on the right, and markups too. Both have the same panels, menus, search, sheets and exports. The line along the top of the drawing is white in Groundwork and rust in Sandpit.</p>
+<p><b>Groundwork and Sandpit.</b> They are two tools that look and work the same way and go one after the other. <b>Groundwork</b> (the G mark) is the site investigation: the <i>Steps</i> panel on the left takes you through it one step at a time – find the property (and any other lots), look at the existing services (and the hydrant coverage), check the planning overlays, check the flood studies (Brisbane sites), levels (contours, spot levels, a survey's contours or TIN), drainage, lay a survey or plan over the site, generate plans (tick the plans you want as sheets) and export. Each step has its own switches and buttons, <i>Next</i> and <i>Back</i> move between them, and a tick shows the ones done; click a step's heading to jump to it. A site opens in model space showing just the site: the aerial, the cadastre, road names and house numbers. Opening a step – with Next, Back or its heading – sets model space up for it: that step's layers go on and the others off (finding the property shows just the site again; the planning overlays step shows every overlay; the flood studies step the flood studies found for the site; the services step every existing service and the connection callouts; the levels step the contours, their labels and the spot levels; the drainage step the contours, flow arrows and stormwater; the survey step the contours), and the view goes back to the site at the scale that fits it. Its tools are the existing-site ones: markups, measuring, tracing existing services from a survey or BYD plan, and detail plans. <b>Sandpit</b> (the S mark) is the concept design: earthworks, drainage, new services, proposed lots, cross sections, cut / fill and the design drawings, with the tools listed by name on the right, and markups too. Both have the same panels, menus, search, sheets and exports. The line along the top of the drawing is white in Groundwork and rust in Sandpit.</p>
 <p><b>Project files.</b> Each tool saves its own project file: Groundwork a <b>.gwk</b>, Sandpit a <b>.spt</b> (<i>File → Save project</i>, or the save button by PROJECT). Where the browser can (Chrome, Edge), a Save As box asks for the name and folder; otherwise the file goes to your downloads. <i>File → Open project</i> opens one again: Groundwork opens a .gwk (and the older .json project files), or a Sandpit .spt – its concept work is then shown read only; Sandpit opens a .spt, or a Groundwork .gwk to start (or carry on) a concept design from. Every project file carries all of it – the site investigation and the concept design – so nothing is lost going from one tool to the other. A Sandpit project remembers the Groundwork file it came from (shown in the site box at the top and in the Site panel).</p>
-<p><b>Pushing between the tools.</b> When the site is investigated, press <b>Push to Sandpit</b> (at the top, by the Groundwork name; also in the File menu, the search and the last step). In Sandpit, <b>Push to Groundwork</b> (at the top, by the Sandpit name, or in the File menu) goes the other way, to change the site data the design is based on – the services, levels, a new survey, overlays, existing and external catchments – without starting the design again. Either way you are first asked to save this tool's project (<i>Save and push</i>, or <i>Push without saving</i>), then the other tool opens in a new tab with the project as it is: the site, markups, sheets, settings and the concept work. If the Save As box is used, one more click (<i>Open Sandpit</i> or <i>Open Groundwork</i>) opens the tab. The new tab fetches the site's data again and draws it. When the other tool has the project, the window you pushed from changes: it greys out and says the project is now in the other tool, in another tab – <b>don't keep working in this window</b>: anything changed there won't go across, and is lost when the tab is closed – and its tab title starts <i>Moved to Sandpit</i> (or <i>Moved to Groundwork</i>). <i>Close this tab</i> closes it (a tab you opened yourself may not let a page close it: use Ctrl+W, or the × on the tab). <i>Keep this window open</i> leaves it there to look at or print from, with a rust bar across the top of the drawing saying it is an old copy. On the web, Groundwork is at <i>jamesblyth85-dev.github.io/groundwork/</i> and Sandpit at <i>jamesblyth85-dev.github.io/sandpit/</i>. Using the downloaded HTML files, keep them in the same folder with their names as they came (Groundwork_v1.0_iteration… and Sandpit_v1.0_iteration… with the same number), so each can find the other; if it can't, it says so and you can open the other tool yourself and open the saved file there. Sandpit's start screen has <i>Open a site or project…</i> and <i>Go to Groundwork</i>.</p>
-<p><b>Sandpit's work in Groundwork (read only).</b> A project that has been in Sandpit shows its concept work in Groundwork as it is in Sandpit – earthworks pads (and their batters), retaining walls, feature lines, design pavements and surfaces, proposed lots, new services, roof and pavement areas, proposed catchments, the stormwater network, cross sections, and Sandpit's own sheets (concept services, proposed site, drainage, external catchments and earthworks plans, section and long section sheets) – but it can't be changed there: a click, double-click or right-click on any of it (with no drawing tool on) brings up a note at the top of the drawing – <i>Earthworks pad – Sandpit work: it is read only in Groundwork</i> – with <b>Edit in Sandpit ›</b>, which pushes the project to Sandpit. Groundwork's own work is all still editable: markups (drawn in either tool), existing services traced in, hose lays, detail plans, existing and external catchments. A markup can still be drawn over the Sandpit work. <i>Clear all drawings</i> in Groundwork leaves the Sandpit work alone. The Push to Sandpit button reads <i>back to the concept design</i> when the project has Sandpit work in it, and the Steps panel notes it. Change the site in Groundwork (a new survey, a traced service, a moved catchment), push it back to Sandpit, and the design carries on with the new ground: pads keep their levels and their batters run to the new surface.</p>
+<p><b>Pushing between the tools.</b> When the site is investigated, press <b>Push to Sandpit</b> (in the Export step, the last of the steps; also in the File menu and the search). In Sandpit, <b>Push to Groundwork</b> (at the top, by the Sandpit name, or in the File menu) goes the other way, to change the site data the design is based on – the services, levels, a new survey, overlays, existing and external catchments – without starting the design again. Either way you are first asked to save this tool's project (<i>Save and push</i>, or <i>Push without saving</i>), then the other tool opens in a new tab with the project as it is: the site, markups, sheets, settings and the concept work. If the Save As box is used, one more click (<i>Open Sandpit</i> or <i>Open Groundwork</i>) opens the tab. The new tab fetches the site's data again and draws it. When the other tool has the project, the window you pushed from changes: it greys out and says the project is now in the other tool, in another tab – <b>don't keep working in this window</b>: anything changed there won't go across, and is lost when the tab is closed – and its tab title starts <i>Moved to Sandpit</i> (or <i>Moved to Groundwork</i>). <i>Close this tab</i> closes it (a tab you opened yourself may not let a page close it: use Ctrl+W, or the × on the tab). <i>Keep this window open</i> leaves it there to look at or print from, with a rust bar across the top of the drawing saying it is an old copy. On the web, Groundwork is at <i>jamesblyth85-dev.github.io/groundwork/</i> and Sandpit at <i>jamesblyth85-dev.github.io/sandpit/</i>. Using the downloaded HTML files, keep them in the same folder with their names as they came (Groundwork_v1.0_iteration… and Sandpit_v1.0_iteration… with the same number), so each can find the other; if it can't, it says so and you can open the other tool yourself and open the saved file there. Sandpit's start screen has <i>Open a site or project…</i> and <i>Go to Groundwork</i>.</p>
+<p><b>Sandpit's work in Groundwork (read only).</b> A project that has been in Sandpit shows its concept work in Groundwork as it is in Sandpit – earthworks pads (and their batters), retaining walls, feature lines, design pavements and surfaces, proposed lots, new services, roof and pavement areas, proposed catchments, the stormwater network, cross sections, and Sandpit's own sheets (concept services, proposed site, drainage, external catchments and earthworks plans, section and long section sheets) – but it can't be changed there: a click, double-click or right-click on any of it (with no drawing tool on) brings up a note at the top of the drawing – <i>Earthworks pad – Sandpit work: it is read only in Groundwork</i> – with <b>Edit in Sandpit ›</b>, which pushes the project to Sandpit. Groundwork's own work is all still editable: markups (drawn in either tool), existing services traced in, hose lays, detail plans, existing and external catchments. A markup can still be drawn over the Sandpit work. <i>Clear all drawings</i> in Groundwork leaves the Sandpit work alone. The Steps panel notes when the project has Sandpit work in it. Change the site in Groundwork (a new survey, a traced service, a moved catchment), push it back to Sandpit, and the design carries on with the new ground: pads keep their levels and their batters run to the new surface.</p>
 <p data-app="groundwork"><b>The Drainage step</b> (Groundwork) has three parts. <i>Flow arrows</i>: the direction of fall across the site, on by default at 250% density with the grades (%) shown; switch them off or change the density here. <i>External catchments</i>: <i>External catchments to the site</i>, <i>Catchment to a point</i> and <i>Catchment to a line</i> work out the land that drains onto the site (or to a point or a line you pick) from the contours. When one is worked out the layout zooms out to show the whole catchment and the site, and you are asked for its fraction impervious (0.00 bushland, 0.10 rural, 0.45 low density residential, 0.70 medium density, 0.90 high density / commercial / industrial, or your own value); each external catchment is listed in the step with a button to change it. The catchment outlines are drawn in Groundwork, but not the roof, pavement and ground hatching (Sandpit draws those). <i>Flows (Rational Method)</i>: <i>Flows at a point</i> (also in the Drainage tools) – click a point and Groundwork works out the catchment that drains there, asks its fraction impervious and gives the peak flow for each storm, 63% to 1% AEP, by the Rational Method (QUDM): Q = C<sub>y</sub>·I·A / 360, with C<sub>10</sub> from the fraction impervious and ¹I₁₀, the frequency factors F<sub>y</sub>, and the time of concentration by Bransby–Williams from the longest flow path, its fall and the area (at least 5 min). The first time, you are asked for a rainfall (IFD) table. <i>Get this site's IFD from the ARR Data Hub</i> fetches the Data Hub's IFD depth tables at the site's point (the middle of the catchments, or of the site) and asks which to use: its default for the place on the 2030 baseline (already scaled for warming to 2030) or the 1961–1990 baseline, or a dataset on its own such as BoM IFD 2016; each is listed with its 1 hour depths at 10% and 1% AEP. <b>The tables differ, so pick the one the council or the job asks for.</b> If the Data Hub cannot be reached from the page, the prompt offers to open the same results in a new tab: save that page as a text file or copy all of it, then <i>Load IFD file…</i> or <i>Paste IFD table…</i> in the same prompt reads every IFD table in it. Or use the Brisbane CBD table for a quick check. <i>Change the rainfall (IFD)…</i> in the step chooses again. The result dialog lets you change the time of concentration or the fraction impervious and work it out again; the flows for each point are listed in the step. It is approximate – the catchment is from contours and Bransby–Williams is a rural formula – so check it before relying on it.</p>
+<p><b>Model space and the sheets.</b> A site opens in <b>model space</b>: the plan on its own, always true north (never turned), with no title block, legend, frame or north arrow – a canvas to move around and check the data and overlays on. Drag the plan (with no tool picked) to move around it, and use the mouse wheel to zoom; as you go, more of the plan is fetched around the view at a scale that keeps the text readable (the old picture stays until the new one is in, and a spinning dot in the badge at the top left shows it is on its way). <i>Zoom to site</i> in that badge (or a step being opened, in Groundwork) brings it back to the site. Model space has its own layers, so switching layers there leaves the sheets as they are. The <b>layout sheets</b> are the paper: each has its own preset, layers, scale, rotation, title and title block. They are the tabs along the bottom of the drawing area, after the <b>Model</b> box at the left; click one to open it, and Model to go back. <span data-app="groundwork">In Groundwork there are no sheets until you make them: step 8, <b>Generate plans</b>, lists the plan types – existing site plan, due diligence plan, planning overlays map, flooding overlays map, flood study map (Brisbane sites), and the infrastructure maps – and ticking one adds it as a sheet (unticking takes it off again). </span>A plan type picked in <i>Sheet layout</i> while model space is on screen opens the sheet of that kind, or adds one; <b>+</b> at the end of the tabs adds any kind of sheet. The PDF has every sheet; the JPG and DXF are of the sheet on screen, so open a sheet first. Detail plans and sections are drawn from the layout sheet you were last on.</p>
+<p><b>Your own data sources.</b> In <i>Sources</i> (left rail) – or <i>Add your own data source</i> in the existing services step – paste the address of an ArcGIS REST service: a council's, a water authority's or your own MapServer or FeatureServer, one of its layers, or a folder of services (you are then asked which one). <b>Read layers</b> lists its layers, each with the kind of service it holds – sewer, water, stormwater, electrical (underground or overhead), communications, gas, or <i>Not used</i> – first guessed from its name, and for points the symbol (manhole, pit, valve, fire hydrant, meter, pole, pillar …). <b>Use these layers</b> adds them: they are fetched with the open data services of that kind for the same area, drawn and labelled the same way (pipe sizes and materials where the layer has them), and go in the legend, the DXF, the PDF and the Sources list. A layer in GDA94 is moved onto GDA2020 like the built-in ones. The sources are saved with the project; <i>Layers…</i> changes them and × removes one.</p>
+<p><b>Starting from a survey plan.</b> On the start screen, <b>Start from a survey plan</b> takes a DXF or DWG: if it is in MGA coordinates you are asked its zone (56 for South East Queensland), the lot under the middle of the survey is found and drawn, and the survey is then laid over it (and its contours used) as if imported. A PDF, a picture or a drawing in local coordinates can't find its own site: search for the address, and it is laid over the site as soon as the plan is drawn.</p>
 <p><b>Menus and panels.</b> The menu bar along the top (File, Edit, View, Draw, Drainage, Layers, Sheet, Settings, Help) has every tool and every setting of the side panels: switches tick on and off, lists open to the side, and boxes to type in jump to their place in the panel. Arrow keys, Enter and Esc work in the menus. <i>View → Panels</i>, or the three buttons at the right of the menu bar, hide and show the side panel and rail (Alt+1), the tool palette (Alt+2) and the top toolbar (Alt+3); <i>Clean screen</i> (Ctrl+Shift+0) hides them all for the largest drawing area.</p>
 <p><b>Finding your way round.</b> <i>Search</i>: press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or click <i>Search tools and settings</i> in the middle of the menu bar) and type a few letters of what you want – a tool (<i>pad</i>, <i>catchment to a point</i>), a switch or setting (<i>contour labels</i>, <i>north arrow</i>, <i>1:500</i>), a panel, an export (<i>DXF</i>) or a topic in this manual (<i>snap</i>). The arrow keys pick a result and Enter runs it (a tool starts, a switch flips, a setting opens in its panel, a manual topic opens at its place); Esc closes it. Each result shows where it lives in the menus and its shortcut key, if it has one, and the last few you ran are listed first. <i>Tips</i>: rest the pointer on any tool in the palette or button on the rail for a moment to see its name, its shortcut key and what it does. <i>Shortcut keys</i>: press <kbd>?</kbd> for the list (also Help → Keyboard shortcuts); the tools' keys are shown on the right of each tool in the palette. <i>The selection bar</i>: when a drawing, pad, catchment, callout or text box is selected, a bar at the top of the drawing area names it and has its main actions – Properties, and for a pad <i>Level…</i> and <i>Batter…</i>, for a catchment <i>FI…</i>, for a callout <i>Edit text…</i> – then Duplicate, ⋯ (everything on its right-click menu) and Delete. Its dot is white in Groundwork and rust in Sandpit. <i>The start screen</i>: until a site is drawn, Groundwork has the address search in the middle of the drawing area with <i>Open a Groundwork project</i>, <i>User manual</i> and <i>Find a tool or setting</i> under it (once the plan is drawn the search goes back to the top bar); Sandpit has <i>Open a site or project…</i> (a .gwk or a .spt), <i>Go to Groundwork</i>, the manual and the search.</p>
 
 <details open><summary>1. Getting started</summary>
 <ul>
 <li>Type an address in the bar at the top and press <b>Go</b> (or Enter). Pick the right match if more than one is offered. A lot can also be found by lot on plan, e.g. <i>103SP283372</i>.</li>
-<li>The plan is drawn in a minute or so. The status bar at the bottom says what is happening and what was found.</li>
+<li>The plan is drawn in a minute or so, in model space (true north, no sheet). The status bar at the bottom says what is happening and what was found.</li>
 <li>If the site covers more than one lot, add the other lots in <b>Site</b> → <i>Add lot</i>.</li>
 <li><b>Scale</b> (top bar): <i>Auto (fit lot)</i> picks the largest standard scale that fits the lot, or choose one, type your own (1 : …), or step it with − and +.</li>
 <li><b>Text</b> (top bar): makes all the plan's text and symbols bigger or smaller.</li>
@@ -15995,7 +16395,7 @@ return api;
 <li><b>Importing a DXF or DWG</b>: once it is placed you are asked whether it is the <b>survey plan</b>, and if so whether the project should use its <b>local survey datum</b> (the coordinate readout and the DXF export then use the survey's own coordinates; MGA stays one click away in either menu) and whether its contours should be used as a surface.</li>
 <li><b>Status bar</b>: messages on the left; bottom right, the <b>coordinates</b> of the pointer and the <b>SNAP ON / OFF</b> indicator (click it to switch snap). The coordinates are MGA by default; the menu beside them switches to the <b>local coordinates of a DXF overlay</b> (for example a survey plan drawn on its own datum), worked out from where that overlay sits on the site (so fit or place the overlay first).</li>
 <li><b>Cursor</b>: over the plan the pointer is a crosshair running right across the drawing area, with a small pick circle at the point (the hand tool keeps the hand).</li>
-<li><b>Sources</b> (left rail, database icon): every data source behind the current drawing – each Queensland Government layer, council and water-authority service and the planning zoning, with its full ArcGIS REST address, how many requests and features it gave, and its licence; layers that were checked but had nothing for the site, and any that could not be reached, are listed apart. Your own files (overlays, DEMs, TINs, title block) and what Groundwork worked out itself are listed too. <b>Download sources (PDF)</b> saves the list as an A4 PDF.</li>
+<li><b>Sources</b> (left rail, database icon): every data source behind the current drawing – each Queensland Government layer, council and water-authority service and the planning zoning, with its full ArcGIS REST address, how many requests and features it gave, and its licence; layers that were checked but had nothing for the site, and any that could not be reached, are listed apart. At its top, <b>Your own data sources</b> adds an ArcGIS REST service of your own (see <i>Your own data sources</i> above). Your own files (overlays, DEMs, TINs, title block) and what Groundwork worked out itself are listed too. <b>Download sources (PDF)</b> saves the list as an A4 PDF.</li>
 <li><b>User manual</b>: the rail button opens it in its own window, so it can sit beside the plan (allow pop-ups for the page). It has a contents list, a search box and Print.</li>
 </ul></details>
 
@@ -16238,7 +16638,14 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 </ul></details>
 </div>
 </details>
-<div id="srcPane" hidden><p class="srcBtns"><button class="btn sm" id="srcPdf" type="button" title="Save this list as a PDF (A4)">Download sources (PDF)</button></p><div id="srcBox"></div></div>
+<div id="srcPane" hidden><div class="srcOwn" id="srcOwn"><b>Your own data sources</b><p class="hint">Paste the address of an ArcGIS REST service – a council's, a water authority's or your own MapServer or FeatureServer (or one of its layers, or a folder of services) – and press Read layers. Then say what kind of service each layer holds: it is drawn with the open data services of that kind, labelled, and in the legend, the DXF and the PDF.</p><div class="srcAdd"><input type="url" id="srcUrl" placeholder="https://…/arcgis/rest/services/…/MapServer" spellcheck="false"><button class="btn sm primary" id="srcRead" type="button">Read layers</button></div><div id="srcOwnList"></div></div><p class="srcBtns"><button class="btn sm" id="srcPdf" type="button" title="Save this list as a PDF (A4)">Download sources (PDF)</button></p><div id="srcBox"></div></div>
+<div id="srcDlg" hidden><div class="ndbox">
+  <div class="ndt" id="srcDlgT">Layers</div>
+  <div class="survSub" id="srcDlgX"></div>
+  <div class="survSub">Pick the kind of service each layer holds; <i>Not used</i> leaves it out. The first guess comes from the layer names. Points get a symbol too.</div>
+  <div id="srcDlgL"></div>
+  <div class="ndb"><button class="btn sm" id="srcDlgNone" type="button">None</button><span style="flex:1"></span><button class="btn" id="srcDlgCancel" type="button">Cancel</button><button class="btn primary" id="srcDlgOk" type="button">Use these layers</button></div>
+</div></div>
 <footer id="appfoot"><p class="disc"><b>Disclaimer:</b> This tool builds its plans from publicly available open data (Queensland Government and council cadastre, services, zoning, contours, hydrant and aerial / base-map sources, and OpenStreetMap-based map data). That data is provided as is, may be incomplete, out of date or positioned inaccurately, and has not been verified by the author. Underground and overhead service locations are indicative only and are not a substitute for a Dial Before You Dig search, a survey, or confirmation from the asset owner. The hydrant, hose-reach, fall, drainage and site-area outputs are preliminary desktop estimates. Check all information against authoritative sources before relying on it for design, approvals, construction or any other decision. No warranty is given and no liability is accepted for any loss arising from its use.</p>Groundwork v1.0<br>Developed by James Blyth using Claude.<p class="disc">DWG files are read in the page with LibreDWG (libredwg-web, by MLight Lee, built on GNU LibreDWG), licensed under the GNU General Public License v3. Drawings are converted on your computer and are not uploaded.</p></footer>
 <script>
 (() => {   // workspace layout: the same controls as the page version, arranged in ribbons, side bars and a tool palette, with a deep view zoom on the plan
@@ -16472,7 +16879,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     ['settings', 'Settings', 'Units, drainage design, the Rational Method, DRAINS export, flow arrows, the locality base map and other settings for the whole plan', [$('detSettings')]],
     ['import', 'Import', 'Load a project, a proposed site plan or your own title block', [impBox]],
     ['export', 'Export', 'PDF, JPG, DXF and the infrastructure maps', [expBox]],
-    ['sources', 'Sources', 'Every data source used in this drawing, with the web service addresses (and a PDF of the list)', [$('srcPane')]],
+    ['sources', 'Sources', 'Every data source used in this drawing, with the web service addresses (and a PDF of the list); add your own ArcGIS REST services here', [$('srcPane')]],
     ['manual', 'User manual', 'How to use Groundwork', [$('manualBox')]],
     ['about', 'About', 'Disclaimer and version', [null]]
   ];
@@ -16527,9 +16934,12 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
    if (window.__fillCoordSel && document.activeElement !== xySys) window.__fillCoordSel(xySys); }, 400);
   // canvas: tips, loading, plan, drawing bar, zoom box
   canvas.append($('loading'), $('plan'), $('drawBar'), $('tipBox'));
-  canvas.appendChild(el('div', { id: 'wsPhHint', html: SPA ? '<b>No site yet</b>Push a site to Sandpit from Groundwork, or open its .gwk from the menu (☰ → Site).' : '<b>Start with an address</b>Type a Queensland address above and press Go.' }));   // (a phone: what to do first)
-  for (const id of ['pgDlg', 'noteDlg', 'tbDlg', 'survDlg', 'askDlg', 'ifdDlg', 'locDlg']) if ($(id)) body.appendChild($(id));
+  canvas.appendChild(el('div', { id: 'wsPhHint', html: '<b>Start with an address</b>Type a Queensland address above and press Go' + (SPA ? ', or open a Groundwork (.gwk) or Sandpit (.spt) project from the menu (☰ → Site).' : '.') }));   // (a phone: what to do first)
+  for (const id of ['pgDlg', 'noteDlg', 'tbDlg', 'survDlg', 'askDlg', 'ifdDlg', 'locDlg', 'srcDlg']) if ($(id)) body.appendChild($(id));
   const zb = el('div', { id: 'wsZoomBox' }); canvas.appendChild(zb);
+  { const home = el('button', { type: 'button', class: 'msHome', title: 'Zoom to the site: model space centred on the site again, at the scale that fits it', text: 'Zoom to site' });
+    home.onclick = () => { if (window.__msHome) window.__msHome(); };
+    canvas.appendChild(el('div', { id: 'wsMsHud', hidden: true }, [el('span', { class: 'msN', html: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 9.6 11 6 8.6 2.4 11Z"/></svg>' }), el('span', { class: 'msT', text: 'Model space' }), el('i', { class: 'msBusy', title: 'Fetching the plan around the view…' }), home])); }
   // the cursor over the plan: CAD-style crosshairs right across the drawing area, with a small pick circle in the middle (the hand tool and panning keep the hand)
   const xh = el('div', { id: 'wsXH' }, [el('i', { class: 'h' }), el('i', { class: 'v' }), el('b')]); canvas.appendChild(xh);
   const xhOff = () => { xh.style.display = 'none'; canvas.classList.remove('xhOn'); };
@@ -16567,7 +16977,9 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   const plan = $('plan'), view = { s: 0, cx: 420.5, cy: 297, fit: true }, SMAX = 120;   // s: screen px per sheet mm
   let base = [0, 0, 841, 594];
   const svgEl = () => plan.querySelector('svg');
-  const fitS = () => { const W = plan.clientWidth, H = plan.clientHeight; return Math.max(0.05, Math.min(W / base[2], H / base[3]) * 0.96); };
+  const isMs = () => { const sv = svgEl(); return !!(sv && sv.getAttribute('data-ms')); };   // model space: its 'paper' is the drawing area at true size, so fitting it fills the area
+  const fitS = () => { const W = plan.clientWidth, H = plan.clientHeight; return Math.max(0.05, Math.min(W / base[2], H / base[3]) * (isMs() ? 1 : 0.96)); };
+  let msT = null; const msNote = () => { clearTimeout(msT); msT = setTimeout(() => { if (window.__msViewChanged && isMs()) window.__msViewChanged(); }, 380); };   // model space: tell the app when the view settles
   function apply() {
     const svg = svgEl(); if (!svg) { zbUpd(); return; } const W = plan.clientWidth, H = plan.clientHeight; if (!W || !H) return;
     if (view.fit) { view.s = fitS(); view.cx = base[0] + base[2] / 2; view.cy = base[1] + base[3] / 2; }
@@ -16590,13 +17002,15 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   const zoomAt = (f, px, py) => {   // zoom by f about a screen point in the plan
     const svg = svgEl(); if (!svg) return; const W = plan.clientWidth, H = plan.clientHeight, s0 = view.fit ? fitS() : view.s;
     if (view.fit) { view.cx = base[0] + base[2] / 2; view.cy = base[1] + base[3] / 2; }
-    const s1 = Math.max(fitS() * 0.4, Math.min(SMAX, s0 * f)); px = px == null ? W / 2 : px; py = py == null ? H / 2 : py;
+    const s1 = Math.max(fitS() * (isMs() ? 0.2 : 0.4), Math.min(SMAX, s0 * f)); px = px == null ? W / 2 : px; py = py == null ? H / 2 : py;
     const mx = view.cx + (px - W / 2) / s0, my = view.cy + (py - H / 2) / s0;
-    view.s = s1; view.cx = mx - (px - W / 2) / s1; view.cy = my - (py - H / 2) / s1; view.fit = false; apply(); refreshHandles();
+    view.s = s1; view.cx = mx - (px - W / 2) / s1; view.cy = my - (py - H / 2) / s1; view.fit = false; apply(); refreshHandles(); msNote();
   };
   const refreshHandles = () => { clearTimeout(refreshHandles.t); refreshHandles.t = setTimeout(() => { if (window.__SPState && window.__markupRefresh && svgEl()) try { window.__markupRefresh(window.__SPState.model); } catch (e) { /* ignore */ } }, 60); };
   const fitView = () => { view.fit = true; apply(); refreshHandles(); };
-  function fitSoon() { requestAnimationFrame(() => { apply(); refreshHandles(); }); }
+  const viewNow = () => { const W = plan.clientWidth, H = plan.clientHeight; if (!W || !H) return null; return view.fit ? { cx: base[0] + base[2] / 2, cy: base[1] + base[3] / 2, s: fitS() } : { cx: view.cx, cy: view.cy, s: view.s }; };   // the view as it is (sheet mm at the middle, screen px per mm)
+  const put = (cx, cy, s) => { if (!(s > 0) || !isFinite(cx) || !isFinite(cy)) return; view.cx = cx; view.cy = cy; view.s = Math.min(SMAX, s); view.fit = false; apply(); refreshHandles(); };
+  function fitSoon() { requestAnimationFrame(() => { apply(); refreshHandles(); msNote(); }); }
   window.addEventListener('resize', fitSoon);
   vIn.onclick = () => zoomAt(1.6); vOut.onclick = () => zoomAt(1 / 1.6); vFit.onclick = fitView;
   // zoom box at the bottom right
@@ -16619,9 +17033,25 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     pan = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy, id: e.pointerId }; canvas.classList.add('panning'); try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
   }, true);
   canvas.addEventListener('pointermove', e => { if (!pan) return; e.stopPropagation(); view.cx = pan.cx - (e.clientX - pan.x) / view.s; view.cy = pan.cy - (e.clientY - pan.y) / view.s; apply(); }, true);
-  const endPan = e => { if (!pan) return; e.stopPropagation(); pan = null; canvas.classList.remove('panning'); refreshHandles(); };
+  const endPan = e => { if (!pan) return; e.stopPropagation(); pan = null; canvas.classList.remove('panning'); refreshHandles(); msNote(); };
   canvas.addEventListener('pointerup', endPan, true); canvas.addEventListener('pointercancel', endPan, true);
   canvas.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
+  // model space: with no tool picked, dragging the empty plan moves around it (a click still selects or clears as before); the wheel zooms
+  const MS_HIT = '.vh, .rh, .shph, .cn, .pbx, .catlh, .detr, .dett, .drnp, .drnl, .xsh, .xsl, .bsh, .rwl, .colh, .tbf, .cfi, .cnm, .plbl, .lsb, .cbh, .catl, [data-sid], [data-cid], [data-lid], #drawBar, #tipBox, #wsZoomBox, #sheetTabs, #wsMsHud';
+  let msPan = null, msPanned = false;
+  canvas.addEventListener('pointerdown', e => {
+    msPanned = false; const st = window.__SPState, t = e.target;
+    if (phone || !isMs() || e.button !== 0 || hand || space || !st || st.tool || !t.closest || !t.closest('#plan') || t.closest(MS_HIT)) return;
+    msPan = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
+  }, true);
+  canvas.addEventListener('pointermove', e => {
+    if (!msPan || e.pointerId !== msPan.id) return; const dx = e.clientX - msPan.x, dy = e.clientY - msPan.y;
+    if (!msPan.on) { if (Math.hypot(dx, dy) < 5) return; if (view.fit) { view.s = fitS(); view.cx = base[0] + base[2] / 2; view.cy = base[1] + base[3] / 2; view.fit = false; } msPan.on = true; msPan.cx = view.cx; msPan.cy = view.cy; canvas.classList.add('panning'); try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } }
+    e.stopPropagation(); view.cx = msPan.cx - dx / view.s; view.cy = msPan.cy - dy / view.s; apply();
+  }, true);
+  const msEnd = e => { if (!msPan || e.pointerId !== msPan.id) return; const was = msPan.on; msPan = null; if (!was) return; msPanned = true; e.stopPropagation(); canvas.classList.remove('panning'); refreshHandles(); msNote(); };
+  canvas.addEventListener('pointerup', msEnd, true); canvas.addEventListener('pointercancel', msEnd, true);
+  canvas.addEventListener('click', e => { if (msPanned) { msPanned = false; e.stopPropagation(); e.preventDefault(); } }, true);
   const typing = t => t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
   document.addEventListener('keydown', e => {
     if (typing(e.target) || !$('noteDlg').hidden || !$('tbDlg').hidden || ($('survDlg') && !$('survDlg').hidden) || ($('askDlg') && !$('askDlg').hidden) || ($('ifdDlg') && !$('ifdDlg').hidden)) return;
@@ -16687,7 +17117,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         view.s = Math.max(fitS() * 0.4, Math.min(SMAX, pz.s0 * (Math.hypot(a[0] - b2[0], a[1] - b2[1]) || 1) / pz.d0)); view.cx = pz.gx - (mx - W / 2) / view.s; view.cy = pz.gy - (my - H / 2) / view.s; apply(); return; }
       if (dr) { view.cx = dr.cx - (e.clientX - dr.x) / view.s; view.cy = dr.cy - (e.clientY - dr.y) / view.s; apply(); }
     }, true);
-    const endT = e => { if (!tp.has(e.pointerId)) return; e.stopPropagation(); tp.delete(e.pointerId); if (tp.size < 2) pz = null; if (tp.size === 1) startDrag(); if (!tp.size) { dr = null; refreshHandles(); } };
+    const endT = e => { if (!tp.has(e.pointerId)) return; e.stopPropagation(); tp.delete(e.pointerId); if (tp.size < 2) pz = null; if (tp.size === 1) startDrag(); if (!tp.size) { dr = null; refreshHandles(); msNote(); } };
     canvas.addEventListener('pointerup', endT, true); canvas.addEventListener('pointercancel', endT, true);
     for (const ev of ['dblclick', 'click', 'contextmenu']) canvas.addEventListener(ev, e => { if (!(e.target.closest && e.target.closest('#wsZoomBox, #sheetTabs'))) e.stopPropagation(); }, true);
     document.addEventListener('paste', e => { e.stopImmediatePropagation(); }, true);   // no importing on a phone
@@ -16907,31 +17337,52 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         for (const r of w.rows) t.appendChild(el('tr', {}, [el('td', { text: (r[0] >= 1 ? +r[0].toFixed(2) : r[0]) + '%' }), el('td', { text: r[1].toFixed(1) }), el('td', { text: r[2].toFixed(2) }), el('td', { text: r[3] >= 1 ? r[3].toFixed(2) + ' m³/s' : Math.round(r[3] * 1000) + ' L/s' })]));
         bd.append(el('div', { class: 'stQh', text: q.name + ' – ' + (w.A / 1e4).toFixed(w.A < 1e5 ? 3 : 2) + ' ha, FI ' + (+w.fi).toFixed(2) + ', tc ' + (+w.tc).toFixed(1) + ' min' }), t); }
     }
+    const PLANS = [['exsite', 'Existing site plan', 'The site as it is: all the services, contours, levels and flow arrows, with the legend and the site details'],
+      ['dd', 'Due diligence plan', 'The services and constraints, with a table of the full site details down the side'],
+      ['povlmap', 'Planning overlays map', 'The planning scheme overlays over the aerial: coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage'],
+      ['floodmap', 'Flooding overlays map', 'The flood overlays over the aerial: flood planning areas and overland flow'],
+      ['fsmap', 'Flood study map', 'The council flood study results that cover the site (Brisbane sites)'],
+      ['all', 'Infrastructure map – all services', 'Every service around the site, larger text, the site in red'],
+      ['sewer', 'Infrastructure map – sewer', ''], ['water', 'Infrastructure map – water', ''], ['storm', 'Infrastructure map – stormwater', '']];
+    function planList(bd) {
+      const np = noplanNow(), kinds = window.__layKinds ? window.__layKinds() : [], bne = !!(window.__floodBrisbane && window.__floodBrisbane()), list = el('div', { class: 'stPlans' }); bd.appendChild(list);
+      for (const [k, nm, ds] of PLANS) {
+        const has = kinds.includes(k), off = np || (k === 'fsmap' && !bne && !has), cb = el('input', { type: 'checkbox' }); cb.checked = has; cb.disabled = off;
+        const row = el('label', { class: 'stPlan' + (has ? ' on' : '') + (off ? ' off' : '') }, [cb, el('span', {}, [el('b', { text: nm }), ds || (k === 'fsmap' && !bne) ? el('small', { text: k === 'fsmap' && !bne ? 'Brisbane City Council sites only' + (np ? '' : ': none for this site') : ds }) : null])]);
+        if (has) { const op = el('button', { type: 'button', class: 'btn sm stOpen', text: 'Open ›', title: 'Open this sheet' }); op.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); const j = window.__layKinds().lastIndexOf(k); if (j >= 0 && window.__layGo) window.__layGo(j).then(() => { const V = window.__wsView; if (V) V.fitView(); }); }; row.appendChild(op); }
+        cb.onchange = () => { const ks = window.__layKinds ? window.__layKinds() : [];
+          if (cb.checked) { if (window.__layAddBg) window.__layAddBg(k); } else { const j = ks.lastIndexOf(k); if (j >= 0 && window.__layDelete) window.__layDelete(j); }
+          setTimeout(renderSteps, 120); };
+        list.appendChild(row);
+      }
+      bd.append(act('Another layout sheet…', 'Any kind of plan, or a copy of a sheet, with + at the bottom', 'presets', () => { const b = document.querySelector('#sheetTabs .sAdd'); if (b) b.click(); }, np),
+        big('locPopBtn', 'Locality plan…', 'The site on a street map, in its own window', 'maps'));
+    }
     const STEPS = [
-      { t: 'Find the property', d: 'Type the street address in the address search and press Go. Groundwork finds the lot, the contours, the services and the aerial, and draws an A1 site plan. If the site covers more than one lot, add the others here.',
+      { t: 'Find the property', lay: { svc: [], cont: false, lev: false, flow: false, povl: [], flood: false, conn: false }, d: 'Type the street address in the address search and press Go. Groundwork finds the lot, the contours, the services and the aerial, and opens the site in model space: the plan on its own, true north, with no sheet round it. Drag to move around it and use the wheel to zoom. If the site covers more than one lot, add the others here.',
         done: () => !noplanNow(), body: bd => { if (noplanNow()) { const b = el('button', { class: 'stBig', type: 'button', html: I.search + '<span><b>Search for an address</b><small>Takes you to the search box</small></span>' }); b.onclick = () => { const a = $('addr'); if (a) { a.focus(); a.select(); } }; bd.appendChild(b); } borrow($('cardAddr'), bd); borrow($('info'), bd); } },
-      { t: 'Check the planning overlays', d: 'The council planning scheme overlays: flooding, overland flow, coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils and heritage. Tick one to load it and see it on the plan (and in its legend).',
+      { t: 'Look at the existing services', lay: { svc: 'all', cont: false, lev: false, flow: false, povl: [], flood: false, conn: true }, d: 'Sewer, water, stormwater, electrical, gas and communications from the authorities\' open data. Switch each one on or off, add the detail (inverts, levels, asset numbers) and check the hydrant coverage. To trace a service from a survey or a BYD plan, use Services on the right.',
+        body: bd => { borrow($('detSvc'), bd); const g = el('div', { class: 'stGrid' }); bd.appendChild(g); borrow(lab('svcExt'), g); borrow(lab('hydAn'), g);
+          bd.appendChild(act('Add your own data source…', 'An ArcGIS REST service (a council\'s, an authority\'s or your own): say which of its layers are which services', 'sources', () => { openPane('sources'); setTimeout(() => { const u = $('srcUrl'); if (u) u.focus(); }, 80); })); } },
+      { t: 'Check the planning overlays', lay: { svc: [], cont: false, lev: false, flow: false, povl: 'all', flood: false, conn: false }, d: 'The council planning scheme overlays: flooding, overland flow, coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils and heritage. Tick one to load it and see it on the plan (and in its legend).',
         body: bd => borrow($('detPovl'), bd) },
-      { t: 'Check the flood studies', d: 'Brisbane sites: the council\'s flood model results. Groundwork finds the creek, coastal and overland flow studies that cover the site and the council\'s flood levels for the lot. Tick a study to fetch its results and see the depth, flood level, velocity or hazard on and around the site for each design event.',
+      { t: 'Check the flood studies', lay: { svc: [], cont: false, lev: false, flow: false, povl: [], flood: true, conn: false }, d: 'Brisbane sites: the council\'s flood model results. Groundwork finds the creek, coastal and overland flow studies that cover the site and the council\'s flood levels for the lot. Tick a study to fetch its results and see the depth, flood level, velocity or hazard on and around the site for each design event.',
         body: bd => borrow($('detFlood'), bd) },
-      { t: 'Look at the existing services', d: 'Sewer, water, stormwater, electrical, gas and communications from the authorities\' open data. Switch each one on or off, add the detail (inverts, levels, asset numbers) and check the hydrant coverage. To trace a service from a survey or a BYD plan, use Services on the right.',
-        body: bd => { borrow($('detSvc'), bd); const g = el('div', { class: 'stGrid' }); bd.appendChild(g); borrow(lab('svcExt'), g); borrow(lab('hydAn'), g); } },
-      { t: 'Levels', d: 'The contours come from the state LiDAR. Switch on the surface levels at the lot corners if they help. For anything that matters, bring in a detail survey\'s contours or TIN: it replaces the GIS contours where it covers.',
+      { t: 'Levels', lay: { svc: [], cont: true, lab: true, lev: true, flow: false, povl: [], flood: false, conn: false }, d: 'The contours come from the state LiDAR. Switch on the surface levels at the lot corners if they help. For anything that matters, bring in a detail survey\'s contours or TIN: it replaces the GIS contours where it covers.',
         body: bd => { const g = el('div', { class: 'stGrid' }); bd.appendChild(g); for (const id of ['showContours', 'showContLabels', 'showLevels']) borrow(lab(id), g);
           bd.append(big('survPick', 'Survey contours (DXF / DWG)', 'The contour lines of a detail survey', 'proposed'), big('surfTinBtn', 'Survey TIN (DXF / DWG 3D faces)', 'A triangulated survey surface', 'proposed'), big('surfDemBtn', 'DEM (GeoTIFF, ASCII grid, XYZ)', 'A grid of levels', 'proposed')); } },
-      { t: 'Drainage', d: 'Which way the water runs over the site, the land outside it that drains onto it, and how much water comes – for each storm, by the Rational Method. The catchments come from the contours (a survey\'s where there is one): approximate, for a first look.',
+      { t: 'Drainage', lay: { svc: ['storm'], cont: true, lab: true, lev: false, flow: true, povl: [], flood: false, conn: false }, d: 'Which way the water runs over the site, the land outside it that drains onto it, and how much water comes – for each storm, by the Rational Method. The catchments come from the contours (a survey\'s where there is one): approximate, for a first look.',
         body: bd => drainStep(bd) },
-      { t: 'Lay a survey or plan over the site', d: 'Optional: a detail survey, a BYD plan or any picture of the site, laid over the plan to check it against the GIS data. Once added it is in the Overlays panel, where it can be moved, scaled and coloured.',
+      { t: 'Lay a survey or plan over the site', lay: { svc: [], cont: true, lab: true, lev: false, flow: false, povl: [], flood: false, conn: false }, d: 'Optional: a detail survey, a BYD plan or any picture of the site, laid over the plan to check it against the GIS data. Once added it is in the Overlays panel, where it can be moved, scaled and coloured.',
         body: bd => bd.append(big('ovImport', 'Add an overlay', 'A PDF, DXF, DWG or picture', 'proposed'), big('ovPaste', 'Paste a picture', 'Or copy a picture and press Ctrl + V', 'jpg')) },
-      { t: 'Choose the drawing', d: 'The sheet the plan is drawn as. Each sets up the layers, the legend and the title for that drawing.',
-        body: bd => bd.append(big('prExSite', 'Existing site plan', 'The site as it is: services, levels and flow', 'presets'), big('prDD', 'Due diligence plan', 'The site details and constraints, with a side table', 'presets'),
-          big('prAll', 'Infrastructure map – all services', 'Every service, on a street map', 'maps'), big('prSewer', 'Infrastructure map – sewer', '', 'maps'), big('prWater', 'Infrastructure map – water', '', 'maps'), big('prStorm', 'Infrastructure map – stormwater', '', 'maps'),
-          big('locPopBtn', 'Locality plan…', 'The site on a street map, in its own window', 'maps')) },
+      { t: 'Generate plans', d: 'Tick the plans you want: each one becomes a layout sheet – a tab along the bottom, after Model – set up with its own layers, legend, title and title block, at the scale that fits the site. Untick one to take it off. Open a sheet from its tab to see it (its plan is drawn then); model space stays as it is.',
+        done: () => !!(window.__layKinds && window.__layKinds().length), body: bd => planList(bd) },
       { t: 'Export', d: 'Download the drawing, and save the Groundwork project (.gwk) to carry on later. Push to Sandpit sends the site on for the concept design.',
-        body: bd => bd.append(big('dlPdf', 'PDF', 'Every sheet, vector, with named layers', 'pdf'), big('dlJpg', 'JPG', 'The sheet on screen, as a picture', 'jpg'), big('dlDxf', 'DXF', 'The plan in MGA coordinates, for CAD', 'dxf'),
-          big('dlMaps', 'Infrastructure maps (ZIP)', 'All services, sewer, water and stormwater maps', 'maps'), big('saveSet', 'Save project (.gwk)', 'Everything, to open again later', 'save'), act('Push to Sandpit', 'The concept design: earthworks, drainage, services and lots, in Sandpit', 'proposed', () => wsApi.push && wsApi.push(), noplanNow())) }
+        body: bd => bd.append(big('dlPdf', 'PDF', 'Every sheet, vector, with named layers', 'pdf'), big('dlJpg', 'JPG', 'The sheet on screen, as a picture (open a sheet first)', 'jpg'), big('dlDxf', 'DXF', 'The sheet on screen in MGA coordinates, for CAD (open a sheet first)', 'dxf'),
+          big('dlMaps', 'Infrastructure maps (ZIP)', 'All services, sewer, water and stormwater maps', 'maps'), big('saveSet', 'Save project (.gwk)', 'Everything, to open again later', 'save'), act('Push to Sandpit', window.__spWork && window.__spWork().n ? 'Back to the concept design: this project has Sandpit work in it' : 'The concept design: earthworks, drainage, services and lots, in Sandpit', 'proposed', () => wsApi.push && wsApi.push(), noplanNow())) }
     ];
     let stepI = 0, stepSig = ''; const seen = new Set();
+    function goStep(i) { const was = stepI; stepI = i; renderSteps(); const L = STEPS[i] && STEPS[i].lay; if (i !== was && L && !noplanNow() && window.__stepLayers) window.__stepLayers(L, STEPS[i].t); }
     window.__stepsRefresh = () => { if (cur === 'steps' && !panel.classList.contains('closed')) renderSteps(); };
     const doneOf = i => STEPS[i].done ? STEPS[i].done() : seen.has(i);
     function renderSteps() {
@@ -16939,10 +17390,10 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       stepsNode.appendChild(el('p', { class: 'stIntro', text: 'Work down these steps to investigate the site as it is now. When it is done, push it to Sandpit for the concept design.' + (window.__spWork && window.__spWork().n ? ' This project has concept work from Sandpit: it is drawn here but read only – change it in Sandpit.' : '') }));
       STEPS.forEach((s, i) => {
         const on = i === stepI, done = doneOf(i), hd = el('button', { class: 'stHd' + (on ? ' on' : '') + (done ? ' done' : ''), type: 'button' }, [el('span', { class: 'stN', text: done && !on ? '✓' : String(i + 1) }), el('span', { class: 'stT', text: s.t })]);
-        hd.onclick = () => { stepI = on ? -1 : i; renderSteps(); }; const card = el('div', { class: 'stCard' + (on ? ' on' : '') }, [hd]); stepsNode.appendChild(card);
+        hd.onclick = () => { if (on) { stepI = -1; renderSteps(); } else goStep(i); }; const card = el('div', { class: 'stCard' + (on ? ' on' : '') }, [hd]); stepsNode.appendChild(card);
         if (!on) return; const bd = el('div', { class: 'stBd' }); card.appendChild(bd); bd.appendChild(el('p', { class: 'stD', text: s.d })); try { s.body(bd); } catch (e) { console.error(e); }
         const nav = el('div', { class: 'stNav' }), back = el('button', { class: 'btn', type: 'button', text: '‹ Back' }), last = i === STEPS.length - 1, next = el('button', { class: 'btn primary', type: 'button', text: last ? 'Push to Sandpit ›' : 'Next ›' });
-        back.disabled = i === 0; back.onclick = () => { stepI = i - 1; renderSteps(); }; next.onclick = () => { seen.add(i); if (last) { if (wsApi.push) wsApi.push(); } else { stepI = i + 1; renderSteps(); stepsNode.querySelector('.stCard.on') && stepsNode.querySelector('.stCard.on').scrollIntoView({ block: 'nearest' }); } };
+        back.disabled = i === 0; back.onclick = () => goStep(i - 1); next.onclick = () => { seen.add(i); if (last) { if (wsApi.push) wsApi.push(); } else { goStep(i + 1); stepsNode.querySelector('.stCard.on') && stepsNode.querySelector('.stCard.on').scrollIntoView({ block: 'nearest' }); } };
         nav.append(back, next); bd.appendChild(nav);
       });
       stepSig = STEPS.map((_, i) => doneOf(i) ? 1 : 0).join('') + (noplanNow() ? 'n' : 'p');
@@ -16966,31 +17417,30 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     { // the way to the other tool, by this one's name: Push to Sandpit in Groundwork, Push to Groundwork in Sandpit
       const pb = el('button', { type: 'button', id: 'wsPush', class: 'needplan', title: SPA ? 'Push to Groundwork: send this project to Groundwork, in a new tab, to change the site data the design is based on (the concept work goes too, read only there). You are asked to save the Sandpit project (.spt) first.' : 'Push to Sandpit: send this site to Sandpit, in a new tab, for the concept design (earthworks, drainage, services and lots). You are asked to save the Groundwork project (.gwk) first.',
         html: SPA ? '<span class="pGo">‹</span><span class="pMark">' + GW_MARK + '</span><span class="pT"><b>Push to Groundwork</b><small>the site data</small></span>' : '<span class="pMark">' + SP_MARK + '</span><span class="pT"><b>Push to Sandpit</b><small>concept design</small></span><span class="pGo">›</span>' });
-      pb.onclick = () => wsApi.push && wsApi.push(); top.insertBefore(pb, addrBox);
-      if (!SPA) setInterval(() => { const n = window.__spWork ? window.__spWork().n : 0, sm = pb.querySelector('small'), t = n ? 'back to the concept design' : 'concept design'; if (sm.textContent !== t) sm.textContent = t; pb.classList.toggle('hasSp', !!n); }, 700);
+      pb.onclick = () => wsApi.push && wsApi.push(); if (SPA) top.insertBefore(pb, addrBox);   // (Groundwork: Push to Sandpit is in the Export step, the File menu and the search, not the top bar)
+      if (false) setInterval(() => { const n = window.__spWork ? window.__spWork().n : 0, sm = pb.querySelector('small'), t = n ? 'back to the concept design' : 'concept design'; if (sm.textContent !== t) sm.textContent = t; pb.classList.toggle('hasSp', !!n); }, 700);
     }
     if (SPA) {
       const chip = el('button', { type: 'button', id: 'wsSiteChip', title: 'The site, and the Groundwork file it came from. Click for the Site panel.' }); chip.onclick = () => openPane('site'); top.insertBefore(chip, addrBox);
       const fill = () => { const st = window.__SPState || {}, rec = st.rec || (st.model && st.model.rec), f = st.fromGwk, ad = (rec && rec.address) || (f && f.address) || '';
-        const h = '<span class="cIc">' + I.site + '</span><span class="cT"><b>' + escT(ad || 'No site yet') + '</b><small>' + escT(f && f.name ? 'from ' + f.name : ad ? 'concept design' : 'push one from Groundwork, or open its .gwk') + (st.projName ? ' · ' + st.projName : '') + '</small></span>';
+        const h = '<span class="cIc">' + I.site + '</span><span class="cT"><b>' + escT(ad || 'No site yet') + '</b><small>' + escT(f && f.name ? 'from ' + f.name : ad ? 'concept design' : 'search an address, or open a .gwk or .spt') + (st.projName ? ' · ' + st.projName : '') + '</small></span>';
         if (chip.__h !== h) { chip.__h = h; chip.innerHTML = h; } };
       // the Site panel: where the site came from, and the ways to open another
       const card = el('div', { id: 'spSiteCard', class: 'card' }); paneEl.site.p.insertBefore(card, paneEl.site.p.firstChild);
       const fillCard = () => { const st = window.__SPState || {}, f = st.fromGwk, rec = st.rec || (st.model && st.model.rec), ad = (rec && rec.address) || (f && f.address) || '';
         const dt = f && f.saved ? new Date(f.saved) : null, when = dt && !isNaN(dt) ? dt.toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-        const h = '<div class="spHd"><span class="miMark">' + GW_MARK + '</span><b>' + (ad ? 'Site from Groundwork' : 'No site yet') + '</b></div>' + (ad ? '<p class="spAd">' + escT(ad) + '</p>' : '<p class="spD">Push a site to Sandpit from Groundwork, or open its Groundwork file (.gwk) here.</p>') +
+        const h = '<div class="spHd"><span class="miMark">' + GW_MARK + '</span><b>' + (ad ? (f ? 'Site from Groundwork' : 'Site') : 'No site yet') + '</b></div>' + (ad ? '<p class="spAd">' + escT(ad) + '</p>' : '<p class="spD">Search for an address at the top, start from a survey plan, push a site from Groundwork, or open a Groundwork (.gwk) or Sandpit (.spt) project.</p>') +
           (f && f.name ? '<p class="spD">From <b>' + escT(f.name) + '</b>' + (when ? ', saved ' + escT(when) : '') + '.</p>' : '') + (st.projName ? '<p class="spD">Sandpit project: <b>' + escT(st.projName) + '</b></p>' : '');
         if (card.__h !== h) { card.__h = h; card.innerHTML = h; const r = el('div', { class: 'spBtns' }), o = el('button', { type: 'button', class: 'btn sm', text: 'Open a site or project…' }), g = el('button', { type: 'button', class: 'btn sm', text: 'Open Groundwork' });
           o.onclick = () => { const b = $('loadSet'); if (b) b.click(); }; g.onclick = () => window.open(urlOf('groundwork'), '_blank'); r.append(o, g); card.appendChild(r); } };
       window.__siteChip = () => { fill(); fillCard(); }; fill(); fillCard(); setInterval(() => { fill(); fillCard(); }, 800);
-      addrBox.hidden = true;
     }
     setMode();
     let hadPlan = !noplanNow();
     setInterval(() => {   // a site found (step 1 done); a project that was saved in the other mode stays in this tool's
       { const hp = !noplanNow(); if (hp && !hadPlan && applied === 'si') { const on = document.querySelector('#detTypes .preset.active'); if (on && on.closest('.cdOnly') && $('prExSite')) $('prExSite').click(); } hadPlan = hp; }   // a new site in Groundwork: drawn as the existing site plan
       { const inp = $('uiMode'); if (inp && inp.value !== LOCK) inp.value = LOCK; }
-      if (applied === 'si' && cur === 'steps' && !panel.classList.contains('closed')) { const sig = STEPS.map((_, i) => doneOf(i) ? 1 : 0).join('') + (noplanNow() ? 'n' : 'p'); if (sig !== stepSig) { if (stepI === 0 && !noplanNow() && stepSig.endsWith('n')) stepI = 1; renderSteps(); } }
+      if (applied === 'si' && cur === 'steps' && !panel.classList.contains('closed')) { const sig = STEPS.map((_, i) => doneOf(i) ? 1 : 0).join('') + (noplanNow() ? 'n' : 'p'); if (sig !== stepSig) renderSteps(); }   // (a site found: Find the property stays open, ticked – Next goes on to the existing services)
     }, 600);
   }
   // ---- finding your way round: a search for every tool, setting, panel and manual section (Ctrl+K), shortcut keys shown on the tools, tips that say what a tool does,
@@ -17205,20 +17655,24 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     const step = (n, t, d) => el('li', {}, [el('span', { class: 'hN', text: String(n) }), el('span', { class: 'hT' }, [el('b', { text: t }), el('small', { text: d })])]);
     const openFile = () => { const b = $('loadSet'); if (b) b.click(); };
     const heroRecv = el('div', { class: 'hRecv', hidden: '' }, [el('span', { class: 'hSpin' }), el('span', { text: 'Receiving the site from Groundwork…' })]);
+    const svIn = el('input', { type: 'file', accept: '.dxf,.dwg,.pdf,.png,.jpg,.jpeg', hidden: '' }); body.appendChild(svIn);
+    svIn.onchange = () => { const f = svIn.files && svIn.files[0]; svIn.value = ''; if (f && window.__surveyStart) window.__surveyStart(f); };
+    const pickSurvey = () => svIn.click();
     const hero = el('div', { id: 'wsHero' }, [el('div', { class: 'hCard' }, SPA ? [
-      el('div', { class: 'hTop' }, [el('span', { class: 'hMark', html: SP_MARK }), el('div', {}, [el('h1', { text: 'Start with a site from Groundwork' }), el('p', { class: 'hLead', text: 'Sandpit is for the concept design – earthworks, drainage, services and lots – on a site investigated in Groundwork. In Groundwork press Push to Sandpit, or open the site\'s Groundwork file (.gwk) or a Sandpit project (.spt) here.' })])]),
-      heroRecv,
-      el('div', { class: 'hOpen' }, [(() => { const b = el('button', { type: 'button', class: 'hPrimary', html: I.open + '<span><b>Open a site or project…</b><small>A Groundwork site (.gwk) or a Sandpit project (.spt)</small></span>' }); b.onclick = openFile; return b; })()]),
-      el('div', { class: 'hActs' }, [hBtn('', 'Go to Groundwork', () => window.open(urlOf('groundwork'), '_blank')), hBtn('manual', 'User manual', () => paneEl.manual.b.click()), hBtn('search', 'Find a tool or setting', () => cmdShow(), 'Ctrl+K')]),
-      el('ol', { class: 'hSteps' }, [step(1, 'Groundwork the site', 'In Groundwork: the lot, levels, services, overlays and drainage as they are'), step(2, 'Push it to Sandpit', 'Groundwork asks you to save its .gwk, then opens Sandpit with the site'), step(3, 'Concept design', 'Earthworks, drainage, services and lots; save it as a .spt, export PDF or DXF')])
-    ] : [
-      el('div', { class: 'hTop' }, [el('span', { class: 'hMark', html: GW_MARK }), el('div', {}, [el('h1', { text: 'Start with an address' }), el('p', { class: 'hLead', text: 'Type a Queensland street address, or a lot on plan such as 103SP283372. Groundwork finds the lot, the contours, the services and the aerial, and draws an A1 site plan to investigate. When the site is done, push it to Sandpit for the concept design.' })])]),
+      el('div', { class: 'hTop' }, [el('span', { class: 'hMark', html: SP_MARK }), el('div', {}, [el('h1', { text: 'Start with an address' }), el('p', { class: 'hLead', text: 'Type a Queensland street address, or a lot on plan such as 103SP283372. Sandpit finds the lot, the contours, the services and the aerial and opens a base plan in model space, ready for the concept design – earthworks, drainage, services and lots. Or bring in a site investigated in Groundwork, or a survey plan.' })])]),
       heroRecv, heroSearch,
-      el('div', { class: 'hActs' }, [hBtn('open', 'Open a Groundwork project (.gwk)', openFile), hBtn('manual', 'User manual', () => paneEl.manual.b.click()), hBtn('search', 'Find a tool or setting', () => cmdShow(), 'Ctrl+K')]),
-      el('ol', { class: 'hSteps' }, [step(1, 'Find the site', 'The lot and its neighbours, contours, services and the aerial'), step(2, 'Investigate', 'Overlays, services, levels and drainage: the site as it is'), step(3, 'Push to Sandpit', 'Save the .gwk, then the concept design – earthworks, drainage, services and lots – in Sandpit')])])]);
+      el('div', { class: 'hOpen' }, [(() => { const b = el('button', { type: 'button', class: 'hPrimary', html: I.open + '<span><b>Open a Groundwork or Sandpit project…</b><small>A site investigated in Groundwork (.gwk), or a Sandpit project (.spt)</small></span>' }); b.onclick = openFile; return b; })(),
+        (() => { const b = el('button', { type: 'button', class: 'hPrimary', html: I.proposed + '<span><b>Start from a survey plan…</b><small>A DXF or DWG in MGA finds its own site; a PDF or picture is laid over the site you search</small></span>' }); b.onclick = pickSurvey; return b; })()]),
+      el('div', { class: 'hActs' }, [hBtn('', 'Go to Groundwork', () => window.open(urlOf('groundwork'), '_blank')), hBtn('manual', 'User manual', () => paneEl.manual.b.click()), hBtn('search', 'Find a tool or setting', () => cmdShow(), 'Ctrl+K')]),
+      el('ol', { class: 'hSteps' }, [step(1, 'Find the site', 'An address, a Groundwork project or a survey: the base plan opens in model space'), step(2, 'Concept design', 'Earthworks, drainage, services and lots, drawn in model space'), step(3, 'Sheets and export', 'Pick the plans you want as sheets (Sheet layout or + at the bottom), save the .spt, export PDF or DXF')])
+    ] : [
+      el('div', { class: 'hTop' }, [el('span', { class: 'hMark', html: GW_MARK }), el('div', {}, [el('h1', { text: 'Start with an address' }), el('p', { class: 'hLead', text: 'Type a Queensland street address, or a lot on plan such as 103SP283372. Groundwork finds the lot, the contours, the services and the aerial, and opens the site in model space to investigate. When the site is done, generate the plans you want and push it to Sandpit for the concept design.' })])]),
+      heroRecv, heroSearch,
+      el('div', { class: 'hActs' }, [hBtn('open', 'Open a Groundwork project (.gwk)', openFile), hBtn('proposed', 'Start from a survey plan', pickSurvey), hBtn('manual', 'User manual', () => paneEl.manual.b.click()), hBtn('search', 'Find a tool or setting', () => cmdShow(), 'Ctrl+K')]),
+      el('ol', { class: 'hSteps' }, [step(1, 'Find the site', 'The lot and its neighbours, contours, services and the aerial, in model space'), step(2, 'Investigate', 'Overlays, flood studies, services, levels and drainage: the site as it is'), step(3, 'Generate plans', 'Tick the plans you want as sheets, then push to Sandpit for the concept design')])])]);
     if (SPA) { const g = hero.querySelector('.hActs .hBtn'); if (g) g.insertAdjacentHTML('afterbegin', '<span class="miMark">' + GW_MARK + '</span>'); }
     canvas.appendChild(hero);
-    const syncHero = () => { const np = noplanNow(); if (SPA) { hero.hidden = !np; return; } if (hero.hidden === !np && (np ? addrBox.parentNode === heroSearch : addrBox.parentNode !== heroSearch)) return; hero.hidden = !np;
+    const syncHero = () => { const np = noplanNow(); if (hero.hidden === !np && (np ? addrBox.parentNode === heroSearch : addrBox.parentNode !== heroSearch)) return; hero.hidden = !np;
       if (np && addrBox.parentNode !== heroSearch) heroSearch.appendChild(addrBox); else if (!np && addrBox.parentNode === heroSearch) top.insertBefore(addrBox, gProj); };
     new MutationObserver(syncHero).observe(body, { attributes: true, attributeFilter: ['class'] }); syncHero();
     // the status bar: the whole message on hover (long ones are cut short to fit)
@@ -17272,6 +17726,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         const stop = () => { clearTimeout(timer); window.removeEventListener('message', onMsg); live = null; };
         live = { stop }; window.addEventListener('message', onMsg);
       };
+      window.__wsPush = () => { if (wsApi.push) wsApi.push(); };
       wsApi.push = () => {
         if (noplanNow()) { if ($('status')) $('status').textContent = SPA ? 'Open a site first (from Groundwork, or its .gwk).' : 'Find a site first: type an address and press Go.'; return; }
         tipHide(); cmdClose(); keysClose(); if (wsApi.closeMenus) wsApi.closeMenus(); if (live) live.stop(); if (window.__roHide) window.__roHide();
@@ -17320,7 +17775,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       for (const ev of ['pointerdown', 'wheel']) ro.addEventListener(ev, e => e.stopPropagation());
     }
   }
-  window.__wsView = { view, zoomAt, fitView, apply };
+  window.__wsView = { view, zoomAt, fitView, apply, cur: viewNow, put };
 })();
 
 </script>
