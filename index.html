@@ -1010,6 +1010,20 @@ body.msOn #wsCanvas { background:#d9d9d9; }
 body.ws #sheetList .sheetRow.on .sheetBtn { background:#fff; border-color:#fff; }
 body.ws #sheetList .sheetRow.on .sheetBtn b { color:#000 !important; } body.ws #sheetList .sheetRow.on .sheetBtn span { color:#555 !important; }
 body.ws #sheetList .sheetRow.msRow { border-bottom:1px solid #444; padding-bottom:10px; margin-bottom:10px; }
+/* Layers: groups that fold up – the heading, a line on what is in it, and how many are on */
+body.ws .wsPane details.lyrGrp > summary { align-items:flex-start; padding:9px 2px; }
+body.ws .wsPane details.lyrGrp > summary::before { margin-top:6px; }
+details.lyrGrp .lyrH { display:flex; flex-direction:column; gap:1px; flex:1; min-width:0; }
+details.lyrGrp .lyrH h4 { font-size:13.5px !important; text-transform:none !important; letter-spacing:0 !important; color:var(--t0) !important; }
+details.lyrGrp .lyrH small { font-size:11.5px; color:var(--t2); line-height:1.3; }
+details.lyrGrp .lyrN { flex:none; font-size:11.5px; font-weight:600; color:#fff; background:#a4532c; border-radius:9px; padding:2px 7px; margin-top:2px; white-space:nowrap; }
+details.lyrGrp .lyrN:empty { display:none; } details.lyrGrp .lyrN.off { background:transparent; color:var(--t2); border:1px solid #555; }
+details.lyrGrp[open] { padding-bottom:10px; }
+details.lyrGrp .lyrAway { display:none; } details.lyrGrp.away .lyrAway { display:block; }
+body.ws .wsPane details.lyrGrp > summary h4 { color:var(--t0, #f2f2f2) !important; text-transform:none !important; letter-spacing:0 !important; font-size:14px !important; font-weight:700; }
+body.ws .wsPane details.lyrGrp > summary small { text-transform:none !important; letter-spacing:0 !important; font-weight:400; color:var(--t2, #a9a9a9) !important; font-size:11.5px; }
+body.ws .wsPane details.lyrGrp[open] > summary h4 { color:#fff !important; }
+body.ws .wsPane details.lyrGrp > summary:hover h4 { color:#e08a5c !important; }
 </style>
 </head>
 <body>
@@ -1765,13 +1779,14 @@ PG.COL_W = 136; PG.colSide = 'left';    // layout plans: the column down the lef
 PG.BAND_H = 18;    // height of the site information band along the bottom of the simple frame   // width of the side table on the due diligence plan
 // m: sketch (PBG title block) | clean (full frame) | map | locality. frame: 'pbg' | 'simple' | 'none' - the furniture drawn on a layout plan. The geometry of a layout plan (centre, fitted scale, data extent)
 // does not depend on the frame, so switching frames only redraws the picture: the plan always covers the whole sheet area and the frame just masks / adds around it.
-// model space (Groundwork): no sheet at all – the plan fills a 'paper' the size of the screen at true size (PG.msPaper, mm), true north up, with the data drawn out past
-// it by the pan allowance so it can be moved around before more is fetched. Nothing on it but the plan: no frame, title block, legend, side column or north arrow.
-PG.msPaper = { w: 400, h: 250 };
-PG.setModel = function (paper) { if (paper && +paper.w > 40 && +paper.h > 40) PG.msPaper = { w: Math.round(+paper.w * 10) / 10, h: Math.round(+paper.h * 10) / 10 }; };
+// model space: no sheet at all – the plan fills a 'paper' the size of the screen at true size (PG.msPaper, mm), true north up, with the data drawn out past
+// it by a wide margin (PG.msPad) so it can be moved around a long way before more is fetched. Nothing on it but the plan: no frame, title block, legend, side column or north arrow.
+PG.msPaper = { w: 400, h: 250 }; PG.msPad = 190;
+const msPadOf = P => Math.round(Math.max(200, 1.25 * Math.max(+P.w || 0, +P.h || 0)));   // the data fetched round the model space screen, each side (mm at its scale): over a screen's width every way
+PG.setModel = function (paper, pad) { if (paper && +paper.w > 40 && +paper.h > 40) { PG.msPaper = { w: Math.round(+paper.w * 10) / 10, h: Math.round(+paper.h * 10) / 10 }; PG.msPad = +pad > 0 ? +pad : msPadOf(PG.msPaper); } };
 PG.setMode = function (m, frame, side) {
   if (m === 'model') {
-    const P = PG.msPaper, g = PG.pan; PG.mode = 'model'; PG.clean = true; PG.frame = null; PG.side = false; PG.col = null;
+    const P = PG.msPaper, g = PG.msPad; PG.mode = 'model'; PG.clean = true; PG.frame = null; PG.side = false; PG.col = null;
     PG.outer = { x: 0, y: 0, w: P.w, h: P.h }; PG.map = { x: -g, y: -g, w: P.w + 2 * g, h: P.h + 2 * g }; PG.fit = { x: 0, y: 0, w: P.w, h: P.h }; PG.canvas = PG.fit;
     PG.cx = P.w / 2; PG.cy = P.h / 2; PG.north = { r: 0, k: 1, x: -1e5, y: -1e5 }; return;
   }
@@ -2094,7 +2109,7 @@ function makePlan(pts, o, roadVec) {
     if (o.zoomOut > 0) D = SCALES[Math.min(SCALES.indexOf(D) + o.zoomOut, SCALES.length - 1)];
   }
   const vo = o.viewOff || [0, 0];   // the view moved by panning mode: ground metres from the middle of the site
-  const MP = o.planType === 'model' && o.msPaper, ms = MP ? { ms: true, paper: { w: MP.w, h: MP.h }, pc: [MP.w / 2, MP.h / 2] } : {};   // model space: true north, and its own paper and centre
+  const MP = o.planType === 'model' && o.msPaper, ms = MP ? { ms: true, paper: { w: MP.w, h: MP.h }, pc: [MP.w / 2, MP.h / 2], pad: msPadOf(MP) } : {};   // model space: true north, and its own paper, centre and margin
   return Object.assign({ theta, cx: e.cx + vo[0], cy: e.cy + vo[1], cx0: e.cx, cy0: e.cy, D, lotW: e.w, lotH: e.h }, ms);
 }
 
@@ -2255,7 +2270,7 @@ function levelPoints(model, ins) {
 
 function groundBBox(plan) {
   // ground extent (symmetric about the plan centre) needed to fill the picture window, plus the pan allowance
-  const c = Math.cos(plan.theta), s = Math.sin(plan.theta), k = 1000 / plan.D, d = plan.paper ? { x: 0, y: 0, w: plan.paper.w, h: plan.paper.h } : PG.canvas, pd = PG.pan, P = pcOf(plan);
+  const c = Math.cos(plan.theta), s = Math.sin(plan.theta), k = 1000 / plan.D, d = plan.paper ? { x: 0, y: 0, w: plan.paper.w, h: plan.paper.h } : PG.canvas, pd = plan.pad || PG.pan, P = pcOf(plan);
   let ex = 0, ey = 0;
   for (const [X, Y] of [[d.x - pd, d.y - pd], [d.x + d.w + pd, d.y - pd], [d.x - pd, d.y + d.h + pd], [d.x + d.w + pd, d.y + d.h + pd]]) {
     const u = (X - P[0]) / k, v = (P[1] - Y) / k;
@@ -3088,7 +3103,7 @@ function buildLocalitySVG(model, o, px) {
 
 function buildSVG(model, o, px) {
   if (model && model.locality) return buildLocalitySVG(model, o || {}, px);
-  o = o || {}; if (o.planType === 'model' && model.plan && model.plan.paper) PG.setModel(model.plan.paper); PG.setMode(o.planType === 'model' && !(model.plan && model.plan.ms) ? 'clean' : o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
+  o = o || {}; if (o.planType === 'model' && model.plan && model.plan.paper) PG.setModel(model.plan.paper, model.plan.pad); PG.setMode(o.planType === 'model' && !(model.plan && model.plan.ms) ? 'clean' : o.planType, o.frame, o.sideTable); setTS(o); if (o.surfaces) applySurfaces(model, o.surfaces); else applyOvCont(model, o.survey || null);
   model._usvc = (o.shapes || []).filter(s => s && s.usvc);   // existing services drawn in by the person: they join the GIS services
   const pan = o.pan || [0, 0];
   const tf = makeTransform(Object.assign({}, model.plan, { panX: pan[0], panY: pan[1] }));
@@ -9911,6 +9926,17 @@ function buildDXF(model, o) {
 /* ------------------------------------------------------------ orchestration */
 async function generate(rec, opts, log) {
   log = log || (() => {}); if (opts && opts.planType === 'model' && opts.msPaper) PG.setModel(opts.msPaper); PG.setMode(opts && opts.planType, opts && opts.frame, opts && opts.sideTable);
+  const R = opts && opts.reuse;
+  if (R && R.subject && R.rec === rec) {   // the same site again round another part of it (model space moved): only what depends on the area is fetched
+    const plan = makePlan(ringPts(R.subject.rings), opts, null), tf = makeTransform(plan), bb = groundBBox(plan), ob = R.imgBBox;
+    if (ob && R.lots && bb[0] >= ob[0] && bb[1] >= ob[1] && bb[2] <= ob[2] && bb[3] <= ob[3]) {   // zoomed in, inside what was fetched: the lots and roads are already here (the contours again if the scale changed their spacing)
+      const cont = R.plan && R.plan.D === plan.D ? R.cont : await getContours(bb, R.subject.wkid, plan.D, opts.contours || 'auto');
+      return { rec, subject: R.subject, plan, tf, lots: R.lots, roads: R.roads, addrs: R.addrs, cont, streets: R.streets, easements: R.easements || [], buildings: R.buildings || [], imgBBox: bb, epochs: R.epochs || [], within: true };
+    }
+    log('Fetching the lots, contours and roads round the view…');
+    const v = await gatherVectors(R.subject, plan, opts);
+    return { rec, subject: R.subject, plan, tf, lots: v.lots, roads: v.roads, addrs: v.addrs, cont: v.cont, streets: v.streets, easements: v.easements || [], buildings: R.buildings || [], imgBBox: v.bbox, epochs: R.epochs || [] };
+  }
   log('Finding the lot boundary…');
   const subj = await getSubject(rec);
   subj.nums = {}; if (rec.lotplan && rec.number) subj.nums[rec.lotplan] = rec.number;   // the number searched for each lot of the site
@@ -10377,47 +10403,83 @@ if (typeof document !== 'undefined') (() => {
       drain: $('drainMode').checked && (!document.body.classList.contains('modeSI') || SP_PRESETS.has(state.preset)), drainCats: $('drainMode').checked, services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked, comms: !!($('svcComms') && $('svcComms').checked), gas: !!($('svcGas') && $('svcGas').checked) }, svcLabels: $('svcLabels').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || x.cat || x.struct || mlOn(x.ml)) && onThisPlan(x)), propLots: state.preset === 'exsite' ? [] : plotsNow(), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml) && (state.preset !== 'exsite' || !u.lotAuto)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], surfaces: window.__surfOpts ? window.__surfOpts() || undefined : undefined, survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
   }
 
-  async function fetchImagery(model, epoch, progress) {
-    const b = model.imgBBox, D = model.plan.D;
-    // paper pixels per mm: 4x the source imagery's own resolution, capped at 300 dpi (the source is only ~10 cm/pixel)
+  // the aerial for a plan: fetched in tiles (from the middle out) and put together on a canvas. On screen (live) each tile is shown on the plan as it comes in.
+  // Model space asks for less (the screen needs ~4 px a mm, not the 300 dpi of a print) in smaller tiles, and takes any part already fetched for the last
+  // view at the same or better resolution from that photo instead of asking again – so moving about only fetches the strip that is new.
+  async function fetchImagery(model, epoch, progress, opt) {
+    opt = opt || {}; progress = progress || (() => {});
+    const b = model.imgBBox, D = model.plan.D, ms = !!(model.plan && model.plan.ms);
+    // paper pixels per mm: 4x the source imagery's own resolution, capped at 300 dpi (the source is only ~10 cm/pixel); model space 1.5x, from 3 to 8 px a mm
     const nativePpm = D / (10 * (epoch.res || 10));
-    const ppm = Math.min(300 / 25.4, Math.max(3, 4 * nativePpm));
+    const ppm = ms ? Math.min(8, Math.max(3, 1.5 * nativePpm)) : Math.min(300 / 25.4, Math.max(3, 4 * nativePpm));
     let wpx = Math.round((b[2] - b[0]) * 1000 / D * ppm), hpx = Math.round((b[3] - b[1]) * 1000 / D * ppm);
     const MAX = isSmall() ? 12e6 : 26e6;   // phones refuse canvases much beyond ~16 Mpx
     if (wpx * hpx > MAX) { const k = Math.sqrt(MAX / (wpx * hpx)); wpx = Math.round(wpx * k); hpx = Math.round(hpx * k); }
-    const T = 2048, nx = Math.ceil(wpx / T), ny = Math.ceil(hpx / T);
+    const T = ms ? 512 : 1024, nx = Math.ceil(wpx / T), ny = Math.ceil(hpx / T);
     const cv = document.createElement('canvas'); cv.width = wpx; cv.height = hpx;
     const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, wpx, hpx);
-    const jobs = [];
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) jobs.push({ i, j });
-    let done = 0;
+    const jobs = [], gx = (b[2] - b[0]) / wpx, gy = (b[3] - b[1]) / hpx;   // ground metres a pixel
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const tx0 = i * T, tx1 = Math.min(wpx, tx0 + T), ty0 = j * T, ty1 = Math.min(hpx, ty0 + T);
+      jobs.push({ tx0, tx1, ty0, ty1, bb: [b[0] + tx0 * gx, b[3] - ty1 * gy, b[0] + tx1 * gx, b[3] - ty0 * gy] });
+    }
+    const fx = opt.focus ? opt.focus[0] : (b[0] + b[2]) / 2, fy = opt.focus ? opt.focus[1] : (b[1] + b[3]) / 2;
+    jobs.sort((p, q) => Math.hypot((p.bb[0] + p.bb[2]) / 2 - fx, (p.bb[1] + p.bb[3]) / 2 - fy) - Math.hypot((q.bb[0] + q.bb[2]) / 2 - fx, (q.bb[1] + q.bb[3]) / 2 - fy));   // the middle first
+    // the last photo (same date, as fine or finer): tiles wholly inside it are copied from it
+    const P = opt.prev && opt.prev.cv && opt.prev.bbox && opt.prev.epoch === epoch.id ? opt.prev : null, pgx = P ? (P.bbox[2] - P.bbox[0]) / P.cv.width : 0, pgy = P ? (P.bbox[3] - P.bbox[1]) / P.cv.height : 0;
+    const fromPrev = t => P && pgx <= gx * 1.15 && pgy <= gy * 1.15 && t.bb[0] >= P.bbox[0] - 1e-6 && t.bb[1] >= P.bbox[1] - 1e-6 && t.bb[2] <= P.bbox[2] + 1e-6 && t.bb[3] <= P.bbox[3] + 1e-6;
+    let done = 0, copied = 0;
     const wkid = model.subject.wkid;
     async function doTile(t) {
-      const tx0 = t.i * T, tx1 = Math.min(wpx, tx0 + T), ty0 = t.j * T, ty1 = Math.min(hpx, ty0 + T);
-      const bb = [b[0] + tx0 / wpx * (b[2] - b[0]), b[3] - ty1 / hpx * (b[3] - b[1]), b[0] + tx1 / wpx * (b[2] - b[0]), b[3] - ty0 / hpx * (b[3] - b[1])];
+      const { tx0, tx1, ty0, ty1, bb } = t;
+      if (fromPrev(t)) {
+        const sx = (bb[0] - P.bbox[0]) / pgx, sy = (P.bbox[3] - bb[3]) / pgy, sw = (bb[2] - bb[0]) / pgx, sh = (bb[3] - bb[1]) / pgy;
+        ctx.drawImage(P.cv, sx, sy, sw, sh, tx0, ty0, tx1 - tx0, ty1 - ty0); done++; copied++; progress(done, jobs.length); return;
+      }
       const q = new URLSearchParams({ bbox: bb.join(','), bboxSR: String(wkid), imageSR: String(wkid), size: (tx1 - tx0) + ',' + (ty1 - ty0), format: 'jpgpng', interpolation: 'RSP_BilinearInterpolation',
         mosaicRule: JSON.stringify({ mosaicMethod: 'esriMosaicLockRaster', lockRasterIds: [epoch.id], ascending: true, mosaicOperation: 'MT_FIRST' }), f: 'image' });
       let lastErr;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
+          if (opt.cancel && opt.cancel()) return;
           const r = await fetch(SP.SVC.img + '/exportImage?' + q.toString()); SP.logSrc(SP.SVC.img, r.ok);
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const blob = await r.blob();
           const bm = await createImageBitmap(blob);
           ctx.drawImage(bm, tx0, ty0, tx1 - tx0, ty1 - ty0);
           if (bm.close) bm.close();
+          if (opt.live) aerLiveAdd(blob, bb, opt.live);
           done++; progress(done, jobs.length);
           return;
         } catch (e) { lastErr = e; await new Promise(r => setTimeout(r, 600 * (attempt + 1))); }
       }
       throw new Error('Aerial imagery request failed (' + (lastErr && lastErr.message) + ')');
     }
-    const pool = []; const workers = Math.min(3, jobs.length);
+    const pool = []; const workers = Math.min(5, jobs.length);
     let next = 0;
     for (let w = 0; w < workers; w++) pool.push((async () => { while (next < jobs.length) { const t = jobs[next++]; await doTile(t); } })());
     await Promise.all(pool);
-    fetchImagery.last = cv; fetchImagery.lastFor = model;
+    fetchImagery.last = cv; fetchImagery.lastFor = model; fetchImagery.lastEpoch = epoch.id; fetchImagery.copied = copied;
     return cv.toDataURL('image/jpeg', 0.88);
+  }
+  // ---- the aerial tiles shown on the plan as they arrive (the whole photo replaces them when it is done). Kept in ground coordinates, so they go on whatever plan is on
+  // screen – the one being replaced, while model space fetches round a moved view – and are put back if the plan is drawn again before the photo is in.
+  const aerLive = { tok: 0, list: [] };
+  function aerLiveStart() { aerLiveClear(); return ++aerLive.tok; }
+  function aerLiveAdd(blob, bb, tok) { if (tok !== aerLive.tok) return; const url = URL.createObjectURL(blob); aerLive.list.push({ url, bb }); aerLivePaint(); }
+  // (soft: the tiles stay on screen until the plan is drawn again, with the whole photo)
+  function aerLiveClear(soft) { const old = aerLive.list; aerLive.list = []; aerLive.tok++; const g = soft ? null : document.querySelector('#plan svg #aerLive'); if (g) g.remove(); if (old.length) setTimeout(() => { for (const t of old) { try { URL.revokeObjectURL(t.url); } catch (e) { /* ignore */ } } }, 3000); }
+  function aerLivePaint() {
+    const m = state.model, svg = document.querySelector('#plan svg'), mc = svg && svg.querySelector('#mapcontent'); if (!m || m.locality || !mc || state.sheet || !aerLive.list.length) return;
+    let g = mc.querySelector('#aerLive'); const NS = 'http://www.w3.org/2000/svg';
+    if (!g) { g = document.createElementNS(NS, 'g'); g.id = 'aerLive'; const a = mc.querySelector('#aerial'); if (a) a.after(g); else { const r0 = mc.querySelector('rect'); if (r0) r0.after(g); else mc.prepend(g); } }
+    const tf = SP.makeTransform(m.plan), k = 1000 / m.plan.D, deg = m.plan.theta * 180 / Math.PI, op = $('opacity') ? (+$('opacity').value / 100 || 0.5) : 0.5, ao = [+$('aerx').value || 0, +$('aery').value || 0];
+    g.setAttribute('opacity', String(op)); g.setAttribute('transform', 'translate(' + (ao[0] * k).toFixed(2) + ' ' + (-ao[1] * k).toFixed(2) + ')');
+    for (let i = g.childNodes.length; i < aerLive.list.length; i++) {
+      const t = aerLive.list[i], c = tf((t.bb[0] + t.bb[2]) / 2, (t.bb[1] + t.bb[3]) / 2), w = (t.bb[2] - t.bb[0]) * k, h = (t.bb[3] - t.bb[1]) * k, im = document.createElementNS(NS, 'image');
+      im.setAttribute('href', t.url); im.setAttribute('x', (c[0] - w / 2).toFixed(2)); im.setAttribute('y', (c[1] - h / 2).toFixed(2)); im.setAttribute('width', (w + 0.05).toFixed(2)); im.setAttribute('height', (h + 0.05).toFixed(2));
+      im.setAttribute('preserveAspectRatio', 'none'); if (deg) im.setAttribute('transform', 'rotate(' + deg.toFixed(3) + ' ' + c[0].toFixed(2) + ' ' + c[1].toFixed(2) + ')'); g.appendChild(im);
+    }
   }
 
   // "Google-style" street map for the locality plan: OpenFreeMap vector tiles (OpenStreetMap data) drawn with MapLibre in a Google-like palette,
@@ -10647,7 +10709,7 @@ if (typeof document !== 'undefined') (() => {
     }
     const ep = currentEpoch(); if (!ep) return;
     setBusy(true);
-    try { await setImage(await fetchImagery(m, ep, (d, n) => setStatus('Fetching aerial imagery (' + ep.year + ') – ' + d + ' of ' + n + ' tiles…'))); setStatus('Fitting the building outlines to the aerial…'); await new Promise(r => setTimeout(r, 30)); fitBuildings(m); pavAutoMaybe(); setStatus('Done.', 'ok'); }
+    try { const href = await fetchImagery(m, ep, (d, n) => setStatus('Fetching aerial imagery (' + ep.year + ') – ' + d + ' of ' + n + ' tiles…'), { live: aerLiveStart() }); aerLiveClear(true); await setImage(href); setStatus('Fitting the building outlines to the aerial…'); await new Promise(r => setTimeout(r, 30)); fitBuildings(m); pavAutoMaybe(); setStatus('Done.', 'ok'); }
     catch (e) { setStatus('Could not fetch the aerial: ' + e.message, 'warn'); }
     finally { setBusy(false); }
     render();
@@ -10842,11 +10904,11 @@ if (typeof document !== 'undefined') (() => {
   const niceD = d => { if (!(d > 0)) return 500; const e = Math.pow(10, Math.floor(Math.log10(d)) - 1); return Math.max(20, Math.min(10000, Math.round(d / e) * e)); };
   function msCheck() {
     const V = window.__wsView, m = state.model, plan = $('plan'); if (!state.ms || !V || !V.cur || !m || m.locality || !m.plan || !m.plan.ms || state.sheet || !state.rec || state.busy) return;
-    const c = V.cur(), P = m.plan.paper, g = SP.PG.pan, W = plan.clientWidth, H = plan.clientHeight; if (!c || !W || !H) return;
+    const c = V.cur(), P = m.plan.paper, g = m.plan.pad || SP.PG.pan, W = plan.clientWidth, H = plan.clientHeight; if (!c || !W || !H) return;
     const s0 = Math.min(W / P.w, H / P.h), r = c.s / s0, hw = W / 2 / c.s, hh = H / 2 / c.s, room = Math.min(c.cx - hw + g, P.w + g - (c.cx + hw), c.cy - hh + g, P.h + g - (c.cy + hh));
     const np = msPaperNow(), resized = Math.abs(np.w - P.w) > 25 || Math.abs(np.h - P.h) > 25;
-    if (!(r > 1.6 || r < 0.62 || room < 0.4 * g || resized)) return;
-    const G = SP.sheetToGround(m, { pan: [0, 0] }, c.cx, c.cy), D1 = niceD(m.plan.D / r);
+    if (!(r > 2.4 || r < 0.5 || room < 0.2 * g || resized)) return;   // (a wide margin is fetched, so this is only when the view nears its edge or has been zoomed a long way)
+    const G = SP.sheetToGround(m, { pan: [0, 0] }, c.cx, c.cy), D1 = r > 0.75 && r < 1.34 ? m.plan.D : niceD(m.plan.D / r);   // only moved: the same scale, so the photo already fetched is used again
     msNav(G, D1);
   }
   window.__msViewChanged = () => { try { msCheck(); } catch (e) { console.error(e); } };
@@ -10855,15 +10917,17 @@ if (typeof document !== 'undefined') (() => {
     const tok = ++msTok, stale = () => tok !== msTok || !state.ms || state.model !== m0 || state.busy;
     state.viewOff = [G[0] - m0.plan.cx0, G[1] - m0.plan.cy0]; $('scale').value = 'custom'; setCustom(D1); syncScaleUI(); msHud(true);
     try {
-      const o = opts(), model = await SP.generate(state.rec, o, () => {}); if (stale()) return;
-      model.svc = {}; model.zone = m0.zone; model.zoneWhy = m0.zoneWhy; model.zoneTried = m0.zoneTried; if (m0.hose) model.hose = m0.hose;
+      const o = Object.assign(opts(), { reuse: m0 }), model = await SP.generate(state.rec, o, () => {}); if (stale()) return;
+      model.svc = {}; model.zone = m0.zone; model.zoneWhy = m0.zoneWhy; model.zoneTried = m0.zoneTried; if (m0.hose) model.hose = m0.hose; model.bFitInfo = m0.bFitInfo; model.epochsTried = m0.epochsTried;
       const ep = currentEpoch(); let href = null;
-      const jobs = [ep && $('showAerial').checked ? fetchImagery(model, ep, () => {}).then(h => { href = h; }, () => {}) : null];   // the aerial, the services and the overlays on show are all fetched before the plan is swapped, so nothing blinks
-      for (const c of SP.UG_ORDER.filter(c => $(SVC_BOX[c]).checked)) jobs.push(SP.getServices(c, model).then(v => { model.svc[c] = v; }, () => { model.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; }));
-      const on = povlOn() || {}; model.povl = {}; model.povlLoading = {};
-      for (const k of Object.keys(on)) jobs.push(SP.getPlanOverlay(k, model).then(v => { model.povl[k] = v; }, e => { model.povl[k] = { theme: k, results: [], count: 0, tried: 0, failed: 0, by: [], error: String(e.message || e) }; }));
+      const prev = fetchImagery.lastFor === m0 && fetchImagery.last ? { cv: fetchImagery.last, bbox: m0.imgBBox, epoch: fetchImagery.lastEpoch } : null;
+      const jobs = [ep && $('showAerial').checked ? fetchImagery(model, ep, null, { live: aerLiveStart(), prev, focus: G, cancel: stale }).then(h => { href = h; }, () => {}) : null];   // the aerial, the services and the overlays on show are all fetched before the plan is swapped, so nothing blinks
+      if (model.within) { for (const c in m0.svc || {}) if (m0.svc[c] && !m0.svc[c].failed) model.svc[c] = m0.svc[c]; }   // zoomed in within what was fetched: the services and overlays already here do
+      for (const c of SP.UG_ORDER.filter(c => $(SVC_BOX[c]).checked && !model.svc[c])) jobs.push(SP.getServices(c, model).then(v => { model.svc[c] = v; }, () => { model.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; }));
+      const on = povlOn() || {}; model.povl = {}; model.povlLoading = {}; if (model.within) for (const k in m0.povl || {}) if (m0.povl[k] && !m0.povl[k].error) model.povl[k] = m0.povl[k];
+      for (const k of Object.keys(on).filter(k => !model.povl[k])) jobs.push(SP.getPlanOverlay(k, model).then(v => { model.povl[k] = v; }, e => { model.povl[k] = { theme: k, results: [], count: 0, tried: 0, failed: 0, by: [], error: String(e.message || e) }; }));
       await Promise.all(jobs.filter(Boolean)); if (stale()) return;
-      state._msKeep = true; state.model = model; await setImage(href); if (href) fitBuildings(model);
+      state._msKeep = true; state.model = model; aerLiveClear(true); await setImage(href); if (href && !model.bFitInfo) fitBuildings(model);
       render(); setTimeout(ensureServices, 0);
     } catch (e) { if (!stale()) setStatus('Model space could not be fetched around the view: ' + (e.message || e), 'warn'); }
     finally { if (tok === msTok) msHud(false); }
@@ -11435,7 +11499,7 @@ if (typeof document !== 'undefined') (() => {
     }
     $('plan').innerHTML = sxr ? sxr.svg : det ? SP.buildSVG(SP.detailModel(m, det, state.sheet, state.details.length), SP.detailOpts(drawOpts())) : SP.buildSVG(m, Object.assign(drawOpts(), { editing: true }, msNow ? MS_DRAW : {}));
     if (keepV === 'fit') V.fitView(); else if (keepV) { const P1 = m.plan, k1 = 1000 / P1.D; V.put(P1.pc[0] + (keepV.G[0] - P1.cx) * k1, P1.pc[1] - (keepV.G[1] - P1.cy) * k1, P1.D / 1000 / keepV.mpp); }
-    msHud();
+    msHud(); if (aerLive.list.length && !det && !sxr) aerLivePaint();   // aerial tiles still coming in stay on the plan
     $('plan').classList.remove('empty'); $('plan').classList.toggle('detailview', !!det || !!sxr); $('plan').classList.toggle('secview', !!sxr);
     $('panReset').disabled = !!det || !!sxr || msNow; if ($('panMode')) { $('panMode').disabled = !!sxr || msNow; if (msNow && $('panMode').classList.contains('on') && window.__setPanMode) window.__setPanMode(false); }   // (model space moves by itself: drag it, and the wheel zooms)
     if (state.selCnKey != null) { const g = $('plan').querySelector('.cn[data-key="' + state.selCnKey + '"]'); if (g) g.classList.add('sel'); else { state.selCnKey = null; state.selNote = null; } }
@@ -11515,7 +11579,7 @@ if (typeof document !== 'undefined') (() => {
       if (ep && $('showAerial').checked) {
         setStatus('Fetching aerial imagery (' + ep.year + ')…');
         try {
-          await setImage(await fetchImagery(model, ep, (d, n) => setStatus('Fetching aerial imagery (' + ep.year + ') – ' + d + ' of ' + n + ' tiles…')));
+          { const href = await fetchImagery(model, ep, (d, n) => setStatus('Fetching aerial imagery (' + ep.year + ') – ' + d + ' of ' + n + ' tiles…'), { live: aerLiveStart() }); aerLiveClear(true); await setImage(href); }   // (each tile shows on the plan as it comes in)
           setStatus('Fitting the building outlines to the aerial…'); await new Promise(r => setTimeout(r, 30)); fitBuildings(model); pavAutoMaybe();
         } catch (e) { setStatus('Plan drawn without aerial: ' + e.message, 'warn'); render(); setBusy(false); return; }
       }
@@ -16369,7 +16433,7 @@ return api;
 <p><b>Pushing between the tools.</b> When the site is investigated, press <b>Push to Sandpit</b> (in the Export step, the last of the steps; also in the File menu and the search). In Sandpit, <b>Push to Groundwork</b> (at the top, by the Sandpit name, or in the File menu) goes the other way, to change the site data the design is based on – the services, levels, a new survey, overlays, existing and external catchments – without starting the design again. Either way you are first asked to save this tool's project (<i>Save and push</i>, or <i>Push without saving</i>), then the other tool opens in a new tab with the project as it is: the site, markups, sheets, settings and the concept work. If the Save As box is used, one more click (<i>Open Sandpit</i> or <i>Open Groundwork</i>) opens the tab. The new tab fetches the site's data again and draws it. When the other tool has the project, the window you pushed from changes: it greys out and says the project is now in the other tool, in another tab – <b>don't keep working in this window</b>: anything changed there won't go across, and is lost when the tab is closed – and its tab title starts <i>Moved to Sandpit</i> (or <i>Moved to Groundwork</i>). <i>Close this tab</i> closes it (a tab you opened yourself may not let a page close it: use Ctrl+W, or the × on the tab). <i>Keep this window open</i> leaves it there to look at or print from, with a rust bar across the top of the drawing saying it is an old copy. On the web, Groundwork is at <i>jamesblyth85-dev.github.io/groundwork/</i> and Sandpit at <i>jamesblyth85-dev.github.io/sandpit/</i>. Using the downloaded HTML files, keep them in the same folder with their names as they came (Groundwork_v1.0_iteration… and Sandpit_v1.0_iteration… with the same number), so each can find the other; if it can't, it says so and you can open the other tool yourself and open the saved file there. Sandpit's start screen has <i>Open a site or project…</i> and <i>Go to Groundwork</i>.</p>
 <p><b>Sandpit's work in Groundwork (read only).</b> A project that has been in Sandpit shows its concept work in Groundwork as it is in Sandpit – earthworks pads (and their batters), retaining walls, feature lines, design pavements and surfaces, proposed lots, new services, roof and pavement areas, proposed catchments, the stormwater network, cross sections, and Sandpit's own sheets (concept services, proposed site, drainage, external catchments and earthworks plans, section and long section sheets) – but it can't be changed there: a click, double-click or right-click on any of it (with no drawing tool on) brings up a note at the top of the drawing – <i>Earthworks pad – Sandpit work: it is read only in Groundwork</i> – with <b>Edit in Sandpit ›</b>, which pushes the project to Sandpit. Groundwork's own work is all still editable: markups (drawn in either tool), existing services traced in, hose lays, detail plans, existing and external catchments. A markup can still be drawn over the Sandpit work. <i>Clear all drawings</i> in Groundwork leaves the Sandpit work alone. The Steps panel notes when the project has Sandpit work in it. Change the site in Groundwork (a new survey, a traced service, a moved catchment), push it back to Sandpit, and the design carries on with the new ground: pads keep their levels and their batters run to the new surface.</p>
 <p data-app="groundwork"><b>The Drainage step</b> (Groundwork) has three parts. <i>Flow arrows</i>: the direction of fall across the site, on by default at 250% density with the grades (%) shown; switch them off or change the density here. <i>External catchments</i>: <i>External catchments to the site</i>, <i>Catchment to a point</i> and <i>Catchment to a line</i> work out the land that drains onto the site (or to a point or a line you pick) from the contours. When one is worked out the layout zooms out to show the whole catchment and the site, and you are asked for its fraction impervious (0.00 bushland, 0.10 rural, 0.45 low density residential, 0.70 medium density, 0.90 high density / commercial / industrial, or your own value); each external catchment is listed in the step with a button to change it. The catchment outlines are drawn in Groundwork, but not the roof, pavement and ground hatching (Sandpit draws those). <i>Flows (Rational Method)</i>: <i>Flows at a point</i> (also in the Drainage tools) – click a point and Groundwork works out the catchment that drains there, asks its fraction impervious and gives the peak flow for each storm, 63% to 1% AEP, by the Rational Method (QUDM): Q = C<sub>y</sub>·I·A / 360, with C<sub>10</sub> from the fraction impervious and ¹I₁₀, the frequency factors F<sub>y</sub>, and the time of concentration by Bransby–Williams from the longest flow path, its fall and the area (at least 5 min). The first time, you are asked for a rainfall (IFD) table. <i>Get this site's IFD from the ARR Data Hub</i> fetches the Data Hub's IFD depth tables at the site's point (the middle of the catchments, or of the site) and asks which to use: its default for the place on the 2030 baseline (already scaled for warming to 2030) or the 1961–1990 baseline, or a dataset on its own such as BoM IFD 2016; each is listed with its 1 hour depths at 10% and 1% AEP. <b>The tables differ, so pick the one the council or the job asks for.</b> If the Data Hub cannot be reached from the page, the prompt offers to open the same results in a new tab: save that page as a text file or copy all of it, then <i>Load IFD file…</i> or <i>Paste IFD table…</i> in the same prompt reads every IFD table in it. Or use the Brisbane CBD table for a quick check. <i>Change the rainfall (IFD)…</i> in the step chooses again. The result dialog lets you change the time of concentration or the fraction impervious and work it out again; the flows for each point are listed in the step. It is approximate – the catchment is from contours and Bransby–Williams is a rural formula – so check it before relying on it.</p>
-<p><b>Model space and the sheets.</b> A site opens in <b>model space</b>: the plan on its own, always true north (never turned), with no title block, legend, frame or north arrow – a canvas to move around and check the data and overlays on. Drag the plan (with no tool picked) to move around it, and use the mouse wheel to zoom; as you go, more of the plan is fetched around the view at a scale that keeps the text readable (the old picture stays until the new one is in, and a spinning dot in the badge at the top left shows it is on its way). <i>Zoom to site</i> in that badge (or a step being opened, in Groundwork) brings it back to the site. Model space has its own layers, so switching layers there leaves the sheets as they are. The <b>layout sheets</b> are the paper: each has its own preset, layers, scale, rotation, title and title block. They are the tabs along the bottom of the drawing area, after the <b>Model</b> box at the left; click one to open it, and Model to go back. <span data-app="groundwork">In Groundwork there are no sheets until you make them: step 8, <b>Generate plans</b>, lists the plan types – existing site plan, due diligence plan, planning overlays map, flooding overlays map, flood study map (Brisbane sites), and the infrastructure maps – and ticking one adds it as a sheet (unticking takes it off again). </span>A plan type picked in <i>Sheet layout</i> while model space is on screen opens the sheet of that kind, or adds one; <b>+</b> at the end of the tabs adds any kind of sheet. The PDF has every sheet; the JPG and DXF are of the sheet on screen, so open a sheet first. Detail plans and sections are drawn from the layout sheet you were last on.</p>
+<p><b>Model space and the sheets.</b> A site opens in <b>model space</b>: the plan on its own, always true north (never turned), with no title block, legend, frame or north arrow – a canvas to move around and check the data and overlays on. Drag the plan (with no tool picked) to move around it, and use the mouse wheel to zoom. A wide margin – more than a screen's width all round – is fetched with it (the aerial, the lots, roads and contours, and the services and overlays on show), so you can move about a long way, or zoom in or out a fair way, without waiting. Only when you get near the edge of it, or have zoomed a long way, is the plan fetched again round the view (at a scale that keeps the text readable): the old picture stays until the new one is in, a spinning dot in the badge at the top left shows it is on its way, only the part of the aerial that is new is downloaded, and each aerial tile shows on the plan as it arrives. <i>Zoom to site</i> in that badge (or a step being opened, in Groundwork) brings it back to the site. Model space has its own layers, so switching layers there leaves the sheets as they are. The <b>layout sheets</b> are the paper: each has its own preset, layers, scale, rotation, title and title block. They are the tabs along the bottom of the drawing area, after the <b>Model</b> box at the left; click one to open it, and Model to go back. <span data-app="groundwork">In Groundwork there are no sheets until you make them: step 8, <b>Generate plans</b>, lists the plan types – existing site plan, due diligence plan, planning overlays map, flooding overlays map, flood study map (Brisbane sites), and the infrastructure maps – and ticking one adds it as a sheet (unticking takes it off again). </span>A plan type picked in <i>Sheet layout</i> while model space is on screen opens the sheet of that kind, or adds one; <b>+</b> at the end of the tabs adds any kind of sheet. The PDF has every sheet; the JPG and DXF are of the sheet on screen, so open a sheet first. Detail plans and sections are drawn from the layout sheet you were last on.</p>
 <p><b>Your own data sources.</b> In <i>Sources</i> (left rail) – or <i>Add your own data source</i> in the existing services step – paste the address of an ArcGIS REST service: a council's, a water authority's or your own MapServer or FeatureServer, one of its layers, or a folder of services (you are then asked which one). <b>Read layers</b> lists its layers, each with the kind of service it holds – sewer, water, stormwater, electrical (underground or overhead), communications, gas, or <i>Not used</i> – first guessed from its name, and for points the symbol (manhole, pit, valve, fire hydrant, meter, pole, pillar …). <b>Use these layers</b> adds them: they are fetched with the open data services of that kind for the same area, drawn and labelled the same way (pipe sizes and materials where the layer has them), and go in the legend, the DXF, the PDF and the Sources list. A layer in GDA94 is moved onto GDA2020 like the built-in ones. The sources are saved with the project; <i>Layers…</i> changes them and × removes one.</p>
 <p><b>Starting from a survey plan.</b> On the start screen, <b>Start from a survey plan</b> takes a DXF or DWG: if it is in MGA coordinates you are asked its zone (56 for South East Queensland), the lot under the middle of the survey is found and drawn, and the survey is then laid over it (and its contours used) as if imported. A PDF, a picture or a drawing in local coordinates can't find its own site: search for the address, and it is laid over the site as soon as the plan is drawn.</p>
 <p><b>Menus and panels.</b> The menu bar along the top (File, Edit, View, Draw, Drainage, Layers, Sheet, Settings, Help) has every tool and every setting of the side panels: switches tick on and off, lists open to the side, and boxes to type in jump to their place in the panel. Arrow keys, Enter and Esc work in the menus. <i>View → Panels</i>, or the three buttons at the right of the menu bar, hide and show the side panel and rail (Alt+1), the tool palette (Alt+2) and the top toolbar (Alt+3); <i>Clean screen</i> (Ctrl+Shift+0) hides them all for the largest drawing area.</p>
@@ -16378,7 +16442,7 @@ return api;
 <details open><summary>1. Getting started</summary>
 <ul>
 <li>Type an address in the bar at the top and press <b>Go</b> (or Enter). Pick the right match if more than one is offered. A lot can also be found by lot on plan, e.g. <i>103SP283372</i>.</li>
-<li>The plan is drawn in a minute or so, in model space (true north, no sheet). The status bar at the bottom says what is happening and what was found.</li>
+<li>The plan is drawn in a minute or so, in model space (true north, no sheet); the aerial fills in tile by tile as it downloads, from the site outwards. The status bar at the bottom says what is happening and what was found.</li>
 <li>If the site covers more than one lot, add the other lots in <b>Site</b> → <i>Add lot</i>.</li>
 <li><b>Scale</b> (top bar): <i>Auto (fit lot)</i> picks the largest standard scale that fits the lot, or choose one, type your own (1 : …), or step it with − and +.</li>
 <li><b>Text</b> (top bar): makes all the plan's text and symbols bigger or smaller.</li>
@@ -16407,7 +16471,7 @@ return api;
 <li><b>Sheet layout</b>: the presets first (Existing site plan, Proposed site plan, Due diligence, Concept services plan, Drainage analysis, External catchments, Earthworks concept plan), then the title block (PBG – on by default on every sheet – simple frame or none, or upload your own as a DXF), infrastructure maps, the legend column and the display switches, and last <b>Locality plan…</b>, which makes the locality plan in its own window.</li>
 <li><b>Layers</b>: what is drawn on the plan. Under <i>Stormwater network</i>: the pits and pipes themselves, pit names, pit levels (SL / IL), pipe size and grade, and <i>Pipe inverts at each end</i> (off by default) – the invert of every pipe written along the pipe near each pit, kept clear of the pit labels. The same switch is in a pipe's Properties: <i>Invert labels → On every pipe, all networks</i>. Turning off <i>Pits and pipes</i> hides the whole network (on screen, in the PDF and the DXF) without deleting it.</li>
 <li><b>Planning zone</b> (in the Due diligence table): read from the council's zoning layer for Brisbane, Gold Coast, Moreton Bay, Logan, Sunshine Coast, Toowoomba, Townsville, Rockhampton, Noosa and Ipswich. The lot is sampled at points inside its boundary, so the zone covering most of the lot is reported (a neighbour's zone or the road reserve that only touches the boundary is ignored); a lot split between zones lists each with its share, and the precinct is added where the council gives one. Where a Moreton Bay lot is in a local plan area, the local plan is named instead. Councils without open zoning data show NOT AVAILABLE and the status bar says why. The Noosa and Ipswich layers are third-party copies (Noosa Plan 2020; Ipswich 2019 – superseded by Ipswich Plan 2025), so check them against the council's maps.</li>
-<li><b>Layers</b>: what is drawn (aerial, road names, flow arrows, levels, buildings, kerbs, easements, house numbers, lot on plan – off to start with, the lot and plan (L12 RP123456) in smaller text under each house number, or in the middle of a lot with no house number – legend, site details box, drainage catchments box), the stormwater network, the existing underground services, and the markup layers. To move a house number (with its lot on plan), hold <b>Shift</b> and drag it; right-click it to put it back (or all of them). The move is kept in metres on the ground, so the label stays put at any scale, and it is saved with the project.</li>
+<li><b>Layers</b>: what is drawn (aerial, road names, flow arrows, levels, buildings, kerbs, easements, house numbers, lot on plan – off to start with, the lot and plan (L12 RP123456) in smaller text under each house number, or in the middle of a lot with no house number – legend, site details box, drainage catchments box), the stormwater network, the existing underground services, the planning overlays, the flood studies and the markup layers – in groups (Base plan, Existing services, Planning overlays, Flood studies, Markup layers) that fold up from their headings, each heading showing how many of its layers are on. To move a house number (with its lot on plan), hold <b>Shift</b> and drag it; right-click it to put it back (or all of them). The move is kept in metres on the ground, so the label stays put at any scale, and it is saved with the project.</li>
 <li><b>Surfaces</b> (the wavy-lines button on the rail; also Layers or Settings in the menu bar): everything about the ground surfaces in one place – the contour and contour label switches, the contour interval and which contours are labelled, the surfaces list (GIS contours, survey contours from a DXF or DWG, DEMs and TINs, top of the list wins), the design surface (import, its coordinates, show its contours, remove), and buttons for Cross section and Cut / fill.</li>
 <li><b>Flood studies</b> (the water drop over waves, below Planning): Brisbane City Council's flood model results for the site – which studies cover it, the council's flood levels for the lot, and each study's depth, flood level, velocity or hazard drawn on the plan (section 12b).</li>
 <li><b>Overlays</b>: proposed plans, surveys and pictures laid over the site (section 6).</li>
@@ -16593,13 +16657,13 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 </ul></details>
 
 <details><summary>12a. Planning overlays (flooding, vegetation, waterways and more)</summary>
-<p>The <b>Planning overlays</b> panel (left rail, the square map icon with a hatched area, below Layers) lists the planning scheme overlay themes: flooding (river, creek and flood hazard), overland flow, coastal hazard (storm tide, erosion, sea level rise), waterways, wetlands and riparian corridors, vegetation and biodiversity (including koala habitat), bushfire, landslide and steep land, acid sulfate soils, and heritage. Tick a theme to fetch it from the council's open ArcGIS REST services for this site, or tick <b>All overlays</b> for every theme. Nothing is fetched until you tick something.</p>
+<p>The <b>Planning overlays</b> group of the <b>Layers</b> panel (left rail) lists the planning scheme overlay themes: flooding (river, creek and flood hazard), overland flow, coastal hazard (storm tide, erosion, sea level rise), waterways, wetlands and riparian corridors, vegetation and biodiversity (including koala habitat), bushfire, landslide and steep land, acid sulfate soils, and heritage. Tick a theme to fetch it from the council's open ArcGIS REST services for this site, or tick <b>All overlays</b> for every theme. Nothing is fetched until you tick something.</p>
 <p>The two flood themes sit together in an expanding <b>Flooding</b> group: its tick turns every flood overlay (and every flood area) on, or all of them off, and the arrow (or the word Flooding) opens it. Inside are the river, creek and flood hazard overlay and the overland flow overlay, and under each ticked one a list of its areas found near the site (for example flood planning areas 1 to 5, or high, medium and low flood risk), each with its colour on the plan and its own tick to switch just that area on or off. A switched-off area is left off the plan, the legend, the site details box and the DXF; each layout sheet keeps its own choice, and so does a saved project. Ticking <b>All overlays</b> turns every area back on.</p>
 <p>Every area (a theme and its category) is drawn in its own strongly contrasting colour – blue, red, green, orange, purple, cyan and so on – as a see-through tint with a solid outline, so neighbouring areas are easy to tell apart. Colours are given in the order the areas first appear and then kept, so switching one area off does not change the others. Each area that can be seen in the plan window goes in the legend (one that is only off the edge of the sheet, or under the legend column, is left out of it), the overlays the site sits in are listed in the site details box (PLANNING OVERLAYS (SITE)) and beside each tick box is how many areas were found nearby. In the DXF each theme is a layer of its own (E_OVL_FLOOD, E_OVL_OVERLAND_FLOW, E_OVL_BUSHFIRE and so on).</p>
 <p>Coverage: Brisbane, Gold Coast, Moreton Bay, Sunshine Coast and Toowoomba for most themes; Logan and Rockhampton for flooding; and the state's regulated vegetation management map (categories A, B, C and R; category X is left out) everywhere in Queensland. Councils not listed publish no open overlay services, so check their planning scheme mapping directly. The data is indicative only: confirm with the council's planning scheme and a flood search (for example Brisbane's FloodWise Property Report) before relying on it.</p>
 </details>
 <details><summary>12b. Flood studies (Brisbane City Council flood model results)</summary>
-<p>The <b>Flood studies</b> panel (left rail, the water drop over waves, below Planning<span data-app="groundwork">; also the step <i>Check the flood studies</i></span>) brings the council's own flood model results onto the plan. It works for sites in Brisbane City Council's area: the council publishes the result grids of its flood studies as open data, and no other council in Queensland does so in a form that can be read this way. The Planning overlays panel still has the planning scheme flood overlays for the other councils.</p>
+<p>The <b>Flood studies</b> group of the <b>Layers</b> panel (left rail<span data-app="groundwork">; also the step <i>Check the flood studies</i></span>) brings the council's own flood model results onto the plan. It works for sites in Brisbane City Council's area: the council publishes the result grids of its flood studies as open data, and no other council in Queensland does so in a form that can be read this way. The Planning overlays panel still has the planning scheme flood overlays for the other councils.</p>
 <p><b>Finding the studies.</b> Open the panel (or press <i>Find the flood studies for this site</i>) and it asks the council which flood studies cover the site: the <b>creek</b> study for its catchment (Kedron Brook, Bulimba Creek, Oxley Creek and so on – 25 of them), the <b>coastal</b> (storm tide) study, and the sub-model of the <b>citywide overland flow</b> study it is in (27 sub-models cover the whole city). A study that the council's own flood levels for the lot come from is marked. The Brisbane River's study is the Queensland Government's and is not on the council's data hub: the panel says so and links to it. Under the list is a table of the <b>council's flood levels for the lot</b> – river, creek and storm tide levels for the 20%, 5%, 2%, 1% and 0.2% annual chance floods, the defined flood level, the ground levels on the lot, the highest flood on record and whether an overland flow path is mapped on it (the figures behind a FloodWise Property Report); <i>All the council's figures for this lot</i> lists every one as the council names it. These are the council's adopted levels for the property; they are not read from the grid drawn on the plan and can differ from it (a lot can have a council flood level and yet be outside the modelled water of the study's own grid).</p>
 <p><b>Drawing a study.</b> Tick a study and its results are downloaded (1 to 100 MB a file, straight from the council, and kept while the page is open so changing the event is quick), unpacked in the page and cut down to the plan area. Three lists then choose what is drawn: the <b>floodplain condition</b> (existing; existing with future climate; ultimate – the floodplain as the planning scheme lets it be developed; ultimate with future climate – whichever the study has), the <b>result</b> (depth, flood level in m AHD, velocity, or hazard as depth × velocity) and the <b>design event</b> (the 1% annual chance event to start with). The studies name their events in different ways (1% AEP, 100 yr ARI, Q100): each is shown as the study gives it, with the matching annual chance beside an ARI. More than one study can be on at once – a creek study and the overland flow sub-model, say; the overland flow is drawn over the creek flooding.</p>
 <p><b>On the plan.</b> The result is drawn as coloured classes over the aerial and under the linework, with a row in the legend for each class that appears. <i>Flood layer visibility</i> fades it; <i>Flood extent line</i> draws the edge of the water; <i>Flood level contours</i> draws and labels contours of the flood surface at the interval chosen; <i>Flow direction arrows</i> shows which way the water runs, pointing down the slope of the flood surface (indicative: it is worked out from the flood levels, not taken from the model's velocities). Contours and arrows need the flood levels, which are fetched as well when another result is being drawn. With more than one study on they are drawn for one of them only – the creek or coastal study rather than the overland flow – and the legend says which. With a flood layer on, the value under the pointer is shown at the bottom right after the coordinates. Each layout sheet keeps its own flood choices, so one sheet can show depth and another hazard (a PDF of several layout sheets waits for each sheet's own flood layers), and the choices are saved with the project (the results are fetched again when it is opened). The panel is in both Groundwork and Sandpit, and the flood choices go with the project when it is pushed from one to the other, so the flood layers are there under the concept design as well. In the PDF the flood layers are EX-FLOOD-DEPTH, EX-FLOOD-LEVEL, EX-FLOOD-VELOCITY, EX-FLOOD-HAZARD, EX-FLOOD-EXTENT, EX-FLOOD-LEVEL-CONTOURS and EX-FLOOD-FLOW. They are not in the DXF yet.</p>
@@ -16863,15 +16927,19 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   }
   // left rail and panels
   const stepsNode = el('div', { id: 'wsSteps' });
+  // the Layers panel in groups that fold up (each heading shows how many of its layers are on); a group lent to the step that is open says so
+  function lyrGrp(k, title, sub, node, open) {
+    const d = el('details', { class: 'wsGrp lyrGrp', 'data-g': k }), sm = el('summary', {}, [el('span', { class: 'lyrH' }, [el('h4', { text: title }), el('small', { text: sub })]), el('span', { class: 'lyrN' })]);
+    d.append(sm); if (node) { if (node.parentNode) node.parentNode.insertBefore(d, node); d.appendChild(node); if (node.tagName === 'DETAILS') node.open = true; } d.appendChild(el('p', { class: 'hint lyrAway', text: 'Shown in the step that is open (Steps panel).' }));
+    if (open) d.open = true; d._node = node; return d;
+  }
   const panes = [
     ['steps', 'Site investigation', 'Step through the property search, the planning overlays, the services and the levels', [stepsNode]],
     ['site', 'Site', 'Site, status and the lots that make it up', [$('cardAddr'), $('info'), $('credit')]],
     ['sheets', 'Sheets', 'The layout and its detail plans: click one to show it', [$('sheetBox')]],
     ['props', 'Properties', 'Colour, line and text settings of the selected object (or of the tool in use)', [propsBox]],
     ['presets', 'Sheet layout', 'Title block (built-in or your own DXF), plan type, locality and infrastructure maps', [$('detTypes')]],
-    ['show', 'Layers', 'Which layers are drawn on the plan, including the existing underground services', [el('div', { class: 'wsSub', text: 'Plan layers' }), $('detShow'), el('div', { class: 'wsSub', text: 'Services' }), $('detSvc'), el('div', { class: 'wsSub', text: 'Markup layers' }), $('mlBox')]],
-    ['povl', 'Planning overlays', 'Council planning scheme overlays: flooding (river, creek, overland flow), coastal hazard, waterways and wetlands, vegetation, bushfire, landslide, acid sulfate soils and heritage', [$('detPovl')]],
-    ['flood', 'Flood studies', 'Brisbane City Council flood study results for the site: creek, coastal and overland flow depth, flood level, velocity and hazard for each design event, and the council\'s flood levels for the lot', [$('detFlood')]],
+    ['show', 'Layers', 'Everything drawn on the plan, in groups that fold up from their headings: the base plan, the existing services, the planning overlays, the flood studies and your markup layers', [$('detShow'), $('detSvc'), $('detPovl'), $('detFlood'), $('mlBox')]],
     ['earth', 'Earthworks', 'Earthworks pads and retaining walls: draw them, set pad levels and batters, raise or lower pads and see the wall heights', [$('detEarth')]],
     ['overlays', 'Overlays', 'Proposed plans and surveys laid over the site (PDF, DXF or picture): add, show or hide, and set each one up', [el('div', { class: 'wsOvAdd' }, [ibtn('proposed', 'Add overlay', 'ovImport', 'Add an overlay: a PDF, DXF, DWG or picture (you can also drop files on the plan)'), ibtn('jpg', 'Paste picture', 'ovPaste', 'Paste a copied picture as an overlay (or press Ctrl+V on the page)')]), el('div', { class: 'hint', id: 'ovNone', text: 'No overlays yet. Add a PDF, DXF, DWG or picture, or drop the files on the plan.' }), $('ovLayBox'), $('detProp')]],
     ['layout', 'Layout & adjustments', 'Rotation, nudges, aerial and building adjustments', [$('detLayout')]],
@@ -16917,7 +16985,22 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   }
   openPane('site');
   { const det = $('detTypes'); if (det) det.addEventListener('toggle', () => { det.open = true; }); }
-  for (const d of document.querySelectorAll('.wsPane details')) d.addEventListener('toggle', () => { if (!d.open) d.open = true; });
+  for (const [k, t, sub, id, open] of [['base', 'Base plan', 'Aerial, road names, levels, flow arrows, buildings, kerbs, easements, numbers, legend', 'detShow', true], ['svc', 'Existing services', 'Sewer, water, stormwater, electrical, comms, gas', 'detSvc', true],
+    ['povl', 'Planning overlays', 'Flooding, coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage', 'detPovl'], ['flood', 'Flood studies', 'Brisbane City Council flood study results: depth, level, velocity, hazard', 'detFlood'], ['ml', 'Markup layers', 'Your drawings, by layer', 'mlBox']]) lyrGrp(k, t, sub, $(id), open);   // the Layers panel in groups
+  for (const d of document.querySelectorAll('.wsPane details')) if (!d.classList.contains('wsGrp')) d.addEventListener('toggle', () => { if (!d.open) d.open = true; });
+  { // the layer groups' counts: services, overlays and flood studies on, markup layers shown
+    const cnt = () => {
+      for (const d of document.querySelectorAll('details.lyrGrp')) {
+        const k = d.dataset.g, n = d.querySelector('.lyrN'), away = d._node && d._node.parentNode !== d; d.classList.toggle('away', !!away); let t = '';
+        if (k === 'svc') { const b = [...document.querySelectorAll('#detSvc input[type=checkbox][id^=svc]')].filter(x => /^svc(Sewer|Water|Storm|Power|Overhead|Comms|Gas)$/.test(x.id)); const on = b.filter(x => x.checked).length; t = on ? on + ' of ' + b.length + ' on' : 'off'; }
+        else if (k === 'povl') { const b = [...document.querySelectorAll('.povlBox')], on = b.filter(x => x.checked).length; t = on ? on + ' on' : 'off'; }
+        else if (k === 'flood') { let on = 0; try { const st = JSON.parse(($('floodSet') || {}).value || '{}'); on = Object.values(st.L || {}).filter(x => x && x.on).length; if (st.auto) on = on || 1; } catch (e) { /* none */ } t = on ? on + ' on' : 'off'; }
+        else if (k === 'ml') { const L = (window.__SPState && window.__SPState.mlayers) || []; t = L.filter(x => x.on !== false).length + ' of ' + L.length + ' shown'; }
+        if (n && n.textContent !== t) { n.textContent = t; n.classList.toggle('off', t === 'off'); }
+      }
+    };
+    setInterval(cnt, 700); document.addEventListener('change', () => setTimeout(cnt, 30)); setTimeout(cnt, 300);
+  }
   { // Settings: each group is a drop-down (only the first open), so the panel is a short list of headings
     [...$('detSettings').querySelectorAll(':scope .grp')].filter(g => !g.parentElement.closest('.grp')).forEach((g, i) => {
       const d = el('details', { class: g.className + ' wsGrp' }), h = g.querySelector(':scope > h4'), sm = el('summary'); if (h) sm.appendChild(h); d.appendChild(sm);
@@ -17287,7 +17370,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     const RL = { steps: 'Steps', site: 'Site', sheets: 'Sheets', props: 'Properties', presets: 'Sheet type', show: 'Layers', povl: 'Planning', flood: 'Flood', earth: 'Earthworks', overlays: 'Overlays', layout: 'Adjust', surfaces: 'Surfaces', settings: 'Settings', import: 'Import', export: 'Export', sources: 'Sources', manual: 'Manual', about: 'About' };
     for (const k in paneEl) { const b = paneEl[k].b; if (!b.querySelector('.rl')) b.appendChild(el('span', { class: 'rl', text: RL[k] || paneEl[k].name })); }
     { // the rail in groups, as the work goes: the site and its sheets; what is on the plan; files in and out; and help and settings at the foot
-      const RG = [['steps', 'site', 'sheets', 'props'], ['presets', 'show', 'povl', 'flood', 'overlays', 'surfaces', 'earth', 'layout'], ['import', 'export'], ['sources', 'settings', 'manual', 'about']];
+      const RG = [['steps', 'site', 'sheets', 'props'], ['presets', 'show', 'overlays', 'surfaces', 'earth', 'layout'], ['import', 'export'], ['sources', 'settings', 'manual', 'about']];
       RG.forEach((g, i) => { if (i === RG.length - 1) rail.appendChild(el('span', { class: 'wsRsp' })); if (i) rail.appendChild(el('span', { class: 'wsRsep' })); for (const k of g) if (paneEl[k]) rail.appendChild(paneEl[k].b); });
     }
     // the tool palette: each tool with its name (and a line on what it does where that helps); each group folds up from its heading
