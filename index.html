@@ -4012,16 +4012,18 @@ const ptLines = (name, id, a, f) => { const sl = f.sl && lvl(a[f.sl]), il = f.il
 // otherwise the cover level worked out from the invert level plus depth, otherwise the ground level interpolated from the contours (both marked ~)
 // ---- the existing service under a ground point (for the popup on a slow hover): the nearest line or fitting within tol metres, of the kinds on show.
 // Returns { cat, title, lines: [text], at: [x, y] (the spot on the service) } or null.
-const SVC_ATT = /(dia|size|width|mat|install|constr|year|date|asset|status|owner|type|class|depth|invert|_il|level|length|grade|pressure|voltage|use|condition)/i;
+const SVC_ATT = /(dia|size|width|mat|install|constr|year|date|asset|status|owner|type|class|depth|invert|_il|level|length|grade|pressure|voltage|use|condition|lid|cover|surface|struct|pit|chamber|sump|grate|^rl|_rl)/i;
 function svcAt(model, x, y, tol, on) {
-  let best = null;
+  // a pit, manhole or other fitting under the pointer comes first: the pipes run into it, so they are always as close, but the fitting is what the pointer is on
+  let best = null, bestPt = null;
   for (const cat of UG_ORDER) { if (on && !on[cat]) continue; const data = svcView(model, cat); if (!data) continue;
     for (const r of data.results) { const it = r.item;
       for (const ft of r.feats) { const g = ft.geometry; if (!g) continue;
-        if (it.kind === 'point') { if (g.x == null) continue; const d = Math.hypot(g.x - x, g.y - y); if (d <= tol * 1.3 && (!best || d < best.d)) best = { d, cat, it, ft, at: [g.x, g.y] }; continue; }
+        if (it.kind === 'point') { if (g.x == null) continue; const d = Math.hypot(g.x - x, g.y - y); if (d <= tol * 1.6 && (!bestPt || d < bestPt.d)) bestPt = { d, cat, it, ft, at: [g.x, g.y] }; continue; }
         for (const p of g.paths || []) for (let i = 1; i < p.length; i++) { const ax = p[i - 1][0], ay = p[i - 1][1], bx = p[i][0], by = p[i][1], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
           const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)) : 0, qx = ax + t * dx, qy = ay + t * dy, d = Math.hypot(x - qx, y - qy);
-          if (d <= tol && (!best || d < best.d - 1e-9 || (best.it.kind === 'line' && d < best.d))) best = { d, cat, it, ft, at: [qx, qy] }; } } } }
+          if (d <= tol && (!best || d < best.d)) best = { d, cat, it, ft, at: [qx, qy] }; } } } }
+  if (bestPt) best = bestPt;
   if (!best) return null;
   const { cat, it, ft } = best, a = ft.attributes || {}, def = UG[cat], lines = [];
   if (it.kind === 'point') { const xs = ptXp(it, a, model, best.at[0], best.at[1]); if (xs.length) lines.push(...xs); }
@@ -4029,7 +4031,7 @@ function svcAt(model, x, y, tol, on) {
   const seen = new Set(lines.join(' ').toUpperCase().split(/\s+/)), att = [];
   for (const k of Object.keys(a)) { let v = a[k]; if (v == null || v === '' || typeof v === 'object' || !SVC_ATT.test(k) || /shape|objectid|globalid/i.test(k)) continue;
     if (/date/i.test(k) && +v > 1e11) v = new Date(+v).getFullYear(); else if (typeof v === 'number' && !Number.isInteger(v)) v = +v.toFixed(3);
-    const kk = k.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/^./, c => c.toUpperCase()); att.push(kk + ': ' + v); if (att.length >= 8) break; }
+    const kk = k.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/^./, c => c.toUpperCase()); att.push(kk + ': ' + v); if (att.length >= (it.kind === 'point' ? 12 : 8)) break; }
   return { cat, title: def.label + (it.by ? ' – ' + it.by : ''), lines: lines.concat(att), at: best.at, color: def.color };
 }
 function ptXp(it, a, model, x, y) {
@@ -4037,6 +4039,7 @@ function ptXp(it, a, model, x, y) {
   if (it.sym !== 'mh') return ls;
   if (!ls.length) ls = ['MH'];
   if (ls.some(l => /\bSL -?\d/.test(l))) return ls;
+  if (Object.keys(a || {}).some(k => /(surface|cover|lid|top).*(level|rl|elev)|^s_?l$|^(surf|cov|lid)_?rl$/i.test(k) && isFinite(parseFloat(a[k])))) return ls;   // (the authority gives the surface level: no estimate from the contours)
   const txt = ls.join(' '), il = /\bIL (-?\d+(?:\.\d+)?)/.exec(txt), dp = /DEPTH (\d+(?:\.\d+)?)/.exec(txt); let v = null;
   if (il && dp) v = +il[1] + +dp[1]; else { const z = model && x != null ? levelAt(model, x, y) : null; if (z != null) v = z; }
   if (v == null) return ls;
@@ -17339,7 +17342,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 
 <details><summary>12. Services and hydrant coverage</summary>
 <ul>
-<li>Layers → Services: sewer, water, stormwater, electricity (underground and overhead) from council, water authority and Energex open data, with pipe size labels, property connection notes and extended information (levels and asset numbers) where published. Rest the pointer on a service line or fitting for a moment and a small box comes up beside it, joined to the service by a light leader line, with what is known about it: its kind and owner, the size and material, levels, install date and asset number, as published. It goes as soon as the pointer moves on.</li>
+<li>Layers → Services: sewer, water, stormwater, electricity (underground and overhead) from council, water authority and Energex open data, with pipe size labels, property connection notes and extended information (levels and asset numbers) where published. Rest the pointer on a service line or fitting for a moment and a small box comes up beside it (a pit, manhole or other fitting under the pointer is shown rather than the pipes that run into it), joined to the service by a light leader line, with what is known about it: its kind and owner, the size and material, levels, install date and asset number, as published. It goes as soon as the pointer moves on.</li>
 <li data-app="groundwork"><b>Drawing in existing services</b> (Existing services in the tool palette, or Draw in the menu) – for services traced from a survey plan or a BYDA (DBYD) drawing added as an overlay:
 <ul><li data-app="groundwork"><i>Existing service line</i>: pick what you are tracing – water main, water service (property connection), sewer gravity main, sewer rising main, sewer house connection, stormwater pipe, underground power, overhead power, communications (telecoms / NBN conduit or cable), overhead communications cable, gas main or gas service – then click along it (clicks snap to the overlay's linework) and double-click, Enter or right-click to finish. Keep clicking to draw more of the same kind; right-click the plan (away from a drawing) to change the kind. It is drawn exactly like the GIS services of that kind – colour, line weight by diameter, dashed rising mains and overhead lines, labelled with size and material (W-100 PVC, S-150 PVC …) – and goes on the same layers in the PDF and DXF. New lines start with a typical size and material (water 100 PVC, sewer 150 PVC, rising main 100 PE, stormwater 375 RCP). In the legend, a service with lines drawn in reads <b>– FROM GROUND SURVEY</b> (after the authority, where there is GIS data as well). Communications lines, drawn in or from the GIS, carry their C every 50 mm along the line (on the plan, and in the DXF linetype).</li>
 <li data-app="sandpit"><b>Drawing new (proposed) services</b> (Services in the tool palette, or Draw in the menu): <b>New service line</b> draws a proposed water main, water service (property connection), sewer gravity or rising main, sewer house connection, stormwater pipe, power, communications or gas line – pick the kind, click along it and double-click (or press Enter) to finish. It is drawn as a heavier solid line in the colour of that service, labelled PROP. with its size and material, and listed in the legend as PROPOSED …. <b>New fitting</b> places proposed manholes, pits, inspection openings, valves, hydrants, meters and so on. Right-click one for its kind, size and material, a note, or to delete it. Proposed services never replace the existing (GIS) ones.</li>
