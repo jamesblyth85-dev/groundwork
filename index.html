@@ -1074,6 +1074,11 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
 .wsDrnPane .wsDrnB:hover:not(:disabled) { border-color:#a4532c; background:#2f2a27; }
 .wsDrnPane .wsDrnB.on { background:#fff; color:#000; border-color:#fff; }
 .wsDrnPane .wsDrnB:disabled { opacity:.45; cursor:default; }
+
+/* Stop downloading (top bar): shown only while data is coming in */
+#dlCancel[hidden] { display:none !important; }
+#dlCancel { border-color:#a4532c !important; color:#fff; }
+#dlCancel:hover { background:#a4532c !important; }
 </style>
 </head>
 <body>
@@ -1494,7 +1499,7 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
         <button class="btn tgl" id="panMode" type="button" aria-pressed="false" title="Panning mode: drag the plan to move it, and use the mouse scroll wheel (or pinch on a touch screen) to zoom. Click again to switch it off.">&#9995; Pan / zoom</button>
         <button class="btn" id="panReset" type="button" title="Put the layout back in the middle of the sheet">Centre layout</button>
         <button class="btn" id="redraw" type="button" title="Redraw the plan from scratch: fetches the data again and redraws every detail">&#8635; Redraw</button>
-        <button class="btn msOnly" id="msExpand" type="button" title="Expand view (model space): download another ring of the aerial, the lots, roads, contours and the services and overlays on show all round what is loaded, so you can zoom out further and move about more without waiting. Click again for another ring (up to four).">&#10530; Expand view</button></span>
+        <button class="btn msOnly" id="msExpand" type="button" title="Expand view (model space): download another ring of the aerial, the lots, roads, contours and the services and overlays on show all round what is loaded, so you can zoom out further and move about more without waiting. Click again for another ring (up to four).">&#10530; Expand view</button><button class="btn" id="dlCancel" type="button" hidden title="Stop downloading: cancels the data still coming in (aerial, lots, contours, services, overlays, flood studies) – for when a download hangs. What has arrived stays.">&#10005; Stop downloading</button></span>
     </div>
     <details id="drawTools" class="dtools"><summary>Drawing tools</summary>
       <div id="drawrow">
@@ -10243,6 +10248,33 @@ if (typeof document !== 'undefined') (() => {
     loadingOn = true; $('loadingMsg').textContent = msg || 'Updating plan…'; $('loading').classList.add('on'); $('plan').classList.toggle('updating', !light);
   }
   let svcLoading = 0;
+  // ---- Stop downloading (the top bar, while data is coming in): every request the page makes goes through here with a signal, so it can be called off. Stopping
+  // aborts what is in flight and, for a couple of seconds, refuses new requests (so retries stop too); what has arrived stays, the loading box goes.
+  const DL = { ctl: new AbortController(), live: new Map(), seq: 0, block: 0 };
+  { const f0 = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (Date.now() < DL.block) return Promise.reject(new DOMException('Download stopped', 'AbortError'));
+      init = Object.assign({}, init || {}); const outer = init.signal, ctl = DL.ctl;
+      if (outer && outer !== ctl.signal) { if (outer.aborted) return Promise.reject(new DOMException('Download stopped', 'AbortError')); const both = new AbortController(); const ab = () => both.abort(); outer.addEventListener('abort', ab); ctl.signal.addEventListener('abort', ab); init.signal = both.signal; }
+      else init.signal = ctl.signal;
+      const id = ++DL.seq; DL.live.set(id, Date.now());
+      return f0(input, init).finally(() => DL.live.delete(id));
+    };
+  }
+  function stopDownloads() {
+    DL.block = Date.now() + 2500; const c = DL.ctl; DL.ctl = new AbortController(); try { c.abort(); } catch (e) { /* (already) */ }
+    DL.live.clear(); try { aerLiveClear(true); } catch (e) { /* (none) */ }
+    svcLoading = 0; loadingOn = false; $('loading').classList.remove('on'); $('plan').classList.remove('updating');
+    if (state.busy) { state.busy = false; $('go').disabled = false; $('go').textContent = 'Go'; }
+    setStatus('Downloading stopped: what had arrived is kept. Redraw (or move the view) to try again.', 'warn');
+    setTimeout(() => { try { if (state.model) render(); } catch (e) { console.warn(e); } }, 50);
+  }
+  window.__stopDownloads = stopDownloads;
+  { const b = $('dlCancel'); if (b) b.onclick = stopDownloads; }
+  setInterval(() => {   // the button shows while data is coming in: the loading box is up, the plan is being made, or a request has been going for more than two seconds
+    const b = $('dlCancel'); if (!b) return; const now = Date.now(); let old = false; for (const t of DL.live.values()) if (now - t > 2000) { old = true; break; }
+    const on = $('loading').classList.contains('on') || !!state.busy || old; if (b.hidden === on) b.hidden = !on;
+  }, 300);
   function hideLoading() { if (svcLoading > 0) return; loadingOn = false; $('loading').classList.remove('on'); $('plan').classList.remove('updating'); }
   function setBusy(b) {
     state.busy = b; $('go').disabled = b; $('go').textContent = b ? 'Working…' : 'Go';
@@ -17173,6 +17205,7 @@ return api;
 <li><b>View tools</b> (top bar, before the scale): hand, zoom in, zoom out, fit sheet, move the layout and centre it.</li>
 <li><b>Context options</b> (a line under the scale, when there is something to do): with a catchment selected – <i>Split</i> (draw a line across it), <i>Merge…</i>, <i>Fraction impervious…</i>, its type (existing, external, or proposed in Sandpit), <i>Zoom to it</i> and <i>Delete</i>; with another drawing selected – <i>Properties</i> and <i>Delete</i>; with nothing selected in drainage mode – the catchment tools (draw, to a point, to a line, external, split, edit). The tool in use is lit.</li>
 <li><b>Right palette</b>: hidden to start with, to give the plan more room – <b>Markup tools</b>, at the right of the scale row (or Alt+2), brings it up and puts it away again. It has the tools in groups, a line each with its name and, on the right, its shortcut key – in Groundwork Services (existing), Markup and Sheets &amp; sections; in Sandpit Earthworks, Drainage, Services (new), Lots, Sheets &amp; sections and Markup. Click a group's heading to fold it away. What a tool does is in its tip (rest the pointer on it), and under the tool while it is in use; <i>View → Tool descriptions in the palette</i> shows them under every tool. Alt+2 hides the palette.</li>
+<li><b>Stop downloading</b> (top bar, by Redraw – it shows only while data is coming in): calls off every download still in progress (aerial, lots, contours, services, overlays, flood studies) for when one hangs. What has arrived stays; Redraw, or moving the view, tries again.</li>
 <li><b>Same view on every sheet</b>: after moving or zooming a layout sheet, right-click the plan for <i>Apply this view to all other sheets</i> (the same centre and scale on each – an automatic scale is carried as the scale it came to; locality plans are left out), or <i>Use the view of …</i> another sheet to bring that sheet's view to this one.</li>
 <li><b>Zoom box</b> (bottom right): zoom out, zoom level, zoom in and fit. The mouse wheel zooms the view; drag with the hand tool (or the middle button) to look around. This only changes the view, not the plan.</li>
 <li><b>Importing a DXF or DWG</b>: once it is placed you are asked whether it is the <b>survey plan</b>, and if so whether the project should use its <b>local survey datum</b> (the coordinate readout and the DXF export then use the survey's own coordinates; MGA stays one click away in either menu) and whether its contours should be used as a surface.</li>
@@ -17594,6 +17627,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     xrow('Title block', 'Your own title block as a DXF. It is used on every sheet.', ibtn('title', 'Upload title block (DXF)', 'tbLoad'))]);
   const gPlan = grp(top, '', 'needplan'); gPlan.append(iconTxt($('redraw'), 'redraw'));
   { const x = $('msExpand'); if (x) { x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg><span>Expand view</span>'; x.classList.add('ib', 'txt'); gPlan.append(x); } }   // model space: another ring of data all round
+  { const x = $('dlCancel'); if (x) { x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg><span>Stop downloading</span>'; x.classList.add('ib', 'txt'); gPlan.append(x); } }   // shown while data is coming in
   // property bar: drawing style, scale, text size
   // properties of the selected object (or of the tool in use): a panel at the side, like Revu's, so the plan never changes size
   const propsBox = el('div', { id: 'wsPropsBox' }), propsNone = el('div', { class: 'hint wsPropsNone', text: 'Select a drawing, callout or text box (or pick a drawing tool) to see its properties here.' });
