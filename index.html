@@ -1322,6 +1322,18 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
 #wsNewDlg .nbox { background:#2b2b2b; color:#f0f0f0; border:1px solid #555; border-radius:8px; width:min(460px,100%); padding:16px 18px 14px; box-shadow:0 16px 48px rgba(0,0,0,.55); }
 #wsNewDlg h3 { margin:0 0 8px; font-size:17px; } #wsNewDlg p { margin:0 0 14px; font-size:14px; line-height:1.45; color:#d8d8d8; }
 #wsNewDlg .nacts { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+
+/* development applications: a property's list (a marker with several applications) */
+#daPop .daGrpRow { border:1px solid #444; border-radius:6px; margin:0 0 8px; overflow:hidden; background:#262626; }
+#daPop .daGrpRow.open { border-color:#a4532c; }
+#daPop .daGrpHd { display:flex; align-items:flex-start; gap:10px; width:100%; padding:9px 11px; border:0; background:transparent; color:#f0f0f0; font:inherit; text-align:left; cursor:pointer; }
+#daPop .daGrpHd:hover { background:#303030; }
+#daPop .daGrpHd .daNo { flex:none; min-width:24px; height:24px; border-radius:12px; color:#fff; font-weight:700; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #000; }
+#daPop .daGrpT { flex:1; min-width:0; } #daPop .daGrpT b { font-size:15px; } #daPop .daGrpT small { display:block; color:#c4c4c4; font-size:12.5px; margin-top:2px; }
+#daPop .daGrpBadge { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:9px; color:#fff; font-size:11.5px; font-weight:700; vertical-align:2px; }
+#daPop .daGrpB { display:block; margin-top:4px; font-size:13.5px; color:#e4e4e4; line-height:1.35; }
+#daPop .daGrpChev { flex:none; font-size:20px; color:#a4532c; transition:transform .15s; } #daPop .daGrpRow.open .daGrpChev { transform:rotate(90deg); }
+#daPop .daGrpCard { padding:0 10px 10px; }
 </style>
 </head>
 <body>
@@ -1563,7 +1575,7 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
           <span class="daYrs"><button type="button" class="daChip" data-y="1">1 yr</button><button type="button" class="daChip" data-y="5">5 yr</button><button type="button" class="daChip" data-y="10">10 yr</button><button type="button" class="daChip" data-y="0">All</button></span></div>
         <label class="chk wide"><input type="checkbox" id="daDA" checked> Development applications (MCU, ROL, OPW, building work…)</label>
         <label class="chk wide"><input type="checkbox" id="daBA"> Building referrals (siting variations, since Dec 2021)</label>
-        <p class="daGo"><button class="btn sm primary" id="daFind" type="button" title="Asks Development.i for every application within the radius of the site">Find the applications</button>
+        <p class="daGo"><button class="btn sm primary" id="daFind" type="button" title="Asks Development.i for every application within the radius of the site">Find the applications</button> <button class="btn sm" id="daFindView" type="button" title="Every application inside the part of the plan on screen (model space), whatever the radius">Search this view</button>
           <label class="chk" title="Numbered markers on the plan, coloured by status, and the search circle (layer EX-DEV-APPLICATIONS)"><input type="checkbox" id="daPlan" checked> Show on the plan <span id="daPlanN" class="hint" style="margin:0"></span></label></p>
         <div id="daProg" class="daProg" hidden><span id="daProgT"></span><span class="daTrack"><span id="daProgF"></span></span><button type="button" class="daLink" id="daProgX" hidden>Stop</button></div>
         <div id="daStatus" class="daStatus"></div>
@@ -11907,6 +11919,11 @@ if (typeof document !== 'undefined') (() => {
     msNav(G, D1);
   }
   window.__msViewChanged = () => { try { msCheck(); } catch (e) { console.error(e); } };
+  window.__msViewGround = () => {   // model space: the corners of the view on screen, on the ground (for searching what is in view)
+    const V = window.__wsView, m = state.model, plan = $('plan'); if (!state.ms || !V || !V.cur || !m || m.locality || !m.plan || state.sheet) return null;
+    const c = V.cur(), W = plan.clientWidth, H = plan.clientHeight; if (!c || !W || !H) return null; const hw = W / 2 / c.s, hh = H / 2 / c.s;
+    return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(d => SP.sheetToGround(m, { pan: [0, 0] }, c.cx + d[0], c.cy + d[1]));
+  };
   window.__msShowPt = (gx, gy) => {   // model space: if a point on the ground (e.g. a development application) is off the screen, zoom out about the middle of the view until it shows
     const V = window.__wsView, m = state.model, plan = $('plan'); if (!state.ms || !V || !V.cur || !m || m.locality || !m.plan || !m.plan.ms || state.sheet || state.busy) return false;
     const c = V.cur(), W = plan.clientWidth, H = plan.clientHeight; if (!c || !W || !H) return false;
@@ -18443,7 +18460,7 @@ function filterBody(q, start, max, incDA, incBA) {
     IncludeDA: incDA, IncludeBA: incBA, IncludePlumb: false, LocalityId: null, DivisionId: null, ApplicationTypeId: null, SubCategoryUseId: null, AssessmentLevels: [],
     ShowCode: true, ShowImpact: true, ShowIAGA: true, ShowIAGI: true, ShowNotifiableCode: true, ShowReferralResponse: true, ShowRequest: true,
     PagingStartIndex: start || 0, MaxRecords: max || 500, Boundary: null,
-    ViewPort: { BoundaryType: 'POLYGON', GeometryPropertyName: 'geom_point', Boundary: [circlePoly(q.lat, q.lng, q.radius)] },
+    ViewPort: { BoundaryType: 'POLYGON', GeometryPropertyName: 'geom_point', Boundary: [q.poly || circlePoly(q.lat, q.lng, q.radius)] },
     IncludeAroundMe: false, SortField: q.df === 'decided' ? 'decided' : 'submitted', SortAscending: false, BBox: null, PixelWidth: 800, PixelHeight: 800
   };
 }
@@ -18538,7 +18555,10 @@ function hook(m, o, tf, M) {
   if (document.querySelector('.wsPane[data-k="das"]') && (!window.__daOn || !(window.__SPState && window.__SPState.ms))) return null;   // (only in model space, while the Nearby DAs panel is open: not on any sheet)
   const TS = Math.min(3, Math.max(0.4, +(o && o.textScale) || 1)), z = S.site.zone, out = [], f2 = v => (+v).toFixed(2);
   const inM = p => p[0] > M.x - 2 && p[0] < M.x + M.w + 2 && p[1] > M.y - 2 && p[1] < M.y + M.h + 2;
-  { // the search radius
+  if (S.q.poly) {   // searched in a view: its rectangle
+    const P = S.q.poly.map(p => { const g = TM.fwd(p.Lat, p.Lng, z); return tf(g[0], g[1]); });
+    out.push(`<path data-layer="EX-DEV-APPLICATIONS" d="M${P.map(q => f2(q[0]) + ' ' + f2(q[1])).join('L')}Z" fill="none" stroke="#a4532c" stroke-width="${f2(0.35 * TS)}" stroke-dasharray="${f2(2.5 * TS)} ${f2(1.5 * TS)}"/>`);
+  } else { // the search radius
     const c = TM.fwd(S.site.lat, S.site.lng, z), p0 = tf(c[0], c[1]), p1 = tf(c[0] + S.q.radius, c[1]), rr = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
     out.push(`<circle data-layer="EX-DEV-APPLICATIONS" cx="${f2(p0[0])}" cy="${f2(p0[1])}" r="${f2(rr)}" fill="none" stroke="#a4532c" stroke-width="${f2(0.35 * TS)}" stroke-dasharray="${f2(2.5 * TS)} ${f2(1.5 * TS)}"/>`);
   }
@@ -18548,19 +18568,24 @@ function hook(m, o, tf, M) {
     if (d) out.push(`<g data-layer="EX-DEV-APPLICATIONS" pointer-events="none"><path d="${d}" fill="#ffd21f" fill-opacity="0.18" stroke="#ffd21f" stroke-opacity="0.55" stroke-width="${f2(2.6 * TS * K)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ff6a00" stroke-width="${f2(0.7 * TS * K)}" stroke-linejoin="round"/></g>`);
   }
   const placed = [], r = 2.3 * TS * K;
-  for (const a of S.visible.slice().reverse()) {   // the nearest drawn last, on top
-    const p = S.pos[a.ramId]; if (!p) continue;
-    const g = TM.fwd(p.lat, p.lng, z), q = tf(g[0], g[1]); if (!inM(q)) continue;
-    let x = q[0], y = q[1], k = 0;   // markers on the same spot (several applications over one lot) fan out
+  // one marker a property: the applications at the same spot (over the same lot) grouped, the count on the marker, the list when clicked
+  const groups = new Map();
+  for (const a of S.visible) { const p = S.pos[a.ramId]; if (!p) continue; const g = TM.fwd(p.lat, p.lng, z), q = tf(g[0], g[1]); if (!inM(q)) continue;
+    const key = Math.round(g[0] / 2) + ',' + Math.round(g[1] / 2); if (!groups.has(key)) groups.set(key, { q, apps: [] }); groups.get(key).apps.push(a); }
+  const rank = a => ({ 'In Progress - On Public Notification': 0, 'In Progress': 1, 'Decided': 2, 'Past': 3 })[a.progress] ?? 4;
+  for (const G of [...groups.values()].reverse()) {   // the nearest drawn last, on top
+    const q = G.q, apps = G.apps, one = apps.length === 1, top = apps.slice().sort((x, y) => rank(x) - rank(y))[0];
+    let x = q[0], y = q[1], k = 0;   // separate properties whose markers would overlap fan out
     while (placed.some(P => Math.hypot(P[0] - x, P[1] - y) < r * 1.6) && k < 12) { k++; const ang = k * 2.4; x = q[0] + Math.cos(ang) * r * 1.7 * Math.ceil(k / 6); y = q[1] + Math.sin(ang) * r * 1.7 * Math.ceil(k / 6); }
     placed.push([x, y]);
-    const s = ST[a.progress] || STATUS[3], n = S.num[a.ramId];
-    const selA = a.ramId === S.sel;
-    out.push(`<g data-layer="EX-DEV-APPLICATIONS" class="daMk" data-da="${esc(a.ramId)}" style="cursor:pointer"><title>${esc(n + '. ' + a.ramId + ' – ' + a._addr + ' – ' + a.applicationType + ' – ' + s.label + (a.stage ? ', ' + a.stage : ''))}</title>` +
+    const s = ST[top.progress] || STATUS[3], lab = one ? String(S.num[top.ramId]) : String(apps.length), selA = apps.some(a => a.ramId === S.sel), R = one ? r : r * 1.12;
+    const tip = one ? S.num[top.ramId] + '. ' + top.ramId + ' – ' + top._addr + ' – ' + top.applicationType + ' – ' + s.label : apps.length + ' applications at ' + top._addr + ' – click for the list';
+    out.push(`<g data-layer="EX-DEV-APPLICATIONS" class="daMk" data-da="${esc(top.ramId)}" data-dag="${esc(apps.map(a => a.ramId).join('|'))}" style="cursor:pointer"><title>${esc(tip)}</title>` +
       (k ? `<path d="M${f2(q[0])} ${f2(q[1])}L${f2(x)} ${f2(y)}" stroke="#000" stroke-width="${f2(0.18 * TS * K)}"/>` : '') +
-      (selA ? `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r * 1.55)}" fill="#ffd21f" fill-opacity="0.45" stroke="#ff6a00" stroke-width="${f2(0.35 * TS * K)}"/>` : '') +
-      `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="${s.col}" stroke="#000" stroke-width="${f2(0.25 * TS * K)}"/>` +
-      `<text x="${f2(x)}" y="${f2(y + 0.85 * TS * K)}" text-anchor="middle" font-size="${f2((n > 99 ? 1.9 : 2.4) * TS * K)}" font-weight="700" fill="#fff" font-family="Arial" pointer-events="none">${n}</text></g>`);
+      (selA ? `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(R * 1.55)}" fill="#ffd21f" fill-opacity="0.45" stroke="#ff6a00" stroke-width="${f2(0.35 * TS * K)}"/>` : '') +
+      (one ? '' : `<circle cx="${f2(x + R * 0.18)}" cy="${f2(y - R * 0.18)}" r="${f2(R)}" fill="#fff" stroke="#000" stroke-width="${f2(0.25 * TS * K)}"/>`) +
+      `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(R)}" fill="${s.col}" stroke="#000" stroke-width="${f2(0.25 * TS * K)}"/>` +
+      `<text x="${f2(x)}" y="${f2(y + 0.85 * TS * K)}" text-anchor="middle" font-size="${f2((lab.length > 2 ? 1.9 : 2.4) * TS * K)}" font-weight="700" fill="#fff" font-family="Arial" pointer-events="none">${esc(lab)}</text></g>`);
   }
   return { svg: out.join('') };
 }
@@ -18587,7 +18612,7 @@ if (typeof document !== 'undefined') (() => {
     const m = model(), box = $('daSite'); if (!box) return;
     const s = siteOf(m);
     if (!s) { box.innerHTML = '<b>No site yet.</b> Find a site first: the applications are searched for round it.'; $('daFind').disabled = true; return; }
-    $('daFind').disabled = false;
+    $('daFind').disabled = false; if ($('daFindView')) $('daFindView').disabled = !(window.__SPState && window.__SPState.ms);
     box.innerHTML = 'Round <b>' + esc(s.label) + '</b>' + (s.lotplan ? ' (' + esc(s.lotplan) + ')' : '') + (s.brisbane ? '' : '<br><span class="daWarn">This site is not in Brisbane City Council\'s area: Development.i only holds Brisbane applications.</span>');
     if (S.key && s.key !== S.key && S.apps.length) clearResults('The site changed: find the applications again for this site.');
   }
@@ -18614,18 +18639,25 @@ if (typeof document !== 'undefined') (() => {
   }
 
   // ---- search
-  function readQ() {
+  const where = q => q.view ? 'in the view' : 'within ' + fmtDist(q.radius);
+  function readQ(opt) {
     const s = siteOf(model()); if (!s) { say('Find a site first.', 'warn'); return null; }
+    let poly = null, vr = 0;
+    if (opt && opt.view) {   // the part of model space on screen: its four corners, as latitude and longitude
+      const G = window.__msViewGround && window.__msViewGround(); if (!G) { say('Open model space to search the view.', 'warn'); return null; }
+      poly = G.map(g => { const ll = TM.inv(g[0], g[1], s.zone); return { Lat: ll[0], Lng: ll[1] }; }); poly.push(Object.assign({}, poly[0]));
+      vr = Math.max(...poly.map(p => distM(s.lat, s.lng, p.Lat, p.Lng)));
+      if (vr > 6000) { say('The view is too big to search (over 6 km across from the site): zoom in a little first.', 'warn'); return null; } }
     const radius = Math.round(+$('daRadius').value);
-    if (!(radius >= 10 && radius <= 5000)) { say('The radius must be 10 m to 5000 m.', 'warn'); return null; }
+    if (!poly && !(radius >= 10 && radius <= 5000)) { say('The radius must be 10 m to 5000 m.', 'warn'); return null; }
     const incDA = $('daDA').checked, incBA = $('daBA').checked; if (!incDA && !incBA) { say('Tick at least one kind of application.', 'warn'); return null; }
     const fv = $('daFrom').value, tv = $('daTo').value; let from = fv ? new Date(fv + 'T00:00:00').getTime() : null, to = tv ? new Date(tv + 'T23:59:59').getTime() : null;
     if (from && !to) to = Date.now() + 864e5; if (to && !from) from = new Date('2000-01-01T00:00:00').getTime();
     if (from && to && from > to) { say('The start date is after the end date.', 'warn'); return null; }
-    return { site: s, lat: s.lat, lng: s.lng, radius, from, to, df: $('daDF').value === 'decided' ? 'decided' : 'submitted', incDA, incBA };
+    return Object.assign({ site: s, lat: s.lat, lng: s.lng, radius, from, to, df: $('daDF').value === 'decided' ? 'decided' : 'submitted', incDA, incBA }, poly ? { view: true, poly, radius: Math.round(vr) } : {});
   }
-  async function find() {
-    const q = readQ(); if (!q) return;
+  async function find(opt) {
+    const q = readQ(opt); if (!q) return;
     if (!proxy()) { paintConn(); say('Set up the Development.i connection first (Connection, below).', 'warn'); q1('.daConn').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const gen = ++S.gen;
     Object.assign(S, { key: q.site.key, site: q.site, q, apps: [], byId: {}, docs: {}, subs: {}, pos: {}, open: {}, matches: {}, visible: [], num: {} });
@@ -18646,12 +18678,12 @@ if (typeof document !== 'undefined') (() => {
     } catch (e) { if (gen === S.gen) { stopProg(); $('daFind').disabled = false; say(e.message, 'err'); } return; }
     for (const a of S.apps) S.byId[a.ramId] = a;
     $('daFind').disabled = false; stopProg();
-    if (!S.apps.length) { say('No applications within ' + fmtDist(q.radius) + ' for those dates. Try a bigger radius or a wider date range.', 'warn'); redraw(); return; }
+    if (!S.apps.length) { say('No applications ' + where(q) + ' for those dates. Try ' + (q.view ? 'zooming out' : 'a bigger radius') + ' or a wider date range.', 'warn'); redraw(); return; }
     $('daRes').hidden = false; chips(); apply();
-    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' within ' + fmtDist(q.radius) + '. Locating them and listing their documents…', 'ok');
+    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + where(q) + '. Locating them and listing their documents…', 'ok');
     await locate(q, gen); if (gen !== S.gen) return;
     await listAllDocs(gen); if (gen !== S.gen) return;
-    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' within ' + fmtDist(q.radius) + ' of ' + q.site.label + '.', 'ok');
+    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + (q.view ? 'in the view' : 'within ' + fmtDist(q.radius) + ' of ' + q.site.label) + '.', 'ok');
   }
   function prep(a) {
     const d = a.description || '', t = a.applicationType || ''; let addr = d, who = '';
@@ -18827,7 +18859,7 @@ if (typeof document !== 'undefined') (() => {
     S.visible = vis; S.num = {}; vis.forEach((a, i) => { S.num[a.ramId] = i + 1; });
     paintList(keep);
     const hid = S.apps.length - base.length;
-    $('daSum').innerHTML = '<b>' + vis.length + '</b> of ' + S.apps.length + ' within ' + fmtDist(S.q.radius) + (S.q.from || S.q.to ? ', ' + (S.q.df === 'decided' ? 'decided ' : 'lodged ') + fmtDate(S.q.from) + ' – ' + fmtDate(Math.min(S.q.to, Date.now())) : '') + (hid ? ' · ' + hid + ' hidden by the filters' : '') + (S.terms.length ? ' · matching “' + esc(S.kw) + '”' : '');
+    $('daSum').innerHTML = '<b>' + vis.length + '</b> of ' + S.apps.length + ' ' + where(S.q) + (S.q.from || S.q.to ? ', ' + (S.q.df === 'decided' ? 'decided ' : 'lodged ') + fmtDate(S.q.from) + ' – ' + fmtDate(Math.min(S.q.to, Date.now())) : '') + (hid ? ' · ' + hid + ' hidden by the filters' : '') + (S.terms.length ? ' · matching “' + esc(S.kw) + '”' : '');
     const miss = vis.filter(a => !S.pos[a.ramId]).length; $('daPlanN').textContent = miss ? '(' + (vis.length - miss) + ' located so far)' : '';
     ftBtn(); redraw();
   }
@@ -18965,7 +18997,18 @@ if (typeof document !== 'undefined') (() => {
   // ---- wiring
   function init() {
     const R = root(); if (!R || R._daInit) return; R._daInit = true;
-    $('daFind').onclick = find;
+    $('daFind').onclick = () => find();
+    if ($('daFindView')) $('daFindView').onclick = () => find({ view: true });
+    // right-click the plan while on Nearby DAs (model space): search the view, or open the application under the pointer
+    document.addEventListener('contextmenu', e => {
+      if (!window.__daOn || !window.__cmShow || !(window.__SPState && window.__SPState.ms) || !e.target.closest || !e.target.closest('#plan')) return;
+      const mk = e.target.closest('.daMk'); if (!mk && e.target.closest('[data-sid], [data-cid], .cn, .drnp, .drnl, .xsl, .catl, .qptA')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const items = [{ head: 'Nearby development applications' }];
+      if (mk && S.byId[mk.dataset.da]) { const ids = (mk.dataset.dag || mk.dataset.da).split('|'); items.push(ids.length > 1 ? { label: 'Show the ' + ids.length + ' applications here…', fn: () => openGroup(ids) } : { label: 'Open application ' + (S.num[ids[0]] || '') + '…', fn: () => openPop(ids[0]) }, { label: 'Outline the property', fn: () => pickApp(ids[0]) }, '-'); }
+      items.push({ label: 'Search all applications in this view', fn: () => find({ view: true }) }, { label: 'Search round the site (' + fmtDist(+$('daRadius').value || 250) + ')', fn: () => find() });
+      window.__cmShow(e.clientX, e.clientY, items);
+    }, true);
     q1('.daPresets').onclick = e => { const b = e.target.closest('[data-r]'); if (b) $('daRadius').value = b.dataset.r; };
     q1('.daYrs').onclick = e => { const b = e.target.closest('[data-y]'); if (!b) return; const y = +b.dataset.y; if (!y) { $('daFrom').value = ''; $('daTo').value = ''; return; } const t = new Date(), f = new Date(t); f.setFullYear(t.getFullYear() - y); $('daFrom').value = isoDate(f.getTime()); $('daTo').value = isoDate(t.getTime()); };
     $('daPlan').onchange = redraw;
@@ -18983,7 +19026,7 @@ if (typeof document !== 'undefined') (() => {
     q1('[data-k=wide]').onclick = e => { const on = document.body.classList.toggle('daWide'); e.currentTarget.textContent = on ? 'Narrower panel' : 'Wider panel'; setTimeout(() => window.dispatchEvent(new Event('resize')), 30); };
     wire($('daList'));
     // a marker on the plan: the application in a window over the plan
-    document.addEventListener('click', e => { const mk = e.target.closest && e.target.closest('#plan .daMk'); if (!mk) return; e.preventDefault(); e.stopPropagation(); openPop(mk.dataset.da); }, true);
+    document.addEventListener('click', e => { const mk = e.target.closest && e.target.closest('#plan .daMk'); if (!mk) return; e.preventDefault(); e.stopPropagation(); const ids = (mk.dataset.dag || mk.dataset.da).split('|'); if (ids.length > 1) openGroup(ids); else openPop(ids[0]); }, true);
     paintConn(); syncSite();
     setInterval(() => { if (R.offsetParent || S.apps.length) syncSite(); }, 1500);   // the site can change at any time (a new address, another lot added)
   }
@@ -19023,6 +19066,22 @@ if (typeof document !== 'undefined') (() => {
     w.focus();
   }
   function closePop() { const w = $('daPop'); if (w) w.remove(); }
+  // a property with several applications: the list, newest first, a line of detail each; click one to open its full card in place (again to fold it)
+  function openGroup(ids) {
+    const apps = ids.map(id => S.byId[id]).filter(Boolean).sort((x, y) => (+y._rec || 0) - (+x._rec || 0)); if (!apps.length) return; closePop();
+    const row = a => { const s = ST[a.progress] || { col: '#555', short: a.progress }; return '<div class="daGrpRow" data-id="' + esc(a.ramId) + '"><button type="button" class="daGrpHd"><span class="daNo" style="background:' + s.col + '">' + S.num[a.ramId] + '</span>'
+      + '<span class="daGrpT"><b>' + esc(a.ramId) + '</b> <span class="daGrpBadge" style="background:' + s.col + '">' + esc(s.short) + '</span><small>' + esc(a._types.join(', ') || a.applicationType || '') + (a._rec ? ' · lodged ' + fmtDate(a._rec) : '') + (a._dec ? ' · decided ' + fmtDate(a._dec) : '') + '</small>'
+      + '<span class="daGrpB">' + esc(String(a._brief || '').slice(0, 160)) + (String(a._brief || '').length > 160 ? '…' : '') + '</span></span><span class="daGrpChev">›</span></button><div class="daGrpCard" hidden></div></div>'; };
+    const w = document.createElement('div'); w.id = 'daPop'; w.tabIndex = -1;
+    w.innerHTML = '<div class="daPopBox" role="dialog" aria-label="Development applications at a property"><div class="daPopHd"><b>' + apps.length + ' applications · ' + esc(apps[0]._addr) + '</b><button type="button" class="daIb" data-m="x" title="Close (Esc)">' + I.x + '</button></div><div class="daPopBd">' + apps.map(row).join('') + '</div></div>';
+    document.body.appendChild(w); const bd = w.querySelector('.daPopBd');
+    bd.addEventListener('click', e => { const h = e.target.closest('.daGrpHd'); if (!h) return; const r = h.closest('.daGrpRow'), c = r.querySelector('.daGrpCard'), id = r.dataset.id;
+      if (!c.hidden) { c.hidden = true; r.classList.remove('open'); return; }
+      if (!c.__built) { c.innerHTML = card(S.byId[id]); wire(c); c.__built = true; if (S.open[id]) { const d = c.querySelector('details.daDocs'); if (d) { d.open = true; paintDocs(id); } } }
+      c.hidden = false; r.classList.add('open'); });
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-m=x]')) closePop(); });
+    w.focus();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.__daEnsure = () => { try { init(); syncSite(); } catch (e) { console.error(e); } };
 })();
@@ -19298,7 +19357,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 <p><b>Finding them.</b> Set the <b>radius</b> (10 m to 5 km, measured from the middle of the site's lots), a <b>date range</b> by date lodged or date decided (or none, for everything since 2004), and the groups: development applications (material change of use, reconfiguring a lot, operational work, building work and so on) and building referrals (siting variations, since December 2021). Press <i>Find the applications</i>. The radius, dates and groups are saved with the project.</p>
 <p><b>The list.</b> Each application shows its address and number, its distance from the site, its status (in progress, on public notification, decided – the current approval – or past – superseded), its outcome, its types, a short description of the use, the dates, the assessment level and officer, and the applicant and consultant. The filters for status, outcome, application type and assessment level change the list at once; sort it by distance or date. Each application has a number, and the same number is on the plan in a marker coloured by status, with the search circle (layer EX-DEV-APPLICATIONS; untick <i>Show on the plan</i> to leave them off). <i>Wider panel</i> makes the list easier to read.</p>
 <p><b>Documents.</b> Open <i>Documents</i> on an application for its published documents, newest first, each with its category, date and size: the eye previews it in a window over the page (← and → step through the application's documents), the arrow downloads it. <i>Submissions received</i> lists the public submissions. <i>Download all</i> on an application saves its documents in one zip; <i>Download all</i> above the list saves the documents of every application in the list in one zip, a folder for each, with an index spreadsheet (it can leave out the plans, or keep to the documents matching the keyword). <i>CSV</i> saves the list as a spreadsheet; <i>Development.i</i> opens the application on the council's site.</p>
-<p><b>On the plan.</b> The markers show only in model space while the <b>Nearby DAs</b> panel is open (never on a sheet); each step shows only what it is about (on Nearby DAs and Import overlays: just the lots and buildings). Click an application in the list to outline its property on the plan in a yellow glow (in model space the view zooms out until it shows); click it again to clear it. Click a numbered marker on the plan (twice the size in model space) for that application's card in a larger window, with its documents. The document preview opens on the first page with the whole page in view, and its bottom right corner drags to resize it.</p>
+<p><b>On the plan.</b> The markers show only in model space while the <b>Nearby DAs</b> panel is open (never on a sheet); each step shows only what it is about (on Nearby DAs and Import overlays: just the lots and buildings). <i>Search this view</i> (or right-click the plan while on Nearby DAs) finds every application inside the part of model space on screen, whatever the radius. Click an application in the list to outline its property on the plan in a yellow glow (in model space the view zooms out until it shows); click it again to clear it. Each property with applications has one marker on the plan (twice the size in model space): its application number, or, where there are several, how many (coloured by the most active of them). Click it for the application's card in a larger window, or for the property's list – each with its number, status, type, dates and a line of what it is for – then click one in the list to open its full card and documents in place. The document preview opens on the first page with the whole page in view, and its bottom right corner drags to resize it.</p>
 <p><b>Keyword search.</b> The keyword box searches every application in the radius: addresses, uses, applicants and officers, and the names and categories of their documents. Several words must all be there; put a phrase in "quotes". <i>Search inside PDFs</i> downloads the PDFs and reads their text (plans can be left out, and big files skipped), so the keyword box finds words inside them too: each application shows the documents that match, the pages (click one to open the document at that page) and a snippet. The text is kept in the browser, so searching the same area again is instant. Scanned documents with no text in them can't be searched.</p>
 <p><b>What to bear in mind.</b> Development.i is updated nightly and does not replace the council's official property searches. An application's location is the land it was lodged over (a large application can cover many lots: its marker is the one nearest the site). Groundwork uses the same requests as the Development.i pages: if the council changes them, this panel will need updating.</p>
 </details>
