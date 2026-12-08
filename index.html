@@ -722,35 +722,35 @@ body.ws #tipBox { bottom:52px; }
   .wsTg.lab .ib.wsSwBtn { width:100% !important; height:32px !important; padding:0 8px !important; margin:2px 0 4px; }
   .wsTg.lab .ib.wsSwBtn .lb { font-size:12.5px; font-weight:600; }
   /* the Site investigation steps */
-  #wsSteps .stIntro { font-size:13.5px; color:var(--t2, #bbb); margin:0 0 10px; line-height:1.45; }
-  #wsSteps .stCard { border:1px solid #444; border-radius:10px; margin:0 0 8px; overflow:hidden; background:rgba(255,255,255,.02); }
-  #wsSteps .stCard.on { border-color:#a4532c; box-shadow:inset 3px 0 0 #a4532c; }
-  #wsSteps .stHd { display:flex; align-items:center; gap:11px; width:100%; padding:11px 12px; background:transparent; border:0; color:var(--t1, #eee); cursor:pointer; font:inherit; text-align:left; }
-  #wsSteps .stHd:hover { background:#333; }
-  #wsSteps .stN { width:28px; height:28px; border-radius:50%; border:1.6px solid #888; display:grid; place-items:center; font-weight:700; font-size:13.5px; flex:none; color:#ddd; }
-  #wsSteps .stHd.on .stN { background:#a4532c; border-color:#a4532c; color:#fff; }
-  #wsSteps .stHd.done:not(.on) .stN { background:#fff; border-color:#fff; color:#111; }
-  #wsSteps .stT { font-size:15px; font-weight:700; }
-  #wsSteps .stBd { padding:0 12px 12px; }
-  #wsSteps .stD { font-size:13.5px; line-height:1.5; color:#d6d6d6; margin:0 0 10px; }
-  #wsSteps .stBd > details { border:0; margin:0 0 8px; padding:0; } #wsSteps .stBd > details > summary { display:none; }
-  #wsSteps .stGrid { display:flex; flex-direction:column; gap:6px; margin:6px 0 10px; }
-  #wsSteps .stGrid label { font-size:14px; }
-  #wsSteps .stBig { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 6px; padding:10px 12px; background:#2a2a2a; border:1px solid #4a4a4a; border-radius:8px; color:#eee; cursor:pointer; font:inherit; text-align:left; }
-  #wsSteps .stBig:hover:not(:disabled) { background:#363636; border-color:#777; }
-  #wsSteps .stBig:disabled { opacity:.45; cursor:default; }
-  #wsSteps .stBig.on { border-color:#fff; box-shadow:inset 3px 0 0 #fff; }
-  #wsSteps .stBig > svg { width:24px; height:24px; flex:none; }
-  #wsSteps .stBig > span { display:flex; flex-direction:column; gap:2px; } #wsSteps .stBig b { font-size:14.5px; } #wsSteps .stBig small { font-size:12px; color:#aaa; }
-  #wsSteps .stNav { display:flex; justify-content:space-between; gap:8px; margin-top:12px; }
-  #wsSteps .stNav .btn { min-height:38px; padding:6px 16px; font-size:14px; font-weight:600; }
+  :is(#wsSteps, .gwPane) .stIntro { font-size:13.5px; color:var(--t2, #bbb); margin:0 0 10px; line-height:1.45; }
+  :is(#wsSteps, .gwPane) .stCard { border:1px solid #444; border-radius:10px; margin:0 0 8px; overflow:hidden; background:rgba(255,255,255,.02); }
+  :is(#wsSteps, .gwPane) .stCard.on { border-color:#a4532c; box-shadow:inset 3px 0 0 #a4532c; }
+  :is(#wsSteps, .gwPane) .stHd { display:flex; align-items:center; gap:11px; width:100%; padding:11px 12px; background:transparent; border:0; color:var(--t1, #eee); cursor:pointer; font:inherit; text-align:left; }
+  :is(#wsSteps, .gwPane) .stHd:hover { background:#333; }
+  :is(#wsSteps, .gwPane) .stN { width:28px; height:28px; border-radius:50%; border:1.6px solid #888; display:grid; place-items:center; font-weight:700; font-size:13.5px; flex:none; color:#ddd; }
+  :is(#wsSteps, .gwPane) .stHd.on .stN { background:#a4532c; border-color:#a4532c; color:#fff; }
+  :is(#wsSteps, .gwPane) .stHd.done:not(.on) .stN { background:#fff; border-color:#fff; color:#111; }
+  :is(#wsSteps, .gwPane) .stT { font-size:15px; font-weight:700; }
+  :is(#wsSteps, .gwPane) .stBd { padding:0 12px 12px; }
+  :is(#wsSteps, .gwPane) .stD { font-size:13.5px; line-height:1.5; color:#d6d6d6; margin:0 0 10px; }
+  :is(#wsSteps, .gwPane) .stBd > details { border:0; margin:0 0 8px; padding:0; } :is(#wsSteps, .gwPane) .stBd > details > summary { display:none; }
+  :is(#wsSteps, .gwPane) .stGrid { display:flex; flex-direction:column; gap:6px; margin:6px 0 10px; }
+  :is(#wsSteps, .gwPane) .stGrid label { font-size:14px; }
+  :is(#wsSteps, .gwPane) .stBig { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 6px; padding:10px 12px; background:#2a2a2a; border:1px solid #4a4a4a; border-radius:8px; color:#eee; cursor:pointer; font:inherit; text-align:left; }
+  :is(#wsSteps, .gwPane) .stBig:hover:not(:disabled) { background:#363636; border-color:#777; }
+  :is(#wsSteps, .gwPane) .stBig:disabled { opacity:.45; cursor:default; }
+  :is(#wsSteps, .gwPane) .stBig.on { border-color:#fff; box-shadow:inset 3px 0 0 #fff; }
+  :is(#wsSteps, .gwPane) .stBig > svg { width:24px; height:24px; flex:none; }
+  :is(#wsSteps, .gwPane) .stBig > span { display:flex; flex-direction:column; gap:2px; } :is(#wsSteps, .gwPane) .stBig b { font-size:14.5px; } :is(#wsSteps, .gwPane) .stBig small { font-size:12px; color:#aaa; }
+  :is(#wsSteps, .gwPane) .stNav { display:flex; justify-content:space-between; gap:8px; margin-top:12px; }
+  :is(#wsSteps, .gwPane) .stNav .btn { min-height:38px; padding:6px 16px; font-size:14px; font-weight:600; }
   body.modeSI .wsTg .ib.cdOnly, body.modeSI #wsRail .ib.cdOnly, body.modeSI .wsTg.cdOnly, body.modeCD #wsRail .ib.siOnly { display:none !important; }
   #wsRail .ib.on .rl { color:#111 !important; }
-  #wsSteps .stBd > details > p.hint:not(.povlCov) { display:none; }
-  #wsSteps .stSub { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#aaa; border-bottom:1px solid #444; padding:10px 0 4px; margin:6px 0 8px; }
-  #wsSteps .stList { display:flex; flex-direction:column; gap:4px; margin:2px 0 8px; } #wsSteps .stRow { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13.5px; }
-  #wsSteps .stQh { font-size:13.5px; font-weight:700; margin:10px 0 4px; color:#eee; }
-  #wsSteps table.stQ { width:100%; border-collapse:collapse; font-size:13px; margin:0 0 6px; } #wsSteps table.stQ th, #wsSteps table.stQ td { text-align:right; padding:3px 6px; border-bottom:1px solid #3a3a3a; } #wsSteps table.stQ th:first-child, #wsSteps table.stQ td:first-child { text-align:left; } #wsSteps table.stQ th { color:#aaa; font-weight:600; }
+  :is(#wsSteps, .gwPane) .stBd > details > p.hint:not(.povlCov) { display:none; }
+  :is(#wsSteps, .gwPane) .stSub { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#aaa; border-bottom:1px solid #444; padding:10px 0 4px; margin:6px 0 8px; }
+  :is(#wsSteps, .gwPane) .stList { display:flex; flex-direction:column; gap:4px; margin:2px 0 8px; } :is(#wsSteps, .gwPane) .stRow { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13.5px; }
+  :is(#wsSteps, .gwPane) .stQh { font-size:13.5px; font-weight:700; margin:10px 0 4px; color:#eee; }
+  :is(#wsSteps, .gwPane) table.stQ { width:100%; border-collapse:collapse; font-size:13px; margin:0 0 6px; } :is(#wsSteps, .gwPane) table.stQ th, :is(#wsSteps, .gwPane) table.stQ td { text-align:right; padding:3px 6px; border-bottom:1px solid #3a3a3a; } :is(#wsSteps, .gwPane) table.stQ th:first-child, :is(#wsSteps, .gwPane) table.stQ td:first-child { text-align:left; } :is(#wsSteps, .gwPane) table.stQ th { color:#aaa; font-weight:600; }
   /* design surfaces in the Earthworks panel */
   #earthBox .eaSurfTop { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } #earthBox .eaSurfTop select { flex:1 1 140px; min-width:0; }
   #earthBox .eaSurf.cur { border-color:#a4532c; box-shadow:inset 3px 0 0 #a4532c; }
@@ -1015,9 +1015,9 @@ body.msOn #wsCanvas { background:#d9d9d9; }
 .stPlan span { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; } .stPlan b { font-size:13px; } .stPlan small { font-size:11.5px; opacity:.7; line-height:1.3; }
 .stPlan.on { border-color:#a4532c; } .stPlan.off { opacity:.5; cursor:default; }
 .stPlan .stOpen { flex:none; align-self:center; }
-#wsSteps .stPlan { flex-direction:row !important; flex-wrap:nowrap !important; align-items:flex-start; padding:7px 9px; margin:0; font-size:13px; }
-#wsSteps .stPlan input { width:auto !important; margin:2px 0 0 !important; }
-#wsSteps .stPlan span { color:var(--t0); }
+:is(#wsSteps, .gwPane) .stPlan { flex-direction:row !important; flex-wrap:nowrap !important; align-items:flex-start; padding:7px 9px; margin:0; font-size:13px; }
+:is(#wsSteps, .gwPane) .stPlan input { width:auto !important; margin:2px 0 0 !important; }
+:is(#wsSteps, .gwPane) .stPlan span { color:var(--t0); }
 /* the sheet on screen (or model space) in Sheets: a light card, as the tab at the bottom */
 body.ws #sheetList .sheetRow.on .sheetBtn { background:#fff; border-color:#fff; }
 body.ws #sheetList .sheetRow.on .sheetBtn b { color:#000 !important; } body.ws #sheetList .sheetRow.on .sheetBtn span { color:#555 !important; }
@@ -1085,19 +1085,23 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
   #wsStartMap { position:absolute; inset:0; z-index:0; display:none; }
   #wsHero.hMap #wsStartMap { display:block; }
   #wsHero.hMap { padding:0; align-items:flex-start; justify-content:flex-start; overflow:hidden; }
-  #wsHero.hMap .hCard { position:absolute; z-index:2; top:16px; left:16px; width:min(460px, calc(100% - 32px)); max-height:calc(100% - 32px); overflow:auto; padding:18px 20px 16px; border-radius:14px; background:rgba(28,28,28,.95); box-shadow:0 8px 30px rgba(0,0,0,.35); }
-  #wsHero.hMap .hMark svg { width:40px; height:40px; } #wsHero.hMap h1 { font-size:20px; margin:0 0 4px; } #wsHero.hMap .hLead { font-size:12.5px; line-height:1.45; }
-  #wsHero.hMap .hSteps { display:none; } #wsHero.hMap .hSearch { margin:14px 0 10px; }
-  body.ws #wsHero.hMap #addr { height:46px; font-size:16px; } body.ws #wsHero.hMap #go { height:46px; padding:0 22px; font-size:15px; }
-  #wsHero.hMap .hOpen { gap:8px; } #wsHero.hMap .hPrimary small { display:none; }
+  /* the start map's search: one slim box near the top of the map, nothing else (no heading, notes or buttons) */
+  #wsHero.hMap .hCard { position:absolute; z-index:2; top:14px; left:50%; transform:translateX(-50%); width:min(560px, calc(100% - 260px)); min-width:280px; padding:0; margin:0; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; max-height:none; }
+  #wsHero.hMap .hCard > :not(.hSearch) { display:none !important; }
+  #wsHero.hMap .hSearch { margin:0; }
+  #wsHero.hMap .hSearch #go, #wsHero.hMap .hSearch #choices:empty { display:none; }
+  body.ws #wsHero.hMap #addr { height:44px; font-size:15.5px; padding:6px 16px 6px 46px; border:0; border-radius:8px; background:#fff; color:#202124; box-shadow:0 2px 6px rgba(0,0,0,.28), 0 1px 2px rgba(0,0,0,.18); }
+  body.ws #wsHero.hMap #addr::placeholder { color:#9aa0a6; opacity:1; }
+  body.ws #wsHero.hMap #addr:focus { box-shadow:0 2px 8px rgba(0,0,0,.32), 0 0 0 2px #a4532c; }
+  #wsHero.hMap .hSearch svg, #wsHero.hMap .addrwrap::before { color:#5f6368; }
   #wsHero .hMapTip { display:none; margin:10px 0 0; font-size:12.5px; color:#bdbdbd; } #wsHero.hMap .hMapTip { display:block; }
   #wsStartMap .smMap { position:absolute; inset:0; } #wsStartMap .smMap canvas { outline:none; }
   #wsStartMap .smUi { position:absolute; inset:0; pointer-events:none; z-index:1; font-family:inherit; }
   #wsStartMap .smUi > * { pointer-events:auto; }
   #wsStartMap .smZoom { position:absolute; right:16px; bottom:40px; display:flex; flex-direction:column; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.3); overflow:hidden; }
   #wsStartMap .smZoom button { width:40px; height:40px; border:0; background:#fff; color:#333; font-size:22px; line-height:1; cursor:pointer; } #wsStartMap .smZoom button + button { border-top:1px solid #e3e3e3; } #wsStartMap .smZoom button:hover { background:#f1f1f1; }
-  #wsStartMap .smLayer { position:absolute; right:16px; top:16px; display:flex; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.3); overflow:hidden; }
-  #wsStartMap .smLayer button { border:0; background:#fff; color:#333; padding:9px 14px; font:inherit; font-size:13.5px; cursor:pointer; } #wsStartMap .smLayer button.on { background:#000; color:#fff; font-weight:700; }
+  #wsStartMap .smLayer { position:absolute; right:12px; top:14px; display:flex; background:#fff; border-radius:3px; box-shadow:0 1px 4px rgba(0,0,0,.3); overflow:hidden; }
+  #wsStartMap .smLayer button { border:0; background:#fff; color:#565656; padding:0 16px; height:40px; font:inherit; font-size:15px; cursor:pointer; } #wsStartMap .smLayer button + button { border-left:1px solid #e6e6e6; } #wsStartMap .smLayer button:hover { background:#ebebeb; color:#000; } #wsStartMap .smLayer button.on { color:#000; font-weight:600; }
   #wsStartMap .smHint { position:absolute; left:50%; bottom:40px; transform:translateX(-50%); background:rgba(28,28,28,.92); color:#fff; padding:8px 14px; border-radius:18px; font-size:13px; white-space:nowrap; max-width:calc(100% - 140px); overflow:hidden; text-overflow:ellipsis; }
   #wsStartMap .smHint[hidden], #wsStartMap .smPin[hidden], #wsStartMap .smPop[hidden] { display:none; }
   #wsStartMap .smPin { position:absolute; width:28px; height:28px; margin:-28px 0 0 -14px; pointer-events:none; background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.6 7.5 13.5 7.5 13.5s7.5-7.9 7.5-13.5A7.5 7.5 0 0 0 12 1.5z' fill='%23a4532c' stroke='%23fff' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='9' r='2.8' fill='%23fff'/%3E%3C/svg%3E"); filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
@@ -11053,32 +11057,32 @@ if (typeof document !== 'undefined') (() => {
         lots: { type: 'raster', tileSize: 512, minzoom: 15, maxzoom: 21, tiles: [SP.SVC.cad + '/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=png32&transparent=true&dpi=96&layers=show:120&f=image'] },
         pick: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
       layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': '#f3f2ef' } },
-        { id: 'lc', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: cls('grass', 'wood'), paint: { 'fill-color': '#d8edd6' } },
-        { id: 'lu_green', type: 'fill', source: 'omt', 'source-layer': 'landuse', filter: cls('pitch', 'playground', 'cemetery', 'recreation_ground'), paint: { 'fill-color': '#c8e7c5' } },
-        { id: 'lu_inst', type: 'fill', source: 'omt', 'source-layer': 'landuse', filter: cls('school', 'college', 'university', 'hospital', 'stadium'), paint: { 'fill-color': '#ebe9f2' } },
-        { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': '#c4e6c0' } },
-        { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': '#a6cff2' } },
-        { id: 'waterway', type: 'line', source: 'omt', 'source-layer': 'waterway', paint: { 'line-color': '#a6cff2', 'line-width': zi(10, 0.6, 14, 2, 18, 6) } },
+        { id: 'bg', type: 'background', paint: { 'background-color': '#f1f3f4' } },
+        { id: 'lc', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: cls('grass', 'wood'), paint: { 'fill-color': '#d3ecd1' } },
+        { id: 'lu_green', type: 'fill', source: 'omt', 'source-layer': 'landuse', filter: cls('pitch', 'playground', 'cemetery', 'recreation_ground'), paint: { 'fill-color': '#c4e5c2' } },
+        { id: 'lu_inst', type: 'fill', source: 'omt', 'source-layer': 'landuse', filter: cls('school', 'college', 'university', 'hospital', 'stadium'), paint: { 'fill-color': '#e8eaed' } },
+        { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': '#bfe3bd' } },
+        { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': '#90d1f4' } },
+        { id: 'waterway', type: 'line', source: 'omt', 'source-layer': 'waterway', paint: { 'line-color': '#90d1f4', 'line-width': zi(10, 0.6, 14, 2, 18, 6) } },
         { id: 'aer', type: 'raster', source: 'aer', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 150 } },
-        { id: 'bldg', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': '#e7e4df', 'fill-outline-color': '#d4d0c9' } },
+        { id: 'bldg', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': '#e8e9ed', 'fill-outline-color': '#d9dbe0' } },
         ...R('path', ['path', 'track'], [14, 0.5, 18, 2, 20, 4], '#ffffff', '#dcdcdc', 14),
         ...R('service', ['service'], [13, 0.5, 16, 2, 18, 6, 20, 16], '#ffffff', '#d8d8d8', 13),
         ...R('minor', ['minor'], [11, 0.5, 14, 1.6, 16, 4, 18, 12, 20, 36], '#ffffff', '#d3d3d3', 11),
         ...R('tertiary', ['tertiary'], [9, 0.6, 12, 1.6, 14, 3, 16, 6, 18, 16, 20, 44], '#ffffff', '#cccccc'),
-        ...R('secondary', ['secondary'], [8, 0.6, 12, 2, 14, 3.6, 16, 7, 18, 18, 20, 48], '#ffffff', '#c6c6c6'),
-        ...R('primary', ['primary'], [6, 0.8, 10, 1.8, 12, 3, 14, 5, 16, 9, 18, 22, 20, 54], '#fde9a6', '#e8c25f'),
-        ...R('trunk', ['trunk', 'motorway'], [5, 0.8, 10, 2.2, 12, 3.6, 14, 6, 16, 10, 18, 24, 20, 58], '#f8cf6f', '#dea43e'),
+        ...R('secondary', ['secondary'], [8, 0.6, 12, 2, 14, 3.6, 16, 7, 18, 18, 20, 48], '#ffffff', '#c3cad6'),
+        ...R('primary', ['primary'], [6, 0.8, 10, 1.8, 12, 3, 14, 5, 16, 9, 18, 22, 20, 54], '#aebbd1', '#97a7c2'),
+        ...R('trunk', ['trunk', 'motorway'], [5, 0.8, 10, 2.2, 12, 3.6, 14, 6, 16, 10, 18, 24, 20, 58], '#8da0c2', '#7487ab'),
         { id: 'rail', type: 'line', source: 'omt', 'source-layer': 'transportation', filter: cls('rail', 'transit'), minzoom: 10, paint: { 'line-color': '#c3c3c3', 'line-width': zl(10, 0.8, 16, 2), 'line-dasharray': [3, 3] } },
         { id: 'lots', type: 'raster', source: 'lots', minzoom: 15, paint: { 'raster-opacity': zl(15, 0, 16, 0.75), 'raster-fade-duration': 150 } },
         { id: 'pick_f', type: 'fill', source: 'pick', paint: { 'fill-color': '#a4532c', 'fill-opacity': 0.16 } },
         { id: 'pick_l', type: 'line', source: 'pick', paint: { 'line-color': '#a4532c', 'line-width': 3 } },
-        { id: 'water_name', type: 'symbol', source: 'omt', 'source-layer': 'water_name', layout: { 'text-field': nm, 'text-font': FI, 'text-size': 12, 'text-max-width': 8 }, paint: { 'text-color': '#4a7fb5', 'text-halo-color': '#a6cff2', 'text-halo-width': 1 } },
+        { id: 'water_name', type: 'symbol', source: 'omt', 'source-layer': 'water_name', layout: { 'text-field': nm, 'text-font': FI, 'text-size': 12, 'text-max-width': 8 }, paint: { 'text-color': '#3f84bd', 'text-halo-color': '#90d1f4', 'text-halo-width': 1 } },
         { id: 'road_name', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 12, filter: cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'),
           layout: { 'symbol-placement': 'line', 'text-field': nm, 'text-font': FONT, 'text-size': zl(12, 10, 17, 13, 20, 15), 'symbol-spacing': 320, 'text-max-angle': 35, 'text-padding': 2 }, paint: Object.assign({ 'text-color': '#5f6368' }, halo) },
         { id: 'hnum', type: 'symbol', source: 'omt', 'source-layer': 'housenumber', minzoom: 17, layout: { 'text-field': ['get', 'housenumber'], 'text-font': FONT, 'text-size': 10.5, 'text-padding': 2 }, paint: Object.assign({ 'text-color': '#7c8085' }, halo) },
         { id: 'poi_green', type: 'symbol', source: 'omt', 'source-layer': 'poi', minzoom: 13, filter: cls('park', 'cemetery', 'golf'), layout: { 'text-field': nm, 'text-font': FONT, 'text-size': 12, 'text-max-width': 7, 'text-padding': 4 }, paint: Object.assign({ 'text-color': '#2e7d4b' }, halo) },
-        { id: 'place_sub', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 10, filter: cls('suburb', 'neighbourhood', 'quarter', 'village', 'hamlet'), layout: { 'text-field': nm, 'text-font': FONT, 'text-size': zl(10, 11, 15, 14), 'text-max-width': 8, 'text-padding': 4 }, paint: Object.assign({ 'text-color': '#3c4043' }, halo) },
+        { id: 'place_sub', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 10, filter: cls('suburb', 'neighbourhood', 'quarter', 'village', 'hamlet'), layout: { 'text-field': nm, 'text-font': FB, 'text-size': zl(10, 11.5, 15, 15), 'text-max-width': 8, 'text-padding': 4 }, paint: Object.assign({ 'text-color': '#2b2d30' }, halo) },
         { id: 'place_city', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: cls('city', 'town'), layout: { 'text-field': nm, 'text-font': FB, 'text-size': zl(6, 12, 12, 18), 'text-max-width': 8 }, paint: Object.assign({ 'text-color': '#202124' }, halo) }
       ]
     };
@@ -17937,7 +17941,7 @@ return api;
 <p><b>Your own data sources.</b> In <i>Sources</i> (left rail) – or <i>Add your own data source</i> in the existing services step – paste the address of an ArcGIS REST service: a council's, a water authority's or your own MapServer or FeatureServer, one of its layers, or a folder of services (you are then asked which one). <b>Read layers</b> lists its layers, each with the kind of service it holds – sewer, water, stormwater, electrical (underground or overhead), communications, gas, or <i>Not used</i> – first guessed from its name, and for points the symbol (manhole, pit, valve, fire hydrant, meter, pole, pillar …). <b>Use these layers</b> adds them: they are fetched with the open data services of that kind for the same area, drawn and labelled the same way (pipe sizes and materials where the layer has them), and go in the legend, the DXF, the PDF and the Sources list. A layer in GDA94 is moved onto GDA2020 like the built-in ones. The sources are saved with the project; <i>Layers…</i> changes them and × removes one.</p>
 <p><b>Starting from a survey plan.</b> In Sandpit, on the start screen, <b>Start from a survey plan</b> takes a DXF or DWG: if it is in MGA coordinates you are asked its zone (56 for South East Queensland), the lot under the middle of the survey is found and drawn, and the survey is then laid over it (and its contours used) as if imported. A PDF, a picture or a drawing in local coordinates can't find its own site: search for the address, and it is laid over the site as soon as the plan is drawn.</p>
 <p><b>Menus and panels.</b> The menu bar along the top (File, Edit, View, Draw, Drainage, Layers, Sheet, Settings, Help) has every tool and every setting of the side panels: switches tick on and off, lists open to the side, and boxes to type in jump to their place in the panel. Arrow keys, Enter and Esc work in the menus. <i>View → Panels</i>, or the three buttons at the right of the menu bar, hide and show the side panel and rail (Alt+1), the tool palette (Alt+2) and the top toolbar (Alt+3); <i>Clean screen</i> (Ctrl+Shift+0) hides them all for the largest drawing area.</p>
-<p><b>Finding your way round.</b> <i>Search</i>: press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or click <i>Search tools and settings</i> in the middle of the menu bar) and type a few letters of what you want – a tool (<i>pad</i>, <i>catchment to a point</i>), a switch or setting (<i>contour labels</i>, <i>north arrow</i>, <i>1:500</i>), a panel, an export (<i>DXF</i>) or a topic in this manual (<i>snap</i>). The arrow keys pick a result and Enter runs it (a tool starts, a switch flips, a setting opens in its panel, a manual topic opens at its place); Esc closes it. Each result shows where it lives in the menus and its shortcut key, if it has one, and the last few you ran are listed first. <i>Tips</i>: rest the pointer on any tool in the palette or button on the rail for a moment to see its name, its shortcut key and what it does. <i>Shortcut keys</i>: press <kbd>?</kbd> for the list (also Help → Keyboard shortcuts); the tools' keys are shown on the right of each tool in the palette. <i>The selection bar</i>: when a drawing, pad, catchment, callout or text box is selected, a bar at the top of the drawing area names it and has its main actions – Properties, and for a pad <i>Level…</i> and <i>Batter…</i>, for a catchment <i>FI…</i>, for a callout <i>Edit text…</i> – then Duplicate, ⋯ (everything on its right-click menu) and Delete. Its dot is white in Groundwork and rust in Sandpit. <i>The start screen</i>: a live street map fills the drawing area, starting on Brisbane, with the search panel at the top left. Drag to move about it, use the wheel (or + and −) to zoom, and <i>Aerial</i> shows the state's aerial photo under the roads (<i>Map</i> goes back). Zoomed in to street level the lot boundaries show: click a lot to see its address and lot on plan, then <i>Open this site</i>. Search an address instead and the view flies in to it, Google Earth style, before the site opens. (If the map can't load – no connection or no graphics – the start screen is the plain panel.) Until a site is drawn, Groundwork has the address search in the middle of the drawing area with <i>Open a Groundwork project</i> under it (once the plan is drawn the search goes back to the top bar); Sandpit has <i>Open a site or project…</i> (a .gwk or a .spt), <i>Go to Groundwork</i>, the manual and the search.</p>
+<p><b>Finding your way round.</b> <i>Search</i>: press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or click <i>Search tools and settings</i> in the middle of the menu bar) and type a few letters of what you want – a tool (<i>pad</i>, <i>catchment to a point</i>), a switch or setting (<i>contour labels</i>, <i>north arrow</i>, <i>1:500</i>), a panel, an export (<i>DXF</i>) or a topic in this manual (<i>snap</i>). The arrow keys pick a result and Enter runs it (a tool starts, a switch flips, a setting opens in its panel, a manual topic opens at its place); Esc closes it. Each result shows where it lives in the menus and its shortcut key, if it has one, and the last few you ran are listed first. <i>Tips</i>: rest the pointer on any tool in the palette or button on the rail for a moment to see its name, its shortcut key and what it does. <i>Shortcut keys</i>: press <kbd>?</kbd> for the list (also Help → Keyboard shortcuts); the tools' keys are shown on the right of each tool in the palette. <i>The selection bar</i>: when a drawing, pad, catchment, callout or text box is selected, a bar at the top of the drawing area names it and has its main actions – Properties, and for a pad <i>Level…</i> and <i>Batter…</i>, for a catchment <i>FI…</i>, for a callout <i>Edit text…</i> – then Duplicate, ⋯ (everything on its right-click menu) and Delete. Its dot is white in Groundwork and rust in Sandpit. <i>The start screen</i>: a live street map fills the drawing area, starting on Brisbane, in the colours of the Google map that Brisbane City Council's Development.i uses (blue-grey motorways and main roads, white streets, green parks, blue water), with one slim search box near the top – type the address (or a lot on plan) and press Enter. Drag to move about it, use the wheel (or + and −) to zoom, and <i>Aerial</i> (top right) shows the state's aerial photo under the roads (<i>Map</i> goes back). Zoomed in to street level the lot boundaries show: click a lot to see its address and lot on plan, then <i>Open this site</i>. Search an address instead and the view flies in to it, Google Earth style, before the site opens. (If the map can't load – no connection or no graphics – the start screen is the plain panel.) Until a site is drawn, Groundwork has the address search in the middle of the drawing area with <i>Open a Groundwork project</i> under it (once the plan is drawn the search goes back to the top bar); Sandpit has <i>Open a site or project…</i> (a .gwk or a .spt), <i>Go to Groundwork</i>, the manual and the search.</p>
 
 <details open><summary>1. Getting started</summary>
 <ul>
@@ -19067,7 +19071,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       ];
       const isGw = k => GW.some(g => g.k === k);
       for (const g of GW) {
-        const b = el('button', { class: 'ib', type: 'button', title: g.n + ' – ' + g.tip, 'aria-label': g.n, html: (I[g.ic] || I.steps) + '<span class="rl">' + escT(g.rl) + '</span>' }), pn = el('div', { class: 'wsPane', 'data-k': g.k });
+        const b = el('button', { class: 'ib', type: 'button', title: g.n + ' – ' + g.tip, 'aria-label': g.n, html: (I[g.ic] || I.steps) + '<span class="rl">' + escT(g.rl) + '</span>' }), pn = el('div', { class: 'wsPane gwPane', 'data-k': g.k });
         pBd.appendChild(pn); paneEl[g.k] = { b, p: pn, name: g.n }; b.onclick = () => openPane(cur === g.k && !panel.classList.contains('closed') ? null : g.k);
       }
       const head = (p2, t) => p2.appendChild(el('div', { class: 'wsSub gwSub', text: t }));
@@ -19382,8 +19386,9 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     // the start map behind the card: a live street map of Brisbane to pan, zoom and pick a lot on (the card stays as it was if the map can't load)
     const smBox = el('div', { id: 'wsStartMap' }); hero.insertBefore(smBox, hero.firstChild);
     hero.querySelector('.hCard').insertAdjacentHTML('beforeend', '<p class="hMapTip">Or move about the map: zoom in until the lot boundaries show, then click a lot to open it.</p>');
-    const smSync = np => { const M = window.__startMap; if (!M) return; if (np && !hero.classList.contains('hMapTry')) { hero.classList.add('hMapTry'); M.open(smBox, () => { hero.classList.add('hMap'); body.classList.add('smOn'); }, () => { hero.classList.remove('hMap'); body.classList.remove('smOn'); }); }
-      else if (!np && hero.classList.contains('hMapTry')) { hero.classList.remove('hMapTry', 'hMap'); body.classList.remove('smOn'); M.close(); } };
+    const smSync = np => { const M = window.__startMap; if (!M) return; if (np && !hero.classList.contains('hMapTry')) { hero.classList.add('hMapTry'); M.open(smBox, () => { hero.classList.add('hMap'); body.classList.add('smOn'); smPh(true); }, () => { hero.classList.remove('hMap'); body.classList.remove('smOn'); smPh(false); }); }
+      else if (!np && hero.classList.contains('hMapTry')) { hero.classList.remove('hMapTry', 'hMap'); body.classList.remove('smOn'); smPh(false); M.close(); } };
+    let smPh0 = null; const smPh = on => { const a = $('addr'); if (!a) return; if (on) { if (smPh0 == null) smPh0 = a.placeholder; a.placeholder = 'Enter the address'; } else if (smPh0 != null) { a.placeholder = smPh0; smPh0 = null; } };   // (the map's search box: just 'Enter the address')
     canvas.appendChild(hero);
     const syncHero = () => { const np = noplanNow(); smSync(np); if (hero.hidden === !np && (np ? addrBox.parentNode === heroSearch : addrBox.parentNode !== heroSearch)) return; hero.hidden = !np;
       if (np && addrBox.parentNode !== heroSearch) heroSearch.appendChild(addrBox); else if (!np && addrBox.parentNode === heroSearch) top.insertBefore(addrBox, gProj); };
