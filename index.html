@@ -1166,6 +1166,19 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
   #freshTip { position:absolute; z-index:40; transform:translateX(-50%); background:#a4532c; color:#fff; font:700 13px/1 Helvetica, Arial, sans-serif; padding:8px 12px; border-radius:16px; box-shadow:0 0 0 3px rgba(255,176,127,.6), 0 4px 16px rgba(0,0,0,.4); pointer-events:none; opacity:0; white-space:nowrap; }
   #freshTip.on { animation:freshTip 4.4s ease-out forwards; }
   @keyframes freshTip { 0% { opacity:0; margin-top:-10px; } 8% { opacity:1; margin-top:0; } 18%, 38%, 58% { margin-top:-6px; } 28%, 48%, 68% { margin-top:0; } 85% { opacity:1; } 100% { opacity:0; } }
+
+/* Export sheet: the top bar button while a layout sheet is on screen, and its menu */
+#wsTop #wsSheetExp { display:inline-flex; align-items:center; gap:7px; height:34px; margin:0 4px 0 auto; padding:0 12px 0 10px; border:1.5px solid #a4532c; border-radius:5px; background:#a4532c; color:#fff; font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+#wsTop #wsSheetExp[hidden] { display:none; }
+#wsTop #wsSheetExp svg { width:18px; height:18px; }
+#wsTop #wsSheetExp:hover, #wsTop #wsSheetExp.on { background:#8d4524; }
+#wsTop #wsSheetExp:not([hidden]) + .wsToolsBtn { margin-left:4px; }
+#wsSheetExpM { position:fixed; z-index:9000; width:280px; padding:5px; background:#1d1d1d; border:1px solid #555; border-radius:7px; box-shadow:0 10px 30px rgba(0,0,0,.45); display:flex; flex-direction:column; }
+#wsSheetExpM[hidden] { display:none; }
+#wsSheetExpM button { display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:7px 10px; border:0; border-radius:5px; background:transparent; color:#fff; font:inherit; text-align:left; cursor:pointer; }
+#wsSheetExpM button b { font-size:13.5px; } #wsSheetExpM button small { font-size:11.5px; opacity:.65; }
+#wsSheetExpM button:hover { background:rgba(164,83,44,.45); }
+#wsSheetExpM .xmSep { height:1px; margin:4px 6px; background:#444; }
 </style>
 </head>
 <body>
@@ -1213,7 +1226,7 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
           <label class="chk" title="Estimated from the road reserve width – not surveyed"><input type="checkbox" id="showKerbs" checked> Kerb lines (estimated)</label>
           <label class="chk" title="Easement parcels from the Queensland cadastre, drawn as a dash-dot line and labelled with the easement letter and plan. What each easement is for (drainage, sewer, access and so on) is on the title, not in the open data"><input type="checkbox" id="showEase" checked> Easements (labelled)</label>
           <label class="chk"><input type="checkbox" id="numbers" checked> House numbers</label>
-          <label class="chk" title="The lot on plan (e.g. L12 RP123456) in smaller text under each house number; lots with no house number get it in the middle of the lot"><input type="checkbox" id="showLotPlan"> Lot on plan</label>
+          <label class="chk" title="The lot on plan (e.g. L12 RP123456) in smaller text a little below each house number (on to start with); lots with no house number get it in the middle of the lot"><input type="checkbox" id="showLotPlan" checked> Lot on plan</label>
           <label class="chk" title="The legend box at the top left of the plan"><input type="checkbox" id="showLegend" checked> Legend</label>
           <label class="chk" title="The council / authority / address / lot strip at the bottom left of the plan"><input type="checkbox" id="showInfo" checked> Site details box</label>
           <label class="chk" title="The drainage catchments box (areas and runoff) and the catchment table, shown when Drainage catchments is on (Sheet layout)"><input type="checkbox" id="showDrainBox" checked> Drainage catchments box</label>
@@ -3650,7 +3663,7 @@ function buildSVG(model, o, px) {
     if (numsOff && !v.subj) continue;
     const q = tf(v.x, v.y); if (q[0] < M.x + 6 || q[0] > M.x + M.w - 6 || q[1] < M.y + 6 || q[1] > M.y + M.h - 6) continue; const fs = LOTNUM_FS(v.subj), fl = LOTPLAN_FS(), ed = o.editing ? ` class="hnum" data-k="${esc(v.key)}"` : '';
     if (v.num) R.push(`<text data-layer="EX-HOUSE-NUMBERS"${ed} x="${f2(q[0])}" y="${f2(q[1])}" text-anchor="middle" dy="${f2(2 * TS)}" font-size="${f2(fs)}" font-weight="${v.subj ? 700 : 400}" fill="#000" stroke="#fff" stroke-width="${f2(1.6 * TS)}" stroke-linejoin="round" paint-order="stroke">${esc(v.num)}</text>`);
-    if (v.lpt) R.push(`<text data-layer="EX-LOT-ON-PLAN"${ed} x="${f2(q[0])}" y="${f2(q[1] + (v.num ? 2 * TS + 0.35 * TS + 0.78 * fl : 0.35 * fl))}" text-anchor="middle" font-size="${f2(fl)}" fill="#000" stroke="#fff" stroke-width="${f2(1.1 * TS)}" stroke-linejoin="round" paint-order="stroke">${esc(v.lpt)}</text>`);
+    if (v.lpt) R.push(`<text data-layer="EX-LOT-ON-PLAN"${ed} x="${f2(q[0])}" y="${f2(q[1] + (v.num ? 2 * TS + LOTPLAN_GAP() + 0.78 * fl : 0.35 * fl))}" text-anchor="middle" font-size="${f2(fl)}" fill="#000" stroke="#fff" stroke-width="${f2(1.1 * TS)}" stroke-linejoin="round" paint-order="stroke">${esc(v.lpt)}</text>`);
   }
   if (PG.mode === 'map') {   // SUBJECT SITE label at the middle of the lot
     const c = subjectCentroid(model.subject.rings), q = tf(c[0], c[1]), fs = 7 * TS, tw = helvW('SUBJECT SITE', fs, true) + 8 * TS, th = fs + 5 * TS;
@@ -4383,7 +4396,7 @@ function lotLabels(model, o) {
   const L = []; for (const v of out.values()) { const d = off[v.key], num = showN ? v.num : '', lpt = showL && v.lp ? lotPlanText(v.lp) : ''; if (!num && !lpt) continue; L.push(Object.assign({}, v, { x: v.x + (d ? +d[0] || 0 : 0), y: v.y + (d ? +d[1] || 0 : 0), num, lpt })); }
   return L;
 }
-const LOTNUM_FS = subj => (subj ? 7.2 : 6) * TS, LOTPLAN_FS = () => 3.2 * TS;   // house number and lot on plan text heights (sheet mm)
+const LOTNUM_FS = subj => (subj ? 7.2 : 6) * TS, LOTPLAN_FS = () => 3.8 * TS, LOTPLAN_GAP = () => 1.8 * TS;   // (the gap: between the house number and the lot on plan under it)   // house number and lot on plan text heights (sheet mm)
 function ringCentroid(r) {
   // worked relative to the first vertex: Web Mercator coordinates are ~1e7 m, and the cross products would otherwise lose the precision the centroid needs
   const ox = r[0][0], oy = r[0][1];
@@ -5029,7 +5042,7 @@ function numberBoxes(model, tf, M, o) {
   for (const v of lotLabels(model, o || {})) {
     const q = tf(v.x, v.y); if (!isFinite(q[0])) continue; const fs = LOTNUM_FS(v.subj), fl = LOTPLAN_FS();
     if (v.num) { const w = helvW(String(v.num), fs, v.subj); out.push(mkBox(q[0], q[1], 0, -w / 2, w / 2, 2 * TS - 0.75 * fs, 2 * TS + 0.22 * fs)); }
-    if (v.lpt) { const w = helvW(v.lpt, fl, false), y = v.num ? 2 * TS + 0.35 * TS + 0.78 * fl : 0.35 * fl; out.push(mkBox(q[0], q[1], 0, -w / 2, w / 2, y - 0.78 * fl, y + 0.22 * fl)); }
+    if (v.lpt) { const w = helvW(v.lpt, fl, false), y = v.num ? 2 * TS + LOTPLAN_GAP() + 0.78 * fl : 0.35 * fl; out.push(mkBox(q[0], q[1], 0, -w / 2, w / 2, y - 0.78 * fl, y + 0.22 * fl)); }
   }
   return out;
 }
@@ -10002,7 +10015,7 @@ function buildDXF(model, o) {
   // house numbers: one per lot, the searched number on the subject lot; the lot on plan under each (layer E_LOT_ON_PLAN) when it is switched on
   { const cT = Math.cos(plan.theta), sT = Math.sin(plan.theta);
     for (const v of lotLabels(model, o)) { if (v.num) text('E_LOT No.', v.x, v.y, hs((v.subj ? 6 : 5) * TS), v.num, thdG);
-      if (v.lpt) { const dy = v.num ? -hs(2 * TS + 0.35 * TS + 0.78 * LOTPLAN_FS()) - hs(1.2 * TS) : 0; text('E_LOT_ON_PLAN', v.x - dy * sT, v.y + dy * cT, hs(LOTPLAN_FS()), v.lpt, thdG); } } }
+      if (v.lpt) { const dy = v.num ? -hs(2 * TS + LOTPLAN_GAP() + 0.78 * LOTPLAN_FS()) - hs(1.2 * TS) : 0; text('E_LOT_ON_PLAN', v.x - dy * sT, v.y + dy * cT, hs(LOTPLAN_FS()), v.lpt, thdG); } } }
 
   // georeferencing: every coordinate in this file is a real-world GDA2020 MGA easting / northing in metres (nothing is shifted to a local origin)
   const wk = model.subject.wkid, crs = 'GDA2020 / MGA zone ' + (wk - 7800) + ' (EPSG:' + wk + ')';
@@ -16861,23 +16874,24 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
       return { w: cv.width, h: cv.height, rgb, alpha };
     };
     $('dlPdf').onclick = async () => {
+      const one = !!window.__pdfOneOnce && !(window.__msOn && window.__msOn()); window.__pdfOneOnce = false;   // (Export sheet › PDF of this sheet: the sheet on screen alone)
       try {
         setStatus('Creating PDF…'); let m = state.model; m.imageHref = state.imageHref;
         if (typeof CompressionStream !== 'undefined' && window.SP_PDFDATA) {
-          const o = drawOpts(), dets = m.locality ? [] : state.details, mk = !!($('pdfMarkups') && $('pdfMarkups').checked), annots = [], meta = [];
+          const o = drawOpts(), dets = m.locality || one ? [] : state.details, mk = !!($('pdfMarkups') && $('pdfMarkups').checked), annots = [], meta = [];
           const sheet = (mm, oo) => { const a = mk ? [] : null; const svg = SP.buildSVG(mm, mk ? Object.assign({}, oo, { annots: a }) : oo); annots.push(a || []); meta.push(mm.locality ? null : { D: mm.plan.D, win: SP.planWindow() }); return svg; };   // planWindow: the plan window of the sheet just drawn
-          const msB = !!(window.__msOn && window.__msOn()), svgs = [], nL = m.locality || !window.__layGo ? 1 : state.layouts.length, back = state.lay, back0 = state.sheet;
+          const msB = !!(window.__msOn && window.__msOn()), svgs = [], nL = one || m.locality || !window.__layGo ? 1 : state.layouts.length, back = state.lay, back0 = state.sheet;
           if (msB && !nL) { setStatus('There are no sheets yet: tick the plans you want in Generate plans (step 7), or add one with + at the bottom.', 'warn'); return; }
           if (nL > 1 || msB) {   // every layout sheet: each one drawn as it is set up (its own plan is fetched first if it has not been drawn at its scale yet), then back to the one on screen
             for (let j = 0; j < nL; j++) { setStatus('Creating PDF – layout sheet ' + (j + 1) + ' of ' + nL + '…'); if (j !== state.lay || (window.__msOn && window.__msOn())) { await window.__layGo(j, true); await window.__layIdle(); } const mm = state.model; mm.imageHref = state.imageHref; mm.titles = window.__titles(); svgs.push(sheet(mm, drawOpts())); }
             if (state.lay !== back) { await window.__layGo(back, true); await window.__layIdle(); } if (back0) { state.sheet = back0; render(); } m = state.model; m.imageHref = state.imageHref; m.titles = window.__titles();
           } else svgs.push(sheet(m, o));
           const o2 = nL > 1 ? drawOpts() : o; dets.forEach((d, i) => svgs.push(sheet(SP.detailModel(m, d, i + 1, dets.length), SP.detailOpts(o2))));   // then each detail plan on its own page
-          let nSec = 0; if (!m.locality && window.__secSheet) for (let k = state.details.length + 1; window.__secOf(k); k++) { const r = window.__secSheet(k, o2); if (!r) continue; svgs.push(r.svg); annots.push([]); meta.push(null); nSec++; }   // then each cross section
-          let nLs = 0; if (!m.locality && window.__drnSheet) for (let i = 0, np = window.__drnPages ? window.__drnPages() : 0; i < np; i++) { const r = window.__drnSheet(window.__drnLsK(i), o2); if (!r) continue; svgs.push(r.svg); annots.push([]); meta.push(null); nLs++; }   // then each drainage long section
+          let nSec = 0; if (!one && !m.locality && window.__secSheet) for (let k = state.details.length + 1; window.__secOf(k); k++) { const r = window.__secSheet(k, o2); if (!r) continue; svgs.push(r.svg); annots.push([]); meta.push(null); nSec++; }   // then each cross section
+          let nLs = 0; if (!one && !m.locality && window.__drnSheet) for (let i = 0, np = window.__drnPages ? window.__drnPages() : 0; i < np; i++) { const r = window.__drnSheet(window.__drnLsK(i), o2); if (!r) continue; svgs.push(r.svg); annots.push([]); meta.push(null); nLs++; }   // then each drainage long section
           if (msB) window.__msGo(true);   // back to model space (its plan is fetched again while the PDF is put together)
           const bytes = await SP.svgToPdf(svgs, window.SP_PDFDATA, { DOMParser: window.DOMParser, deflate, pngToRaw, annots, meta });
-          download(new Blob([bytes], { type: 'application/pdf' }), fileBase() + '.pdf'); setStatus('PDF saved to your Downloads folder (vector, with EX- layers' + (svgs.length > 1 ? '; ' + svgs.length + ' sheets: ' + (nL > 1 ? nL + ' layout sheets' : 'the layout') + (dets.length ? ', ' + dets.length + ' detail plan' + (dets.length > 1 ? 's' : '') : '') + (nSec ? ', ' + nSec + ' section sheet' + (nSec > 1 ? 's' : '') : '') + (nLs ? ', ' + nLs + ' long section sheet' + (nLs > 1 ? 's' : '') : '') : '') + ').', 'ok');
+          download(new Blob([bytes], { type: 'application/pdf' }), fileBase() + (one && window.__layName ? ' - ' + String(window.__layName(state.lay) || 'sheet').replace(/[\\/:*?"<>|]+/g, '') : '') + '.pdf'); setStatus('PDF saved to your Downloads folder (vector, with EX- layers' + (svgs.length > 1 ? '; ' + svgs.length + ' sheets: ' + (nL > 1 ? nL + ' layout sheets' : 'the layout') + (dets.length ? ', ' + dets.length + ' detail plan' + (dets.length > 1 ? 's' : '') : '') + (nSec ? ', ' + nSec + ' section sheet' + (nSec > 1 ? 's' : '') : '') + (nLs ? ', ' + nLs + ' long section sheet' + (nLs > 1 ? 's' : '') : '') : '') + ').', 'ok');
         } else {
           const cv = await rasterise(outDpi()); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); const bytes = new Uint8Array(await blob.arrayBuffer());
           download(pdfFromJpeg(bytes, cv.width, cv.height), fileBase() + '.pdf'); setStatus('PDF saved to your Downloads folder.', 'ok');
@@ -18070,7 +18084,7 @@ return api;
 
 <details><summary>3. The panels</summary>
 <ul>
-<li data-app="groundwork"><b>The left bar in Groundwork</b> is the investigation itself, in order: <b>Site</b> (find the property and the lots that make it up), <b>Existing services</b>, <b>Planning overlays</b>, <b>Flooding</b>, <b>Drainage</b> (flow arrows, external catchments and the peak flows), <b>Import overlays</b> (proposed plans, surveys and pictures laid over the site) and <b>Generate plans</b> (tick the plans you want, then the downloads: PDF, JPG, DXF, the infrastructure maps, the site report; each new layout sheet's tab glows, with a <i>New layout sheet</i> tag above it). Each opens its own panel with a one-line subtitle, switches on the layers it is about, and has Back and Next at the top to the one before and after it (the last one is Push to Sandpit). <b>Planning overlays</b> steps through the overlays one at a time with ‹ and ›, each on its own on the plan: Flooding first (both flood overlays together), then coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage, and last all of them together; <i>Collapse all</i> / <i>Expand all</i> folds up every overlay's list (open to start with). Beside each layer's switch in Layers (and in the steps) is a sample of its line or symbol as it is drawn on the plan – model space has no legend. <b>Aerial</b> in the view bar switches the aerial on and off. At the foot: <b>Import</b> and <b>Export</b> (as before: open a project, a proposed plan, your own title block; every download), <b>Layers</b>, <b>Adjust</b> (the layout adjustments, then <i>Surfaces</i>: contours, survey contours, DEM and TIN), <b>Sources</b>, <b>Settings</b> (with the sheet layout and title block), the manual and About. Sheets are the tabs along the bottom of the drawing area. <b>Properties</b> has no place on the bar: select a drawing, a catchment, a callout or a text box (or right-click it and choose <i>Properties…</i>) and they slide out over the left of the plan – the plan does not move or redraw – and away again when nothing is selected. <kbd>Esc</kbd> or × slides them away (the object stays selected). Groundwork has no catchment bar above the plan (the catchment tools are in the Drainage step) and no Sheets &amp; sections tools.</li>
+<li data-app="groundwork"><b>The left bar in Groundwork</b> is the investigation itself, in order: <b>Site</b> (find the property and the lots that make it up), <b>Existing services</b>, <b>Planning overlays</b>, <b>Flooding</b>, <b>Drainage</b> (flow arrows, external catchments and the peak flows), <b>Import overlays</b> (proposed plans, surveys and pictures laid over the site) and <b>Generate plans</b> (tick the plans you want – the existing site plan, due diligence, the <b>locality plan</b>, the overlay and flood maps, the infrastructure maps – each one a layout sheet, its name alone in the list (hover it for what it is); each new layout sheet's tab glows, with a <i>New layout sheet</i> tag above it), then <b>Export</b> (every way out: all the sheets together as one combined PDF, JPG, DXF with or without the aerial, the infrastructure maps, the full site report, the project and Push to Sandpit). Each opens its own panel with a one-line subtitle, switches on the layers it is about, and has Back and Next at the top to the one before and after it (the last one is Push to Sandpit). <b>Planning overlays</b> steps through the overlays one at a time with ‹ and ›, each on its own on the plan: Flooding first (both flood overlays together), then coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage, and last all of them together; <i>Collapse all</i> / <i>Expand all</i> folds up every overlay's list (open to start with). Beside each layer's switch in Layers (and in the steps) is a sample of its line or symbol as it is drawn on the plan – model space has no legend. <b>Aerial</b> in the view bar switches the aerial on and off. While a layout sheet is on screen, <b>Export sheet</b> at the top right gives that sheet alone as a PDF, JPG, DXF or DXF with the aerial, or all the sheets as one combined PDF. Settings has no plan presets, title block choices, map buttons or locality plan in Groundwork: the plans are made in Generate plans, and a title block of your own comes in through Import. At the foot: <b>Import</b> (as before: open a project, a proposed plan, your own title block), <b>Layers</b>, <b>Adjust</b> (the layout adjustments, then <i>Surfaces</i>: contours, survey contours, DEM and TIN), <b>Sources</b>, <b>Settings</b> (with the sheet layout and title block), the manual and About. Sheets are the tabs along the bottom of the drawing area. <b>Properties</b> has no place on the bar: select a drawing, a catchment, a callout or a text box (or right-click it and choose <i>Properties…</i>) and they slide out over the left of the plan – the plan does not move or redraw – and away again when nothing is selected. <kbd>Esc</kbd> or × slides them away (the object stays selected). Groundwork has no catchment bar above the plan (the catchment tools are in the Drainage step) and no Sheets &amp; sections tools.</li>
 <li data-app="groundwork"><b>Markup tools</b> (top right) slides the tool palette out from the right; its arrow points the way the palette will go.</li>
 <li><b>Site</b>: the lot, area, scale and rotation, and Add lot.</li>
 <li><b>Sheets</b>: a card for the layout and each detail plan, with its preview (the × to delete a sheet shows at its corner when the pointer is over it, and <i>+ New layout sheet</i> is the dashed card). Click one to show it (it opens zoomed to the extents of the whole sheet); change a detail's scale or delete it here. The same sheets are also <b>tabs along the bottom left of the drawing area</b>, as in CAD: click a tab to open that sheet, right-click it for the same menu as in Sheets (rename, move, delete…), and press <b>+</b> for a new layout sheet. Scroll the wheel over the tabs to move along them when there are many.</li>
@@ -19019,6 +19033,19 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     // (the markup tools switch: at the right of the scale row; the context options get a line of their own under it)
     mbar.append(bL, bC); { const cx = top.querySelector('.wsg.wsCtx'); if (cx && cx.parentNode) cx.parentNode.insertBefore(bR, cx); else (top.__r1 || top).appendChild(bR); }
     bL.onclick = () => setHidden('left', !hidden('left')); bR.onclick = () => setHidden('right', !hidden('right')); bC.onclick = cleanScreen;
+    // Export sheet: on the top bar only while a layout sheet is on screen – the ways out for that sheet alone (and all the sheets as one PDF)
+    { const xb = el('button', { type: 'button', id: 'wsSheetExp', hidden: true, title: 'Export this sheet: PDF, JPG or DXF of the sheet on screen, or all the sheets as one PDF', html: I.export + '<span>Export sheet</span><span class="tChev" aria-hidden="true">▾</span>' }), xm = el('div', { id: 'wsSheetExpM', hidden: true, role: 'menu' });
+      bR.parentNode.insertBefore(xb, bR); document.body.appendChild(xm);
+      const clk = id => { const b = $(id); if (b && !b.disabled) b.click(); };
+      const ITEMS = [['PDF of this sheet', 'Vector, with named layers', () => { window.__pdfOneOnce = true; clk('dlPdf'); }], ['JPG of this sheet', 'The sheet as a picture', () => clk('dlJpg')], ['DXF of this sheet', 'MGA coordinates, title block in paper space', () => clk('dlDxf')],
+        ['DXF with the aerial (ZIP)', 'The DXF, the aerial JPG in place under it and its world file', () => { const b = $('dlDxf'); if (!b || b.disabled) return; window.__dxfAerOnce = true; b.click(); window.__dxfAerOnce = false; }], null,
+        ['All sheets – combined PDF', 'Every layout sheet and detail plan in one PDF', () => clk('dlPdf')], ['More export options…', 'The Export panel', () => { if (window.__wsOpenPane) window.__wsOpenPane('export'); }]];
+      for (const it of ITEMS) { if (!it) { xm.appendChild(el('div', { class: 'xmSep' })); continue; } const b = el('button', { type: 'button', role: 'menuitem', html: '<b>' + it[0] + '</b><small>' + it[1] + '</small>' }); b.onclick = () => { shut(); it[2](); }; xm.appendChild(b); }
+      const shut = () => { xm.hidden = true; xb.classList.remove('on'); };
+      xb.onclick = e => { e.stopPropagation(); if (!xm.hidden) return shut(); const r = xb.getBoundingClientRect(); xm.style.top = Math.round(r.bottom + 4) + 'px'; xm.style.left = Math.round(Math.max(8, r.right - 280)) + 'px'; xm.hidden = false; xb.classList.add('on'); };
+      document.addEventListener('pointerdown', e => { if (!xm.hidden && !xm.contains(e.target) && !xb.contains(e.target)) shut(); }, true);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !xm.hidden) { e.preventDefault(); shut(); } }, true);
+      setInterval(() => { const st = window.__SPState || {}, on = !!st.model && !(window.__msOn && window.__msOn()) && !!(st.layouts && st.layouts.length); if (xb.hidden === on) { xb.hidden = !on; if (!on) shut(); } }, 400); }
     function syncBtns() { bL.classList.toggle('off', hidden('left')); bR.classList.toggle('off', hidden('right')); bR.classList.toggle('on', !hidden('right')); bR.setAttribute('aria-pressed', hidden('right') ? 'false' : 'true'); bR.title = hidden('right') ? 'Markup tools: slide out the tool palette on the right (Alt+2)' : 'Markup tools: slide the tool palette away (Alt+2)'; bC.classList.toggle('on', hidden('left') && hidden('right') && hidden('top')); }
     syncBtns();
     document.addEventListener('keydown', e => {
@@ -19115,6 +19142,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     }
     const PLANS = [['exsite', 'Existing site plan', 'The site as it is: all the services, contours, levels and flow arrows, with the legend and the site details'],
       ['dd', 'Due diligence plan', 'The services and constraints, with a table of the full site details down the side'],
+      ['loc', 'Locality plan', 'The site on a street map, called out, with the distances to the nearest CBD and landmarks'],
       ['povlmap', 'Planning overlays map', 'The planning scheme overlays over the aerial: coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage'],
       ['floodmap', 'Flooding overlays map', 'The flood overlays over the aerial: flood planning areas and overland flow'],
       ['fsmap', 'Flood study map', 'The council flood study results that cover the site (Brisbane sites)'],
@@ -19127,7 +19155,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       const np = noplanNow(), kinds = window.__layKinds ? window.__layKinds() : [], bne = !!(window.__floodBrisbane && window.__floodBrisbane()), list = el('div', { class: 'stPlans' }); bd.appendChild(list);
       for (const [k, nm, ds] of PLANS) {
         const has = kinds.includes(k), fsK = /^fs/.test(k), off = np || (fsK && !bne && !has), cb = el('input', { type: 'checkbox' }); cb.checked = has; cb.disabled = off;
-        const row = el('label', { class: 'stPlan' + (has ? ' on' : '') + (off ? ' off' : '') }, [cb, el('span', {}, [el('b', { text: nm }), ds || (fsK && !bne) ? el('small', { text: fsK && !bne ? 'Brisbane City Council sites only' + (np ? '' : ': none for this site') : ds }) : null])]);
+        const row = el('label', { class: 'stPlan' + (has ? ' on' : '') + (off ? ' off' : ''), title: fsK && !bne ? 'Brisbane City Council sites only' + (np ? '' : ': none for this site') : ds || nm }, [cb, el('span', {}, [el('b', { text: nm })])]);   // (no description under the name: it is the tooltip)
         if (has) { const op = el('button', { type: 'button', class: 'btn sm stOpen', text: 'Open ›', title: 'Open this sheet' }); op.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); const j = window.__layKinds().lastIndexOf(k); if (j >= 0 && window.__layGo) window.__layGo(j).then(() => { const V = window.__wsView; if (V) V.fitView(); }); }; row.appendChild(op); }
         cb.onchange = () => { const ks = window.__layKinds ? window.__layKinds() : [];
           if (cb.checked) { if (window.__layAddBg) window.__layAddBg(k); } else { const j = ks.lastIndexOf(k); if (j >= 0 && window.__layDelete) window.__layDelete(j); }
@@ -19135,8 +19163,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         list.appendChild(row);
       }
       bd.append(act('Full site report (PDF)…', 'An A4 report of the site: its details, the locality plan, the site on the aerial, the services, a page for each planning overlay and flood study over the site, and the external catchments', 'pdf', () => { if (window.__siteReport) window.__siteReport(); }, np),
-        act('Another layout sheet…', 'Any kind of plan, or a copy of a sheet, with + at the bottom', 'presets', () => { const b = document.querySelector('#sheetTabs .sAdd'); if (b) b.click(); }, np),
-        big('locPopBtn', 'Locality plan…', 'The site on a street map, in its own window', 'maps'));
+        act('Another layout sheet…', 'Any kind of plan, or a copy of a sheet, with + at the bottom', 'presets', () => { const b = document.querySelector('#sheetTabs .sAdd'); if (b) b.click(); }, np));
     }
     const STEPS = [
       { t: 'Find the property', lay: { cats: false, svc: [], cont: false, lev: false, flow: false, povl: [], flood: false, conn: false }, d: 'Type the street address in the address search and press Go. Groundwork finds the lot, the contours, the services and the aerial, and opens the site in model space: the plan on its own, true north, with no sheet round it. Drag to move around it and use the wheel to zoom. If the site covers more than one lot, add the others here.',
@@ -19194,7 +19221,8 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         { k: 'gflood', n: 'Flooding', rl: 'Flooding', ic: 'flood', si: 3, tip: 'The council flood studies: depth, level, velocity, hazard' },
         { k: 'gdrain', n: 'Drainage', rl: 'Drainage', ic: 'catch', si: 5, tip: 'Flow arrows, external catchments and the peak flows' },
         { k: 'gimp', n: 'Import overlays', rl: 'Import overlays', ic: 'overlays', tip: 'Proposed plans, surveys and pictures laid over the site; open a project; your own title block' },
-        { k: 'gplans', n: 'Generate plans', rl: 'Plans', ic: 'presets', si: 6, si2: 7, tip: 'Tick the plans you want, then download the PDF, DXF and the rest' }
+        { k: 'gplans', n: 'Generate plans', rl: 'Plans', ic: 'presets', si: 6, tip: 'Tick the plans you want: each one becomes a layout sheet' },
+        { k: 'export', n: 'Export', rl: 'Export', ic: 'export', tip: 'Every way out: all the sheets as one PDF, JPG, DXF, the maps, the site report and the project' }
       ];
       const isGw = k => GW.some(g => g.k === k);
       // Planning overlays: step through them one at a time (each on its own on the plan), flooding first (both flood overlays together), then all of them together
@@ -19208,6 +19236,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         show(false); return el('div', { class: 'povlStep' }, [prev, lbl, next]);
       };
       for (const g of GW) {
+        if (paneEl[g.k]) { paneEl[g.k].p.classList.add('gwPane'); const b0 = paneEl[g.k].b; b0.title = g.n + ' – ' + g.tip; continue; }   // (Export: its own panel, as it was)
         const b = el('button', { class: 'ib', type: 'button', title: g.n + ' – ' + g.tip, 'aria-label': g.n, html: (I[g.ic] || I.steps) + '<span class="rl">' + escT(g.rl) + '</span>' }), pn = el('div', { class: 'wsPane gwPane', 'data-k': g.k });
         pBd.appendChild(pn); paneEl[g.k] = { b, p: pn, name: g.n }; b.onclick = () => openPane(cur === g.k && !panel.classList.contains('closed') ? null : g.k);
       }
@@ -19217,10 +19246,19 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         for (const n of [...paneEl.overlays.p.childNodes]) gi.appendChild(n); }
       // Adjust: the layout adjustments, then Surfaces; Settings: the sheet layout and title block go in with the rest
       { const la = paneEl.layout.p; head(la, 'Surfaces'); for (const n of [...paneEl.surfaces.p.childNodes]) la.appendChild(n); paneEl.layout.name = 'Adjust'; }
-      { const se = paneEl.settings.p; head(se, 'Sheet layout and title block'); for (const n of [...paneEl.presets.p.childNodes]) se.appendChild(n); }
+      { const se = paneEl.settings.p; head(se, 'Sheet layout'); for (const n of [...paneEl.presets.p.childNodes]) se.appendChild(n);
+        // (no presets, title block choices, overlay or infrastructure map buttons or locality plan in Groundwork's Settings: the plans are made in Generate plans; a title block of your own is in Import)
+        const gone = x => { if (x) { x.hidden = true; x.style.setProperty('display', 'none', 'important'); } };
+        for (const r of se.querySelectorAll('.prow')) { const l = r.querySelector('.plabel'); if (l && /^(Presets|Title block|Overlay maps|Infrastructure maps|Locality plan)$/.test(l.textContent.trim())) gone(r); }
+        gone($('tbBox')); gone($('msPresetHint')); }
       // the rail: the steps, then (at the foot) Layers, Adjust, Sources, Settings, the manual and About
       rail.textContent = ''; for (const g of GW) rail.appendChild(paneEl[g.k].b); rail.appendChild(el('span', { class: 'wsRsp' }));
-      for (const k of ['import', 'export', 'show', 'layout']) if (paneEl[k]) rail.appendChild(paneEl[k].b); rail.appendChild(el('span', { class: 'wsRsep' }));   // (Import and Export as they were, above Layers)
+      for (const k of ['import', 'show', 'layout']) if (paneEl[k]) rail.appendChild(paneEl[k].b); rail.appendChild(el('span', { class: 'wsRsep' }));   // (Import as it was, above Layers; Export is under Generate plans)
+      { const gx = (t, d, fn) => { const b = el('button', { class: 'btn', type: 'button', text: t }); b.onclick = fn; return xrow(t, d, b); };   // Export: the site report, the project and Push to Sandpit with the rest
+        const pr = expBox.querySelector('.wsXRow'); if (pr) { const h = pr.querySelector('.hint'); if (h) h.textContent = 'All the sheets together in one combined vector PDF (each layout sheet, then each detail plan), with named layers. For the sheet on screen alone, use Export sheet at the top.'; }
+        expBox.append(gx('Full site report (PDF)', 'An A4 report of the site: its details, the locality plan, the services, a page for each planning overlay and flood study over the site, and the external catchments.', () => { if (window.__siteReport) window.__siteReport(); }),
+          gx('Save project (.gwk)', 'Everything, to open again later.', () => { const b = $('saveSet'); if (b) b.click(); }),
+          gx('Push to Sandpit ›', 'The concept design: earthworks, drainage, services and lots, in Sandpit.', () => wsApi.push && wsApi.push())); }
       for (const k of ['sources', 'settings', 'manual', 'about']) if (paneEl[k]) rail.appendChild(paneEl[k].b);
       { const b = paneEl.layout.b, r = b.querySelector('.rl'); if (r) r.textContent = 'Adjust'; b.setAttribute('aria-label', 'Adjust'); b.title = 'Adjust – rotation, nudges, aerial and building adjustments, and the ground surfaces (contours, survey contours, DEM and TIN)'; }
       // a step's panel: its note, what it does (the same as the step it was), the Generate plans step with the downloads under it, and Back / Next along the bar
