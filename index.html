@@ -1184,101 +1184,105 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
 #wsSheetExpM .xmSep { height:1px; margin:4px 6px; background:#444; }
 
   /* Development applications (Development.i) */
-  #detDA .daSite { font-size:13px; margin:2px 0 8px; line-height:1.35; }
-  #detDA .daWarn { color:#8a5a00; } body.ws #detDA .daWarn { color:#e8b04a; }
-  #detDA .daRow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:5px 0; }
-  #detDA .daRow > input, #detDA .daRow > select { width:auto; flex:1 1 90px; font-size:13px; padding:4px 6px; min-height:30px; }
-  #detDA input[type=number]#daRadius { flex:0 0 76px; }
-  #detDA input[type=date], #detDA input[type=number], #detDA input[type=search], #detDA input[data-k=proxy] { font:inherit; font-size:13px; color:var(--t0, var(--ink)); padding:4px 6px; border:1px solid rgba(128,128,128,.6); border-radius:6px; background:var(--c1, #fff); min-width:0; color-scheme:light dark; }
-  #detDA input[type=search] { width:100%; padding:6px 8px; font-size:14px; }
-  #detDA .daL { font-size:12px; font-weight:600; color:var(--t2, var(--mute)); min-width:42px; }
-  #detDA .daPresets, #detDA .daYrs { display:inline-flex; gap:3px; flex-wrap:wrap; }
-  #detDA .daChip { font:inherit; font-size:11.5px; line-height:1.5; padding:0 6px; border:1px solid rgba(128,128,128,.6); border-radius:5px; background:var(--c3, #fff); color:var(--t0, #111); cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
-  #detDA .daChip.on { background:var(--hl, #111); color:#fff; border-color:var(--hl, #111); } body.ws .wsPane #detDA .daChip span { color:inherit; }
-  #detDA .daChip i { font-style:normal; opacity:.6; font-size:10.5px; }
-  #detDA .daDot { width:8px; height:8px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.35); }
-  #detDA .daChips { display:flex; flex-wrap:wrap; gap:3px; }
-  #detDA .daFh { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--t2, var(--mute)); margin:6px 0 2px; }
-  #detDA .daFh:first-child { margin-top:0; }
-  #detDA .daGo { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0 4px; }
-  #detDA .daStatus { font-size:12.5px; color:var(--t1, var(--mute)); min-height:1.2em; margin:4px 0; }
-  #detDA .daStatus.ok { color:#1d5e20; } #detDA .daStatus.warn { color:#8a5a00; } #detDA .daStatus.err { color:var(--err); font-weight:600; }
-  body.ws #detDA .daStatus.ok { color:#8fd694; } body.ws #detDA .daStatus.warn { color:#e8b04a; } body.ws #detDA .daStatus.err { color:#ff8a7a; }
-  #detDA .daProg { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--t1, var(--mute)); margin:4px 0; }
-  #detDA .daProg[hidden] { display:none; }
-  #detDA .daTrack { flex:1; height:5px; border:1px solid rgba(128,128,128,.7); border-radius:3px; overflow:hidden; min-width:50px; }
-  #detDA #daProgF { display:block; height:100%; width:0; background:#a4532c; transition:width .2s; }
-  #detDA .daLink { border:0; background:none; padding:0; color:inherit; text-decoration:underline; cursor:pointer; font:inherit; font-size:12px; }
-  #detDA .daBox { border:1px solid rgba(128,128,128,.45); border-radius:5px; padding:6px 7px; margin:6px 0; }
-  #detDA .daBox select { flex:1 1 120px; }
-  #detDA .daBar { position:sticky; top:0; z-index:2; background:var(--c2, #fff); padding:4px 0 6px; border-bottom:1px solid rgba(128,128,128,.35); margin-bottom:6px; }
-  #detDA .daSum { font-size:12px; color:var(--t1, var(--mute)); margin-top:2px; }
-  #detDA #daList { display:grid; gap:6px; }
-  #detDA .daApp { border:1px solid rgba(128,128,128,.55); border-left-width:5px; border-radius:5px; padding:5px 7px 6px; background:var(--c1, rgba(128,128,128,.05)); color:var(--t0, inherit); }
-  #detDA .daHd { display:flex; gap:7px; align-items:flex-start; }
-  #detDA .daNo { flex:none; min-width:21px; height:21px; border-radius:11px; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; border:1px solid #000; }
-  #detDA .daT { min-width:0; flex:1; line-height:1.2; }
-  #detDA .daT b { font-size:13.5px; display:block; }
-  #detDA .daT small { font-size:11.5px; color:var(--t2, var(--mute)); }
-  #detDA .daBadge { display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin:4px 0 0 28px; color:#fff; border-radius:4px; padding:0 5px; line-height:1.6; }
-  #detDA .daTy { display:flex; flex-wrap:wrap; gap:3px; margin:3px 0 0 28px; }
-  #detDA .daTy span { font-size:10.5px; border:1px solid rgba(128,128,128,.6); border-radius:4px; padding:0 4px; text-transform:uppercase; letter-spacing:.02em; background:rgba(210,122,76,.16); }
-  #detDA .daBrief { margin:4px 0 0 28px; font-size:13px; line-height:1.3; }
-  #detDA .daMeta { margin:3px 0 0 28px; font-size:11.5px; color:var(--t2, var(--mute)); line-height:1.35; }
-  #detDA .daMeta b { color:var(--t0, var(--ink)); }
-  #detDA .daHits { margin:5px 0 0 28px; border:1px dashed rgba(128,128,128,.8); border-radius:5px; padding:4px 6px; font-size:12px; background:rgba(255,226,122,.08); }
-  #detDA .daHh { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--t2, var(--mute)); }
-  #detDA .daHit { padding:2px 0; border-top:1px solid rgba(128,128,128,.2); } #detDA .daHit:first-of-type { border-top:0; }
-  #detDA .daHit a { font-weight:600; cursor:pointer; text-decoration:underline; }
-  #detDA .daHit small { display:block; color:var(--t1, #444); font-size:11.5px; }
-  #detDA .daPg button { font:inherit; font-size:10.5px; border:1px solid #999; background:var(--c3, #fff); color:var(--t0, #000); border-radius:3px; padding:0 3px; margin-left:2px; cursor:pointer; }
-  #detDA mark, body.ws .wsPane #detDA mark { background:#ffe27a; color:#000; border-radius:2px; padding:0 1px; }
-  body.ws .wsPane #detDA details.daDocs > summary, body.ws .wsPane #detDA details.daConn > summary, #detDA details.daDocs > summary, #detDA details.daConn > summary { display:flex; align-items:center; gap:6px; list-style:none; cursor:pointer; }
-  #detDA details.daDocs > summary::-webkit-details-marker, #detDA details.daConn > summary::-webkit-details-marker { display:none; }
-  #detDA details.daDocs { margin:6px 0 0 28px; border:1px solid rgba(128,128,128,.6); border-radius:5px; }
-  body.ws .wsPane #detDA details.daDocs { border:1px solid rgba(128,128,128,.6); border-radius:5px; margin:6px 0 0 28px; }
-  #detDA details.daDocs > summary { padding:3px 7px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
-  #detDA details.daDocs > summary::after { content:'▾'; margin-left:auto; font-size:12px; }
-  #detDA details.daDocs[open] > summary { border-bottom:1px solid rgba(128,128,128,.6); background:rgba(210,122,76,.16); }
-  #detDA details.daDocs[open] > summary::after { content:'▴'; }
-  #detDA .daDl { max-height:380px; overflow:auto; }
-  #detDA .daDoc { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:6px; align-items:center; padding:4px 6px; border-top:1px solid rgba(128,128,128,.2); }
-  #detDA .daDoc:first-child { border-top:0; } #detDA .daDoc.hit { background:rgba(255,226,122,.14); }
-  #detDA .daExt { font-size:9px; font-weight:700; text-transform:uppercase; border:1px solid #000; border-radius:3px; text-align:center; padding:1px 0; background:#f3f3f3; color:#000; }
-  #detDA .daExt.pdf { background:#fbe3df; } #detDA .daExt.html { background:#e3eefb; } body.ws .wsPane #detDA .daExt { color:#000; }
-  #detDA .daDn { min-width:0; line-height:1.2; }
-  #detDA .daDn a { display:block; font-size:12.5px; font-weight:600; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:inherit; }
-  #detDA .daDn a:hover { text-decoration:underline; }
-  #detDA .daDn small { display:block; font-size:11px; color:var(--t2, var(--mute)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #detDA .daDa { display:inline-flex; gap:3px; }
-  #detDA .daIb { background:var(--c3, #fff) !important; color:var(--t0, #000) !important; border-color:rgba(128,128,128,.7) !important; }
-  #detDA .daIb, #daPv .daIb, #daDlg .daIb { width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #000; border-radius:5px; background:#fff; color:#000; cursor:pointer; padding:0; }
-  #detDA .daIb svg, #daPv .daIb svg, #daDlg .daIb svg { width:14px; height:14px; }
-  #detDA .daSub { padding:4px 6px; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:rgba(128,128,128,.15); border-top:1px solid rgba(128,128,128,.5); }
-  #detDA .daMsg { padding:6px; font-size:12px; color:var(--t2, var(--mute)); }
-  #detDA .daAct { display:flex; gap:5px; flex-wrap:wrap; margin:6px 0 0 28px; }
-  #detDA .daAct .btn { text-decoration:none; }
-  #detDA .daEmpty { border:1px dashed rgba(128,128,128,.7); border-radius:5px; padding:12px; text-align:center; font-size:12.5px; color:var(--t1, var(--mute)); }
-  #detDA .daMore { justify-self:center; }
-  #detDA details.daConn { margin-top:12px; border-top:1px solid var(--line); padding-top:6px; }
-  #detDA details.daConn > summary { font-size:12.5px; font-weight:600; }
-  #detDA .daConnState { font-weight:400; font-size:11.5px; }
-  #detDA .daConnState.ok { color:#1d5e20; } #detDA .daConnState.warn { color:#8a5a00; }
-  body.ws .wsPane #detDA .daConnState.ok { color:#8fd694; } body.ws .wsPane #detDA .daConnState.warn { color:#e8b04a; }
-  #detDA details.daConn > summary { text-transform:none; letter-spacing:0; }
+  :is(#detDA, #daPop) .daSite { font-size:13px; margin:2px 0 8px; line-height:1.35; }
+  :is(#detDA, #daPop) .daWarn { color:#8a5a00; } body.ws :is(#detDA, #daPop) .daWarn { color:#e8b04a; }
+  :is(#detDA, #daPop) .daRow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:5px 0; }
+  :is(#detDA, #daPop) .daRow > input, :is(#detDA, #daPop) .daRow > select { width:auto; flex:1 1 90px; font-size:13px; padding:4px 6px; min-height:30px; }
+  :is(#detDA, #daPop) input[type=number]#daRadius { flex:0 0 76px; }
+  :is(#detDA, #daPop) input[type=date], :is(#detDA, #daPop) input[type=number], :is(#detDA, #daPop) input[type=search], :is(#detDA, #daPop) input[data-k=proxy] { font:inherit; font-size:13px; color:var(--t0, var(--ink)); padding:4px 6px; border:1px solid rgba(128,128,128,.6); border-radius:6px; background:var(--c1, #fff); min-width:0; color-scheme:light dark; }
+  :is(#detDA, #daPop) input[type=search] { width:100%; padding:6px 8px; font-size:14px; }
+  :is(#detDA, #daPop) .daL { font-size:12px; font-weight:600; color:var(--t2, var(--mute)); min-width:42px; }
+  :is(#detDA, #daPop) .daPresets, :is(#detDA, #daPop) .daYrs { display:inline-flex; gap:3px; flex-wrap:wrap; }
+  :is(#detDA, #daPop) .daChip { font:inherit; font-size:11.5px; line-height:1.5; padding:0 6px; border:1px solid rgba(128,128,128,.6); border-radius:5px; background:var(--c3, #fff); color:var(--t0, #111); cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+  :is(#detDA, #daPop) .daChip.on { background:var(--hl, #111); color:#fff; border-color:var(--hl, #111); } body.ws :is(.wsPane #detDA, #daPop) .daChip span { color:inherit; }
+  :is(#detDA, #daPop) .daChip i { font-style:normal; opacity:.6; font-size:10.5px; }
+  :is(#detDA, #daPop) .daDot { width:8px; height:8px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.35); }
+  :is(#detDA, #daPop) .daChips { display:flex; flex-wrap:wrap; gap:3px; }
+  :is(#detDA, #daPop) .daFh { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--t2, var(--mute)); margin:6px 0 2px; }
+  :is(#detDA, #daPop) .daFh:first-child { margin-top:0; }
+  :is(#detDA, #daPop) .daGo { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0 4px; }
+  :is(#detDA, #daPop) .daStatus { font-size:12.5px; color:var(--t1, var(--mute)); min-height:1.2em; margin:4px 0; }
+  :is(#detDA, #daPop) .daStatus.ok { color:#1d5e20; } :is(#detDA, #daPop) .daStatus.warn { color:#8a5a00; } :is(#detDA, #daPop) .daStatus.err { color:var(--err); font-weight:600; }
+  body.ws :is(#detDA, #daPop) .daStatus.ok { color:#8fd694; } body.ws :is(#detDA, #daPop) .daStatus.warn { color:#e8b04a; } body.ws :is(#detDA, #daPop) .daStatus.err { color:#ff8a7a; }
+  :is(#detDA, #daPop) .daProg { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--t1, var(--mute)); margin:4px 0; }
+  :is(#detDA, #daPop) .daProg[hidden] { display:none; }
+  :is(#detDA, #daPop) .daTrack { flex:1; height:5px; border:1px solid rgba(128,128,128,.7); border-radius:3px; overflow:hidden; min-width:50px; }
+  :is(#detDA, #daPop) #daProgF { display:block; height:100%; width:0; background:#a4532c; transition:width .2s; }
+  :is(#detDA, #daPop) .daLink { border:0; background:none; padding:0; color:inherit; text-decoration:underline; cursor:pointer; font:inherit; font-size:12px; }
+  :is(#detDA, #daPop) .daBox { border:1px solid rgba(128,128,128,.45); border-radius:5px; padding:6px 7px; margin:6px 0; }
+  :is(#detDA, #daPop) .daBox select { flex:1 1 120px; }
+  :is(#detDA, #daPop) .daBar { position:sticky; top:0; z-index:2; background:var(--c2, #fff); padding:4px 0 6px; border-bottom:1px solid rgba(128,128,128,.35); margin-bottom:6px; }
+  :is(#detDA, #daPop) .daSum { font-size:12px; color:var(--t1, var(--mute)); margin-top:2px; }
+  :is(#detDA, #daPop) #daList { display:grid; gap:6px; }
+  :is(#detDA, #daPop) .daApp { border:1px solid rgba(128,128,128,.55); border-left-width:5px; border-radius:5px; padding:5px 7px 6px; background:var(--c1, rgba(128,128,128,.05)); color:var(--t0, inherit); }
+  :is(#detDA, #daPop) .daHd { display:flex; gap:7px; align-items:flex-start; }
+  :is(#detDA, #daPop) .daNo { flex:none; min-width:21px; height:21px; border-radius:11px; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; border:1px solid #000; }
+  :is(#detDA, #daPop) .daT { min-width:0; flex:1; line-height:1.2; }
+  :is(#detDA, #daPop) .daT b { font-size:13.5px; display:block; }
+  :is(#detDA, #daPop) .daT small { font-size:11.5px; color:var(--t2, var(--mute)); }
+  :is(#detDA, #daPop) .daBadge { display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin:4px 0 0 28px; color:#fff; border-radius:4px; padding:0 5px; line-height:1.6; }
+  :is(#detDA, #daPop) .daTy { display:flex; flex-wrap:wrap; gap:3px; margin:3px 0 0 28px; }
+  :is(#detDA, #daPop) .daTy span { font-size:10.5px; border:1px solid rgba(128,128,128,.6); border-radius:4px; padding:0 4px; text-transform:uppercase; letter-spacing:.02em; background:rgba(210,122,76,.16); }
+  :is(#detDA, #daPop) .daBrief { margin:4px 0 0 28px; font-size:13px; line-height:1.3; }
+  :is(#detDA, #daPop) .daMeta { margin:3px 0 0 28px; font-size:11.5px; color:var(--t2, var(--mute)); line-height:1.35; }
+  :is(#detDA, #daPop) .daMeta b { color:var(--t0, var(--ink)); }
+  :is(#detDA, #daPop) .daHits { margin:5px 0 0 28px; border:1px dashed rgba(128,128,128,.8); border-radius:5px; padding:4px 6px; font-size:12px; background:rgba(255,226,122,.08); }
+  :is(#detDA, #daPop) .daHh { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--t2, var(--mute)); }
+  :is(#detDA, #daPop) .daHit { padding:2px 0; border-top:1px solid rgba(128,128,128,.2); } :is(#detDA, #daPop) .daHit:first-of-type { border-top:0; }
+  :is(#detDA, #daPop) .daHit a { font-weight:600; cursor:pointer; text-decoration:underline; }
+  :is(#detDA, #daPop) .daHit small { display:block; color:var(--t1, #444); font-size:11.5px; }
+  :is(#detDA, #daPop) .daPg button { font:inherit; font-size:10.5px; border:1px solid #999; background:var(--c3, #fff); color:var(--t0, #000); border-radius:3px; padding:0 3px; margin-left:2px; cursor:pointer; }
+  :is(#detDA, #daPop) mark, body.ws :is(.wsPane #detDA, #daPop) mark { background:#ffe27a; color:#000; border-radius:2px; padding:0 1px; }
+  body.ws :is(.wsPane #detDA, #daPop) details.daDocs > summary, body.ws :is(.wsPane #detDA, #daPop) details.daConn > summary, :is(#detDA, #daPop) details.daDocs > summary, :is(#detDA, #daPop) details.daConn > summary { display:flex; align-items:center; gap:6px; list-style:none; cursor:pointer; }
+  :is(#detDA, #daPop) details.daDocs > summary::-webkit-details-marker, :is(#detDA, #daPop) details.daConn > summary::-webkit-details-marker { display:none; }
+  :is(#detDA, #daPop) details.daDocs { margin:6px 0 0 28px; border:1px solid rgba(128,128,128,.6); border-radius:5px; }
+  body.ws :is(.wsPane #detDA, #daPop) details.daDocs { border:1px solid rgba(128,128,128,.6); border-radius:5px; margin:6px 0 0 28px; }
+  :is(#detDA, #daPop) details.daDocs > summary { padding:3px 7px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  :is(#detDA, #daPop) details.daDocs > summary::after { content:'▾'; margin-left:auto; font-size:12px; }
+  :is(#detDA, #daPop) details.daDocs[open] > summary { border-bottom:1px solid rgba(128,128,128,.6); background:rgba(210,122,76,.16); }
+  :is(#detDA, #daPop) details.daDocs[open] > summary::after { content:'▴'; }
+  :is(#detDA, #daPop) .daDl { max-height:380px; overflow:auto; }
+  :is(#detDA, #daPop) .daDoc { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:6px; align-items:center; padding:4px 6px; border-top:1px solid rgba(128,128,128,.2); }
+  :is(#detDA, #daPop) .daDoc:first-child { border-top:0; } :is(#detDA, #daPop) .daDoc.hit { background:rgba(255,226,122,.14); }
+  :is(#detDA, #daPop) .daExt { font-size:9px; font-weight:700; text-transform:uppercase; border:1px solid #000; border-radius:3px; text-align:center; padding:1px 0; background:#f3f3f3; color:#000; }
+  :is(#detDA, #daPop) .daExt.pdf { background:#fbe3df; } :is(#detDA, #daPop) .daExt.html { background:#e3eefb; } body.ws :is(.wsPane #detDA, #daPop) .daExt { color:#000; }
+  :is(#detDA, #daPop) .daDn { min-width:0; line-height:1.2; }
+  :is(#detDA, #daPop) .daDn a { display:block; font-size:12.5px; font-weight:600; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:inherit; }
+  :is(#detDA, #daPop) .daDn a:hover { text-decoration:underline; }
+  :is(#detDA, #daPop) .daDn small { display:block; font-size:11px; color:var(--t2, var(--mute)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :is(#detDA, #daPop) .daDa { display:inline-flex; gap:3px; }
+  :is(#detDA, #daPop) .daIb { background:var(--c3, #fff) !important; color:var(--t0, #000) !important; border-color:rgba(128,128,128,.7) !important; }
+  :is(#detDA, #daPop) .daIb, #daPv .daIb, #daDlg .daIb, #daPop .daIb { width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #000; border-radius:5px; background:#fff; color:#000; cursor:pointer; padding:0; }
+  :is(#detDA, #daPop) .daIb svg, #daPv .daIb svg, #daDlg .daIb svg { width:14px; height:14px; }
+  :is(#detDA, #daPop) .daSub { padding:4px 6px; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:rgba(128,128,128,.15); border-top:1px solid rgba(128,128,128,.5); }
+  :is(#detDA, #daPop) .daMsg { padding:6px; font-size:12px; color:var(--t2, var(--mute)); }
+  :is(#detDA, #daPop) .daAct { display:flex; gap:5px; flex-wrap:wrap; margin:6px 0 0 28px; }
+  :is(#detDA, #daPop) .daAct .btn { text-decoration:none; }
+  :is(#detDA, #daPop) .daEmpty { border:1px dashed rgba(128,128,128,.7); border-radius:5px; padding:12px; text-align:center; font-size:12.5px; color:var(--t1, var(--mute)); }
+  :is(#detDA, #daPop) .daMore { justify-self:center; }
+  :is(#detDA, #daPop) details.daConn { margin-top:12px; border-top:1px solid var(--line); padding-top:6px; }
+  :is(#detDA, #daPop) details.daConn > summary { font-size:12.5px; font-weight:600; }
+  :is(#detDA, #daPop) .daConnState { font-weight:400; font-size:11.5px; }
+  :is(#detDA, #daPop) .daConnState.ok { color:#1d5e20; } :is(#detDA, #daPop) .daConnState.warn { color:#8a5a00; }
+  body.ws :is(.wsPane #detDA, #daPop) .daConnState.ok { color:#8fd694; } body.ws :is(.wsPane #detDA, #daPop) .daConnState.warn { color:#e8b04a; }
+  :is(#detDA, #daPop) details.daConn > summary { text-transform:none; letter-spacing:0; }
   body.daWide #wsPanel { width:min(620px, 55vw); }
   #daPv, #daDlg { position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:14px; }
-  #daPv .daPvBox { background:#fff; color:#000; border:1.5px solid #000; border-radius:8px; width:min(1200px,100%); height:min(94vh,100%); display:flex; flex-direction:column; overflow:hidden; }
-  #daPv .daPvHd { display:flex; align-items:center; gap:6px; padding:7px 9px; border-bottom:1.5px solid #000; background:#f6ece4; }
+  #daPv .daPvBox { position:relative; background:#2b2b2b; color:#f0f0f0; border:1px solid #555; border-radius:8px; width:min(1600px,96vw); height:min(94vh,100%); max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 16px 48px rgba(0,0,0,.55); }
+  #daPv .daPvBox.sizing iframe { pointer-events:none; }
+  #daPv .daPvGrip { position:absolute; right:0; bottom:0; width:18px; height:18px; cursor:nwse-resize; background:linear-gradient(135deg, transparent 50%, #a4532c 50%); border-bottom-right-radius:7px; z-index:2; }
+  #daPv .daPvHd { display:flex; align-items:center; gap:6px; padding:7px 9px; border-bottom:1px solid #555; background:#1e1e1e; }
   #daPv .daPvT { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
-  #daPv .daPvT small { color:#666; margin-left:6px; font-size:12px; }
+  #daPv .daPvT small { color:#bbb; margin-left:6px; font-size:12px; }
   #daPv .btn { text-decoration:none; }
   #daPv .daPvBd { flex:1; min-height:0; background:#525659; }
   #daPv iframe { width:100%; height:100%; border:0; background:#fff; }
-  #daDlg .daDlgBox { background:#fff; color:#000; border:1.5px solid #000; border-radius:8px; width:min(520px,100%); overflow:hidden; font-size:14px; }
-  #daDlg .daDlgHd { display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-bottom:1.5px solid #000; background:#f6ece4; }
+  #daDlg .daDlgBox { background:#2b2b2b; color:#f0f0f0; border:1px solid #555; border-radius:8px; width:min(560px,100%); overflow:hidden; font-size:14px; box-shadow:0 16px 48px rgba(0,0,0,.55); }
+  #daDlg .daDlgBox label, #daDlg .daDlgBox .chk { color:#f0f0f0 !important; text-transform:none !important; letter-spacing:0 !important; font-size:14px !important; opacity:1 !important; }
+  #daDlg .hint, #daDlg small { color:#c4c4c4 !important; }
+  #daDlg .daDlgHd { display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-bottom:1px solid #555; background:#1e1e1e; }
   #daDlg .daDlgBd { padding:10px 14px; line-height:1.45; } #daDlg .daDlgBd p { margin:0 0 8px; }
-  #daDlg .daDlgBd input[type=number] { font:inherit; padding:2px 4px; border:1px solid #bbb; border-radius:4px; }
+  #daDlg .daDlgBd input[type=number] { font:inherit; padding:2px 6px; border:1px solid #777; border-radius:4px; background:#1a1a1a; color:#fff; }
   #daDlg .daDlgFt { display:flex; justify-content:flex-end; gap:6px; padding:0 14px 12px; }
   #daDlg .daLink { border:0; background:none; padding:0; text-decoration:underline; cursor:pointer; font:inherit; color:inherit; }
 
@@ -1293,6 +1297,16 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
 /* under each service: its source, or none found */
 .lgSrc { margin:-2px 0 6px 34px; font-size:11.5px; line-height:1.3; color:#d6d6d6; }
 .lgSrc.none { color:#bdbdbd; font-style:italic; } .lgSrc.warn { color:#ffb38a; }
+
+/* development applications: a marker clicked on the plan opens its card larger, in a window over the plan; the card picked in the list is marked */
+#daPop { position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:14px; }
+#daPop .daPopBox { background:#2b2b2b; color:#f0f0f0; border:1px solid #555; border-radius:8px; width:min(720px, 96vw); max-height:90vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 16px 48px rgba(0,0,0,.55); }
+#daPop .daPopHd { display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-bottom:1px solid #555; background:#1e1e1e; font-size:15px; }
+#daPop .daPopBd { padding:12px 16px 16px; overflow:auto; font-size:15px; }
+#daPop .daApp { border-left-width:5px; font-size:15px; }
+#daPop .daApp .daT b { font-size:17px; } #daPop .daApp .daBrief, #daPop .daApp .daMeta { font-size:14.5px; }
+#daPop .daIb { background:#3a3a3a; color:#fff; border-color:#666; }
+#detDA .daApp { cursor:pointer; } #detDA .daApp.sel { box-shadow:0 0 0 2px #ffd21f inset; background:rgba(255,210,31,.08); }
 </style>
 </head>
 <body>
@@ -1457,6 +1471,7 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
           <label class="chk wide" title="A leader note at each water and sewer property connection point into the subject site (one per connection): EXISTING SEWER / WATER PROPERTY CONNECTION POINT, with the pipe diameter and levels where the data has them"><input type="checkbox" id="connNotes" checked> Property connection notes (leader at each connection point)</label>
           <label style="justify-content:flex-end"><button class="btn" id="connReset" type="button" title="Drag a callout in the plan to move it, or click a property connection callout to edit its wording. This puts them all back to the standard wording and the positions they were placed in automatically">Reset callouts</button></label>
           <label class="chk wide" title="Adds invert levels (USIL / DSIL), surface levels (SL) and asset numbers to pipes and structures where the council or water authority publishes them"><input type="checkbox" id="svcExt"> Extended services info (levels and asset numbers)</label>
+          <label class="chk wide" title="Arrows along the sewer and stormwater lines showing the way they flow, from the invert levels in the data"><input type="checkbox" id="svcFlowArr" checked> Flow direction arrows (sewer and stormwater)</label>
           <label class="chk wide" title="Draws an orange dashed hose lay route from the fire hydrant nearest to the site (up to 200 m away, even outside the plan area) to the site corner furthest from it, and shows the route length. The route follows streets, verges and the site itself, goes round buildings on the site and does not cross neighbouring lots. Needs water services on. Off by default; switches on with detailed analysis mode."><input type="checkbox" id="hydAn"> Hydrant coverage check (hose lay route, hydrants within 200 m)</label>
         </div>
         <div id="svcStatus" class="hint"></div>
@@ -2142,7 +2157,7 @@ PG.setMode = function (m, frame, side, rep) {   // rep: a map of its own size (t
 PG.setMode('sketch');
 // text size on the plan (labels, legend, info strip): 1 = normal; the +/- buttons change it
 let TS = 1;
-const setTS = o => { const v = +(o && o.textScale); TS = v > 0 ? Math.min(3, Math.max(o && o.repBox ? 0.2 : 0.4, v)) : 1; };   // (the site report's A4 maps can go smaller)
+const setTS = o => { const v = +(o && o.textScale); TS = v > 0 ? Math.min(3.4, Math.max(o && o.repBox ? 0.2 : 0.4, v)) : 1; };   // (the site report's A4 maps can go smaller)
 
 // outline of the picture window: a rectangle with a square notch taken out of the bottom-left corner for the compass
 function windowPath(win) {
@@ -3494,6 +3509,8 @@ function buildLocalitySVG(model, o, px) {
   R.push(`<g clip-path="url(#mapclip)"><g id="mapcontent">`);
   R.push(`<rect x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}" fill="#f2efe9"/>`);
   if (model.imageHref) R.push(`<image id="aerial" data-layer="EX-STREET-MAP" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}" preserveAspectRatio="none" xlink:href="${model.imageHref}"/>`);
+  const sheetL = !model.plan.rep;   // a locality layout sheet: the lots in light grey, just a thin frame round the map (no information box, scale bar or north arrow)
+  if (model.lotImg && model.lotImg.D === D && model.lotImg.cx === model.plan.cx && model.lotImg.cy === model.plan.cy) R.push(`<image data-layer="EX-LOT-BOUNDARIES" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}" preserveAspectRatio="none" xlink:href="${model.lotImg.url}"/>`);
   const out = subjOut(model), siteD = pathD(out.outer, tf, true), c = subjectCentroid(model.subject.rings), q = tf(c[0], c[1]);
   let inner = ''; for (const sg of out.inner) { const a = tf(sg[0][0], sg[0][1]), b = tf(sg[1][0], sg[1][1]); inner += `M${f2(a[0])} ${f2(a[1])}L${f2(b[0])} ${f2(b[1])}`; }
   const red = o.redSite !== false;   // red highlight, or just a thick black line
@@ -3510,11 +3527,12 @@ function buildLocalitySVG(model, o, px) {
   R.push(`<g data-layer="EX-SUBJECT-LABEL" class="cn" data-key="loc" data-loc="1" data-x0="${f2(bx - tw / 2)}" data-y0="${f2(by - th / 2)}" data-w="${f2(tw)}" data-h="${f2(th)}" data-px="${f2(q[0])}" data-py="${f2(q[1])}" data-stub="${f2(stub)}"><path class="cnl" d="M${f2(ex)} ${f2(by)}L${f2(ex + sd * stub)} ${f2(by)}L${f2(q[0])} ${f2(q[1])}" fill="none" stroke="#000" stroke-width="${f2(lw)}" stroke-linejoin="miter"/><circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(lw * 1.65)}" fill="#000"/>`
     + `<g class="cnb"><rect x="${f2(bx - tw / 2)}" y="${f2(by - th / 2)}" width="${f2(tw)}" height="${f2(th)}" fill="#ffff80" stroke="#000" stroke-width="${f2(lw)}"/><text x="${f2(bx)}" y="${f2(by + fs * 0.35)}" text-anchor="middle" font-size="${f2(fs)}" fill="#000">SUBJECT SITE</text></g></g>`);
   const blocked = [{ x: bx - tw / 2, y: by - th / 2, w: tw, h: th }, { x: q[0] - 14, y: q[1] - 14, w: 28, h: 28 }, { x: PG.north.x - PG.north.r - 2, y: PG.north.y - PG.north.r - 2, w: 2 * PG.north.r + 4, h: 2 * PG.north.r + 4 }, { x: M.x + M.w - 120 * Math.max(1, TS * 0.8), y: M.y + M.h - 34 * Math.max(1, TS), w: 120 * Math.max(1, TS * 0.8), h: 34 * Math.max(1, TS) }];
-  let ib = null; if (o.infoBox !== false) { ib = drawInfoBox(model, M); blocked.push(ib.box); }
+  let ib = null; if (o.infoBox !== false && !sheetL) { ib = drawInfoBox(model, M); blocked.push(ib.box); }
   if (o.locDist !== false) R.push(locIndicators(model, M, blocked));
   R.push(`</g></g>`);
-  // scale bar (bottom right) and map credit
-  {
+  // scale bar (bottom right; none on a locality sheet) and map credit
+  if (sheetL) { if (model.baseAttr) R.push(`<text data-layer="EX-STREET-MAP" x="${f2(M.x + M.w - 3)}" y="${f2(M.y + M.h - 2.6)}" text-anchor="end" font-size="3.4" fill="#222" stroke="#fff" stroke-width="1" stroke-linejoin="round" paint-order="stroke">${esc(model.baseAttr)}</text>`); }
+  else {
     const mmPerM = 1000 / D, opts = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000], Lm = opts.find(v => v * mmPerM >= 32) || 5000, bw = Lm * mmPerM, seg = bw / 4;
     const tk = model.plan.rep ? Math.max(0.45, TS) : Math.max(1, TS), lab = v => v >= 1000 ? (v / 1000) + ' km' : v + ' m', fz = 3.6 * tk;
     const AP = model.plan.rep ? 'A4' : 'A1', sw = helvW(`SCALE 1:${D} @ ${AP}`, fz, true), x0 = Math.min(M.x + M.w - 10 - helvW(lab(Lm), fz) / 2 - bw, M.x + M.w - 8 - sw), x1 = x0 + bw, y = M.y + M.h - 15 * tk;
@@ -3525,10 +3543,10 @@ function buildLocalitySVG(model, o, px) {
     if (model.baseAttr) R.push(`<text data-layer="EX-STREET-MAP" x="${f2(M.x + M.w - 3)}" y="${f2(M.y + M.h - 2.6)}" text-anchor="end" font-size="${f2(model.plan.rep ? 1.9 : 3.4)}" fill="#222" stroke="#fff" stroke-width="${model.plan.rep ? 0.6 : 1}" stroke-linejoin="round" paint-order="stroke">${esc(model.baseAttr)}</text>`);
   }
   if (ib) R.push(ib.svg);
-  R.push(`<g data-layer="EX-NORTH-ARROW" transform="translate(${PG.north.x} ${PG.north.y}) scale(${f2(PG.north.r / 10.5)})"><circle cx="0" cy="0" r="10.5" fill="#fff" stroke="#000" stroke-width="0.14"/>`
+  if (!sheetL) R.push(`<g data-layer="EX-NORTH-ARROW" transform="translate(${PG.north.x} ${PG.north.y}) scale(${f2(PG.north.r / 10.5)})"><circle cx="0" cy="0" r="10.5" fill="#fff" stroke="#000" stroke-width="0.14"/>`
     + `<text x="0" y="-5.6" text-anchor="middle" font-size="4.2" font-weight="700" fill="#000">N</text>`
     + `<path d="M0 -3.6L-3.4 7.4L0 4.8Z" fill="#000"/><path d="M0 -3.6L3.4 7.4L0 4.8Z" fill="#fff" stroke="#000" stroke-width="0.14" stroke-linejoin="miter"/></g>`);
-  R.push(`<rect data-layer="EX-SHEET-BORDER" x="${OB.x}" y="${OB.y}" width="${OB.w}" height="${OB.h}" fill="none" stroke="#000" stroke-width="0.75"/>`);
+  R.push(`<rect data-layer="EX-SHEET-BORDER" x="${OB.x}" y="${OB.y}" width="${OB.w}" height="${OB.h}" fill="none" stroke="#000" stroke-width="${sheetL ? 0.35 : 0.75}"/>`);
   R.push(`</svg>`);
   return R.join('\n');
 }
@@ -4531,7 +4549,7 @@ function subjectNumbers(model) {
   return list;
 }
 // lot on plan as it is written on a plan: 12RP123456 -> L12 RP123456
-function lotPlanText(lp) { const t = String(lp || '').toUpperCase().replace(/\s+/g, ''), m = /^(\d+)([A-Z]{1,4}\d+)$/.exec(t) || /^([A-Z]{1,2})((?:RP|SP|CP|BUP|GTP|SL|AP|CG)\d+)$/.exec(t); return m ? 'L' + m[1] + ' ' + m[2] : t; }
+function lotPlanText(lp) { const t = String(lp || '').toUpperCase().replace(/\s+/g, ''), m = /^(\d+)([A-Z]{1,4}\d+)$/.exec(t) || /^([A-Z]{1,2})((?:RP|SP|CP|BUP|GTP|SL|AP|CG)\d+)$/.exec(t); return m ? m[1] + ' ' + m[2] : t; }   // (the lot number and plan, e.g. 1 RP100175)
 function lotInterior(rings) {   // a point well inside a lot (its largest ring): the centroid if it is comfortably inside, otherwise the inside sample point furthest from the edges
   let R = null, A = 0; for (const r of rings || []) { const a = Math.abs(ringArea(r)); if (a > A) { A = a; R = r; } } if (!R || R.length < 4) return null;
   const inR = (x, y) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const a = R[i], b = R[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -9244,9 +9262,9 @@ function drawServices(model, o, tf, M, obst) {   // obst: label boxes already on
             // mouse move slow (the browser works out the whole dashed line, off the sheet too, to see what the pointer is over)
             let d = ''; for (const pc of clipLine(P, vis)) { for (let i = 0; i < pc.length; i++) d += (i ? 'L' : 'M') + f2(pc[i][0]) + ' ' + f2(pc[i][1]); for (let i = 1; i < pc.length; i++) segs.push([pc[i - 1][0], -pc[i - 1][1], pc[i][0], -pc[i][1], Math.max(0.3, w / 2)]); }
             if (d) groups.set(key, (groups.get(key) || '') + d);
-            if (d && (cat === 'sewer' || cat === 'storm')) { const fd = svcFlowDir(model, it, a, p); if (fd) {   // the way it flows: small arrows along the line, from the invert levels
+            if (d && o.svcFlow !== false && (cat === 'sewer' || cat === 'storm')) { const fd = svcFlowDir(model, it, a, p); if (fd) {   // the way it flows: small arrows along the line, from the invert levels
               let ad = ''; const mid = o.svcLabels !== false && it.lab && !it.thin ? 15 * Math.max(1, TS) : 0;
-              for (const pc of clipLine(P, inset)) for (const t3 of flowArrows(pc, fd, 40 * Math.max(1, TS), 3.2 * TS, 1.15 * TS, mid)) ad += 'M' + t3.map(q => f2(q[0]) + ' ' + f2(q[1])).join('L') + 'Z';
+              for (const pc of clipLine(P, inset)) for (const t3 of flowArrows(pc, fd, 22 * Math.max(1, TS), 4.8 * TS, 1.75 * TS, mid)) ad += 'M' + t3.map(q => f2(q[0]) + ' ' + f2(q[1])).join('L') + 'Z';
               if (ad) labels.push(`<path class="svcFlow" data-layer="${SVC_LAYER[cat]}" d="${ad}" fill="${def.color}" stroke="none"/>`); } }
             if (cat === 'storm' && dia > 0 && !it.thin && d) for (const sd of [1, -1]) {   // outer faces of the pipe, from the centreline and the diameter
               const O = offsetLine(p, sd * dia / 2000).map(q => tf(q[0], q[1])); let od = ''; for (const pc of clipLine(O, vis)) for (let i = 0; i < pc.length; i++) od += (i ? 'L' : 'M') + f2(pc[i][0]) + ' ' + f2(pc[i][1]);
@@ -10069,8 +10087,8 @@ function buildDXF(model, o) {
           for (const p of g.paths || []) {
             const dia = it.dia ? (+it.dia(a) || 0) : 0;
             if (cat === 'storm' && dia > 0 && !it.thin && p.length > 1) for (const sd of [1, -1]) for (const pc of clipLine(offsetLine(p, sd * dia / 2000), rin)) poly('E_SERV_SWD_OUTLINE', pc, false);
-            const fdD = cat === 'sewer' || cat === 'storm' ? svcFlowDir(model, it, a, p) : 0;
-            if (fdD) for (const pc of clipLine(p.map(q => [q[0], q[1]]), rin)) for (const t3 of flowArrows(pc, fdD, hs(40 * Math.max(1, TS)), hs(3.2 * TS), hs(1.15 * TS), o.svcLabels !== false && it.lab && !it.thin ? hs(15 * Math.max(1, TS)) : 0)) poly(SVL[cat] + '_FLOW', t3, true);
+            const fdD = o.svcFlow !== false && (cat === 'sewer' || cat === 'storm') ? svcFlowDir(model, it, a, p) : 0;
+            if (fdD) for (const pc of clipLine(p.map(q => [q[0], q[1]]), rin)) for (const t3 of flowArrows(pc, fdD, hs(22 * Math.max(1, TS)), hs(4.8 * TS), hs(1.75 * TS), o.svcLabels !== false && it.lab && !it.thin ? hs(15 * Math.max(1, TS)) : 0)) poly(SVL[cat] + '_FLOW', t3, true);
             for (const piece of clipLine(p.map(q => [q[0], q[1]]), rin)) {
               poly(layer, piece, false, 0, null, true);
               for (let i = 1; i < piece.length; i++) { const A = pq(piece[i - 1][0], piece[i - 1][1]), B = pq(piece[i][0], piece[i][1]); segsD.push([A[0], A[1], B[0], B[1], 0.4]); }
@@ -11104,7 +11122,7 @@ if (typeof document !== 'undefined') (() => {
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, lotPlan: !!($('showLotPlan') && $('showLotPlan').checked), numOff: state.numOff || {}, cfOp: state.cfOp != null ? state.cfOp : 100, buildings: $('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
-      drain: $('drainMode').checked && (!document.body.classList.contains('modeSI') || SP_PRESETS.has(state.preset)), drainCats: $('drainMode').checked, services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked, comms: !!($('svcComms') && $('svcComms').checked), gas: !!($('svcGas') && $('svcGas').checked) }, svcLabels: $('svcLabels').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked && !state.ms, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || (x.cat && !x.ml) || x.struct || mlOn(x.ml)) && onThisPlan(x)), propLots: state.preset === 'exsite' ? [] : plotsNow(), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml) && (state.preset !== 'exsite' || !u.lotAuto)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], surfaces: window.__surfOpts ? window.__surfOpts() || undefined : undefined, survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
+      drain: $('drainMode').checked && (!document.body.classList.contains('modeSI') || SP_PRESETS.has(state.preset)), drainCats: $('drainMode').checked, services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked, comms: !!($('svcComms') && $('svcComms').checked), gas: !!($('svcGas') && $('svcGas').checked) }, svcLabels: $('svcLabels').checked, svcFlow: !$('svcFlowArr') || $('svcFlowArr').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked && !state.ms, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || (x.cat && !x.ml) || x.struct || mlOn(x.ml)) && onThisPlan(x)), propLots: state.preset === 'exsite' ? [] : plotsNow(), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml) && (state.preset !== 'exsite' || !u.lotAuto)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], surfaces: window.__surfOpts ? window.__surfOpts() || undefined : undefined, survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
   }
 
   // the aerial for a plan: fetched in tiles (from the middle out) and put together on a canvas. On screen (live) each tile is shown on the plan as it comes in.
@@ -11487,6 +11505,16 @@ if (typeof document !== 'undefined') (() => {
     if (failed === n) throw new Error('no map tiles could be loaded from ' + src.name + (lastErr ? ' (' + lastErr.message + ')' : '') + '.');
     return { url: cv.toDataURL('image/jpeg', 0.92), attr: src.attr, failed, name: src.name };
   }
+  // the lot boundaries over a locality plan: the state cadastre's own drawing of the lots for the map window, every line made light grey
+  async function locLots(model) {
+    const M = SP.PG.modes.locality.map, { D, cosLat, cx, cy } = model.plan, k = D / (1000 * cosLat), hw = M.w / 2 * k, hh = M.h / 2 * k;
+    const sc = Math.min(4, 4000 / M.w, 4000 / M.h), W = Math.round(M.w * sc), H = Math.round(M.h * sc);
+    const q = new URLSearchParams({ bbox: [cx - hw, cy - hh, cx + hw, cy + hh].map(v => v.toFixed(2)).join(','), bboxSR: 3857, imageSR: 3857, size: W + ',' + H, format: 'png32', transparent: 'true', dpi: 96, layers: 'show:' + 120, f: 'image' });
+    const res = await fetch(SP.SVC.cad + '/export?' + q.toString()); SP.logSrc(SP.SVC.cad, res.ok); if (!res.ok) throw new Error('HTTP ' + res.status);
+    const bmp = await createImageBitmap(await res.blob()), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0);
+    const id = g.getImageData(0, 0, cv.width, cv.height), a = id.data; for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; a[i] = a[i + 1] = a[i + 2] = 165; a[i + 3] = Math.min(255, a[i + 3]); }
+    g.putImageData(id, 0, 0); return { url: cv.toDataURL('image/png'), D, cx, cy };
+  }
   async function fetchLocalityBase(model, progress) {
     const want = $('locBase').value || 'qld'; let err;
     for (const key of [want, 'qld', 'osm'].filter((k, i, a) => a.indexOf(k) === i)) {   // fall back to the other sources if one cannot be reached
@@ -11797,6 +11825,7 @@ if (typeof document !== 'undefined') (() => {
     if (!state.ms) { await msGo(true); }
     if (P.svc) setSvcTicks(P.svc === 'all' ? Object.keys(SVC_BOX) : P.svc);
     if ('cont' in P) $('showContours').checked = !!P.cont; if ('lab' in P && $('showContLabels')) $('showContLabels').checked = !!P.lab;
+    if ('bld' in P) $('buildings').checked = !!P.bld;   // (the Site step: no building outlines)
     if ('lev' in P) $('showLevels').checked = !!P.lev; if ('flow' in P) $('showFlow').checked = !!P.flow; if ('conn' in P) $('connNotes').checked = !!P.conn;
     if ('povl' in P) { for (const b of povlBoxes()) b.checked = P.povl === 'all' || (Array.isArray(P.povl) && P.povl.includes(b.dataset.k)); state.povlOff = []; syncPovlAll(); }
     if ('flood' in P) floodStep(!!P.flood);
@@ -11856,6 +11885,13 @@ if (typeof document !== 'undefined') (() => {
     msNav(G, D1);
   }
   window.__msViewChanged = () => { try { msCheck(); } catch (e) { console.error(e); } };
+  window.__msShowPt = (gx, gy) => {   // model space: if a point on the ground (e.g. a development application) is off the screen, zoom out about the middle of the view until it shows
+    const V = window.__wsView, m = state.model, plan = $('plan'); if (!state.ms || !V || !V.cur || !m || m.locality || !m.plan || !m.plan.ms || state.sheet || state.busy) return false;
+    const c = V.cur(), W = plan.clientWidth, H = plan.clientHeight; if (!c || !W || !H) return false;
+    const C = SP.sheetToGround(m, { pan: [0, 0] }, c.cx, c.cy), dist = Math.hypot(gx - C[0], gy - C[1]);
+    const hw = W / 2 / c.s * m.plan.D / 1000, hh = H / 2 / c.s * m.plan.D / 1000, need = dist / (Math.min(hw, hh) * 0.85);
+    if (!(need > 1)) return true; const vw = V.view; if (!vw) return false; vw.s = c.s / need; vw.fit = false; V.apply(); msCheck(); return true;   // (zoomed out on the screen first, then drawn again at that scale, as a zoom by hand)
+  };
   async function msNav(G, D1, showAll) {   // showAll: zoom out afterwards to show all that is loaded (Expand view)
     const m0 = state.model; if (!state.ms || !m0 || m0.locality || !m0.plan.ms || !state.rec) return;
     const tok = ++msTok, stale = () => tok !== msTok || !state.ms || state.model !== m0 || state.busy;
@@ -12034,7 +12070,7 @@ if (typeof document !== 'undefined') (() => {
       if (wasLay && !init) { state.tsBefore = state.ts; setDetail(false); }
       setSvcTicks(p.svc || ALL_SVC); $('showFlow').checked = $('showLevels').checked = $('drainMode').checked = $('hydAn').checked = false;
       $('connNotes').checked = !!p.svc && p.svc.includes('water');   // property connection notes: only in the maps that show water
-      if (wasLay || pc !== nc) { state.ts = nc === 'loc' ? 1.6 : 1.4; $('showLegend').checked = $('showInfo').checked = false; }   // infrastructure and locality plans: larger text and no legend / site details box until switched on
+      if (wasLay || pc !== nc) { state.ts = nc === 'loc' ? 3.2 : 1.4; $('showLegend').checked = $('showInfo').checked = false; }   // infrastructure and locality plans: larger text and no legend / site details box until switched on
     }
     if (!init && !!prev.loc !== !!p.loc) { $('scale').value = ''; setCustom(''); state.viewOff = [0, 0]; $('panx').value = 0; $('pany').value = 0; }   // a locality plan and a site plan need very different scales: back to automatic
     const sameExtent = isLay && wasLay && !!prev.side === !!p.side;
@@ -12539,8 +12575,8 @@ if (typeof document !== 'undefined') (() => {
     const ar = m.subject.area ? Math.round(m.subject.area) + ' m²' : '—';
     $('info').innerHTML =
       '<span class="ii"><b>' + escapeHtml(SP.lotOnPlan(m.subject.lotplan || '')) + '</b> · ' + ar + ' · ' + escapeHtml(m.subject.tenure || '') + '</span>' +
-      ' <span class="sep">&nbsp;|&nbsp;</span> <span class="ii"><span class="scalebadge">' + (m.plan.ms ? 'Model space, about 1:' + m.plan.D : 'Scale 1:' + m.plan.D + ' @ A1') + '</span></span> <span class="sep">&nbsp;|&nbsp;</span> <span class="ii">' + (m.plan.ms ? 'True north' : 'Rotation ' + (Math.round(m.plan.theta * 1800 / Math.PI) / 10) + '°') + '</span> ' +
-      '<span class="sep">&nbsp;|&nbsp;</span> <span class="ii">Contours: ' + (m.cont && m.cont.interval ? m.cont.interval + ' m' : 'none available') + '</span>';
+      (m.plan.ms ? '' : ' <span class="sep">&nbsp;|&nbsp;</span> <span class="ii"><span class="scalebadge">' + (m.plan.ms ? 'Model space, about 1:' + m.plan.D : 'Scale 1:' + m.plan.D + ' @ A1') + '</span></span> <span class="sep">&nbsp;|&nbsp;</span> <span class="ii">' + (m.plan.ms ? 'True north' : 'Rotation ' + (Math.round(m.plan.theta * 1800 / Math.PI) / 10) + '°') + '</span> ' +
+      '<span class="sep">&nbsp;|&nbsp;</span> <span class="ii">Contours: ' + (m.cont && m.cont.interval ? m.cont.interval + ' m' : 'none available') + '</span>');   // (in model space: just the lot, no scale, north or contour line)
     if (m.locality) $('info').innerHTML = '<b>' + escapeHtml(SP.lotOnPlan(m.subject.lotplan || '')) + '</b> · ' + ar + ' &nbsp;|&nbsp; <span class="scalebadge">Locality plan 1:' + m.plan.D + ' @ A1</span> &nbsp;|&nbsp; Street map: ' + (m.baseAttr ? escapeHtml(m.baseAttr) : 'loading…');
     $('dlDxf').disabled = $('dxfAerial').disabled = !!m.locality;
     $('dlDxf').title = m.locality ? 'The locality plan is a street-map image, so there is no DXF for it – use the PDF or JPG' : '';
@@ -12591,6 +12627,7 @@ if (typeof document !== 'undefined') (() => {
           const r = await fetchLocalityBase(lm, (d, n) => setStatus(typeof d === 'string' ? d : 'Fetching street map tiles – ' + d + ' of ' + n + '…'));
           lm.baseAttr = r.attr; await setImage(r.url);
           render();
+          try { setStatus('Fetching the lot boundaries…'); const li = await locLots(lm); if (li && state.model === lm) { lm.lotImg = li; render(); } } catch (e) { /* the map is fine without them */ }
           setStatus('Done. ' + (r.failed ? r.failed + ' map tile(s) could not be loaded. ' : '') + (r.note || '') + 'Use the scale +/- buttons to zoom, and the text size buttons to make the map text larger or smaller.', r.failed || r.note ? 'warn' : 'ok');
         } catch (e) { setStatus('Plan drawn without the street map: ' + e.message, 'warn'); render(); return; }
         if (!quiet) $('plan').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -16245,6 +16282,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
     $('rotation').addEventListener('change', () => queueRedraw(0));
     $('rotation').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('rotation').blur(); } });
     $('svcLabels').addEventListener('change', () => renderSoon());
+    if ($('svcFlowArr')) $('svcFlowArr').addEventListener('change', () => renderSoon('Updating the flow arrows…'));
     $('svcExt').addEventListener('change', () => { $('detailMode').checked = $('svcExt').checked; renderSoon('Updating service labels…'); });
     $('connNotes').addEventListener('change', () => renderSoon('Updating connection notes…'));
     $('hydAn').addEventListener('change', () => { if (state.model && state.model.hose && state.model.hose.failed) state.model.hose = null; renderSoon('Updating hydrant coverage check…'); });
@@ -18469,7 +18507,12 @@ function hook(m, o, tf, M) {
     const c = TM.fwd(S.site.lat, S.site.lng, z), p0 = tf(c[0], c[1]), p1 = tf(c[0] + S.q.radius, c[1]), rr = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
     out.push(`<circle data-layer="EX-DEV-APPLICATIONS" cx="${f2(p0[0])}" cy="${f2(p0[1])}" r="${f2(rr)}" fill="none" stroke="#a4532c" stroke-width="${f2(0.35 * TS)}" stroke-dasharray="${f2(2.5 * TS)} ${f2(1.5 * TS)}"/>`);
   }
-  const placed = [], r = 2.3 * TS;
+  const MS = !!(window.__SPState && window.__SPState.ms), K = MS ? 2 : 1;   // (model space: the markers twice the size)
+  if (S.sel && S.lot && S.lot[S.sel]) {   // the application picked in the list: its property outlined in a glow
+    let d = ''; for (const R of S.lot[S.sel]) for (const ring of R) d += ring.map((c, i) => { const q = tf(c[0], c[1]); return (i ? 'L' : 'M') + f2(q[0]) + ' ' + f2(q[1]); }).join('') + 'Z';
+    if (d) out.push(`<g data-layer="EX-DEV-APPLICATIONS" pointer-events="none"><path d="${d}" fill="#ffd21f" fill-opacity="0.18" stroke="#ffd21f" stroke-opacity="0.55" stroke-width="${f2(2.6 * TS * K)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ff6a00" stroke-width="${f2(0.7 * TS * K)}" stroke-linejoin="round"/></g>`);
+  }
+  const placed = [], r = 2.3 * TS * K;
   for (const a of S.visible.slice().reverse()) {   // the nearest drawn last, on top
     const p = S.pos[a.ramId]; if (!p) continue;
     const g = TM.fwd(p.lat, p.lng, z), q = tf(g[0], g[1]); if (!inM(q)) continue;
@@ -18477,10 +18520,12 @@ function hook(m, o, tf, M) {
     while (placed.some(P => Math.hypot(P[0] - x, P[1] - y) < r * 1.6) && k < 12) { k++; const ang = k * 2.4; x = q[0] + Math.cos(ang) * r * 1.7 * Math.ceil(k / 6); y = q[1] + Math.sin(ang) * r * 1.7 * Math.ceil(k / 6); }
     placed.push([x, y]);
     const s = ST[a.progress] || STATUS[3], n = S.num[a.ramId];
-    out.push(`<g data-layer="EX-DEV-APPLICATIONS"><title>${esc(n + '. ' + a.ramId + ' – ' + a._addr + ' – ' + a.applicationType + ' – ' + s.label + (a.stage ? ', ' + a.stage : ''))}</title>` +
-      (k ? `<path d="M${f2(q[0])} ${f2(q[1])}L${f2(x)} ${f2(y)}" stroke="#000" stroke-width="${f2(0.18 * TS)}"/>` : '') +
-      `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="${s.col}" stroke="#000" stroke-width="${f2(0.25 * TS)}"/>` +
-      `<text x="${f2(x)}" y="${f2(y + 0.85 * TS)}" text-anchor="middle" font-size="${f2((n > 99 ? 1.9 : 2.4) * TS)}" font-weight="700" fill="#fff" font-family="Arial">${n}</text></g>`);
+    const selA = a.ramId === S.sel;
+    out.push(`<g data-layer="EX-DEV-APPLICATIONS" class="daMk" data-da="${esc(a.ramId)}" style="cursor:pointer"><title>${esc(n + '. ' + a.ramId + ' – ' + a._addr + ' – ' + a.applicationType + ' – ' + s.label + (a.stage ? ', ' + a.stage : ''))}</title>` +
+      (k ? `<path d="M${f2(q[0])} ${f2(q[1])}L${f2(x)} ${f2(y)}" stroke="#000" stroke-width="${f2(0.18 * TS * K)}"/>` : '') +
+      (selA ? `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r * 1.55)}" fill="#ffd21f" fill-opacity="0.45" stroke="#ff6a00" stroke-width="${f2(0.35 * TS * K)}"/>` : '') +
+      `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="${s.col}" stroke="#000" stroke-width="${f2(0.25 * TS * K)}"/>` +
+      `<text x="${f2(x)}" y="${f2(y + 0.85 * TS * K)}" text-anchor="middle" font-size="${f2((n > 99 ? 1.9 : 2.4) * TS * K)}" font-weight="700" fill="#fff" font-family="Arial" pointer-events="none">${n}</text></g>`);
   }
   return { svg: out.join('') };
 }
@@ -18665,7 +18710,7 @@ if (typeof document !== 'undefined') (() => {
       '<div class="daDn"><a data-a="prev" title="Preview: ' + esc(d.fileName) + '">' + hl(d.fileName) + '</a><small>' + hl(d.category || '') + ' · ' + esc(d.fileDate || '') + ' · ' + fmtKB(d.fileSize) + (t && t.n ? ' · ' + t.n + ' pp' : '') + '</small></div>' +
       '<span class="daDa"><button type="button" class="daIb" data-a="prev" title="Preview">' + I.eye + '</button><a class="daIb" href="' + esc(docUrl(d, false)) + '" download title="Download">' + I.down + '</a></span></div>';
   }
-  function paintDocs(id) { const el = document.querySelector('#daList .daApp[data-id="' + id + '"] .daDl'); if (el) el.innerHTML = docsHtml(id); }
+  function paintDocs(id) { for (const el of document.querySelectorAll('#daList .daApp[data-id="' + id + '"] .daDl, #daPop .daApp[data-id="' + id + '"] .daDl')) el.innerHTML = docsHtml(id); }
   const findDoc = (id, did) => [].concat((S.docs[id] || {}).list || [], (S.subs[id] || {}).list || []).find(d => d.documentId === did) || null;
 
   // ---- preview (a window over the page)
@@ -18677,15 +18722,21 @@ if (typeof document !== 'undefined') (() => {
     w.innerHTML = '<div class="daPvBox" role="dialog" aria-modal="true" aria-label="Document preview"><div class="daPvHd">' +
       '<button type="button" class="daIb" data-m="p" title="Previous document (←)">' + I.prev + '</button><button type="button" class="daIb" data-m="n" title="Next document (→)">' + I.next + '</button>' +
       '<div class="daPvT"></div><a class="btn sm" data-m="dl" download>Download</a><a class="btn sm" data-m="tab" target="_blank" rel="noopener">New tab</a>' +
-      '<button type="button" class="daIb" data-m="x" title="Close (Esc)">' + I.x + '</button></div><div class="daPvBd"><iframe title="Document preview"></iframe></div></div>';
+      '<button type="button" class="daIb" data-m="x" title="Close (Esc)">' + I.x + '</button></div><div class="daPvBd"><iframe title="Document preview"></iframe></div><span class="daPvGrip" title="Drag to resize"></span></div>';
     document.body.appendChild(w); pv = { w, lst, i: Math.max(0, lst.indexOf(doc)) };
     const show = (i, pg) => {
-      pv.i = (i + lst.length) % lst.length; const d = lst[pv.i], u = docUrl(d, true) + (pg ? '#page=' + pg : '');
+      pv.i = (i + lst.length) % lst.length; const d = lst[pv.i], u = docUrl(d, true) + '#page=' + (pg || 1) + '&view=Fit&zoom=page-fit';   // (opens on the first page, or the page asked for, the whole page in view)
       w.querySelector('.daPvT').innerHTML = '<b>' + esc(d.fileName) + '</b><small>' + esc((a ? a.ramId + ' · ' : '') + (d.category || '') + ' · ' + (d.fileDate || '') + ' · ' + fmtKB(d.fileSize)) + ' · ' + (pv.i + 1) + ' of ' + lst.length + '</small>';
       w.querySelector('[data-m=dl]').href = docUrl(d, false); w.querySelector('[data-m=tab]').href = u;
       const f = document.createElement('iframe'); f.title = 'Document preview'; f.src = u; w.querySelector('iframe').replaceWith(f);
     };
     show(pv.i, page);
+    { // drag the corner to resize the window (the frame is covered while dragging, so the PDF doesn't take the pointer)
+      const box = w.querySelector('.daPvBox'), grip = w.querySelector('.daPvGrip'); let st = null;
+      grip.addEventListener('pointerdown', e => { e.preventDefault(); const r = box.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, w: r.width, h: r.height }; box.classList.add('sizing'); grip.setPointerCapture(e.pointerId); });
+      grip.addEventListener('pointermove', e => { if (!st) return; box.style.width = Math.max(420, Math.min(innerWidth - 16, st.w + 2 * (e.clientX - st.x))) + 'px'; box.style.height = Math.max(300, Math.min(innerHeight - 16, st.h + 2 * (e.clientY - st.y))) + 'px'; });
+      const end = () => { st = null; box.classList.remove('sizing'); }; grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    }
     w.addEventListener('click', e => { if (e.target === w) return closePv(); const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m; if (k === 'x') closePv(); else if (k === 'p') show(pv.i - 1); else if (k === 'n') show(pv.i + 1); });
     w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closePv(); } else if (e.key === 'ArrowLeft') show(pv.i - 1); else if (e.key === 'ArrowRight') show(pv.i + 1); });
     w.focus();
@@ -18895,7 +18946,14 @@ if (typeof document !== 'undefined') (() => {
     q1('[data-k=sort]').onchange = e => { S.sort = e.target.value; apply(); };
     q1('[data-k=ft]').onclick = ftDialog; q1('[data-k=zipall]').onclick = zipDialog; q1('[data-k=csv]').onclick = csv;
     q1('[data-k=wide]').onclick = e => { const on = document.body.classList.toggle('daWide'); e.currentTarget.textContent = on ? 'Narrower panel' : 'Wider panel'; setTimeout(() => window.dispatchEvent(new Event('resize')), 30); };
-    const L = $('daList');
+    wire($('daList'));
+    // a marker on the plan: the application in a window over the plan
+    document.addEventListener('click', e => { const mk = e.target.closest && e.target.closest('#plan .daMk'); if (!mk) return; e.preventDefault(); e.stopPropagation(); openPop(mk.dataset.da); }, true);
+    paintConn(); syncSite();
+    setInterval(() => { if (R.offsetParent || S.apps.length) syncSite(); }, 1500);   // the site can change at any time (a new address, another lot added)
+  }
+  function wire(L) {
+    L.addEventListener('click', e => { if (e.target.closest('[data-a], a, button, summary, details, input, select')) return; const c = e.target.closest('.daApp'); if (c && L.id === 'daList') pickApp(c.dataset.id); });
     L.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.daDocs')) return; const id = d.closest('.daApp').dataset.id; if (d.open) { S.open[id] = true; paintDocs(id); } else delete S.open[id]; }, true);
     L.addEventListener('click', e => {
       const t = e.target.closest('[data-a]'); if (!t) return; const c = t.closest('.daApp'), id = c && c.dataset.id, a = t.dataset.a;
@@ -18907,10 +18965,29 @@ if (typeof document !== 'undefined') (() => {
       else if (a === 'retry') { delete S.docs[id]; paintDocs(id); }
       else if (a === 'subs') { fetchSubs(id).then(() => paintDocs(id)); paintDocs(id); }
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && pv) closePv(); });
-    paintConn(); syncSite();
-    setInterval(() => { if (R.offsetParent || S.apps.length) syncSite(); }, 1500);   // the site can change at any time (a new address, another lot added)
   }
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (pv) closePv(); else if ($('daPop')) closePop(); });
+  // pick an application in the list: its property outlined on the plan (fetched from the cadastre at its location), and in model space the view zooms out until it shows
+  async function pickApp(id) {
+    const m = model(), p = S.pos[id]; S.sel = S.sel === id ? null : id; S.lot = S.lot || {};
+    for (const el of document.querySelectorAll('#daList .daApp')) el.classList.toggle('sel', el.dataset.id === S.sel);
+    redraw(); if (!S.sel || !m || !p) return;
+    if (!S.lot[id] && core && core.SVC) { try {
+      const q = new URLSearchParams({ geometry: p.lng + ',' + p.lat, geometryType: 'esriGeometryPoint', inSR: 4326, spatialRel: 'esriSpatialRelIntersects', outFields: 'lotplan', returnGeometry: true, outSR: m.subject.wkid, f: 'json' });
+      const j = await (await fetch(core.SVC.cad + '/120/query?' + q.toString())).json(); S.lot[id] = (j.features || []).filter(f => f.geometry && f.geometry.rings).map(f => f.geometry.rings); } catch (e) { S.lot[id] = []; } redraw(); }
+    if (S.sel !== id || !S.site) return; const g = TM.fwd(p.lat, p.lng, S.site.zone); if (window.__msShowPt) window.__msShowPt(g[0], g[1]);
+  }
+  // a marker clicked on the plan: the application's card in a larger window
+  function openPop(id) {
+    const a = S.byId[id]; if (!a) return; closePop();
+    const w = document.createElement('div'); w.id = 'daPop'; w.tabIndex = -1;
+    w.innerHTML = '<div class="daPopBox" role="dialog" aria-label="Development application"><div class="daPopHd"><b>Development application ' + S.num[id] + '</b><button type="button" class="daIb" data-m="x" title="Close (Esc)">' + I.x + '</button></div><div class="daPopBd">' + card(a) + '</div></div>';
+    document.body.appendChild(w); const bd = w.querySelector('.daPopBd'); wire(bd);
+    if (S.open[id]) { const d = bd.querySelector('details.daDocs'); if (d) { d.open = true; paintDocs(id); } }
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-m=x]')) closePop(); });
+    w.focus();
+  }
+  function closePop() { const w = $('daPop'); if (w) w.remove(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.__daEnsure = () => { try { init(); syncSite(); } catch (e) { console.error(e); } };
 })();
@@ -18965,7 +19042,7 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 
 <details><summary>3. The panels</summary>
 <ul>
-<li data-app="groundwork"><b>The left bar in Groundwork</b> is the investigation itself, in order: <b>Site</b> (find the property and the lots that make it up), <b>Existing services</b>, <b>Planning overlays</b>, <b>Flooding</b>, <b>Drainage</b> (flow arrows, external catchments and the peak flows), <b>Import overlays</b> (proposed plans, surveys and pictures laid over the site) and <b>Generate plans</b> (tick the plans you want – the existing site plan, due diligence, the <b>locality plan</b>, the overlay and flood maps, the infrastructure maps – each one a layout sheet, its name alone in the list (hover it for what it is); each new layout sheet's tab glows, with a <i>New layout sheet</i> tag above it), then <b>Export</b> (every way out: all the sheets together as one combined PDF, JPG, DXF with or without the aerial, the infrastructure maps, the full site report, the project and Push to Sandpit). Each opens its own panel with a one-line subtitle, switches on the layers it is about, and has Back and Next at the top to the one before and after it (the last one is Push to Sandpit). <b>Planning overlays</b> steps through the overlays one at a time with ‹ and ›, each on its own on the plan: Flooding first (both flood overlays together), then coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage, and last all of them together; <i>Collapse all</i> / <i>Expand all</i> folds up every overlay's list (open to start with). To the right of each layer's name in Layers (and in the steps) is a sample of its line or symbol as it is drawn on the plan, letters and all – model space has no legend. The kerb lines are off to start with. Under each service in the list is where it comes from (the authority and how many features round the site), or that none were found round the site, or that its source could not be reached. The planning scheme overlays are drawn in the council's own colours where its map service gives them (Brisbane's flood planning areas in its blues, darkest for area 1, and so on); any other area gets a colour from its name, the same every time. In model space, once you stop zooming for a moment the plan is drawn again at the scale of the view, so the lines, text, arrows and notes are back to their normal size on the screen. The start map opens on the aerial. Sewer and stormwater lines carry small arrows along them showing the way they flow, from the upstream and downstream invert levels in the authorities' data (the data does not say which end is which, so the end with the more even cover below the ground is taken as upstream; a line with no levels, or level ones, has no arrows). They are in the PDF and the DXF too (layers E_SERV_SEW_FLOW and E_SERV_SWD_FLOW). <b>Aerial</b> in the view bar switches the aerial on and off. Groundwork opens straight to the start map (the start card shows only if the map can't load). While a layout sheet is on screen, <b>Export sheet</b> at the top right gives that sheet alone as a PDF, JPG, DXF or DXF with the aerial, or all the sheets as one combined PDF. Settings has no plan presets, title block choices, map buttons or locality plan in Groundwork: the plans are made in Generate plans, and a title block of your own comes in through Import. At the foot: <b>Import</b> (as before: open a project, a proposed plan, your own title block), <b>Layers</b>, <b>Adjust</b> (the layout adjustments, then <i>Surfaces</i>: contours, survey contours, DEM and TIN), <b>Sources</b>, <b>Settings</b> (with the sheet layout and title block), the manual and About. Sheets are the tabs along the bottom of the drawing area. <b>Properties</b> has no place on the bar: select a drawing, a catchment, a callout or a text box (or right-click it and choose <i>Properties…</i>) and they slide out over the left of the plan – the plan does not move or redraw – and away again when nothing is selected. <kbd>Esc</kbd> or × slides them away (the object stays selected). Groundwork has no catchment bar above the plan (the catchment tools are in the Drainage step) and no Sheets &amp; sections tools.</li>
+<li data-app="groundwork"><b>The left bar in Groundwork</b> is the investigation itself, in order: <b>Site</b> (find the property and the lots that make it up), <b>Existing services</b>, <b>Planning overlays</b>, <b>Flooding</b>, <b>Drainage</b> (flow arrows, external catchments and the peak flows), <b>Import overlays</b> (proposed plans, surveys and pictures laid over the site) and <b>Generate plans</b> (tick the plans you want – the existing site plan, due diligence, the <b>locality plan</b>, the overlay and flood maps, the infrastructure maps – each one a layout sheet, its name alone in the list (hover it for what it is); the locality plan sheet has just a thin frame round the street map – no information box, scale bar or north arrow – its text twice the usual size and the lot boundaries in light grey; each new layout sheet's tab glows, with a <i>New layout sheet</i> tag above it), then <b>Export</b> (every way out: all the sheets together as one combined PDF, JPG, DXF with or without the aerial, the infrastructure maps, the full site report, the project and Push to Sandpit). Each opens its own panel with a one-line subtitle, switches on the layers it is about, and has Back and Next at the top to the one before and after it (the last one is Push to Sandpit). <b>Planning overlays</b> steps through the overlays one at a time with ‹ and ›, each on its own on the plan: Flooding first (both flood overlays together), then coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage, and last all of them together; <i>Collapse all</i> / <i>Expand all</i> folds up every overlay's list (open to start with). To the right of each layer's name in Layers (and in the steps) is a sample of its line or symbol as it is drawn on the plan, letters and all – model space has no legend. The kerb lines are off to start with. Under each service in the list is where it comes from (the authority and how many features round the site), or that none were found round the site, or that its source could not be reached. The planning scheme overlays are drawn in the council's own colours where its map service gives them (Brisbane's flood planning areas in its blues, darkest for area 1, and so on); any other area gets a colour from its name, the same every time. In model space, once you stop zooming for a moment the plan is drawn again at the scale of the view, so the lines, text, arrows and notes are back to their normal size on the screen. The start map opens on the aerial. Sewer and stormwater lines carry small arrows along them showing the way they flow, from the upstream and downstream invert levels in the authorities' data (the data does not say which end is which, so the end with the more even cover below the ground is taken as upstream; a line with no levels, or level ones, has no arrows). They are in the PDF and the DXF too (layers E_SERV_SEW_FLOW and E_SERV_SWD_FLOW). <i>Flow direction arrows</i> (under Extended services info) switches them off and on. The lot on plan under each house number reads e.g. <i>1 RP100175</i>. The Site step leaves the building outlines off. <b>Aerial</b> in the view bar switches the aerial on and off. Groundwork opens straight to the start map (the start card shows only if the map can't load). While a layout sheet is on screen, <b>Export sheet</b> at the top right gives that sheet alone as a PDF, JPG, DXF or DXF with the aerial, or all the sheets as one combined PDF. Settings has no plan presets, title block choices, map buttons or locality plan in Groundwork: the plans are made in Generate plans, and a title block of your own comes in through Import. At the foot: <b>Import</b> (as before: open a project, a proposed plan, your own title block), <b>Layers</b>, <b>Adjust</b> (the layout adjustments, then <i>Surfaces</i>: contours, survey contours, DEM and TIN), <b>Sources</b>, <b>Settings</b> (with the sheet layout and title block), the manual and About. Sheets are the tabs along the bottom of the drawing area. <b>Properties</b> has no place on the bar: select a drawing, a catchment, a callout or a text box (or right-click it and choose <i>Properties…</i>) and they slide out over the left of the plan – the plan does not move or redraw – and away again when nothing is selected. <kbd>Esc</kbd> or × slides them away (the object stays selected). Groundwork has no catchment bar above the plan (the catchment tools are in the Drainage step) and no Sheets &amp; sections tools.</li>
 <li data-app="groundwork"><b>Markup tools</b> (top right) slides the tool palette out from the right; its arrow points the way the palette will go.</li>
 <li><b>Site</b>: the lot, area, scale and rotation, and Add lot.</li>
 <li><b>Sheets</b>: a card for the layout and each detail plan, with its preview (the × to delete a sheet shows at its corner when the pointer is over it, and <i>+ New layout sheet</i> is the dashed card). Click one to show it (it opens zoomed to the extents of the whole sheet); change a detail's scale or delete it here. The same sheets are also <b>tabs along the bottom left of the drawing area</b>, as in CAD: click a tab to open that sheet, right-click it for the same menu as in Sheets (rename, move, delete…), and press <b>+</b> for a new layout sheet. Scroll the wheel over the tabs to move along them when there are many.</li>
@@ -19186,6 +19263,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 <p><b>Finding them.</b> Set the <b>radius</b> (10 m to 5 km, measured from the middle of the site's lots), a <b>date range</b> by date lodged or date decided (or none, for everything since 2004), and the groups: development applications (material change of use, reconfiguring a lot, operational work, building work and so on) and building referrals (siting variations, since December 2021). Press <i>Find the applications</i>. The radius, dates and groups are saved with the project.</p>
 <p><b>The list.</b> Each application shows its address and number, its distance from the site, its status (in progress, on public notification, decided – the current approval – or past – superseded), its outcome, its types, a short description of the use, the dates, the assessment level and officer, and the applicant and consultant. The filters for status, outcome, application type and assessment level change the list at once; sort it by distance or date. Each application has a number, and the same number is on the plan in a marker coloured by status, with the search circle (layer EX-DEV-APPLICATIONS; untick <i>Show on the plan</i> to leave them off). <i>Wider panel</i> makes the list easier to read.</p>
 <p><b>Documents.</b> Open <i>Documents</i> on an application for its published documents, newest first, each with its category, date and size: the eye previews it in a window over the page (← and → step through the application's documents), the arrow downloads it. <i>Submissions received</i> lists the public submissions. <i>Download all</i> on an application saves its documents in one zip; <i>Download all</i> above the list saves the documents of every application in the list in one zip, a folder for each, with an index spreadsheet (it can leave out the plans, or keep to the documents matching the keyword). <i>CSV</i> saves the list as a spreadsheet; <i>Development.i</i> opens the application on the council's site.</p>
+<p><b>On the plan.</b> Click an application in the list to outline its property on the plan in a yellow glow (in model space the view zooms out until it shows); click it again to clear it. Click a numbered marker on the plan (twice the size in model space) for that application's card in a larger window, with its documents. The document preview opens on the first page with the whole page in view, and its bottom right corner drags to resize it.</p>
 <p><b>Keyword search.</b> The keyword box searches every application in the radius: addresses, uses, applicants and officers, and the names and categories of their documents. Several words must all be there; put a phrase in "quotes". <i>Search inside PDFs</i> downloads the PDFs and reads their text (plans can be left out, and big files skipped), so the keyword box finds words inside them too: each application shows the documents that match, the pages (click one to open the document at that page) and a snippet. The text is kept in the browser, so searching the same area again is instant. Scanned documents with no text in them can't be searched.</p>
 <p><b>What to bear in mind.</b> Development.i is updated nightly and does not replace the council's official property searches. An application's location is the land it was lodged over (a large application can cover many lots: its marker is the one nearest the site). Groundwork uses the same requests as the Development.i pages: if the council changes them, this panel will need updating.</p>
 </details>
@@ -19609,7 +19687,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       const M = window.__legSwatches ? window.__legSwatches() : null; if (!M || !M.size) return; const keys = [...M.keys()];
       const s2 = keys.join('|') + '#' + document.querySelectorAll('#detShow input, #detSvc input, #detPovl input').length; if (s2 === sig && !document.querySelector('.lgSwNew')) return; sig = s2;
       for (const inp of document.querySelectorAll('#detShow input[type=checkbox], #detSvc input[type=checkbox], #detPovl input[type=checkbox]')) {
-        const lab = inp.closest('label'); if (!lab || lab.hidden || inp.id === 'connNotes') continue; let t = null; const sp0 = lab.querySelector(':scope > .lgSw'), ltx = lab.textContent.replace(sp0 ? sp0.textContent : '', '');
+        const lab = inp.closest('label'); if (!lab || lab.hidden || inp.id === 'connNotes' || inp.id === 'svcFlowArr') continue; let t = null; const sp0 = lab.querySelector(':scope > .lgSw'), ltx = lab.textContent.replace(sp0 ? sp0.textContent : '', '');
         if (SVC[inp.id]) t = keys.find(k => SVC[inp.id](k.toUpperCase()));
         else if (!/name|label|level|size|invert|number|legend|details|box|coverage|connection/i.test(ltx)) { const ws2 = words(ltx); if (ws2.length) { let best = 0;   // (text-only layers get none) the row that has the first word, and most of the others
             for (const k of keys) { const kw = words(k), hit2 = w => kw.includes(w); if (!hit2(ws2[0])) continue; const sc = ws2.filter(hit2).length; if (sc > best) { best = sc; t = k; } } } }
@@ -20071,20 +20149,20 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         act('Another layout sheet…', 'Any kind of plan, or a copy of a sheet, with + at the bottom', 'presets', () => { const b = document.querySelector('#sheetTabs .sAdd'); if (b) b.click(); }, np));
     }
     const STEPS = [
-      { t: 'Find the property', lay: { cats: false, svc: [], cont: false, lev: false, flow: false, povl: [], flood: false, conn: false }, d: 'Type the street address in the address search and press Go. Groundwork finds the lot, the contours, the services and the aerial, and opens the site in model space: the plan on its own, true north, with no sheet round it. Drag to move around it and use the wheel to zoom. If the site covers more than one lot, add the others here.',
+      { t: 'Find the property', lay: { bld: false, cats: false, svc: [], cont: false, lev: false, flow: false, povl: [], flood: false, conn: false }, d: 'Type the street address in the address search and press Go. Groundwork finds the lot, the contours, the services and the aerial, and opens the site in model space: the plan on its own, true north, with no sheet round it. Drag to move around it and use the wheel to zoom. If the site covers more than one lot, add the others here.',
         done: () => !noplanNow(), body: bd => { if (noplanNow()) { const b = el('button', { class: 'stBig', type: 'button', html: I.search + '<span><b>Search for an address</b><small>Takes you to the search box</small></span>' }); b.onclick = () => { const a = $('addr'); if (a) { a.focus(); a.select(); } }; bd.appendChild(b); } borrow($('cardAddr'), bd); borrow($('info'), bd); } },
-      { t: 'Look at the existing services', lay: { cats: false, svc: 'all', cont: false, lev: false, flow: false, povl: [], flood: false, conn: false }, d: 'Sewer, water, stormwater, electrical, gas and communications from the authorities\' open data. Switch each one on or off, add the detail (inverts, levels, asset numbers) and check the hydrant coverage. To trace a service from a survey or a BYD plan, use Services on the right.',
+      { t: 'Look at the existing services', lay: { bld: true, cats: false, svc: 'all', cont: false, lev: false, flow: false, povl: [], flood: false, conn: false }, d: 'Sewer, water, stormwater, electrical, gas and communications from the authorities\' open data. Switch each one on or off, add the detail (inverts, levels, asset numbers) and check the hydrant coverage. To trace a service from a survey or a BYD plan, use Services on the right.',
         body: bd => { bd.appendChild(el('div', { class: 'stWarn', html: '<b>Don\'t rely on these services.</b> They are the authorities\' open data: often incomplete, out of date or out of place. Before any design or digging, lodge a Before You Dig Australia enquiry for the asset owners\' own plans, and have the services located on site. <a href="https://www.byda.com.au/" target="_blank" rel="noopener">Lodge an enquiry at byda.com.au ›</a>' }));
           borrow($('detSvc'), bd); const g = el('div', { class: 'stGrid' }); bd.appendChild(g); borrow(lab('svcExt'), g); borrow(lab('hydAn'), g);
           bd.appendChild(act('Add your own data source…', 'An ArcGIS REST service (a council\'s, an authority\'s or your own): say which of its layers are which services', 'sources', () => { openPane('sources'); setTimeout(() => { const u = $('srcUrl'); if (u) u.focus(); }, 80); })); } },
-      { t: 'Check the planning overlays', lay: { cats: false, svc: [], cont: true, lab: true, lev: false, flow: false, povl: ['floodr', 'floodo'], flood: false, conn: false }, d: 'The council planning scheme overlays: flooding, overland flow, coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils and heritage. Tick one to load it and see it on the plan (and in its legend).',
+      { t: 'Check the planning overlays', lay: { bld: true, cats: false, svc: [], cont: true, lab: true, lev: false, flow: false, povl: ['floodr', 'floodo'], flood: false, conn: false }, d: 'The council planning scheme overlays: flooding, overland flow, coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils and heritage. Tick one to load it and see it on the plan (and in its legend).',
         body: bd => borrow($('detPovl'), bd) },
-      { t: 'Check the flood studies', lay: { cats: false, svc: [], cont: false, lev: false, flow: false, povl: [], flood: true, conn: false }, d: 'Brisbane sites: the council\'s flood model results. Groundwork finds the creek, coastal and overland flow studies that cover the site and the council\'s flood levels for the lot. Tick a study to fetch its results and see the depth, flood level, velocity or hazard on and around the site for each design event.',
+      { t: 'Check the flood studies', lay: { bld: true, cats: false, svc: [], cont: false, lev: false, flow: false, povl: [], flood: true, conn: false }, d: 'Brisbane sites: the council\'s flood model results. Groundwork finds the creek, coastal and overland flow studies that cover the site and the council\'s flood levels for the lot. Tick a study to fetch its results and see the depth, flood level, velocity or hazard on and around the site for each design event.',
         body: bd => borrow($('detFlood'), bd) },
-      { t: 'Levels', lay: { cats: false, svc: [], cont: true, lab: true, lev: true, flow: false, povl: [], flood: false, conn: false }, d: 'The contours come from the state LiDAR. Switch on the surface levels at the lot corners if they help. For anything that matters, bring in a detail survey\'s contours or TIN: it replaces the GIS contours where it covers.',
+      { t: 'Levels', lay: { bld: true, cats: false, svc: [], cont: true, lab: true, lev: true, flow: false, povl: [], flood: false, conn: false }, d: 'The contours come from the state LiDAR. Switch on the surface levels at the lot corners if they help. For anything that matters, bring in a detail survey\'s contours or TIN: it replaces the GIS contours where it covers.',
         body: bd => { const g = el('div', { class: 'stGrid' }); bd.appendChild(g); for (const id of ['showContours', 'showContLabels', 'showLevels']) borrow(lab(id), g);
           bd.append(big('survPick', 'Survey contours (DXF / DWG)', 'The contour lines of a detail survey', 'proposed'), big('surfTinBtn', 'Survey TIN (DXF / DWG 3D faces)', 'A triangulated survey surface', 'proposed'), big('surfDemBtn', 'DEM (GeoTIFF, ASCII grid, XYZ)', 'A grid of levels', 'proposed')); } },
-      { t: 'Drainage', lay: { cats: true, svc: ['storm'], cont: true, lab: true, lev: false, flow: true, povl: [], flood: false, conn: false }, d: 'Which way the water runs over the site, the land outside it that drains onto it, and how much water comes – for each storm, by the Rational Method. The catchments come from the contours (a survey\'s where there is one): approximate, for a first look.',
+      { t: 'Drainage', lay: { bld: true, cats: true, svc: ['storm'], cont: true, lab: true, lev: false, flow: true, povl: [], flood: false, conn: false }, d: 'Which way the water runs over the site, the land outside it that drains onto it, and how much water comes – for each storm, by the Rational Method. The catchments come from the contours (a survey\'s where there is one): approximate, for a first look.',
         body: bd => drainStep(bd) },
       { t: 'Generate plans', d: 'Tick the plans you want: each one becomes a layout sheet – a tab along the bottom, after Model – set up with its own layers, legend, title and title block, at the scale that fits the site. Untick one to take it off. Open a sheet from its tab to see it (its plan is drawn then); model space stays as it is.',
         done: () => !!(window.__layKinds && window.__layKinds().length), body: bd => planList(bd) },
@@ -20161,6 +20239,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       rail.textContent = ''; for (const g of GW) rail.appendChild(paneEl[g.k].b); rail.appendChild(el('span', { class: 'wsRsp' }));
       for (const k of ['import', 'show', 'layout']) if (paneEl[k]) rail.appendChild(paneEl[k].b); rail.appendChild(el('span', { class: 'wsRsep' }));   // (Import as it was, above Layers; Export is under Generate plans)
       { const gx = (t, d, fn) => { const b = el('button', { class: 'btn', type: 'button', text: t }); b.onclick = fn; return xrow(t, d, b); };   // Export: the site report, the project and Push to Sandpit with the rest
+        for (const id of ['dlMaps', 'dlMapsLoc']) { const r = $(id) && $(id).closest('.wsXRow'); if (r) { r.hidden = true; r.style.setProperty('display', 'none', 'important'); } }   // (no infrastructure maps ZIP rows in Groundwork: the maps are sheets in Generate plans)
         const pr = expBox.querySelector('.wsXRow'); if (pr) { const h = pr.querySelector('.hint'); if (h) h.textContent = 'All the sheets together in one combined vector PDF (each layout sheet, then each detail plan), with named layers. For the sheet on screen alone, use Export sheet at the top.'; }
         expBox.append(gx('Full site report (PDF)', 'An A4 report of the site: its details, the locality plan, the services, a page for each planning overlay and flood study over the site, and the external catchments.', () => { if (window.__siteReport) window.__siteReport(); }),
           gx('Save project (.gwk)', 'Everything, to open again later.', () => { const b = $('saveSet'); if (b) b.click(); }),
