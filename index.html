@@ -1131,10 +1131,10 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
   .stWarn { margin:0 0 12px; padding:10px 12px; border:1px solid #a4532c; border-left:4px solid #a4532c; border-radius:6px; background:rgba(164,83,44,.12); font-size:13px; line-height:1.5; color:#eee; }
   .stWarn b { color:#fff; } .stWarn a { display:inline-block; margin-top:6px; color:#fff; font-weight:700; text-decoration:underline; }
   /* the side panel a lighter grey, so the line samples read */
-  #wsPanel, #wsPropFly { background:#424242; }
+  #wsPanel, #wsPropFly { background:#575757; }   /* (lighter, so the services' colours read well in the samples) */
   #wsPanel #wsPanelHd, #wsPropFly .pfHd { background:#3a3a3a; }
   /* a layer's line or symbol beside its switch */
-  .lgSw { display:inline-block; flex:none; width:86px; height:16px; margin:0 0 0 12px; padding:0; color:#e6e6e6; vertical-align:middle; }   /* (the line as drawn on the plan, to the right of its name: no box) */
+  .lgSw { display:inline-block; flex:none; width:94px; height:20px; margin:0 0 0 12px; padding:0; color:#e6e6e6; vertical-align:middle; }   /* (the line as drawn on the plan, to the right of its name: no box) */
   .lgSw svg { display:block; width:100%; height:100%; }
   #wsTop .wsAerBtn { display:inline-flex; align-items:center; gap:6px; width:auto; padding:0 10px; }
   #wsTop .wsAerBtn span { font-size:13px; font-weight:600; }
@@ -1281,6 +1281,18 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
   #daDlg .daDlgBd input[type=number] { font:inherit; padding:2px 4px; border:1px solid #bbb; border-radius:4px; }
   #daDlg .daDlgFt { display:flex; justify-content:flex-end; gap:6px; padding:0 14px 12px; }
   #daDlg .daLink { border:0; background:none; padding:0; text-decoration:underline; cursor:pointer; font:inherit; color:inherit; }
+
+/* the left bar: bigger, white names and icons, a little wider */
+#wsRail { width:82px !important; }
+#wsRail .ib { width:76px !important; min-height:50px; }
+#wsRail .ib svg { width:26px !important; height:26px !important; }
+#wsRail .ib .rl { font-size:11.5px !important; line-height:1.15; color:#fff !important; max-width:74px; font-weight:500; }
+#wsRail .ib.on .rl { color:#111 !important; }
+#wsRail .wsRsep { width:56px; }
+@media (max-height: 860px) { #wsRail .ib svg { width:24px !important; height:24px !important; } }
+/* under each service: its source, or none found */
+.lgSrc { margin:-2px 0 6px 34px; font-size:11.5px; line-height:1.3; color:#d6d6d6; }
+.lgSrc.none { color:#bdbdbd; font-style:italic; } .lgSrc.warn { color:#ffb38a; }
 </style>
 </head>
 <body>
@@ -1454,7 +1466,7 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
     <details id="detPovl">
       <summary>Planning overlays</summary>
       <div class="grp first">
-        <p class="hint" style="margin:0 0 4px">Planning scheme overlay mapping from the council's open data (ArcGIS REST), plus the state's regulated vegetation map. Tick an overlay to fetch and draw it for this site; each area gets its own contrasting colour, and goes in the legend and the DXF (layer EX-PLANNING-OVERLAYS). Overlays the site is in are listed in the site details box. Open <b>Flooding</b> to switch each flood area on or off.</p>
+        <p class="hint" style="margin:0 0 4px">Planning scheme overlay mapping from the council's open data (ArcGIS REST), plus the state's regulated vegetation map. Tick an overlay to fetch and draw it for this site; each area is drawn in the council's own planning scheme colours where its map service gives them (otherwise a colour of its own, the same every time), and goes in the legend and the DXF (layer EX-PLANNING-OVERLAYS). Overlays the site is in are listed in the site details box. Open <b>Flooding</b> to switch each flood area on or off.</p>
         <div class="grid">
           <label class="chk wide" style="font-weight:600"><input type="checkbox" id="povlAll"> All overlays</label>
           <div class="povlAllRow wide"><button type="button" class="btn sm" id="povlAllTog" title="Fold up or open out every overlay: the flood overlays and each overlay's list of areas">Collapse all</button></div>
@@ -5080,9 +5092,9 @@ const povlLabel = (a, lay) => { const keys = Object.keys(a || {}); for (const f 
 async function getPlanOverlay(theme, model) {
   const subj = model.subject, lga = String(subj.lga || ''), srcs = POVL_SRC.filter(x => x.t === theme && (!x.lga || x.lga.test(lga))), b = groundBBox(model.plan), wkid = subj.wkid, tol = Math.max(0.05, model.plan.D / 1000 * 0.15);
   const results = await Promise.all(srcs.map(async src => {
-    try { let lay = ''; try { const meta = await getJSON(src.url, {}); lay = meta && meta.name || ''; } catch (e) { /* the name is only for the legend */ }
+    try { let lay = '', rc = null; try { const meta = await getJSON(src.url, {}); lay = meta && meta.name || ''; rc = povlRenderer(meta); } catch (e) { /* the name is only for the legend, the colours only for the look */ }
       const feats = await queryAll(src.url, { where: src.where || '1=1', geometry: envelope(b, wkid, 20), geometryType: 'esriGeometryEnvelope', inSR: wkid, spatialRel: 'esriSpatialRelIntersects', outFields: '*', outSR: wkid, returnGeometry: true, maxAllowableOffset: tol, geometryPrecision: 2 }, 3);
-      return { src, lay, feats: feats.filter(f => f.geometry) }; } catch (e) { return { src, feats: [], error: e.message || String(e) }; } }));
+      return { src, lay, rc, feats: feats.filter(f => f.geometry) }; } catch (e) { return { src, feats: [], error: e.message || String(e) }; } }));
   return { theme, results, count: results.reduce((a, r) => a + r.feats.length, 0), by: [...new Set(results.filter(r => r.feats.length).map(r => r.src.by))], tried: srcs.length, failed: results.filter(r => r.error).length };
 }
 // which overlay areas the site is in (sampled at points inside the lot): [{ theme, label }]
@@ -5094,10 +5106,29 @@ function povlOnSite(model, data, off) {   // off: a Set of 'theme|label' keys sw
   for (const r of (data && data.results) || []) for (const ft of r.feats) { const R = ft.geometry.rings; if (!R) continue; const lb = povlLabel(ft.attributes, r.lay); if (seen.has(lb) || (off && off.has(data.theme + '|' + lb))) continue; if (pts.some(p => inR(R, p[0], p[1]))) { seen.add(lb); out.push(lb); } }
   return out;
 }
-// the overlays on the plan: every overlay area (a theme and its category, e.g. FLOOD – FLOOD PLANNING AREA 2) its own strongly contrasting colour, given in the order the areas
-// are first seen on the site and then kept (so switching one area off does not change the others' colours); an area can be switched off on its own (o.povlOff: 'theme|label' keys)
+// the overlays on the plan: every overlay area (a theme and its category, e.g. FLOOD – FLOOD PLANNING AREA 2) in the council's own colours where its map service gives them (the colours of
+// its planning scheme mapping: Brisbane's flood planning areas in blues, darkest for area 1, and so on), otherwise a colour of its own worked out from its name – the same every time.
+// An area can be switched off on its own (o.povlOff: 'theme|label' keys)
 const POVL_PAL = ['#0050ff', '#e6002e', '#00a33a', '#ff8a00', '#8a2be2', '#00b7d0', '#e000c8', '#8b5a2b', '#b8a300', '#00007a', '#ff5fa2', '#006b5f', '#ff4500', '#5a6b7a', '#7a0000', '#4bd000'];
-function povlCol(model, k, lb) { const M = model._povlCol || (model._povlCol = new Map()), key = k + '|' + lb; if (!M.has(key)) M.set(key, POVL_PAL[M.size % POVL_PAL.length]); return M.get(key); }
+// a layer's drawing colours from its service description: { f: the field the colours go by, v: { value or label (lower case): colour }, all: one colour for everything }
+function povlRenderer(meta) {
+  const R = meta && meta.drawingInfo && meta.drawingInfo.renderer; if (!R) return null;
+  const hex = sy => { const c = sy && Array.isArray(sy.color) ? sy.color : null; if (!c || c.length < 3) return null; return '#' + c.slice(0, 3).map(v => Math.max(0, Math.min(255, Math.round(+v || 0))).toString(16).padStart(2, '0')).join(''); };
+  if (R.type === 'uniqueValue') { const v = {}; for (const u of R.uniqueValueInfos || []) { const c = hex(u.symbol); if (!c) continue; if (u.value != null) v[String(u.value).trim().toLowerCase()] = c; if (u.label) v[String(u.label).trim().toLowerCase()] = v[String(u.label).trim().toLowerCase()] || c; }
+    const all = hex(R.defaultSymbol); return Object.keys(v).length || all ? { f: R.field1 || null, v, all } : null; }
+  if (R.type === 'simple') { const all = hex(R.symbol); return all ? { f: null, v: {}, all } : null; }
+  return null;
+}
+function povlCol(model, k, lb) {
+  const d = model && model.povl && model.povl[k], key = k + '|' + lb;
+  if (d) { let C = d._col; if (!(C instanceof Map)) { C = new Map(); Object.defineProperty(d, '_col', { value: C, writable: true, configurable: true, enumerable: false });
+      for (const r of d.results || []) { const rc = r.rc; if (!rc) continue;
+        for (const ft of r.feats || []) { const l = povlLabel(ft.attributes, r.lay), kk = k + '|' + l; if (C.has(kk)) continue; const a = ft.attributes || {};
+          let fv = null; if (rc.f) { const fk = Object.keys(a).find(q => q.toLowerCase() === String(rc.f).toLowerCase()); if (fk != null && a[fk] != null) fv = String(a[fk]).trim().toLowerCase(); }
+          const c = (fv != null && rc.v[fv]) || rc.v[l.trim().toLowerCase()] || rc.all; if (c) C.set(kk, c); } } }
+    if (C.has(key)) return C.get(key); }
+  let h = 2166136261; for (const ch of key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return POVL_PAL[h % POVL_PAL.length];   // (no colours from the council: one from the area's name, so it is the same each time)
+}
 function povlAreas(model, k) {   // a theme's areas near the site: [{ label, n (polygons), key, col }] in the order they came
   const d = model && model.povl && model.povl[k], out = new Map(); if (!d) return [];
   for (const r of d.results || []) for (const ft of r.feats) { const lb = povlLabel(ft.attributes, r.lay); if (!out.has(lb)) out.set(lb, { label: lb, n: 0, key: k + '|' + lb, col: povlCol(model, k, lb) }); out.get(lb).n++; }
@@ -11322,7 +11353,7 @@ if (typeof document !== 'undefined') (() => {
       ]
     };
   }
-  const SM = { map: null, box: null, ui: null, loaded: false, pin: null, pop: null, aer: false };
+  const SM = { map: null, box: null, ui: null, loaded: false, pin: null, pop: null, aer: true };   // (aer: the start map opens on the aerial)
   const smLL = (rec) => rec && rec.lat != null && rec.lon != null && isFinite(+rec.lat) && isFinite(+rec.lon) ? [+rec.lon, +rec.lat] : null;
   async function smOpen(box, onLoad, onFail) {
     if (SM.map) return; SM.box = box; SM.loaded = false;
@@ -11347,7 +11378,7 @@ if (typeof document !== 'undefined') (() => {
       map.on('click', e => smPick(e.lngLat));
       let failed = false; const fail = why => { if (failed || SM.loaded) return; failed = true; window.__smErr = why; smClose(); if (onFail) onFail(why); };
       const to = setTimeout(() => fail('timed out'), 25000);
-      map.once('load', () => { clearTimeout(to); if (failed) return; SM.loaded = true; if (onLoad) onLoad(); say('Search an address, or zoom in and click a lot to open it.', 7000); });
+      map.once('load', () => { clearTimeout(to); if (failed) return; SM.loaded = true; try { smAerial(SM.aer !== false); } catch (e) { /* the map stays */ } if (onLoad) onLoad(); say('Search an address, or zoom in and click a lot to open it.', 7000); });
       map.on('error', e => { if (SM.loaded) return; const msg = (e && e.error && e.error.message) || 'error'; if ((e && e.sourceId === 'omt' && !e.tile) || /webgl|context/i.test(msg)) fail(msg); });   // (only the map description failing, or no graphics, gives up; a tile or a warning does not)
       map.getCanvas().addEventListener('webglcontextlost', ev => { ev.preventDefault(); fail('graphics'); });
     } catch (e) { window.__smErr = e.message || String(e); smClose(); if (onFail) onFail(e.message || String(e)); }
@@ -11725,9 +11756,14 @@ if (typeof document !== 'undefined') (() => {
       // (black on the dark panel would not show: drawn light grey there)
       body = body.replace(/((?:stroke|fill)\s*[=:]\s*"?)(#000000|#000|#111111|#111|#1a1a1a|#222222|#222|black|rgb\(0,\s*0,\s*0\))/gi, '$1#e6e6e6');
       // (and the white behind a line's letters, which is the paper on the plan, is the panel here: the letters sit in a gap in the line as they do on the plan)
-      body = body.replace(/((?:stroke|fill)\s*[=:]\s*"?)(#ffffff|#fff|white|rgb\(255,\s*255,\s*255\))/gi, '$1#424242');
+      body = body.replace(/((?:stroke|fill)\s*[=:]\s*"?)(#ffffff|#fff|white|rgb\(255,\s*255,\s*255\))/gi, '$1#575757');
+      // (a line's letters at well over twice the size, to read in the panel, with the gap in the line widened to fit them)
+      if (line) body = body.replace(/<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"([^>]*)\/>\s*<text([^>]*?) y="([-\d.]+)"([^>]*?) font-size="([\d.]+)"([^>]*)>([^<]*)<\/text>/g, (q, rx, ry, rw, rh, ra, t1, ty, t2, fs, t3, tx) => {
+        const F = +fs * 2.4, cx = +rx + +rw / 2, cy = +ry + +rh / 2, W2 = Math.max(+rw, tx.length * F * 0.62 + F * 0.5), H2 = Math.max(+rh, F * 1.05);
+        return `<rect x="${f2(cx - W2 / 2)}" y="${f2(cy - H2 / 2)}" width="${f2(W2)}" height="${f2(H2)}"${ra}/><text${t1} y="${f2(cy + F * 0.36)}"${t2} font-size="${f2(F)}" font-weight="bold"${t3}>${tx}</text>`; });
+      const hT = line && /<text/.test(body) ? Math.max(h, 2 * pad + 4.2) : h;
       const w = Math.max(n * b.width, 0.5) + 2 * pad;
-      swCache.set(t, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [b.x - pad, b.y + b.height / 2 - h / 2, w, h].map(f2).join(' ') + '" preserveAspectRatio="xMidYMid meet">' + body + '</svg>'); }
+      swCache.set(t, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [b.x - pad, b.y + b.height / 2 - hT / 2, w, hT].map(f2).join(' ') + '" preserveAspectRatio="xMidYMid meet">' + body + '</svg>'); }
     host.innerHTML = ''; return swCache;
   };
   // ---- model space: opened from its box at the left of the sheet tabs (or the top row of Sheets); a new site in Groundwork opens in it
@@ -11814,8 +11850,9 @@ if (typeof document !== 'undefined') (() => {
     const s0 = Math.min(W / P.w, H / P.h), r = c.s / s0, hw = W / 2 / c.s, hh = H / 2 / c.s, room = Math.min(c.cx - hw + g, P.w + g - (c.cx + hw), c.cy - hh + g, P.h + g - (c.cy + hh));
     const np = msPaperNow(), resized = Math.abs(np.w - P.w) > 25 || Math.abs(np.h - P.h) > 25;
     const ring = (m.plan.ring || 0) > 0;   // (Expand view: zooming out shows what is loaded; more is fetched only once the view runs past it)
-    if (!(r > 2.4 || (!ring && r < 0.5) || (room < 0.2 * g && (!ring || r >= 0.9)) || room < -0.02 * g || resized)) return;   // (a wide margin is fetched, so this is only when the view nears its edge or has been zoomed a long way)
-    const G = SP.sheetToGround(m, { pan: [0, 0] }, c.cx, c.cy), D1 = r > 0.75 && r < 1.34 ? m.plan.D : niceD(m.plan.D / r);   // only moved: the same scale, so the photo already fetched is used again
+    // (any zoom, once the view has been still a moment: drawn again at the scale of the view, so the lines, text, arrows and notes are their normal size on the screen; a wide margin is fetched, so a move alone redraws only when the view nears its edge)
+    if (!(r > 1.2 || (!ring && r < 0.83) || (room < 0.2 * g && (!ring || r >= 0.9)) || room < -0.02 * g || resized)) return;
+    const G = SP.sheetToGround(m, { pan: [0, 0] }, c.cx, c.cy), D1 = r > 0.83 && r < 1.2 ? m.plan.D : niceD(m.plan.D / r);   // only moved: the same scale, so the photo already fetched is used again
     msNav(G, D1);
   }
   window.__msViewChanged = () => { try { msCheck(); } catch (e) { console.error(e); } };
@@ -18928,7 +18965,7 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 
 <details><summary>3. The panels</summary>
 <ul>
-<li data-app="groundwork"><b>The left bar in Groundwork</b> is the investigation itself, in order: <b>Site</b> (find the property and the lots that make it up), <b>Existing services</b>, <b>Planning overlays</b>, <b>Flooding</b>, <b>Drainage</b> (flow arrows, external catchments and the peak flows), <b>Import overlays</b> (proposed plans, surveys and pictures laid over the site) and <b>Generate plans</b> (tick the plans you want – the existing site plan, due diligence, the <b>locality plan</b>, the overlay and flood maps, the infrastructure maps – each one a layout sheet, its name alone in the list (hover it for what it is); each new layout sheet's tab glows, with a <i>New layout sheet</i> tag above it), then <b>Export</b> (every way out: all the sheets together as one combined PDF, JPG, DXF with or without the aerial, the infrastructure maps, the full site report, the project and Push to Sandpit). Each opens its own panel with a one-line subtitle, switches on the layers it is about, and has Back and Next at the top to the one before and after it (the last one is Push to Sandpit). <b>Planning overlays</b> steps through the overlays one at a time with ‹ and ›, each on its own on the plan: Flooding first (both flood overlays together), then coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage, and last all of them together; <i>Collapse all</i> / <i>Expand all</i> folds up every overlay's list (open to start with). To the right of each layer's name in Layers (and in the steps) is a sample of its line or symbol as it is drawn on the plan, letters and all – model space has no legend. The kerb lines are off to start with. Sewer and stormwater lines carry small arrows along them showing the way they flow, from the upstream and downstream invert levels in the authorities' data (the data does not say which end is which, so the end with the more even cover below the ground is taken as upstream; a line with no levels, or level ones, has no arrows). They are in the PDF and the DXF too (layers E_SERV_SEW_FLOW and E_SERV_SWD_FLOW). <b>Aerial</b> in the view bar switches the aerial on and off. Groundwork opens straight to the start map (the start card shows only if the map can't load). While a layout sheet is on screen, <b>Export sheet</b> at the top right gives that sheet alone as a PDF, JPG, DXF or DXF with the aerial, or all the sheets as one combined PDF. Settings has no plan presets, title block choices, map buttons or locality plan in Groundwork: the plans are made in Generate plans, and a title block of your own comes in through Import. At the foot: <b>Import</b> (as before: open a project, a proposed plan, your own title block), <b>Layers</b>, <b>Adjust</b> (the layout adjustments, then <i>Surfaces</i>: contours, survey contours, DEM and TIN), <b>Sources</b>, <b>Settings</b> (with the sheet layout and title block), the manual and About. Sheets are the tabs along the bottom of the drawing area. <b>Properties</b> has no place on the bar: select a drawing, a catchment, a callout or a text box (or right-click it and choose <i>Properties…</i>) and they slide out over the left of the plan – the plan does not move or redraw – and away again when nothing is selected. <kbd>Esc</kbd> or × slides them away (the object stays selected). Groundwork has no catchment bar above the plan (the catchment tools are in the Drainage step) and no Sheets &amp; sections tools.</li>
+<li data-app="groundwork"><b>The left bar in Groundwork</b> is the investigation itself, in order: <b>Site</b> (find the property and the lots that make it up), <b>Existing services</b>, <b>Planning overlays</b>, <b>Flooding</b>, <b>Drainage</b> (flow arrows, external catchments and the peak flows), <b>Import overlays</b> (proposed plans, surveys and pictures laid over the site) and <b>Generate plans</b> (tick the plans you want – the existing site plan, due diligence, the <b>locality plan</b>, the overlay and flood maps, the infrastructure maps – each one a layout sheet, its name alone in the list (hover it for what it is); each new layout sheet's tab glows, with a <i>New layout sheet</i> tag above it), then <b>Export</b> (every way out: all the sheets together as one combined PDF, JPG, DXF with or without the aerial, the infrastructure maps, the full site report, the project and Push to Sandpit). Each opens its own panel with a one-line subtitle, switches on the layers it is about, and has Back and Next at the top to the one before and after it (the last one is Push to Sandpit). <b>Planning overlays</b> steps through the overlays one at a time with ‹ and ›, each on its own on the plan: Flooding first (both flood overlays together), then coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils, heritage, and last all of them together; <i>Collapse all</i> / <i>Expand all</i> folds up every overlay's list (open to start with). To the right of each layer's name in Layers (and in the steps) is a sample of its line or symbol as it is drawn on the plan, letters and all – model space has no legend. The kerb lines are off to start with. Under each service in the list is where it comes from (the authority and how many features round the site), or that none were found round the site, or that its source could not be reached. The planning scheme overlays are drawn in the council's own colours where its map service gives them (Brisbane's flood planning areas in its blues, darkest for area 1, and so on); any other area gets a colour from its name, the same every time. In model space, once you stop zooming for a moment the plan is drawn again at the scale of the view, so the lines, text, arrows and notes are back to their normal size on the screen. The start map opens on the aerial. Sewer and stormwater lines carry small arrows along them showing the way they flow, from the upstream and downstream invert levels in the authorities' data (the data does not say which end is which, so the end with the more even cover below the ground is taken as upstream; a line with no levels, or level ones, has no arrows). They are in the PDF and the DXF too (layers E_SERV_SEW_FLOW and E_SERV_SWD_FLOW). <b>Aerial</b> in the view bar switches the aerial on and off. Groundwork opens straight to the start map (the start card shows only if the map can't load). While a layout sheet is on screen, <b>Export sheet</b> at the top right gives that sheet alone as a PDF, JPG, DXF or DXF with the aerial, or all the sheets as one combined PDF. Settings has no plan presets, title block choices, map buttons or locality plan in Groundwork: the plans are made in Generate plans, and a title block of your own comes in through Import. At the foot: <b>Import</b> (as before: open a project, a proposed plan, your own title block), <b>Layers</b>, <b>Adjust</b> (the layout adjustments, then <i>Surfaces</i>: contours, survey contours, DEM and TIN), <b>Sources</b>, <b>Settings</b> (with the sheet layout and title block), the manual and About. Sheets are the tabs along the bottom of the drawing area. <b>Properties</b> has no place on the bar: select a drawing, a catchment, a callout or a text box (or right-click it and choose <i>Properties…</i>) and they slide out over the left of the plan – the plan does not move or redraw – and away again when nothing is selected. <kbd>Esc</kbd> or × slides them away (the object stays selected). Groundwork has no catchment bar above the plan (the catchment tools are in the Drainage step) and no Sheets &amp; sections tools.</li>
 <li data-app="groundwork"><b>Markup tools</b> (top right) slides the tool palette out from the right; its arrow points the way the palette will go.</li>
 <li><b>Site</b>: the lot, area, scale and rotation, and Add lot.</li>
 <li><b>Sheets</b>: a card for the layout and each detail plan, with its preview (the × to delete a sheet shows at its corner when the pointer is over it, and <i>+ New layout sheet</i> is the dashed card). Click one to show it (it opens zoomed to the extents of the whole sheet); change a detail's scale or delete it here. The same sheets are also <b>tabs along the bottom left of the drawing area</b>, as in CAD: click a tab to open that sheet, right-click it for the same menu as in Sheets (rename, move, delete…), and press <b>+</b> for a new layout sheet. Scroll the wheel over the tabs to move along them when there are many.</li>
@@ -19581,7 +19618,19 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         if (!sp) { sp = el('span', { class: 'lgSw', 'aria-hidden': 'true' }); lab.appendChild(sp); }
         if (sp.__svg !== svg) { sp.__svg = svg; sp.innerHTML = svg; sp.title = t; }
       }
+      srcSync();
     };
+    // under each service: where it comes from, or that none were found round the site (what the legend used to say)
+    const SVC_CAT = { svcSewer: 'sewer', svcWater: 'water', svcStorm: 'storm', svcPower: 'power', svcOverhead: 'ohpower', svcComms: 'comms', svcGas: 'gas' };
+    const srcSync = () => { const m = window.__SPState && window.__SPState.model;
+      for (const [id, cat] of Object.entries(SVC_CAT)) { const inp = $(id), lab = inp && inp.closest('label'); if (!lab) continue;
+        const d = m && m.svc && m.svc[cat]; let t = '', cls = '';
+        if (d && !m.locality) { const by = (d.by || []).filter(Boolean);
+          if (d.count > 0) t = 'Source: ' + (by.length ? by.join(', ') : 'open data') + ' (' + d.count + (d.count === 1 ? ' feature' : ' features') + ' round the site)';
+          else if (d.tried > 0 && d.failed >= d.tried) { t = 'Could not be reached: no data shown – try again later'; cls = ' warn'; }
+          else { t = 'None found round the site (no public data here)'; cls = ' none'; } }
+        let n = lab.nextElementSibling; if (!n || !n.classList.contains('lgSrc')) { if (!t) continue; n = el('div', { class: 'lgSrc' }); lab.after(n); }
+        n.hidden = !t; if (n.textContent !== t) n.textContent = t; n.className = 'lgSrc' + cls; } };
     window.__legSwatchSync = sync; setInterval(sync, 1500); }
   // what is left of the old page stays hidden (main is hidden by css)
   // ---- the plan is only there once a site is drawn
@@ -20073,12 +20122,12 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       const GW = [
         { k: 'gsite', n: 'Site', rl: 'Site', ic: 'site', si: 0, tip: 'Find the property and the lots that make it up' },
         { k: 'gsvc', n: 'Existing services', rl: 'Services', ic: 'services', si: 1, tip: 'Sewer, water, stormwater, electrical, gas and communications' },
-        { k: 'gpovl', n: 'Planning overlays', rl: 'Planning', ic: 'povl', si: 2, tip: 'The council planning scheme overlays over the site' },
+        { k: 'gpovl', n: 'Planning overlays', rl: 'Planning Overlays', ic: 'povl', si: 2, tip: 'The council planning scheme overlays over the site' },
         { k: 'gflood', n: 'Flooding', rl: 'Flooding', ic: 'flood', si: 3, tip: 'The council flood studies: depth, level, velocity, hazard' },
         ...($('detDA') ? [{ k: 'das', n: 'Development applications', rl: 'DAs', ic: 'das', tip: 'Brisbane City Council development applications round the site: status, outcome and their documents' }] : []),
         { k: 'gdrain', n: 'Drainage', rl: 'Drainage', ic: 'catch', si: 5, tip: 'Flow arrows, external catchments and the peak flows' },
-        { k: 'gimp', n: 'Import overlays', rl: 'Import overlays', ic: 'overlays', tip: 'Proposed plans, surveys and pictures laid over the site; open a project; your own title block' },
-        { k: 'gplans', n: 'Generate plans', rl: 'Plans', ic: 'presets', si: 6, tip: 'Tick the plans you want: each one becomes a layout sheet' },
+        { k: 'gimp', n: 'Import overlays', rl: 'Import Overlays', ic: 'overlays', tip: 'Proposed plans, surveys and pictures laid over the site; open a project; your own title block' },
+        { k: 'gplans', n: 'Generate plans', rl: 'Generate Plans', ic: 'presets', si: 6, tip: 'Tick the plans you want: each one becomes a layout sheet' },
         { k: 'export', n: 'Export', rl: 'Export', ic: 'export', tip: 'Every way out: all the sheets as one PDF, JPG, DXF, the maps, the site report and the project' }
       ];
       const isGw = k => GW.some(g => g.k === k);
