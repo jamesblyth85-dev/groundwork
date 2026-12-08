@@ -1182,6 +1182,105 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
 #wsSheetExpM button b { font-size:13.5px; } #wsSheetExpM button small { font-size:11.5px; opacity:.65; }
 #wsSheetExpM button:hover { background:rgba(164,83,44,.45); }
 #wsSheetExpM .xmSep { height:1px; margin:4px 6px; background:#444; }
+
+  /* Development applications (Development.i) */
+  #detDA .daSite { font-size:13px; margin:2px 0 8px; line-height:1.35; }
+  #detDA .daWarn { color:#8a5a00; } body.ws #detDA .daWarn { color:#e8b04a; }
+  #detDA .daRow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:5px 0; }
+  #detDA .daRow > input, #detDA .daRow > select { width:auto; flex:1 1 90px; font-size:13px; padding:4px 6px; min-height:30px; }
+  #detDA input[type=number]#daRadius { flex:0 0 76px; }
+  #detDA input[type=date], #detDA input[type=number], #detDA input[type=search], #detDA input[data-k=proxy] { font:inherit; font-size:13px; color:var(--t0, var(--ink)); padding:4px 6px; border:1px solid rgba(128,128,128,.6); border-radius:6px; background:var(--c1, #fff); min-width:0; color-scheme:light dark; }
+  #detDA input[type=search] { width:100%; padding:6px 8px; font-size:14px; }
+  #detDA .daL { font-size:12px; font-weight:600; color:var(--t2, var(--mute)); min-width:42px; }
+  #detDA .daPresets, #detDA .daYrs { display:inline-flex; gap:3px; flex-wrap:wrap; }
+  #detDA .daChip { font:inherit; font-size:11.5px; line-height:1.5; padding:0 6px; border:1px solid rgba(128,128,128,.6); border-radius:5px; background:var(--c3, #fff); color:var(--t0, #111); cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+  #detDA .daChip.on { background:var(--hl, #111); color:#fff; border-color:var(--hl, #111); } body.ws .wsPane #detDA .daChip span { color:inherit; }
+  #detDA .daChip i { font-style:normal; opacity:.6; font-size:10.5px; }
+  #detDA .daDot { width:8px; height:8px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.35); }
+  #detDA .daChips { display:flex; flex-wrap:wrap; gap:3px; }
+  #detDA .daFh { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--t2, var(--mute)); margin:6px 0 2px; }
+  #detDA .daFh:first-child { margin-top:0; }
+  #detDA .daGo { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0 4px; }
+  #detDA .daStatus { font-size:12.5px; color:var(--t1, var(--mute)); min-height:1.2em; margin:4px 0; }
+  #detDA .daStatus.ok { color:#1d5e20; } #detDA .daStatus.warn { color:#8a5a00; } #detDA .daStatus.err { color:var(--err); font-weight:600; }
+  body.ws #detDA .daStatus.ok { color:#8fd694; } body.ws #detDA .daStatus.warn { color:#e8b04a; } body.ws #detDA .daStatus.err { color:#ff8a7a; }
+  #detDA .daProg { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--t1, var(--mute)); margin:4px 0; }
+  #detDA .daProg[hidden] { display:none; }
+  #detDA .daTrack { flex:1; height:5px; border:1px solid rgba(128,128,128,.7); border-radius:3px; overflow:hidden; min-width:50px; }
+  #detDA #daProgF { display:block; height:100%; width:0; background:#a4532c; transition:width .2s; }
+  #detDA .daLink { border:0; background:none; padding:0; color:inherit; text-decoration:underline; cursor:pointer; font:inherit; font-size:12px; }
+  #detDA .daBox { border:1px solid rgba(128,128,128,.45); border-radius:5px; padding:6px 7px; margin:6px 0; }
+  #detDA .daBox select { flex:1 1 120px; }
+  #detDA .daBar { position:sticky; top:0; z-index:2; background:var(--c2, #fff); padding:4px 0 6px; border-bottom:1px solid rgba(128,128,128,.35); margin-bottom:6px; }
+  #detDA .daSum { font-size:12px; color:var(--t1, var(--mute)); margin-top:2px; }
+  #detDA #daList { display:grid; gap:6px; }
+  #detDA .daApp { border:1px solid rgba(128,128,128,.55); border-left-width:5px; border-radius:5px; padding:5px 7px 6px; background:var(--c1, rgba(128,128,128,.05)); color:var(--t0, inherit); }
+  #detDA .daHd { display:flex; gap:7px; align-items:flex-start; }
+  #detDA .daNo { flex:none; min-width:21px; height:21px; border-radius:11px; color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; border:1px solid #000; }
+  #detDA .daT { min-width:0; flex:1; line-height:1.2; }
+  #detDA .daT b { font-size:13.5px; display:block; }
+  #detDA .daT small { font-size:11.5px; color:var(--t2, var(--mute)); }
+  #detDA .daBadge { display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; margin:4px 0 0 28px; color:#fff; border-radius:4px; padding:0 5px; line-height:1.6; }
+  #detDA .daTy { display:flex; flex-wrap:wrap; gap:3px; margin:3px 0 0 28px; }
+  #detDA .daTy span { font-size:10.5px; border:1px solid rgba(128,128,128,.6); border-radius:4px; padding:0 4px; text-transform:uppercase; letter-spacing:.02em; background:rgba(210,122,76,.16); }
+  #detDA .daBrief { margin:4px 0 0 28px; font-size:13px; line-height:1.3; }
+  #detDA .daMeta { margin:3px 0 0 28px; font-size:11.5px; color:var(--t2, var(--mute)); line-height:1.35; }
+  #detDA .daMeta b { color:var(--t0, var(--ink)); }
+  #detDA .daHits { margin:5px 0 0 28px; border:1px dashed rgba(128,128,128,.8); border-radius:5px; padding:4px 6px; font-size:12px; background:rgba(255,226,122,.08); }
+  #detDA .daHh { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--t2, var(--mute)); }
+  #detDA .daHit { padding:2px 0; border-top:1px solid rgba(128,128,128,.2); } #detDA .daHit:first-of-type { border-top:0; }
+  #detDA .daHit a { font-weight:600; cursor:pointer; text-decoration:underline; }
+  #detDA .daHit small { display:block; color:var(--t1, #444); font-size:11.5px; }
+  #detDA .daPg button { font:inherit; font-size:10.5px; border:1px solid #999; background:var(--c3, #fff); color:var(--t0, #000); border-radius:3px; padding:0 3px; margin-left:2px; cursor:pointer; }
+  #detDA mark, body.ws .wsPane #detDA mark { background:#ffe27a; color:#000; border-radius:2px; padding:0 1px; }
+  body.ws .wsPane #detDA details.daDocs > summary, body.ws .wsPane #detDA details.daConn > summary, #detDA details.daDocs > summary, #detDA details.daConn > summary { display:flex; align-items:center; gap:6px; list-style:none; cursor:pointer; }
+  #detDA details.daDocs > summary::-webkit-details-marker, #detDA details.daConn > summary::-webkit-details-marker { display:none; }
+  #detDA details.daDocs { margin:6px 0 0 28px; border:1px solid rgba(128,128,128,.6); border-radius:5px; }
+  body.ws .wsPane #detDA details.daDocs { border:1px solid rgba(128,128,128,.6); border-radius:5px; margin:6px 0 0 28px; }
+  #detDA details.daDocs > summary { padding:3px 7px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  #detDA details.daDocs > summary::after { content:'▾'; margin-left:auto; font-size:12px; }
+  #detDA details.daDocs[open] > summary { border-bottom:1px solid rgba(128,128,128,.6); background:rgba(210,122,76,.16); }
+  #detDA details.daDocs[open] > summary::after { content:'▴'; }
+  #detDA .daDl { max-height:380px; overflow:auto; }
+  #detDA .daDoc { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:6px; align-items:center; padding:4px 6px; border-top:1px solid rgba(128,128,128,.2); }
+  #detDA .daDoc:first-child { border-top:0; } #detDA .daDoc.hit { background:rgba(255,226,122,.14); }
+  #detDA .daExt { font-size:9px; font-weight:700; text-transform:uppercase; border:1px solid #000; border-radius:3px; text-align:center; padding:1px 0; background:#f3f3f3; color:#000; }
+  #detDA .daExt.pdf { background:#fbe3df; } #detDA .daExt.html { background:#e3eefb; } body.ws .wsPane #detDA .daExt { color:#000; }
+  #detDA .daDn { min-width:0; line-height:1.2; }
+  #detDA .daDn a { display:block; font-size:12.5px; font-weight:600; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:inherit; }
+  #detDA .daDn a:hover { text-decoration:underline; }
+  #detDA .daDn small { display:block; font-size:11px; color:var(--t2, var(--mute)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #detDA .daDa { display:inline-flex; gap:3px; }
+  #detDA .daIb { background:var(--c3, #fff) !important; color:var(--t0, #000) !important; border-color:rgba(128,128,128,.7) !important; }
+  #detDA .daIb, #daPv .daIb, #daDlg .daIb { width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #000; border-radius:5px; background:#fff; color:#000; cursor:pointer; padding:0; }
+  #detDA .daIb svg, #daPv .daIb svg, #daDlg .daIb svg { width:14px; height:14px; }
+  #detDA .daSub { padding:4px 6px; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:rgba(128,128,128,.15); border-top:1px solid rgba(128,128,128,.5); }
+  #detDA .daMsg { padding:6px; font-size:12px; color:var(--t2, var(--mute)); }
+  #detDA .daAct { display:flex; gap:5px; flex-wrap:wrap; margin:6px 0 0 28px; }
+  #detDA .daAct .btn { text-decoration:none; }
+  #detDA .daEmpty { border:1px dashed rgba(128,128,128,.7); border-radius:5px; padding:12px; text-align:center; font-size:12.5px; color:var(--t1, var(--mute)); }
+  #detDA .daMore { justify-self:center; }
+  #detDA details.daConn { margin-top:12px; border-top:1px solid var(--line); padding-top:6px; }
+  #detDA details.daConn > summary { font-size:12.5px; font-weight:600; }
+  #detDA .daConnState { font-weight:400; font-size:11.5px; }
+  #detDA .daConnState.ok { color:#1d5e20; } #detDA .daConnState.warn { color:#8a5a00; }
+  body.ws .wsPane #detDA .daConnState.ok { color:#8fd694; } body.ws .wsPane #detDA .daConnState.warn { color:#e8b04a; }
+  #detDA details.daConn > summary { text-transform:none; letter-spacing:0; }
+  body.daWide #wsPanel { width:min(620px, 55vw); }
+  #daPv, #daDlg { position:fixed; inset:0; z-index:400; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:14px; }
+  #daPv .daPvBox { background:#fff; color:#000; border:1.5px solid #000; border-radius:8px; width:min(1200px,100%); height:min(94vh,100%); display:flex; flex-direction:column; overflow:hidden; }
+  #daPv .daPvHd { display:flex; align-items:center; gap:6px; padding:7px 9px; border-bottom:1.5px solid #000; background:#f6ece4; }
+  #daPv .daPvT { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+  #daPv .daPvT small { color:#666; margin-left:6px; font-size:12px; }
+  #daPv .btn { text-decoration:none; }
+  #daPv .daPvBd { flex:1; min-height:0; background:#525659; }
+  #daPv iframe { width:100%; height:100%; border:0; background:#fff; }
+  #daDlg .daDlgBox { background:#fff; color:#000; border:1.5px solid #000; border-radius:8px; width:min(520px,100%); overflow:hidden; font-size:14px; }
+  #daDlg .daDlgHd { display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-bottom:1.5px solid #000; background:#f6ece4; }
+  #daDlg .daDlgBd { padding:10px 14px; line-height:1.45; } #daDlg .daDlgBd p { margin:0 0 8px; }
+  #daDlg .daDlgBd input[type=number] { font:inherit; padding:2px 4px; border:1px solid #bbb; border-radius:4px; }
+  #daDlg .daDlgFt { display:flex; justify-content:flex-end; gap:6px; padding:0 14px 12px; }
+  #daDlg .daLink { border:0; background:none; padding:0; text-decoration:underline; cursor:pointer; font:inherit; color:inherit; }
 </style>
 </head>
 <body>
@@ -1410,6 +1509,46 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
       </div>
     </details>
     <input type="hidden" id="floodStyle" value="">
+    <details id="detDA">
+      <summary>Development applications</summary>
+      <div class="grp first">
+        <p class="hint" style="margin:0 0 6px">Every application lodged with Brisbane City Council within a radius of the site, from the council's Development.i: what each is for, its status and outcome, and its documents to preview, download or keyword search. They are numbered on the plan.</p>
+        <div id="daSite" class="daSite"></div>
+        <div class="daRow"><label class="daL" for="daRadius">Radius</label><input type="number" id="daRadius" min="10" max="5000" step="10" value="250"><span>m</span>
+          <span class="daPresets"><button type="button" class="daChip" data-r="100">100</button><button type="button" class="daChip" data-r="250">250</button><button type="button" class="daChip" data-r="500">500</button><button type="button" class="daChip" data-r="1000">1 km</button></span></div>
+        <div class="daRow"><label class="daL" for="daFrom">From</label><input type="date" id="daFrom"><label class="daL" for="daTo" style="min-width:0">to</label><input type="date" id="daTo"></div>
+        <div class="daRow"><label class="daL" for="daDF">Dates</label><select id="daDF"><option value="submitted">by date lodged</option><option value="decided">by date decided</option></select>
+          <span class="daYrs"><button type="button" class="daChip" data-y="1">1 yr</button><button type="button" class="daChip" data-y="5">5 yr</button><button type="button" class="daChip" data-y="10">10 yr</button><button type="button" class="daChip" data-y="0">All</button></span></div>
+        <label class="chk wide"><input type="checkbox" id="daDA" checked> Development applications (MCU, ROL, OPW, building work…)</label>
+        <label class="chk wide"><input type="checkbox" id="daBA"> Building referrals (siting variations, since Dec 2021)</label>
+        <p class="daGo"><button class="btn sm primary" id="daFind" type="button" title="Asks Development.i for every application within the radius of the site">Find the applications</button>
+          <label class="chk" title="Numbered markers on the plan, coloured by status, and the search circle (layer EX-DEV-APPLICATIONS)"><input type="checkbox" id="daPlan" checked> Show on the plan <span id="daPlanN" class="hint" style="margin:0"></span></label></p>
+        <div id="daProg" class="daProg" hidden><span id="daProgT"></span><span class="daTrack"><span id="daProgF"></span></span><button type="button" class="daLink" id="daProgX" hidden>Stop</button></div>
+        <div id="daStatus" class="daStatus"></div>
+        <div id="daRes" hidden>
+          <div class="daBox">
+            <div class="daFh">Status</div><div class="daChips" id="daSt"></div>
+            <div class="daFh">Outcome</div><div class="daChips" id="daStg"></div>
+            <div class="daFh">Application type</div><div class="daChips" id="daTy"></div>
+            <div class="daRow" style="margin-top:6px"><select id="daLv"></select><button type="button" class="daLink" data-k="reset">Reset filters</button></div>
+          </div>
+          <div class="daBar">
+            <input type="search" data-k="kw" placeholder="Keyword: address, use, applicant, document name or PDF text" aria-label="Keyword search">
+            <div class="daRow"><select data-k="sort" aria-label="Sort"><option value="dist">Nearest first</option><option value="new">Newest lodged</option><option value="old">Oldest lodged</option><option value="dec">Newest decided</option></select>
+              <button type="button" class="btn sm" data-k="ft" title="Reads the text of the PDFs so the keyword box searches inside them">Search inside PDFs</button></div>
+            <div class="daRow"><button type="button" class="btn sm" data-k="zipall" title="The documents of every application in the list, in one zip">Download all</button><button type="button" class="btn sm" data-k="csv" title="The list as a spreadsheet">CSV</button><button type="button" class="btn sm" data-k="wide" title="Widens the panel so the list is easier to read">Wider panel</button></div>
+            <div id="daSum" class="daSum"></div>
+          </div>
+          <div id="daList"></div>
+        </div>
+        <details class="daConn">
+          <summary>Connection <span id="daConnState" class="daConnState"></span></summary>
+          <p class="hint">Development.i doesn't let other websites read it, so Groundwork reaches it through a small proxy: the Cloudflare Worker gw-devi (worker.js), built in. To use another one in this browser, paste its address here; clear the box to go back to the built-in one.</p>
+          <div class="daRow"><input type="text" data-k="proxy" placeholder="https://gw-devi.yourname.workers.dev" spellcheck="false" autocomplete="off"><button type="button" class="btn sm" data-k="connTest">Save and test</button></div>
+        </details>
+        <p class="hint">Data from Brisbane City Council's Development.i: applications properly made since 1 January 2004 where the council is the assessment manager (not Priority Development Areas, private certifiers' building approvals or plumbing), updated nightly. It does not replace the council's official property searches.</p>
+      </div>
+    </details>
     <details id="detEarth">
       <summary>Earthworks</summary>
       <div class="grp first">
@@ -3235,6 +3374,7 @@ function describeSrc(url) {
   for (const cat of UG_ORDER) for (const it of (UG[cat] && UG[cat].items) || []) if (it.custom && it.srcUrl && srcKey(it.srcUrl) === u) return { group: 'Existing underground services', name: UG[cat].label + ' – your data source', by: it.by, lic: 'Added by you (check its licence and currency)' };
   for (const cat of UG_ORDER) for (const it of (UG[cat] && UG[cat].items) || []) if (it.url && srcKey(it.url) === u) return { group: 'Existing underground services', name: UG[cat].label + (it.sym === 'hyd' ? ' (fire hydrants)' : it.kind === 'point' ? (/power|comms/.test(cat) ? ' (pits, poles, equipment)' : ' (pits, manholes, fittings)') : /power|comms/.test(cat) ? ' (cables)' : ' (pipes)'), by: it.by, lic: 'Open data (indicative only)' };
   if (u === NOOSA_PIPE_ZIP || u === srcKey(NOOSA_WFS)) return { group: 'Existing underground services', name: 'Stormwater (' + (u === NOOSA_PIPE_ZIP ? 'pipes' : 'pits') + ')', by: 'Noosa Shire Council (data.gov.au)', lic: 'Open data (indicative only)' };
+  if (/developmenti\.brisbane\.qld\.gov\.au/i.test(u)) return { group: 'Development applications', name: /GetResult|downloadFile/.test(u) ? 'Development application documents (Development.i)' : 'Development applications round the site (Development.i)', by: 'Brisbane City Council', lic: 'Council website: Development.i terms of use' };
   if (/data\.brisbane\.qld\.gov\.au\/api\//i.test(u)) { const sl = (/datasets\/([a-z0-9-]+)/i.exec(u) || [])[1] || ''; return { group: 'Flood studies', name: /overland-flow-reference/.test(sl) ? 'Citywide overland flow study – sub-model areas' : 'Flood study results – ' + sl.replace(/^flood-study-/, '').replace(/citywide-overland-flow-/, 'overland flow, ').replace(/-/g, ' '), by: 'Brisbane City Council (open data hub)', lic: 'CC BY 4.0' }; }
   if (/\/Flood_study_locations\//i.test(u)) return { group: 'Flood studies', name: 'Flood study areas (which study covers where)', by: 'Brisbane City Council', lic: 'Council open data' };
   if (/\/FAM_Property_Parcel_Metrics\//i.test(u)) return { group: 'Flood studies', name: 'Flood awareness property metrics (the council\'s flood levels for a lot)', by: 'Brisbane City Council', lic: 'Council open data' };
@@ -3565,6 +3705,7 @@ function buildSVG(model, o, px) {
   R.push(labels.join(''));
   if (!model.locality) ovList(o).forEach((ov, i) => R.push(overlaySvg(Object.assign({}, o, { overlay: ov, ovIdx: i }), tf, M, D)));   // the proposed site plan, above the existing linework and under the drawings and boxes
   if (o.cutfill && o.cutfill.D && !model.locality && PG.mode !== 'map') R.push(cutFillSvg(o.cutfill, tf, o.cfOp != null ? o.cfOp / 100 : 1));   // the cut / fill hatching: under the drawings, the earthworks and the design contours
+  if (daHook && !model.locality) { let dv = null; try { dv = daHook(model, o, tf, M); } catch (e) { console.error(e); } if (dv) R.push(dv.svg); }   // development applications: numbered markers above the existing linework, under the drawings
   R.push(markupSvg(model, o, tf));
   if (!model.locality && PG.mode !== 'map') R.push(earthSvg(model, o, tf));
   if (!model.locality) R.push(propSvcSvg(model, o, tf));
@@ -4976,6 +5117,8 @@ function clipRingRect(P, r) {
 }
 // flood study results (the Flood studies panel): drawn by a hook that the flood block registers – it gives { svg, leg } for a model that has model.flood
 let floodHook = null; const setFloodHook = h => { floodHook = typeof h === 'function' ? h : null; };
+// development applications (the Development applications panel): numbered markers, drawn by a hook that the block registers – it gives { svg }
+let daHook = null; const setDaHook = h => { daHook = typeof h === 'function' ? h : null; };
 function povlSvg(model, o, tf, M) {
   const on = o.povl || {}, data = model.povl || {}, off = new Set(o.povlOff || []), g = [], leg = [], FO = 0.28;
   const vis = M ? { x0: M.x - 10, y0: M.y - 10, x1: M.x + M.w + 10, y1: M.y + M.h + 10 } : null;   // (only what is on, or just around, the map is drawn: an overlay area can run on for kilometres)
@@ -10435,7 +10578,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], P = pcOf(p), u = (X - P[0] - pn[0]) / k, v = (P[1] + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { ddItems, councilFor, wrapWords, svcAt, msPpm, ringsContain, setCustomSources, readArcRest, guessSvcCat, guessSvcSym, setFloodHook, isSpShape, spKindName, catchRoute, bsFollow, hatchPath, inPoly, ringLen, ringProj, ringAt, batSplits, batSlopeFn, flZ, flClosed, is3dLine, z3Of, surfPrep, surfCore, surfFuse, surfPaste, surfFacesDxf, offsetPts, drnLsScale, buildingsIn, landxmlPipes, drn3D, satBody, satEnc, pipeSect, drnLsPack, pipeFull, pipeFric, drnLsSheetSvg, lotInterior, propLots, PLB_COL, CATE, isExCat, catKind, CAT_KIND, padGeom, POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, arrIfdUrl, arrIfdFetch, arrIfdTables, arrIfdTable, arrIfdNote, arrIfdAt, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, catchPath, qptAep, qptQ, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { ddItems, councilFor, wrapWords, svcAt, msPpm, ringsContain, setCustomSources, readArcRest, guessSvcCat, guessSvcSym, setFloodHook, setDaHook, isSpShape, spKindName, catchRoute, bsFollow, hatchPath, inPoly, ringLen, ringProj, ringAt, batSplits, batSlopeFn, flZ, flClosed, is3dLine, z3Of, surfPrep, surfCore, surfFuse, surfPaste, surfFacesDxf, offsetPts, drnLsScale, buildingsIn, landxmlPipes, drn3D, satBody, satEnc, pipeSect, drnLsPack, pipeFull, pipeFric, drnLsSheetSvg, lotInterior, propLots, PLB_COL, CATE, isExCat, catKind, CAT_KIND, padGeom, POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, pipeFull, pipeFric, c10Perv, fyOf, aepLabel, ifdParse, ifdI, arrIfdUrl, arrIfdFetch, arrIfdTables, arrIfdTable, arrIfdNote, arrIfdAt, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, catchPath, qptAep, qptQ, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, hasContours, levelAt, fallAt, svgToPdf, kerbLines, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -18050,6 +18193,665 @@ if (typeof document !== 'undefined') (() => {
 return api;
 })();
 </script>
+<script>
+/* =========================================================================
+   Groundwork – development applications (Brisbane City Council, Development.i)
+   Every application lodged with the council within a radius of the site, its documents to preview, download, zip
+   or keyword search (PDF text too), and the applications as numbered markers on the plan.
+   Development.i does not let other websites read it, so the requests go through a small proxy (a Cloudflare Worker,
+   see worker.js): its address is kept in this browser (Connection, at the bottom of the panel).
+   ========================================================================= */
+const GWDA = (() => {
+'use strict';
+const DI = 'https://developmenti.brisbane.qld.gov.au';
+const LS_PROXY = 'gw.daProxy';
+const DEFAULT_PROXY = 'https://gw-devi.jamesblyth85.workers.dev';   // James's Cloudflare Worker (worker.js); Connection can point somewhere else in this browser
+const core = typeof SP !== 'undefined' ? SP : null;
+const STATUS = [
+  { key: 'In Progress', label: 'In progress', short: 'In progress', col: '#c98a00' },
+  { key: 'In Progress - On Public Notification', label: 'On public notification', short: 'Public notification', col: '#c0392b' },
+  { key: 'Decided', label: 'Decided (current)', short: 'Decided', col: '#2e7d32' },
+  { key: 'Past', label: 'Past (superseded)', short: 'Past', col: '#7d7d7d' }
+];
+const ST = {}; STATUS.forEach(s => { ST[s.key] = s; });
+
+/* ---------------------------------------------------------------- small helpers */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => (n < 10 ? '0' : '') + n;
+const fmtDate = ms => { if (!ms || +ms <= 0) return ''; const d = new Date(+ms); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
+const isoDate = ms => { if (!ms || +ms <= 0) return ''; const d = new Date(+ms); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const dmyIso = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s || ''); return m ? m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]) : ''; };
+const fmtKB = kb => { kb = +kb || 0; return kb >= 1048576 ? (kb / 1048576).toFixed(1) + ' GB' : kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB'; };
+const fmtDist = m => m == null || isNaN(m) ? '' : m >= 1000 ? (m / 1000).toFixed(2) + ' km' : Math.round(m) + ' m';
+const list = s => String(s || '').split(';').map(x => x.trim()).filter(Boolean);
+const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const safeName = (s, max) => { s = String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim(); if (max && s.length > max) s = s.slice(0, max).trim(); return s || 'file'; };
+const noState = s => String(s || '').replace(/\s+QLD\s+\d{4}\s*$/i, '').replace(/\s{2,}/g, ' ').trim();
+const debounce = (fn, ms) => { let t; return function (...a) { clearTimeout(t); t = setTimeout(() => fn.apply(this, a), ms); }; };
+const csvCell = v => { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function distM(lat1, lng1, lat2, lng2) {
+  const R = 6371008.8, r = Math.PI / 180, dLa = (lat2 - lat1) * r, dLo = (lng2 - lng1) * r;
+  const a = Math.sin(dLa / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+function circlePoly(lat, lng, radius, n = 64) {
+  const pts = [], R = 6371008.8, r = Math.PI / 180, d = radius / R, la = lat * r, lo = lng * r;
+  for (let i = 0; i <= n; i++) {
+    const b = 2 * Math.PI * (i % n) / n, la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
+    pts.push({ Lat: la2 / r, Lng: (lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2))) / r });
+  }
+  return pts;
+}
+// run jobs with a limited number at once; stop() says to give up
+function pool(items, limit, job, stop) {
+  let i = 0, active = 0, done = 0;
+  return new Promise(res => {
+    if (!items.length) return res();
+    const next = () => {
+      if (stop && stop()) { if (!active) res(); return; }
+      while (active < limit && i < items.length) {
+        const k = i++; active++;
+        Promise.resolve().then(() => job(items[k], k)).catch(() => {}).then(() => { active--; done++; if (done === items.length || (stop && stop() && !active)) res(); else next(); });
+      }
+    };
+    next();
+  });
+}
+
+/* ---------------------------------------------------------------- GDA2020 / MGA (Transverse Mercator, Krüger series) */
+const TM = (() => {
+  const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, FE = 500000, FN = 10000000;
+  const n = f / (2 - f), n2 = n * n, n3 = n2 * n, n4 = n3 * n, A = a / (1 + n) * (1 + n2 / 4 + n4 / 64), e = Math.sqrt(f * (2 - f));
+  const al = [n / 2 - 2 * n2 / 3 + 5 * n3 / 16 + 41 * n4 / 180, 13 * n2 / 48 - 3 * n3 / 5 + 557 * n4 / 1440, 61 * n3 / 240 - 103 * n4 / 140, 49561 * n4 / 161280];
+  const be = [n / 2 - 2 * n2 / 3 + 37 * n3 / 96 - n4 / 360, n2 / 48 + n3 / 15 - 437 * n4 / 1440, 17 * n3 / 480 - 37 * n4 / 840, 4397 * n4 / 161280];
+  const r = Math.PI / 180, cm = z => (z * 6 - 183) * r;
+  function fwd(lat, lon, zone) {
+    const phi = lat * r, lam = lon * r - cm(zone);
+    const t = Math.sinh(Math.atanh(Math.sin(phi)) - e * Math.atanh(e * Math.sin(phi)));
+    const xi = Math.atan2(t, Math.cos(lam)), eta = Math.atanh(Math.sin(lam) / Math.sqrt(1 + t * t));
+    let X = xi, Y = eta; for (let j = 1; j <= 4; j++) { X += al[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); Y += al[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+    return [FE + k0 * A * Y, FN + k0 * A * X];
+  }
+  function inv(E, N, zone) {
+    const xi = (N - FN) / (k0 * A), eta = (E - FE) / (k0 * A);
+    let X = xi, Y = eta; for (let j = 1; j <= 4; j++) { X -= be[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); Y -= be[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+    const tp = Math.sin(X) / Math.sqrt(Math.sinh(Y) ** 2 + Math.cos(X) ** 2);
+    let t = tp; for (let i = 0; i < 6; i++) { const s = t / Math.sqrt(1 + t * t), sig = Math.sinh(e * Math.atanh(e * s)); t -= (t * Math.sqrt(1 + sig * sig) - sig * Math.sqrt(1 + t * t) - tp) / ((1 - e * e) * Math.sqrt(1 + t * t) / (1 + (1 - e * e) * t * t) * Math.sqrt(1 + sig * sig) / Math.sqrt(1 + t * t)); }
+    return [Math.atan(t) / r, (cm(zone) + Math.atan2(Math.sinh(Y), Math.cos(X))) / r];
+  }
+  return { fwd, inv };
+})();
+const zoneOf = wkid => { wkid = +wkid || 0; return wkid >= 7846 && wkid <= 7859 ? wkid - 7800 : wkid >= 28346 && wkid <= 28359 ? wkid - 28300 : 56; };
+
+/* ---------------------------------------------------------------- the proxy and Development.i requests */
+const proxy = () => { let v = ''; try { v = (localStorage.getItem(LS_PROXY) || '').trim(); } catch (e) { /* private window */ } return (v || DEFAULT_PROXY).replace(/\/+$/, ''); };
+const setProxy = v => { try { v = String(v || '').trim().replace(/\/+$/, ''); if (v && v !== DEFAULT_PROXY) localStorage.setItem(LS_PROXY, v); else localStorage.removeItem(LS_PROXY); } catch (e) { /* private window */ } };
+const logSrc = (path, ok) => { try { if (core && core.logSrc) core.logSrc(DI + path.split('?')[0], ok); } catch (e) { /* only for the Sources panel */ } };
+async function req(path, opt) {
+  const P = proxy(); if (!P) throw new Error('Set up the Development.i connection first (Connection, at the bottom of this panel).');
+  let r;
+  try { r = await fetch(P + path, Object.assign({ credentials: 'omit' }, opt || {})); }
+  catch (e) { logSrc(path, false); throw new Error('Could not reach the Development.i proxy (' + P.replace(/^https?:\/\//, '') + '). Check the address under Connection, and that you are online.'); }
+  logSrc(path, r.ok);
+  if (!r.ok) throw new Error(r.status === 403 ? 'The proxy refused the request (403): check worker.js allows this page.' : 'Development.i answered ' + r.status + ' (it may be busy or down: try again in a minute).');
+  return r;
+}
+const getJ = path => req(path).then(r => r.json());
+const postJ = (path, body) => req(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+function filterBody(q, start, max, incDA, incBA) {
+  return {
+    Progress: 'all', StartDateUnixEpochNumber: q.from, EndDateUnixEpochNumber: q.to, DateRangeField: q.df, DateRangeDescriptor: null,
+    LotPlan: null, LandNumber: null, PropNumber: null, DANumber: null, BANumber: null, PlumbNumber: null,
+    IncludeDA: incDA, IncludeBA: incBA, IncludePlumb: false, LocalityId: null, DivisionId: null, ApplicationTypeId: null, SubCategoryUseId: null, AssessmentLevels: [],
+    ShowCode: true, ShowImpact: true, ShowIAGA: true, ShowIAGI: true, ShowNotifiableCode: true, ShowReferralResponse: true, ShowRequest: true,
+    PagingStartIndex: start || 0, MaxRecords: max || 500, Boundary: null,
+    ViewPort: { BoundaryType: 'POLYGON', GeometryPropertyName: 'geom_point', Boundary: [circlePoly(q.lat, q.lng, q.radius)] },
+    IncludeAroundMe: false, SortField: q.df === 'decided' ? 'decided' : 'submitted', SortAscending: false, BBox: null, PixelWidth: 800, PixelHeight: 800
+  };
+}
+const docUrl = (d, inline) => proxy() + '/DocumentSearch/downloadFile?fileId=' + encodeURIComponent(d.documentId) + '&fileName=' + encodeURIComponent(d.fileName || 'document') + '&flag=' + (inline ? 'false' : 'true') + '&fileType=' + encodeURIComponent(d.fileextension || 'pdf');
+const diAppUrl = a => DI + '/Home/ApplicationDetailsView?appNo=' + encodeURIComponent(a.ramId) + '&type=' + (a.category === 'building' ? 'plan_building_apps' : 'plan_development_apps');
+
+/* ---------------------------------------------------------------- text read from PDFs, kept in this browser */
+let idbP = null;
+const idb = () => idbP || (idbP = new Promise(res => { try { const q = indexedDB.open('groundwork-da', 1); q.onupgradeneeded = () => q.result.createObjectStore('text'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }));
+const idbGet = keys => idb().then(db => !db || !keys.length ? {} : new Promise(res => { const out = {}, tx = db.transaction('text', 'readonly'), st = tx.objectStore('text'); for (const k of keys) { const r = st.get(k); r.onsuccess = () => { if (r.result) out[k] = r.result; }; } tx.oncomplete = () => res(out); tx.onerror = () => res(out); }));
+const idbPut = (k, v) => idb().then(db => db && new Promise(res => { const tx = db.transaction('text', 'readwrite'); tx.objectStore('text').put(v, k); tx.oncomplete = res; tx.onerror = res; }));
+const idbClear = () => idb().then(db => db && new Promise(res => { const tx = db.transaction('text', 'readwrite'); tx.objectStore('text').clear(); tx.oncomplete = res; tx.onerror = res; }));
+async function pdfLib() {   // Groundwork's own copy of pdf.js (as the overlays use)
+  if (!window.pdfjsLib) {
+    const src = document.getElementById('pdfsrc'), w = document.getElementById('pdfwsrc');
+    if (!src) throw new Error('the PDF reader is not in this page');
+    const s = document.createElement('script'); s.textContent = src.textContent; document.head.appendChild(s);
+    if (!window.pdfjsLib) throw new Error('the PDF reader could not start');
+    if (w) window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([w.textContent], { type: 'text/javascript' }));
+  }
+  return window.pdfjsLib;
+}
+async function pdfText(buf, stop) {
+  const P = await pdfLib(), pdf = await P.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, verbosity: 0 }).promise, pages = [];
+  try {
+    for (let i = 1; i <= pdf.numPages && !(stop && stop()); i++) {
+      let s = '';
+      try {
+        const tc = await (await pdf.getPage(i)).getTextContent(); let lastY = null, prevEnd = null;
+        for (const it of tc.items) {   // lines and spaces rebuilt from the text positions (PDFs often split words into pieces)
+          if (typeof it.str !== 'string') continue;
+          const tr = it.transform || [1, 0, 0, 10, 0, 0], x = tr[4], y = tr[5], h = Math.abs(tr[3]) || Math.abs(tr[0]) || 10;
+          if (lastY != null && Math.abs(y - lastY) > h * 0.5) s += '\n';
+          else if (prevEnd != null && it.str && x - prevEnd > h * 0.18 && !/\s$/.test(s) && !/^\s/.test(it.str)) s += ' ';
+          s += it.str; if (it.hasEOL) s += '\n'; prevEnd = x + (it.width || 0); lastY = y;
+        }
+      } catch (e) { s = ''; }
+      pages.push(s.replace(/[ \t]+/g, ' '));
+    }
+  } finally { try { pdf.destroy(); } catch (e) { /* ignore */ } }
+  return pages;
+}
+
+/* ---------------------------------------------------------------- a zip of stored (not recompressed) files */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipBlob(files) {   // files: [{ name, data: Uint8Array, date }]
+  const parts = [], cen = [], enc = new TextEncoder(); let off = 0;
+  const dosT = d => ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dosD = d => (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  for (const f of files) {
+    const nm = enc.encode(f.name), d = f.date instanceof Date && !isNaN(f.date) && f.date.getFullYear() >= 1980 ? f.date : new Date(), c = crc32(f.data), sz = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dosT(d), true); h.setUint16(12, dosD(d), true);
+    h.setUint32(14, c, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, nm, f.data);
+    const C = new DataView(new ArrayBuffer(46));
+    C.setUint32(0, 0x02014b50, true); C.setUint16(4, 20, true); C.setUint16(6, 20, true); C.setUint16(8, 0x0800, true); C.setUint16(10, 0, true); C.setUint16(12, dosT(d), true); C.setUint16(14, dosD(d), true);
+    C.setUint32(16, c, true); C.setUint32(20, sz, true); C.setUint32(24, sz, true); C.setUint16(28, nm.length, true); C.setUint32(42, off, true);
+    cen.push(C.buffer, nm); off += 30 + nm.length + sz;
+  }
+  const cl = cen.reduce((t, p) => t + (p.byteLength || p.length), 0), E = new DataView(new ArrayBuffer(22));
+  E.setUint32(0, 0x06054b50, true); E.setUint16(8, files.length, true); E.setUint16(10, files.length, true); E.setUint32(12, cl, true); E.setUint32(16, off, true);
+  return new Blob(parts.concat(cen, [E.buffer]), { type: 'application/zip' });
+}
+function saveBlob(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+
+/* ---------------------------------------------------------------- state */
+const S = {
+  key: '', site: null, q: null, apps: [], byId: {}, docs: {}, subs: {}, pos: {}, text: {}, gen: 0,
+  f: { status: Object.fromEntries(STATUS.map(s => [s.key, true])), types: {}, stages: {}, level: '' },
+  kw: '', terms: [], sort: 'dist', visible: [], matches: {}, open: {}, num: {}, ft: { run: false, stop: false }
+};
+const model = () => { const s = window.__SPState; return s && s.model && !s.model.locality ? s.model : null; };
+const keyOf = m => { const s = (m && m.subject) || {}; return (s.ids ? [...s.ids].sort().join(',') : String(s.lotplan || '')) + '@' + s.wkid; };
+function siteOf(m) {
+  if (!m || !m.subject) return null;
+  const s = m.subject, zone = zoneOf(s.wkid); let lat = +s.lat, lng = +s.lon;
+  const rings = s.rings || []; let cx = 0, cy = 0, n = 0;
+  for (const R of rings) for (const p of R) { cx += p[0]; cy += p[1]; n++; }
+  if (n) { const ll = TM.inv(cx / n, cy / n, zone); if (isFinite(ll[0]) && isFinite(ll[1])) { lat = ll[0]; lng = ll[1]; } }   // the middle of the site's lots
+  if (!isFinite(lat) || !isFinite(lng)) return null;
+  const st = window.__SPState || {}, rec = st.rec || {}, adr = noState(rec.address || (document.getElementById('addr') || {}).value || '');
+  return { lat, lng, zone, label: adr || ('Lot ' + (s.lotplan || '')), lotplan: s.lotplan || '', lga: String(s.lga || ''), brisbane: /BRISBANE/i.test(String(s.lga || '')), key: keyOf(m) };
+}
+
+/* ---------------------------------------------------------------- the plan: numbered markers (a hook the core calls) */
+function hook(m, o, tf, M) {
+  if (!S.apps.length || !S.site || keyOf(m) !== S.key || !document.getElementById('daPlan') || !document.getElementById('daPlan').checked) return null;
+  const TS = Math.min(3, Math.max(0.4, +(o && o.textScale) || 1)), z = S.site.zone, out = [], f2 = v => (+v).toFixed(2);
+  const inM = p => p[0] > M.x - 2 && p[0] < M.x + M.w + 2 && p[1] > M.y - 2 && p[1] < M.y + M.h + 2;
+  { // the search radius
+    const c = TM.fwd(S.site.lat, S.site.lng, z), p0 = tf(c[0], c[1]), p1 = tf(c[0] + S.q.radius, c[1]), rr = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    out.push(`<circle data-layer="EX-DEV-APPLICATIONS" cx="${f2(p0[0])}" cy="${f2(p0[1])}" r="${f2(rr)}" fill="none" stroke="#a4532c" stroke-width="${f2(0.35 * TS)}" stroke-dasharray="${f2(2.5 * TS)} ${f2(1.5 * TS)}"/>`);
+  }
+  const placed = [], r = 2.3 * TS;
+  for (const a of S.visible.slice().reverse()) {   // the nearest drawn last, on top
+    const p = S.pos[a.ramId]; if (!p) continue;
+    const g = TM.fwd(p.lat, p.lng, z), q = tf(g[0], g[1]); if (!inM(q)) continue;
+    let x = q[0], y = q[1], k = 0;   // markers on the same spot (several applications over one lot) fan out
+    while (placed.some(P => Math.hypot(P[0] - x, P[1] - y) < r * 1.6) && k < 12) { k++; const ang = k * 2.4; x = q[0] + Math.cos(ang) * r * 1.7 * Math.ceil(k / 6); y = q[1] + Math.sin(ang) * r * 1.7 * Math.ceil(k / 6); }
+    placed.push([x, y]);
+    const s = ST[a.progress] || STATUS[3], n = S.num[a.ramId];
+    out.push(`<g data-layer="EX-DEV-APPLICATIONS"><title>${esc(n + '. ' + a.ramId + ' – ' + a._addr + ' – ' + a.applicationType + ' – ' + s.label + (a.stage ? ', ' + a.stage : ''))}</title>` +
+      (k ? `<path d="M${f2(q[0])} ${f2(q[1])}L${f2(x)} ${f2(y)}" stroke="#000" stroke-width="${f2(0.18 * TS)}"/>` : '') +
+      `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="${s.col}" stroke="#000" stroke-width="${f2(0.25 * TS)}"/>` +
+      `<text x="${f2(x)}" y="${f2(y + 0.85 * TS)}" text-anchor="middle" font-size="${f2((n > 99 ? 1.9 : 2.4) * TS)}" font-weight="700" fill="#fff" font-family="Arial">${n}</text></g>`);
+  }
+  return { svg: out.join('') };
+}
+if (core && core.setDaHook) core.setDaHook(hook);
+
+/* ---------------------------------------------------------------- the panel */
+if (typeof document !== 'undefined') (() => {
+  const $ = id => document.getElementById(id);
+  const root = () => $('detDA');
+  const q1 = sel => root() && root().querySelector(sel);
+  const redraw = () => { if (window.__renderSoon) window.__renderSoon(); };
+  const say = (t, kind) => { const e = $('daStatus'); if (e) { e.className = 'daStatus' + (kind ? ' ' + kind : ''); e.textContent = t || ''; } };
+  const I = {
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6.5 10.5 12 16l5.5-5.5M4 20h16"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'
+  };
+
+  // ---- the site the panel is for
+  function syncSite() {
+    const m = model(), box = $('daSite'); if (!box) return;
+    const s = siteOf(m);
+    if (!s) { box.innerHTML = '<b>No site yet.</b> Find a site first: the applications are searched for round it.'; $('daFind').disabled = true; return; }
+    $('daFind').disabled = false;
+    box.innerHTML = 'Round <b>' + esc(s.label) + '</b>' + (s.lotplan ? ' (' + esc(s.lotplan) + ')' : '') + (s.brisbane ? '' : '<br><span class="daWarn">This site is not in Brisbane City Council\'s area: Development.i only holds Brisbane applications.</span>');
+    if (S.key && s.key !== S.key && S.apps.length) clearResults('The site changed: find the applications again for this site.');
+  }
+  function clearResults(msg) {
+    S.gen++; S.apps = []; S.byId = {}; S.docs = {}; S.subs = {}; S.pos = {}; S.open = {}; S.matches = {}; S.visible = []; S.num = {}; S.key = ''; S.site = null; S.q = null;
+    const r = $('daRes'); if (r) r.hidden = true; const l = $('daList'); if (l) l.innerHTML = '';
+    say(msg || ''); stopProg(); redraw();
+  }
+
+  // ---- connection
+  function paintConn() {
+    const P = proxy(), c = q1('.daConn'); if (!c) return;
+    q1('[data-k=proxy]').value = P;
+    $('daConnState').textContent = P === DEFAULT_PROXY ? '(built in)' : P ? 'through ' + P.replace(/^https?:\/\//, '') : 'Not set up yet';
+    $('daConnState').className = 'daConnState ' + (P ? 'ok' : 'warn');
+    if (!P) c.open = true;
+  }
+  async function testConn(btn) {
+    const v = q1('[data-k=proxy]').value.trim(); setProxy(v); paintConn();   // an empty box goes back to the built-in proxy
+    btn.disabled = true; say('Testing the connection…');
+    try { const j = await getJ('/Filter/GetStatusTypes'); if (!Array.isArray(j)) throw new Error('the proxy answered, but not with Development.i\'s data'); say('Connected: Development.i answers through the proxy.', 'ok'); }
+    catch (e) { say(e.message, 'err'); }
+    btn.disabled = false;
+  }
+
+  // ---- search
+  function readQ() {
+    const s = siteOf(model()); if (!s) { say('Find a site first.', 'warn'); return null; }
+    const radius = Math.round(+$('daRadius').value);
+    if (!(radius >= 10 && radius <= 5000)) { say('The radius must be 10 m to 5000 m.', 'warn'); return null; }
+    const incDA = $('daDA').checked, incBA = $('daBA').checked; if (!incDA && !incBA) { say('Tick at least one kind of application.', 'warn'); return null; }
+    const fv = $('daFrom').value, tv = $('daTo').value; let from = fv ? new Date(fv + 'T00:00:00').getTime() : null, to = tv ? new Date(tv + 'T23:59:59').getTime() : null;
+    if (from && !to) to = Date.now() + 864e5; if (to && !from) from = new Date('2000-01-01T00:00:00').getTime();
+    if (from && to && from > to) { say('The start date is after the end date.', 'warn'); return null; }
+    return { site: s, lat: s.lat, lng: s.lng, radius, from, to, df: $('daDF').value === 'decided' ? 'decided' : 'submitted', incDA, incBA };
+  }
+  async function find() {
+    const q = readQ(); if (!q) return;
+    if (!proxy()) { paintConn(); say('Set up the Development.i connection first (Connection, below).', 'warn'); q1('.daConn').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    const gen = ++S.gen;
+    Object.assign(S, { key: q.site.key, site: q.site, q, apps: [], byId: {}, docs: {}, subs: {}, pos: {}, open: {}, matches: {}, visible: [], num: {} });
+    S.f.types = {}; S.f.stages = {}; S.f.level = '';
+    $('daFind').disabled = true; $('daList').innerHTML = ''; $('daRes').hidden = true;
+    prog('Finding applications…', null);
+    try {
+      const groups = []; if (q.incDA) groups.push([true, false]); if (q.incBA) groups.push([false, true]);
+      const seen = {};
+      for (const [da, ba] of groups) {   // Development.i keeps the two groups as separate layers, so they are asked for one at a time
+        for (let start = 0; start < 20000; start += 500) {
+          const d = await postJ('/Home/ApplicationFilterCSVPaged', filterBody(q, start, 500, da, ba)); if (gen !== S.gen) return;
+          const a = d.applications || []; for (const x of a) if (!seen[x.ramId]) { seen[x.ramId] = 1; S.apps.push(prep(x)); }
+          prog('Finding applications… ' + S.apps.length + (d.totalRecords ? ' of ' + d.totalRecords : ''), d.totalRecords ? S.apps.length / d.totalRecords : null);
+          if (a.length < 500) break;
+        }
+      }
+    } catch (e) { if (gen === S.gen) { stopProg(); $('daFind').disabled = false; say(e.message, 'err'); } return; }
+    for (const a of S.apps) S.byId[a.ramId] = a;
+    $('daFind').disabled = false; stopProg();
+    if (!S.apps.length) { say('No applications within ' + fmtDist(q.radius) + ' for those dates. Try a bigger radius or a wider date range.', 'warn'); redraw(); return; }
+    $('daRes').hidden = false; chips(); apply();
+    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' within ' + fmtDist(q.radius) + '. Locating them and listing their documents…', 'ok');
+    await locate(q, gen); if (gen !== S.gen) return;
+    await listAllDocs(gen); if (gen !== S.gen) return;
+    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' within ' + fmtDist(q.radius) + ' of ' + q.site.label + '.', 'ok');
+  }
+  function prep(a) {
+    const d = a.description || '', t = a.applicationType || ''; let addr = d, who = '';
+    const k = t ? d.indexOf(' - ' + t) : -1;
+    if (k > 0) { addr = d.slice(0, k); who = d.slice(k + 3 + t.length).replace(/^\s*-\s*/, ''); }
+    else if (t && d.indexOf(t) === 0) { addr = ''; who = d.slice(t.length).replace(/^\s*-\s*/, ''); }   // no address on record
+    else { const p = d.split(' - '); addr = p[0]; if (p.length > 2) who = p.slice(2).join(' - '); }
+    a._addr = noState(addr) || 'Address not listed'; a._who = who.trim(); a._types = list(t); a._u1 = list(a.useLevel1); a._u2 = list(a.useLevel2);
+    a._brief = a._u2.length ? cap1(a._u2.join(', ')) : a._u1.length ? a._u1.join(', ') : t;
+    a._rec = +a.dateReceived || 0; a._dec = +a.dateDecided || 0;
+    a._hay = [a.ramId, d, a.useLevel1, a.useLevel2, a.stage, a.assessmentLevel, a.assessmentOfficer].join(' ').toLowerCase();
+    return a;
+  }
+  async function locate(q, gen) {
+    const add = f => {
+      const id = f && f.properties && f.properties.application_number; if (!id || !f.geometry || f.geometry.type !== 'Point') return;
+      const c = f.geometry.coordinates, dd = distM(q.lat, q.lng, c[1], c[0]), p = S.pos[id];
+      if (!p || dd < p.dist) S.pos[id] = { lat: c[1], lng: c[0], dist: dd };
+    };
+    prog('Locating the applications…', null);
+    const groups = []; if (q.incDA) groups.push([true, false]); if (q.incBA) groups.push([false, true]);
+    for (const [da, ba] of groups) {   // a point for each land parcel, so a big search has many more points than applications
+      try {
+        for (let start = 0; start < 100000; start += 10000) {
+          const g = await postJ('/Geo/GetApplicationFilterResults', filterBody(q, start, 10000, da, ba)); if (gen !== S.gen) return;
+          let n = (g.features || []).length; (g.features || []).forEach(add);
+          for (const k of Object.keys(g.multiSpot || {})) for (const f of g.multiSpot[k] || []) { add(f); n++; }
+          if (n < 10000 || start + 10000 >= (g.numberMatched || 0)) break;
+        }
+      } catch (e) { /* the rest are looked up one by one */ }
+    }
+    if (gen !== S.gen) return; apply(true);
+    const miss = S.apps.filter(a => !S.pos[a.ramId]); let n = 0;
+    if (miss.length) prog('Locating the applications… 0 of ' + miss.length, 0);
+    await pool(miss, 6, a => getJ('/Geo/GetApplicationById?applicationId=' + encodeURIComponent(a.ramId) + '&appType=' + (a.category === 'building' ? 'building' : 'development')).then(g => {
+      if (gen !== S.gen) return; (g.features || []).forEach(add); for (const k of Object.keys(g.multiSpot || {})) for (const f of g.multiSpot[k] || []) add(f);
+    }).then(() => { n++; if (gen === S.gen) prog('Locating the applications… ' + n + ' of ' + miss.length, n / miss.length); }), () => gen !== S.gen);
+    if (gen === S.gen) { stopProg(); apply(true); }
+  }
+
+  // ---- documents
+  function fetchDocs(id) {
+    let r = S.docs[id]; if (r && r.state !== 'error') return r.p;
+    r = S.docs[id] = { state: 'loading', list: [] };
+    r.p = req('/DocumentSearch/GetResult?searchText=&datefile=&applicationId=' + encodeURIComponent(id) + '&isSubCategory=false', { method: 'POST' }).then(x => x.json()).then(d => {
+      r.list = ((d && d.data) || []).map(x => Object.assign(x, { _iso: dmyIso(x.fileDate), _hay: ((x.fileName || '') + ' ' + (x.category || '')).toLowerCase() }));
+      r.list.sort((a, b) => a._iso < b._iso ? 1 : a._iso > b._iso ? -1 : 0); r.state = 'done'; return r.list;
+    }).catch(e => { r.state = 'error'; r.err = e.message; return []; });
+    return r.p;
+  }
+  function fetchSubs(id) {
+    let r = S.subs[id]; if (r) return r.p;
+    r = S.subs[id] = { state: 'loading', list: [] };
+    r.p = req('/DocumentSearch/GetResult?searchText=&datefile=&applicationId=' + encodeURIComponent(id) + '&isSubCategory=true', { method: 'POST' }).then(x => x.json())
+      .then(d => { r.list = ((d && d.data) || []).map(x => Object.assign(x, { _iso: dmyIso(x.fileDate), _sub: true })); r.state = 'done'; return r.list; }).catch(() => { r.state = 'error'; return []; });
+    return r.p;
+  }
+  async function listAllDocs(gen) {
+    const ids = S.apps.map(a => a.ramId).filter(id => !S.docs[id] || S.docs[id].state === 'error'); let n = 0;
+    if (!ids.length) return;
+    prog('Listing documents… 0 of ' + ids.length + ' applications', 0);
+    const refresh = debounce(() => { if (gen === S.gen) { counts(); if (S.terms.length) apply(true); } }, 400);
+    await pool(ids, 6, id => fetchDocs(id).then(() => { n++; if (gen === S.gen) { prog('Listing documents… ' + n + ' of ' + ids.length + ' applications', n / ids.length); refresh(); } }), () => gen !== S.gen);
+    if (gen !== S.gen) return; stopProg(); counts();
+    const want = []; for (const a of S.apps) for (const d of (S.docs[a.ramId] || {}).list || []) if (!S.text[d.documentId]) want.push(d.documentId);
+    const got = await idbGet(want); Object.assign(S.text, got); if (Object.keys(got).length) { ftBtn(); if (S.terms.length) apply(true); }
+  }
+  function counts() { for (const el of document.querySelectorAll('#daList .daApp')) { const r = S.docs[el.dataset.id], s = el.querySelector('.daDc'); if (s) s.textContent = !r ? '' : r.state === 'loading' ? '(…)' : r.state === 'error' ? '(!)' : '(' + r.list.length + ')'; } ftBtn(); }
+  const isPdf = d => String(d.fileextension || '').toLowerCase() === 'pdf';
+  function ftBtn() {
+    const b = q1('[data-k=ft]'); if (!b) return; let tot = 0, rd = 0;
+    for (const a of S.visible) for (const d of (S.docs[a.ramId] || {}).list || []) if (isPdf(d)) { tot++; if (S.text[d.documentId]) rd++; }
+    b.textContent = rd && rd >= tot ? 'PDF text read' : rd ? 'Search inside PDFs (' + rd + '/' + tot + ')' : 'Search inside PDFs';
+  }
+  function docsHtml(id) {
+    const r = S.docs[id];
+    if (!r || r.state === 'loading') { fetchDocs(id).then(() => { counts(); paintDocs(id); }); return '<div class="daMsg">Loading documents…</div>'; }
+    if (r.state === 'error') return '<div class="daMsg">Could not list the documents (' + esc(r.err) + '). <button type="button" class="daLink" data-a="retry">Try again</button></div>';
+    const hit = (S.matches[id] || {}).docs || {};
+    let h = r.list.length ? r.list.map(d => docRow(d, !!hit[d.documentId])).join('') : '<div class="daMsg">No documents are published online for this application.</div>';
+    const sb = S.subs[id];
+    if (!sb) h += '<div class="daSub">Submissions received <button type="button" class="daLink" data-a="subs">show</button></div>';
+    else if (sb.state === 'loading') h += '<div class="daSub">Submissions received</div><div class="daMsg">Loading…</div>';
+    else h += '<div class="daSub">Submissions received (' + sb.list.length + ')</div>' + (sb.list.length ? sb.list.map(d => docRow(d, false)).join('') : '<div class="daMsg">None.</div>');
+    return h;
+  }
+  function docRow(d, hit) {
+    const ext = String(d.fileextension || '').toLowerCase(), t = S.text[d.documentId];
+    return '<div class="daDoc' + (hit ? ' hit' : '') + '" data-doc="' + esc(d.documentId) + '"' + (d._sub ? ' data-sub="1"' : '') + '>' +
+      '<span class="daExt ' + esc(ext) + '">' + esc(ext || '?') + '</span>' +
+      '<div class="daDn"><a data-a="prev" title="Preview: ' + esc(d.fileName) + '">' + hl(d.fileName) + '</a><small>' + hl(d.category || '') + ' · ' + esc(d.fileDate || '') + ' · ' + fmtKB(d.fileSize) + (t && t.n ? ' · ' + t.n + ' pp' : '') + '</small></div>' +
+      '<span class="daDa"><button type="button" class="daIb" data-a="prev" title="Preview">' + I.eye + '</button><a class="daIb" href="' + esc(docUrl(d, false)) + '" download title="Download">' + I.down + '</a></span></div>';
+  }
+  function paintDocs(id) { const el = document.querySelector('#daList .daApp[data-id="' + id + '"] .daDl'); if (el) el.innerHTML = docsHtml(id); }
+  const findDoc = (id, did) => [].concat((S.docs[id] || {}).list || [], (S.subs[id] || {}).list || []).find(d => d.documentId === did) || null;
+
+  // ---- preview (a window over the page)
+  let pv = null;
+  function preview(id, doc, page) {
+    closePv();
+    const a = S.byId[id], lst = (doc._sub ? (S.subs[id] || {}).list : (S.docs[id] || {}).list) || [doc];
+    const w = document.createElement('div'); w.id = 'daPv'; w.tabIndex = -1;
+    w.innerHTML = '<div class="daPvBox" role="dialog" aria-modal="true" aria-label="Document preview"><div class="daPvHd">' +
+      '<button type="button" class="daIb" data-m="p" title="Previous document (←)">' + I.prev + '</button><button type="button" class="daIb" data-m="n" title="Next document (→)">' + I.next + '</button>' +
+      '<div class="daPvT"></div><a class="btn sm" data-m="dl" download>Download</a><a class="btn sm" data-m="tab" target="_blank" rel="noopener">New tab</a>' +
+      '<button type="button" class="daIb" data-m="x" title="Close (Esc)">' + I.x + '</button></div><div class="daPvBd"><iframe title="Document preview"></iframe></div></div>';
+    document.body.appendChild(w); pv = { w, lst, i: Math.max(0, lst.indexOf(doc)) };
+    const show = (i, pg) => {
+      pv.i = (i + lst.length) % lst.length; const d = lst[pv.i], u = docUrl(d, true) + (pg ? '#page=' + pg : '');
+      w.querySelector('.daPvT').innerHTML = '<b>' + esc(d.fileName) + '</b><small>' + esc((a ? a.ramId + ' · ' : '') + (d.category || '') + ' · ' + (d.fileDate || '') + ' · ' + fmtKB(d.fileSize)) + ' · ' + (pv.i + 1) + ' of ' + lst.length + '</small>';
+      w.querySelector('[data-m=dl]').href = docUrl(d, false); w.querySelector('[data-m=tab]').href = u;
+      const f = document.createElement('iframe'); f.title = 'Document preview'; f.src = u; w.querySelector('iframe').replaceWith(f);
+    };
+    show(pv.i, page);
+    w.addEventListener('click', e => { if (e.target === w) return closePv(); const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m; if (k === 'x') closePv(); else if (k === 'p') show(pv.i - 1); else if (k === 'n') show(pv.i + 1); });
+    w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closePv(); } else if (e.key === 'ArrowLeft') show(pv.i - 1); else if (e.key === 'ArrowRight') show(pv.i + 1); });
+    w.focus();
+  }
+  function closePv() { if (pv) { pv.w.remove(); pv = null; } }
+
+  // ---- filters, keyword and the list
+  function chips() {
+    const ty = {}, sg = {}, lv = {}, sc = {};
+    for (const a of S.apps) { for (const t of a._types) ty[t] = (ty[t] || 0) + 1; const s = a.stage || 'Not stated'; sg[s] = (sg[s] || 0) + 1; if (a.assessmentLevel) lv[a.assessmentLevel] = (lv[a.assessmentLevel] || 0) + 1; sc[a.progress] = (sc[a.progress] || 0) + 1; }
+    const ch = (o, k) => Object.keys(o).sort((x, y) => o[y] - o[x]).map(v => '<button type="button" class="daChip" data-' + k + '="' + esc(v) + '">' + esc(v) + ' <i>' + o[v] + '</i></button>').join('') || '<span class="hint">None.</span>';
+    $('daSt').innerHTML = STATUS.map(s => '<button type="button" class="daChip' + (S.f.status[s.key] ? ' on' : '') + '" data-st="' + esc(s.key) + '"><span class="daDot" style="background:' + s.col + '"></span>' + esc(s.label) + ' <i>' + (sc[s.key] || 0) + '</i></button>').join('');
+    $('daStg').innerHTML = ch(sg, 'sg'); $('daTy').innerHTML = ch(ty, 'ty');
+    $('daLv').innerHTML = '<option value="">Any assessment level</option>' + Object.keys(lv).sort().map(k => '<option value="' + esc(k) + '">' + esc(k) + ' (' + lv[k] + ')</option>').join('');
+  }
+  const passes = a => {
+    if (ST[a.progress] && !S.f.status[a.progress]) return false;
+    const ty = Object.keys(S.f.types); if (ty.length && !a._types.some(t => S.f.types[t])) return false;
+    const sg = Object.keys(S.f.stages); if (sg.length && !S.f.stages[a.stage || 'Not stated']) return false;
+    if (S.f.level && a.assessmentLevel !== S.f.level) return false;
+    return true;
+  };
+  const allIn = (h, t) => t.every(x => h.indexOf(x) >= 0);
+  function match(a) {
+    const t = S.terms, hits = [], docs = {};
+    for (const d of (S.docs[a.ramId] || {}).list || []) {
+      const nm = allIn(d._hay, t), tx = S.text[d.documentId], pages = []; let snip = '';
+      if (tx && tx.pages) {
+        tx._lc = tx._lc || tx.pages.join('\n').toLowerCase();
+        if (allIn(tx._lc, t)) {
+          tx._pl = tx._pl || tx.pages.map(p => p.toLowerCase());
+          tx._pl.forEach((p, i) => { if (t.some(x => p.indexOf(x) >= 0)) pages.push(i + 1); });
+          const fp = tx._pl.findIndex(p => p.indexOf(t[0]) >= 0);
+          if (fp >= 0) { const s0 = tx._pl[fp].indexOf(t[0]), o = tx.pages[fp]; snip = hl(o.slice(Math.max(0, s0 - 80), Math.min(o.length, s0 + t[0].length + 100)).replace(/\s+/g, ' ')); }
+        }
+      }
+      if (nm || pages.length) { docs[d.documentId] = true; hits.push({ d, pages, snip }); }
+    }
+    return allIn(a._hay, t) || hits.length ? { hits, docs } : null;
+  }
+  function hl(s) {
+    s = esc(s); if (!S.terms.length) return s;
+    const rx = new RegExp('(' + S.terms.map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+    return s.replace(rx, '<mark>$1</mark>');
+  }
+  function apply(keep) {
+    const base = S.apps.filter(passes); S.matches = {};
+    let vis = base;
+    if (S.terms.length) { vis = []; for (const a of base) { const m = match(a); if (m) { S.matches[a.ramId] = m; vis.push(a); } } }
+    const D = a => S.pos[a.ramId] ? S.pos[a.ramId].dist : 1e9;
+    const SORT = { dist: (x, y) => D(x) - D(y) || y._rec - x._rec, new: (x, y) => y._rec - x._rec, old: (x, y) => x._rec - y._rec, dec: (x, y) => y._dec - x._dec || y._rec - x._rec };
+    vis.sort(SORT[S.sort] || SORT.dist);
+    S.visible = vis; S.num = {}; vis.forEach((a, i) => { S.num[a.ramId] = i + 1; });
+    paintList(keep);
+    const hid = S.apps.length - base.length;
+    $('daSum').innerHTML = '<b>' + vis.length + '</b> of ' + S.apps.length + ' within ' + fmtDist(S.q.radius) + (S.q.from || S.q.to ? ', ' + (S.q.df === 'decided' ? 'decided ' : 'lodged ') + fmtDate(S.q.from) + ' – ' + fmtDate(Math.min(S.q.to, Date.now())) : '') + (hid ? ' · ' + hid + ' hidden by the filters' : '') + (S.terms.length ? ' · matching “' + esc(S.kw) + '”' : '');
+    const miss = vis.filter(a => !S.pos[a.ramId]).length; $('daPlanN').textContent = miss ? '(' + (vis.length - miss) + ' located so far)' : '';
+    ftBtn(); redraw();
+  }
+  let lim = 40;
+  function paintList(keep) {
+    if (!keep) lim = 40;
+    const L = $('daList');
+    if (!S.visible.length) { L.innerHTML = '<div class="daEmpty">Nothing matches the ' + (S.terms.length ? 'keyword and ' : '') + 'filters.' + (S.terms.length && !Object.keys(S.text).length ? ' To search inside the documents, press <b>Search inside PDFs</b>.' : '') + '</div>'; return; }
+    let h = S.visible.slice(0, lim).map(card).join('');
+    if (S.visible.length > lim) h += '<button type="button" class="btn sm daMore" data-a="more">Show ' + Math.min(40, S.visible.length - lim) + ' more (' + (S.visible.length - lim) + ' left)</button>';
+    L.innerHTML = h;
+    for (const id of Object.keys(S.open)) { const d = L.querySelector('.daApp[data-id="' + id + '"] details'); if (d) { d.open = true; paintDocs(id); } }
+  }
+  function card(a) {
+    const s = ST[a.progress] || { col: '#555', short: a.progress }, p = S.pos[a.ramId], r = S.docs[a.ramId], m = S.matches[a.ramId];
+    const dc = !r ? '' : r.state === 'loading' ? '(…)' : r.state === 'error' ? '(!)' : '(' + r.list.length + ')';
+    const meta = ['Lodged <b>' + fmtDate(a._rec) + '</b>'];
+    if (a._dec) meta.push('decided <b>' + fmtDate(a._dec) + '</b>');
+    if (a.assessmentLevel) meta.push(esc(a.assessmentLevel));
+    if (a.appealResult && a.appealResult !== 'Not Applicable') meta.push('appeal: ' + esc(a.appealResult));
+    let hits = '';
+    if (m && m.hits.length) hits = '<div class="daHits"><div class="daHh">In ' + m.hits.length + ' document' + (m.hits.length === 1 ? '' : 's') + '</div>' + m.hits.slice(0, 5).map(x =>
+      '<div class="daHit"><a data-a="hp" data-doc="' + esc(x.d.documentId) + '" data-pg="' + (x.pages[0] || '') + '">' + hl(x.d.fileName) + '</a>' +
+      (x.pages.length ? ' <span class="daPg">p.' + x.pages.slice(0, 8).map(n => '<button type="button" data-a="hp" data-doc="' + esc(x.d.documentId) + '" data-pg="' + n + '">' + n + '</button>').join('') + (x.pages.length > 8 ? ' +' + (x.pages.length - 8) : '') + '</span>' : '') +
+      (x.snip ? '<small>…' + x.snip + '…</small>' : '') + '</div>').join('') + (m.hits.length > 5 ? '<div class="hint">…and ' + (m.hits.length - 5) + ' more, highlighted under Documents.</div>' : '') + '</div>';
+    return '<div class="daApp" data-id="' + esc(a.ramId) + '" style="border-left-color:' + s.col + '">' +
+      '<div class="daHd"><span class="daNo" style="background:' + s.col + '" title="Its number on the plan">' + S.num[a.ramId] + '</span><div class="daT"><b>' + hl(a._addr) + '</b><small>' + hl(a.ramId) + (p ? ' · ' + fmtDist(p.dist) : '') + '</small></div></div>' +
+      '<div class="daBadge" style="background:' + s.col + '">' + esc(s.short) + (a.stage && a.stage !== 'Public Notification' ? ' · ' + esc(a.stage) : '') + '</div>' +
+      '<div class="daTy">' + a._types.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' +
+      '<p class="daBrief">' + hl(a._brief) + '</p>' +
+      '<p class="daMeta">' + meta.join(', ') + (a.assessmentOfficer ? '<br>Officer: ' + esc(a.assessmentOfficer) : '') + (a._who ? '<br>' + hl(a._who) : '') + '</p>' + hits +
+      '<details class="daDocs"><summary>Documents <span class="daDc">' + dc + '</span></summary><div class="daDl"></div></details>' +
+      '<div class="daAct"><button type="button" class="btn sm" data-a="zip" title="Every document of this application, in one zip">Download all</button>' +
+      '<a class="btn sm" href="' + esc(diAppUrl(a)) + '" target="_blank" rel="noopener" title="The application on Development.i">Development.i</a></div></div>';
+  }
+
+  // ---- progress
+  let progStop = null;
+  function prog(t, frac, stop) { const p = $('daProg'); if (!p) return; p.hidden = false; $('daProgT').textContent = t; $('daProgF').style.width = frac == null ? '30%' : Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%'; if (stop !== undefined) { progStop = stop; $('daProgX').hidden = !stop; } }
+  function stopProg() { const p = $('daProg'); if (p) p.hidden = true; progStop = null; if ($('daProgX')) $('daProgX').hidden = true; }
+
+  // ---- PDF text
+  function ftDialog() {
+    if (S.ft.run) return;
+    const apps = S.apps.filter(passes), todo = []; let rd = 0;
+    for (const a of apps) for (const d of (S.docs[a.ramId] || {}).list || []) if (isPdf(d)) { if (S.text[d.documentId]) rd++; else todo.push(d); }
+    const w = dialog('Search inside PDFs',
+      '<p>Downloads the PDFs of the ' + apps.length + ' application' + (apps.length === 1 ? '' : 's') + ' that pass the filters and reads their text, so the keyword box finds words inside them too, with the page. The text is kept in this browser, so next time it is instant.</p>' +
+      '<label class="chk"><input type="checkbox" data-k="plans"> Include plans and drawings (big files; their text is often outlined, so rarely searchable)</label><br>' +
+      '<label class="chk">Skip PDFs over <input type="number" data-k="max" value="25" min="1" max="500" style="width:64px"> MB</label>' +
+      '<p class="hint" data-k="sum"></p><p class="hint">Scanned documents with no text in them can\'t be searched. ' + (rd ? rd + ' are read already. ' : '') + '<button type="button" class="daLink" data-k="clear">Forget the stored text</button></p>',
+      [['Read the PDFs', 'go', true], ['Cancel', 'no']]);
+    const sel = () => { const pl = w.querySelector('[data-k=plans]').checked, mx = (+w.querySelector('[data-k=max]').value || 25) * 1024; return todo.filter(d => (pl || !/^plan/i.test(d.category || '')) && (+d.fileSize || 0) <= mx); };
+    const sum = () => { const s = sel(); w.querySelector('[data-k=sum]').textContent = s.length + ' PDFs to read, about ' + fmtKB(s.reduce((t, d) => t + (+d.fileSize || 0), 0)) + ' to download.'; w.querySelector('[data-k=go]').disabled = !s.length; };
+    w.querySelector('[data-k=plans]').onchange = sum; w.querySelector('[data-k=max]').oninput = sum; sum();
+    w.querySelector('[data-k=clear]').onclick = async () => { await idbClear(); S.text = {}; w.remove(); apply(true); say('Stored document text forgotten.', 'ok'); };
+    w.querySelector('[data-k=go]').onclick = () => { const s = sel(); w.remove(); readPdfs(s); };
+  }
+  async function readPdfs(docs) {
+    const gen = S.gen; S.ft.run = true; S.ft.stop = false; let n = 0, ok = 0, blank = 0, bad = 0;
+    const stop = () => S.ft.stop || gen !== S.gen, refresh = debounce(() => { if (S.terms.length) apply(true); else ftBtn(); }, 1200);
+    prog('Starting the PDF reader…', 0, () => { S.ft.stop = true; });
+    try { await pdfLib(); } catch (e) { S.ft.run = false; stopProg(); say('The PDF reader could not start: ' + e.message, 'err'); return; }
+    await pool(docs, 3, async d => {
+      try {
+        const buf = await (await req('/DocumentSearch/downloadFile?fileId=' + encodeURIComponent(d.documentId) + '&fileName=' + encodeURIComponent(d.fileName || 'document') + '&flag=true&fileType=pdf')).arrayBuffer();
+        if (stop()) return;
+        const pages = await pdfText(buf, stop), rec = { pages, n: pages.length, at: Date.now() };
+        if (pages.reduce((t, p) => t + p.trim().length, 0) < 20) { rec.noText = true; blank++; } else ok++;
+        S.text[d.documentId] = rec; await idbPut(d.documentId, rec);
+      } catch (e) { bad++; }
+      n++; if (gen === S.gen) { prog('Reading PDFs… ' + n + ' of ' + docs.length + (bad ? ' (' + bad + ' failed)' : ''), n / docs.length, () => { S.ft.stop = true; }); refresh(); }
+    }, stop);
+    S.ft.run = false; stopProg(); apply(true);
+    say((S.ft.stop ? 'Stopped. ' : '') + 'Read ' + ok + ' PDF' + (ok === 1 ? '' : 's') + (blank ? ', ' + blank + ' had no text (scanned)' : '') + (bad ? ', ' + bad + ' could not be read' : '') + '. The keyword box now searches their text.', 'ok');
+  }
+
+  // ---- zips
+  const pick = (a, o) => ((S.docs[a.ramId] || {}).list || []).filter(d => (!o || o.plans || !/^plan/i.test(d.category || '')) && (!o || !o.only || !!(S.matches[a.ramId] && S.matches[a.ramId].docs[d.documentId])));
+  const folder = a => safeName(a.ramId + ' ' + a._addr, 80);
+  function zipDialog() {
+    const apps = S.visible.slice(); if (!apps.length) return;
+    const kw = S.terms.length > 0, wait = apps.filter(a => !S.docs[a.ramId] || S.docs[a.ramId].state !== 'done').length;
+    const w = dialog('Download all documents',
+      '<p>One zip with a folder for each of the ' + apps.length + ' application' + (apps.length === 1 ? '' : 's') + ' in the list (filters' + (kw ? ' and keyword' : '') + ' applied), and an index spreadsheet.</p>' +
+      (kw ? '<label class="chk"><input type="checkbox" data-k="only" checked> Only the documents matching “' + esc(S.kw) + '”</label><br>' : '') +
+      '<label class="chk"><input type="checkbox" data-k="plans" checked> Include plans and drawings</label>' +
+      (wait ? '<p class="hint">The documents of ' + wait + ' application' + (wait === 1 ? ' are' : 's are') + ' still being listed; they are fetched first.</p>' : '') + '<p class="hint" data-k="sum"></p>',
+      [['Download the zip', 'go', true], ['Cancel', 'no']]);
+    const o = () => ({ only: kw && w.querySelector('[data-k=only]').checked, plans: w.querySelector('[data-k=plans]').checked });
+    const sum = () => { let n = 0, kb = 0; for (const a of apps) for (const d of pick(a, o())) { n++; kb += +d.fileSize || 0; } w.querySelector('[data-k=sum]').textContent = n + ' documents, about ' + fmtKB(kb) + '.' + (kb > 1536 * 1024 ? ' That is a lot: it may take a while and need plenty of memory.' : ''); };
+    for (const i of w.querySelectorAll('input')) i.onchange = sum; sum();
+    w.querySelector('[data-k=go]').onclick = () => { const op = o(); w.remove(); zip(apps, op); };
+  }
+  async function zip(apps, o) {
+    const one = apps.length === 1; let stopped = false;
+    prog('Preparing the zip…', 0, () => { stopped = true; });
+    await pool(apps, 6, a => fetchDocs(a.ramId));
+    const jobs = [], used = {}, idx = [['Application', 'Address', 'Status', 'Outcome', 'Type', 'Lodged', 'Decided', 'Document', 'Category', 'Document date', 'Size KB', 'File in zip']];
+    for (const a of apps) for (const d of pick(a, o)) {
+      const ext = String(d.fileextension || 'pdf').toLowerCase(), base = (one ? '' : folder(a) + '/') + safeName((d._iso ? d._iso + ' ' : '') + d.fileName, 110); let nm = base + '.' + ext, k = 2;
+      while (used[nm.toLowerCase()]) nm = base + ' (' + (k++) + ').' + ext; used[nm.toLowerCase()] = 1;
+      jobs.push({ d, nm }); idx.push([a.ramId, a._addr, a.progress, a.stage, a.applicationType, fmtDate(a._rec), fmtDate(a._dec), d.fileName, d.category, d.fileDate, d.fileSize, nm]);
+    }
+    if (!jobs.length) { stopProg(); say(one ? 'This application has no documents online.' : 'No documents to download.', 'warn'); return; }
+    const files = [], bad = []; let n = 0;
+    await pool(jobs, 4, async j => {
+      try { const b = await (await req('/DocumentSearch/downloadFile?fileId=' + encodeURIComponent(j.d.documentId) + '&fileName=' + encodeURIComponent(j.d.fileName || 'document') + '&flag=true&fileType=' + encodeURIComponent(j.d.fileextension || 'pdf'))).arrayBuffer();
+        files.push({ name: j.nm, data: new Uint8Array(b), date: j.d._iso ? new Date(j.d._iso + 'T12:00:00') : null }); } catch (e) { bad.push(j.nm); }
+      n++; prog('Downloading ' + n + ' of ' + jobs.length + ' documents…', n / jobs.length, () => { stopped = true; });
+    }, () => stopped);
+    if (stopped) { stopProg(); say('Download stopped.'); return; }
+    files.sort((x, y) => x.name < y.name ? -1 : 1);
+    const enc = new TextEncoder();
+    files.push({ name: '_index.csv', data: enc.encode('\ufeff' + idx.map(r => r.map(csvCell).join(',')).join('\r\n')) });
+    if (bad.length) files.push({ name: '_failed downloads.txt', data: enc.encode('These could not be downloaded from Development.i:\r\n' + bad.join('\r\n')) });
+    saveBlob(zipBlob(files), (one ? folder(apps[0]) : safeName('Development applications ' + S.site.label + ' ' + S.q.radius + 'm', 100)) + '.zip');
+    stopProg(); say('Zip saved: ' + (jobs.length - bad.length) + ' documents' + (bad.length ? ', ' + bad.length + ' failed (listed in the zip)' : '') + '.', 'ok');
+  }
+  function csv() {
+    const rows = [['No.', 'Application', 'Address', 'Distance m', 'Status', 'Outcome', 'Application type', 'Assessment level', 'Lodged', 'Decided', 'Use', 'Use detail', 'Applicant / consultant', 'Officer', 'Appeal', 'Documents', 'Latitude', 'Longitude', 'Development.i']];
+    for (const a of S.visible) { const p = S.pos[a.ramId], r = S.docs[a.ramId];
+      rows.push([S.num[a.ramId], a.ramId, a._addr, p ? Math.round(p.dist) : '', a.progress, a.stage, a.applicationType, a.assessmentLevel, isoDate(a._rec), isoDate(a._dec), a._u1.join('; '), a._u2.join('; '), a._who, a.assessmentOfficer, a.appealResult, r && r.state === 'done' ? r.list.length : '', p ? p.lat.toFixed(7) : '', p ? p.lng.toFixed(7) : '', diAppUrl(a)]); }
+    saveBlob(new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), safeName('Development applications ' + S.site.label + ' ' + S.q.radius + 'm', 100) + '.csv');
+  }
+  function dialog(title, body, btns) {
+    const w = document.createElement('div'); w.id = 'daDlg';
+    w.innerHTML = '<div class="daDlgBox" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="daDlgHd"><b>' + esc(title) + '</b><button type="button" class="daIb" data-k="no" title="Close">' + I.x + '</button></div><div class="daDlgBd">' + body + '</div>' +
+      '<div class="daDlgFt">' + btns.map(([t, k, p]) => '<button type="button" class="btn sm' + (p ? ' primary' : '') + '" data-k="' + k + '">' + esc(t) + '</button>').join('') + '</div></div>';
+    w.addEventListener('click', e => { if (e.target === w || (e.target.closest('[data-k=no]'))) w.remove(); });
+    w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); w.remove(); } });
+    document.body.appendChild(w); const f = w.querySelector('.btn.primary'); if (f) f.focus(); return w;
+  }
+
+  // ---- wiring
+  function init() {
+    const R = root(); if (!R || R._daInit) return; R._daInit = true;
+    $('daFind').onclick = find;
+    q1('.daPresets').onclick = e => { const b = e.target.closest('[data-r]'); if (b) $('daRadius').value = b.dataset.r; };
+    q1('.daYrs').onclick = e => { const b = e.target.closest('[data-y]'); if (!b) return; const y = +b.dataset.y; if (!y) { $('daFrom').value = ''; $('daTo').value = ''; return; } const t = new Date(), f = new Date(t); f.setFullYear(t.getFullYear() - y); $('daFrom').value = isoDate(f.getTime()); $('daTo').value = isoDate(t.getTime()); };
+    $('daPlan').onchange = redraw;
+    q1('[data-k=connTest]').onclick = e => testConn(e.currentTarget);
+    q1('[data-k=proxy]').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); testConn(q1('[data-k=connTest]')); } };
+    $('daProgX').onclick = () => { if (progStop) progStop(); };
+    $('daSt').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; const k = b.dataset.st; S.f.status[k] = !S.f.status[k]; b.classList.toggle('on', S.f.status[k]); apply(); };
+    $('daStg').onclick = e => { const b = e.target.closest('[data-sg]'); if (!b) return; const k = b.dataset.sg; if (S.f.stages[k]) delete S.f.stages[k]; else S.f.stages[k] = true; b.classList.toggle('on', !!S.f.stages[k]); apply(); };
+    $('daTy').onclick = e => { const b = e.target.closest('[data-ty]'); if (!b) return; const k = b.dataset.ty; if (S.f.types[k]) delete S.f.types[k]; else S.f.types[k] = true; b.classList.toggle('on', !!S.f.types[k]); apply(); };
+    $('daLv').onchange = e => { S.f.level = e.target.value; apply(); };
+    q1('[data-k=reset]').onclick = () => { for (const s of STATUS) S.f.status[s.key] = true; S.f.types = {}; S.f.stages = {}; S.f.level = ''; chips(); apply(); };
+    q1('[data-k=kw]').oninput = debounce(e => { S.kw = e.target.value.trim(); S.terms = []; S.kw.replace(/"([^"]+)"|(\S+)/g, (m0, a, b) => { const t = (a || b || '').toLowerCase().trim(); if (t) S.terms.push(t); }); apply(); }, 220);
+    q1('[data-k=sort]').onchange = e => { S.sort = e.target.value; apply(); };
+    q1('[data-k=ft]').onclick = ftDialog; q1('[data-k=zipall]').onclick = zipDialog; q1('[data-k=csv]').onclick = csv;
+    q1('[data-k=wide]').onclick = e => { const on = document.body.classList.toggle('daWide'); e.currentTarget.textContent = on ? 'Narrower panel' : 'Wider panel'; setTimeout(() => window.dispatchEvent(new Event('resize')), 30); };
+    const L = $('daList');
+    L.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.daDocs')) return; const id = d.closest('.daApp').dataset.id; if (d.open) { S.open[id] = true; paintDocs(id); } else delete S.open[id]; }, true);
+    L.addEventListener('click', e => {
+      const t = e.target.closest('[data-a]'); if (!t) return; const c = t.closest('.daApp'), id = c && c.dataset.id, a = t.dataset.a;
+      if (a === 'more') { lim += 40; paintList(true); return; }
+      e.preventDefault();
+      if (a === 'prev') { const row = t.closest('.daDoc'), d = row && findDoc(id, row.dataset.doc); if (d) preview(id, d); }
+      else if (a === 'hp') { const d = findDoc(id, t.dataset.doc); if (d) preview(id, d, +t.dataset.pg || 0); }
+      else if (a === 'zip') zip([S.byId[id]], null);
+      else if (a === 'retry') { delete S.docs[id]; paintDocs(id); }
+      else if (a === 'subs') { fetchSubs(id).then(() => paintDocs(id)); paintDocs(id); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && pv) closePv(); });
+    paintConn(); syncSite();
+    setInterval(() => { if (R.offsetParent || S.apps.length) syncSite(); }, 1500);   // the site can change at any time (a new address, another lot added)
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.__daEnsure = () => { try { init(); syncSite(); } catch (e) { console.error(e); } };
+})();
+
+return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
+})();
+</script>
 <script>document.getElementById('hdrLogo').src = window.SP_LOGO;</script>
 <details id="detManual" class="card"><summary>User manual</summary><div id="manualBox" class="manual">
 <p class="manIntro" data-app="groundwork"><b>Groundwork</b> draws a true-to-scale site plan for any Queensland property from an address: the lot and the lots round it, the aerial photo, contours, buildings, kerbs, easements and the existing underground services. It is for the site as it is – the planning overlays, services, levels and drainage – with markups, detail sheets, surveys and plans laid over it, and exports as PDF, JPG or DXF. When the site is investigated, <i>Push to Sandpit</i> sends it on to <b>Sandpit</b> for the concept design.</p>
@@ -18311,6 +19113,15 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 <p><b>On the site.</b> Under each study drawn is what it reads on the site itself for the event shown: how much of the site is wet and the greatest depth (or velocity, or hazard), and the flood level range. Where the site itself is dry it gives the distance from the boundary to the nearest flooding and, when the flood levels are loaded, the flood level there. <i>Table of every event on the site</i> works out the greatest depth, flood level and velocity on the site for every design event of the study, in one table. For an overland flow sub-model or the coastal study each event is a separate download, and the button says how many files that is.</p>
 <p><b>What to bear in mind.</b> The grids are in GDA94 and are shifted onto the plan's GDA2020 coordinates (about 1.5 m). Their cells are 1 to 5 m across depending on the study, and a large plan area is drawn at a coarser cell (the greatest value in each block is kept, so narrow flow paths still show). Depth, velocity and hazard are drawn only where they are above zero. The citywide overland flow study (2017) is a broad-scale rain-on-grid model on 2014 ground levels and leaves out the creeks that have their own studies, so read it together with the creek study. The results are the council's model outputs for planning purposes: they are indicative only, they are as good as the ground levels and the assumptions of each study, and the study report (linked on each study) says what those were. For the council's formal advice on a property get a FloodWise Property Report or a flood search. The council's data hub allows 5,000 requests a day from one connection, which normal use does not come near.</p>
 </details>
+<details><summary>12c. Development applications (Brisbane City Council, Development.i)</summary>
+<p>The <b>Development applications</b> panel (<b>DAs</b> on the left bar, after Flooding) lists every application lodged with Brisbane City Council within a radius of the site, from the council's <b>Development.i</b>: applications properly made since 1 January 2004 where the council is the assessment manager (not Priority Development Areas, private certifiers' building approvals or plumbing). It works for sites in Brisbane City Council's area.</p>
+<p><b>Connection (set up once).</b> Development.i doesn't let other websites read it, so Groundwork reaches it through a small proxy of your own: a free Cloudflare Worker (<i>worker.js</i>, with its set-up steps). Paste the worker's address under <i>Connection</i> at the bottom of the panel and press <i>Save and test</i>. It is kept in this browser, not in the project.</p>
+<p><b>Finding them.</b> Set the <b>radius</b> (10 m to 5 km, measured from the middle of the site's lots), a <b>date range</b> by date lodged or date decided (or none, for everything since 2004), and the groups: development applications (material change of use, reconfiguring a lot, operational work, building work and so on) and building referrals (siting variations, since December 2021). Press <i>Find the applications</i>. The radius, dates and groups are saved with the project.</p>
+<p><b>The list.</b> Each application shows its address and number, its distance from the site, its status (in progress, on public notification, decided – the current approval – or past – superseded), its outcome, its types, a short description of the use, the dates, the assessment level and officer, and the applicant and consultant. The filters for status, outcome, application type and assessment level change the list at once; sort it by distance or date. Each application has a number, and the same number is on the plan in a marker coloured by status, with the search circle (layer EX-DEV-APPLICATIONS; untick <i>Show on the plan</i> to leave them off). <i>Wider panel</i> makes the list easier to read.</p>
+<p><b>Documents.</b> Open <i>Documents</i> on an application for its published documents, newest first, each with its category, date and size: the eye previews it in a window over the page (← and → step through the application's documents), the arrow downloads it. <i>Submissions received</i> lists the public submissions. <i>Download all</i> on an application saves its documents in one zip; <i>Download all</i> above the list saves the documents of every application in the list in one zip, a folder for each, with an index spreadsheet (it can leave out the plans, or keep to the documents matching the keyword). <i>CSV</i> saves the list as a spreadsheet; <i>Development.i</i> opens the application on the council's site.</p>
+<p><b>Keyword search.</b> The keyword box searches every application in the radius: addresses, uses, applicants and officers, and the names and categories of their documents. Several words must all be there; put a phrase in "quotes". <i>Search inside PDFs</i> downloads the PDFs and reads their text (plans can be left out, and big files skipped), so the keyword box finds words inside them too: each application shows the documents that match, the pages (click one to open the document at that page) and a snippet. The text is kept in the browser, so searching the same area again is instant. Scanned documents with no text in them can't be searched.</p>
+<p><b>What to bear in mind.</b> Development.i is updated nightly and does not replace the council's official property searches. An application's location is the land it was lodged over (a large application can cover many lots: its marker is the one nearest the site). Groundwork uses the same requests as the Development.i pages: if the council changes them, this panel will need updating.</p>
+</details>
 <details><summary>13. Keyboard shortcuts</summary>
 <table class="manKeys">
 <tr><td><kbd>Ctrl+K</kbd></td><td>Search tools, settings and the manual</td><td><kbd>?</kbd></td><td>The keyboard shortcuts</td></tr>
@@ -18359,6 +19170,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   const el = (tag, attrs, kids) => { const e = document.createElement(tag); for (const k in attrs || {}) { if (k === 'html') e.innerHTML = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); } for (const c of kids || []) if (c) e.appendChild(c); return e; };
   const S = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + (extra || '') + '</svg>';
   const I = {
+    das: S('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/><circle cx="4" cy="20" r=".6"/><circle cx="3.4" cy="16" r=".5"/>'),
     steps: S('<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"/>'),
     line: S('<path d="M4 20L20 4"/>'),
     arrow: S('<path d="M4 20L19 5"/><path d="M11 5h8v8"/>'),
@@ -18601,6 +19413,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     ['props', 'Properties', 'Colour, line and text settings of the selected object (or of the tool in use)', [propsBox]],
     ['presets', 'Sheet layout', 'Title block (built-in or your own DXF), plan type, locality and infrastructure maps', [$('detTypes')]],
     ['show', 'Layers', 'Everything drawn on the plan, in groups that fold up from their headings: the base plan, the existing services, the planning overlays, the flood studies and your markup layers', [$('detShow'), $('detSvc'), $('detPovl'), $('detFlood'), $('mlBox')]],
+    ...($('detDA') ? [['das', 'Development applications', 'Brisbane City Council development applications round the site: their status and outcome, and their documents to preview, download or search', [$('detDA')]]] : []),
     ['earth', 'Earthworks', 'Earthworks pads and retaining walls: draw them, set pad levels and batters, raise or lower pads and see the wall heights', [$('detEarth')]],
     ...(SPA ? [['drain', 'Drainage', 'Every drainage tool in one place: drainage mode, catchments, roof and pavement areas, pits and pipes, pipe sizing, flows, the DRAINS and spreadsheet exports and the drainage settings', [drnNode]]] : []),
     ['overlays', 'Overlays', 'Proposed plans and surveys laid over the site (PDF, DXF or picture): add, show or hide, and set each one up', [el('div', { class: 'wsOvAdd' }, [ibtn('proposed', 'Add overlay', 'ovImport', 'Add an overlay: a PDF, DXF, DWG or picture (you can also drop files on the plan)'), ibtn('jpg', 'Paste picture', 'ovPaste', 'Paste a copied picture as an overlay (or press Ctrl+V on the page)')]), el('div', { class: 'hint', id: 'ovNone', text: 'No overlays yet. Add a PDF, DXF, DWG or picture, or drop the files on the plan.' }), $('ovLayBox'), $('detProp')]],
@@ -19096,10 +19909,10 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     for (const g of surfNode.querySelectorAll('.grp')) if (/^tools/i.test((g.querySelector('h4') || {}).textContent || '')) cd(g);
     for (const mb of document.querySelectorAll('#wsMenu .wsMb')) if (mb.textContent === 'Drainage') cd(mb);
     // the rail: a label under each icon
-    const RL = { steps: 'Steps', site: 'Site', sheets: 'Sheets', props: 'Properties', presets: 'Sheet type', show: 'Layers', povl: 'Planning', flood: 'Flood', earth: 'Earthworks', overlays: 'Overlays', layout: 'Adjust', surfaces: 'Surfaces', settings: 'Settings', import: 'Import', export: 'Export', sources: 'Sources', manual: 'Manual', about: 'About' };
+    const RL = { das: 'DAs', steps: 'Steps', site: 'Site', sheets: 'Sheets', props: 'Properties', presets: 'Sheet type', show: 'Layers', povl: 'Planning', flood: 'Flood', earth: 'Earthworks', overlays: 'Overlays', layout: 'Adjust', surfaces: 'Surfaces', settings: 'Settings', import: 'Import', export: 'Export', sources: 'Sources', manual: 'Manual', about: 'About' };
     for (const k in paneEl) { const b = paneEl[k].b; if (!b.querySelector('.rl')) b.appendChild(el('span', { class: 'rl', text: RL[k] || paneEl[k].name })); }
     { // the rail in groups, as the work goes: the site and its sheets; what is on the plan; files in and out; and help and settings at the foot
-      const RG = [['steps', 'site', 'sheets', 'props'], ['presets', 'show', 'overlays', 'surfaces', 'earth', 'layout'], ['import', 'export'], ['sources', 'settings', 'manual', 'about']];
+      const RG = [['steps', 'site', 'sheets', 'props'], ['presets', 'show', 'das', 'overlays', 'surfaces', 'earth', 'layout'], ['import', 'export'], ['sources', 'settings', 'manual', 'about']];
       RG.forEach((g, i) => { if (i === RG.length - 1) rail.appendChild(el('span', { class: 'wsRsp' })); if (i) rail.appendChild(el('span', { class: 'wsRsep' })); for (const k of g) if (paneEl[k]) rail.appendChild(paneEl[k].b); });
     }
     // the tool palette: each tool with its name (and a line on what it does where that helps); each group folds up from its heading
@@ -19231,6 +20044,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         { k: 'gsvc', n: 'Existing services', rl: 'Services', ic: 'services', si: 1, tip: 'Sewer, water, stormwater, electrical, gas and communications' },
         { k: 'gpovl', n: 'Planning overlays', rl: 'Planning', ic: 'povl', si: 2, tip: 'The council planning scheme overlays over the site' },
         { k: 'gflood', n: 'Flooding', rl: 'Flooding', ic: 'flood', si: 3, tip: 'The council flood studies: depth, level, velocity, hazard' },
+        ...($('detDA') ? [{ k: 'das', n: 'Development applications', rl: 'DAs', ic: 'das', tip: 'Brisbane City Council development applications round the site: status, outcome and their documents' }] : []),
         { k: 'gdrain', n: 'Drainage', rl: 'Drainage', ic: 'catch', si: 5, tip: 'Flow arrows, external catchments and the peak flows' },
         { k: 'gimp', n: 'Import overlays', rl: 'Import overlays', ic: 'overlays', tip: 'Proposed plans, surveys and pictures laid over the site; open a project; your own title block' },
         { k: 'gplans', n: 'Generate plans', rl: 'Plans', ic: 'presets', si: 6, tip: 'Tick the plans you want: each one becomes a layout sheet' },
@@ -19295,7 +20109,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       const ALIAS = { steps: 'gsite', site: 'gsite', overlays: 'gimp', sheets: 'gplans', surfaces: 'layout', presets: 'settings', drain: 'gdrain' };
       openPane = function (key) {
         if (key === 'props') { if (window.__propsFly) window.__propsFly(true); return; }
-        if (key && ALIAS[key]) key = ALIAS[key]; restoreAll(); open0(key); if (isGw(key)) renderGw(key);
+        if (key && ALIAS[key]) key = ALIAS[key]; restoreAll(); open0(key); if (isGw(key)) renderGw(key); if (key === 'das' && window.__daEnsure) window.__daEnsure();
       };
       window.__wsOpenPane = openPane;
       setInterval(() => { if (isGw(cur) && !panel.classList.contains('closed')) { const sg = (noplanNow() ? 'n' : 'p') + cur; if (sg !== gwSig) renderGw(cur); } }, 600);   // (a site found: the Site step shows its lots)
