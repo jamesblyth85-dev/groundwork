@@ -11178,7 +11178,7 @@ if (typeof document !== 'undefined') (() => {
     const fromPrev = t => { if (P && pgx <= gx * 1.15 && pgy <= gy * 1.15 && inside(t, P.bbox)) return { cv: P.cv, bbox: P.bbox, gx: pgx, gy: pgy };
       let best = null; for (const a of srcs) { if (!inside(t, a.bbox) || a.g > Math.max(gx, gy) * 1.15) continue; if (!best || a.g < best.g) best = a; }
       return best ? { cv: best.cv, bbox: best.bbox, gx: (best.bbox[2] - best.bbox[0]) / best.cv.width, gy: (best.bbox[3] - best.bbox[1]) / best.cv.height } : null; };
-    let done = 0, copied = 0;
+    let done = 0, copied = 0, holes = 0;   // holes: tiles left blank because the fetch was given up (the view moved on)
     const wkid = model.subject.wkid;
     // part of a tile from the imagery service: the ground box r (snapped to whole pixels of the tile), drawn where it falls in the photo
     async function fetchInto(r, px0, py0, pw, ph) {
@@ -11187,7 +11187,7 @@ if (typeof document !== 'undefined') (() => {
       let lastErr;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          if (opt.cancel && opt.cancel()) return;
+          if (opt.cancel && opt.cancel()) { holes++; return; }
           const res = await fetch(SP.SVC.img + '/exportImage?' + q.toString()); SP.logSrc(SP.SVC.img, res.ok);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const blob = await res.blob();
@@ -11227,6 +11227,8 @@ if (typeof document !== 'undefined') (() => {
     let next = 0;
     for (let w = 0; w < workers; w++) pool.push((async () => { while (next < jobs.length) { const t = jobs[next++]; await doTile(t); } })());
     await Promise.all(pool);
+    // a photo with blank tiles in it (given up part way, as the view moved on) is never kept to copy from: it left white gaps in later photos
+    if (holes || (opt.cancel && opt.cancel())) return cv.toDataURL('image/jpeg', 0.88);
     fetchImagery.last = cv; fetchImagery.lastFor = model; fetchImagery.lastEpoch = epoch.id; fetchImagery.copied = copied; fetchImagery.total = jobs.length;
     if (copied < jobs.length || !srcs.length) aerKeep({ cv, bbox: b.slice(), epoch: epoch.id, wkid: wkid0, site: skey, g: Math.max(gx, gy), ms });
     return cv.toDataURL('image/jpeg', 0.88);
