@@ -1423,6 +1423,31 @@ body.spRbOn #wsTop2 { margin-top:0; border-top:0; background:#262626; margin-lef
 #wsTop .wsg.rbAer .rbB svg { width:18px; height:18px; } #wsTop .wsg.rbAer .rbB.on { background:#f3f3f3; color:#111; } #wsTop .wsg.rbAer .rbB:hover { border-color:#666; }
 #wsTop label.rbSelW { display:inline-flex !important; flex-direction:row !important; align-items:center !important; margin:0; }
 #wsTop label.rbSelW .rbSel { margin:0; align-self:center; }
+
+/* Sandpit: the top cleared away – the logo and the quick access buttons in the menu bar (as Civil 3D's), the address search in the Site tab */
+body.appSP:not(.wsPhone) #wsTop > :not(#spRb):not(#wsTop2) { display:none !important; }
+body.appSP:not(.wsPhone) #wsTop { padding-top:0; min-height:0; }
+body.appSP:not(.wsPhone) #spRb { margin-top:0; border-top:0; }
+body.wsPhone #spRb, body.wsPhone #spLogo, body.wsPhone #spQa { display:none !important; }
+body.spQaOn #wsMenu { height:32px; }
+#spLogo { display:flex; align-items:center; gap:7px; height:28px; background:none; border:0; color:#f6ead2; cursor:pointer; padding:0 8px 0 2px; border-radius:3px; font:inherit; }
+#spLogo:hover { background:#333; }
+#spLogo .spLM, #spLogo .spLM svg { width:24px; height:24px; display:block; }
+#spLogo b { font-size:15px; letter-spacing:.06em; font-weight:700; } #spLogo b i { color:#d9894f; font-style:normal; font-weight:300; }
+#spQa { display:flex; align-items:center; gap:1px; padding:0 8px 0 2px; margin-right:6px; border-right:1px solid #3a3a3a; }
+#spQa .rbB.rbQ { display:flex; align-items:center; justify-content:center; width:28px; height:26px; background:none; border:1px solid transparent; border-radius:3px; color:#e6e6e6; cursor:pointer; padding:0; }
+#spQa .rbB.rbQ:hover:not(:disabled) { background:#3a3a3a; border-color:#555; } #spQa .rbB.rbQ:disabled { opacity:.35; cursor:default; }
+#spQa .rbB.rbQ svg { width:18px; height:18px; } #spQa .rbB.rbQ .rbL { display:none; }
+#spQa .qSep { width:1px; height:18px; background:#444; margin:0 4px; }
+#spRb .rbAddrW { display:flex; flex-direction:column; gap:4px; padding:6px 4px 0; width:min(520px, 46vw); }
+#spRb .rbAddrH { font-size:12px; color:#aaa; }
+#spAddrSlot #wsAddr { display:flex !important; align-items:center; gap:6px; margin:0; width:100%; min-width:0; flex:none; height:34px; padding:0; background:transparent; border:0; }
+#spAddrSlot #wsAddr .wsBlurb { display:none; }
+#spAddrSlot #wsAddr .addrwrap { flex:1; min-width:0; }
+#spAddrSlot #wsAddr input#addr { height:32px; font-size:14.5px; }
+#spAddrSlot #wsAddr #go { height:32px; padding:0 16px; font-size:14px; }
+#spRb .rbChipW { display:flex; align-items:center; padding-top:8px; } #spRb .rbChipW #wsSiteChip { max-width:340px; }
+#spRb .rbMark, #spRb .rbMark svg { width:32px; height:32px; display:block; }
 </style>
 </head>
 <body>
@@ -19420,7 +19445,8 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 <li><b>Overlays</b>: proposed plans, surveys and pictures laid over the site (section 6).</li>
 <li><b>Layout &amp; adjustments</b>: aerial imagery date, orientation and rotation of the plan, moving the aerial on its own, and adjusting the building outlines. <i>Orientation → Rotate to line up with lot</i> turns the plan so the lot's long side runs across the sheet, and of the two ways round picks the one with north pointing up the page rather than down; <i>flipped 180°</i> turns it the other way, <i>North up</i> never turns it, and a Rotation typed in wins over all of them.</li>
 <li><b>Settings</b>: a list of drop-down groups – click a heading to open or close it (only Units is open to start): units, drainage design (cover, grades, drops, pit sizing, freeboard), the Rational Method (IFD table, design storm, C10, uplift, pipe friction and Manning's n), DRAINS export, flow arrows, locality base map, and plan settings (north arrow size, red site highlight). Contours and surfaces are in the Surfaces panel. A setting picked from the menu bar opens its group.</li>
-<li data-app="sandpit"><b>The ribbon</b> (as in Civil 3D): the tabs under the address bar hold every drawing tool, in panels named along the bottom. <i>Home</i> has Draw, Modify, Annotation and Layers. <i>Design</i> has Earthworks, Lots and the line tools. <i>Drainage</i> has roof and pavement areas, catchments, pits and pipes, and the outputs. <i>Services</i> has the existing and proposed services and the hydrant check. <i>Sheets</i> has the detail plans, cross sections, the layout and the exports. <i>View</i> has pan and zoom, the aerial, Redraw and Expand view. A button with a small arrow is a drop-down: the arrow lists its tools, and the button runs the last one you picked. A button is greyed out where its tool can't be used yet. Push to Groundwork is in the File menu.</li>
+<li data-app="sandpit"><b>The top of the screen</b> (as in Civil 3D): the Sandpit logo is at the top left of the menu bar (click it for the File menu). Beside it is the quick access toolbar: new, open and save project, undo and redo. Under the menu bar is the ribbon, then the properties bar. Once a site is open there is nothing else above the plan. The address search is in the ribbon's <b>Site</b> tab, with the lots (add a lot, pick lots on the plan), the site, the project (new, open, save) and Groundwork (push to it, or open it).</li>
+<li data-app="sandpit"><b>The ribbon</b>: the tabs hold every drawing tool, in panels named along the bottom. <i>Home</i> has Draw, Modify, Annotation and Layers. <i>Design</i> has Earthworks, Lots and the line tools. <i>Drainage</i> has roof and pavement areas, catchments, pits and pipes, and the outputs. <i>Services</i> has the existing and proposed services and the hydrant check. <i>Sheets</i> has the detail plans, cross sections, the layout and the exports. <i>View</i> has pan and zoom, the aerial, Redraw and Expand view. A button with a small arrow is a drop-down: the arrow lists its tools, and the button runs the last one you picked. A button is greyed out where its tool can't be used yet. Push to Groundwork is in the File menu.</li>
 <li data-app="sandpit"><b>The properties bar</b> (under the ribbon): the <b>layer control</b>, then the colour and line weight of the next drawing (or of the selected one), the aerial and its transparency, the scale and the text size. The layer control shows the current layer; click it for every markup layer. Each layer has a bulb (on or off), a lock (a locked layer's drawings can't be selected or changed) and a colour (every markup on the layer takes it, and new markups on it are drawn in it). Click a layer's name to make it current, where new markups go. <i>+ New layer</i> and <i>Layer properties…</i> are at the foot of the list. The same control is in the Home tab's Layers panel.</li>
 <li data-app="sandpit"><b>Drainage</b>: there is no separate drainage mode. Every drainage tool is always there, and the catchments (roof, pavement and ground) show in model space. Drainage catchments in Layers still turns the hatching off on a sheet, and picking a drainage tool turns it back on.</li>
 <li><b>Import</b>: load a project, add an overlay, paste a picture, upload a title block.</li>
@@ -20950,7 +20976,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     let smPh0 = null; const smPh = on => { const a = $('addr'); if (!a) return; if (on) { if (smPh0 == null) smPh0 = a.placeholder; a.placeholder = 'Enter the address'; } else if (smPh0 != null) { a.placeholder = smPh0; smPh0 = null; } };   // (the map's search box: just 'Enter the address')
     canvas.appendChild(hero);
     const syncHero = () => { const np = noplanNow(); smSync(np); if (hero.hidden === !np && (np ? addrBox.parentNode === heroSearch : addrBox.parentNode !== heroSearch)) return; hero.hidden = !np;
-      if (np && addrBox.parentNode !== heroSearch) heroSearch.appendChild(addrBox); else if (!np && addrBox.parentNode === heroSearch) top.insertBefore(addrBox, gProj); };
+      if (np && addrBox.parentNode !== heroSearch) heroSearch.appendChild(addrBox); else if (!np && addrBox.parentNode === heroSearch) { if (SPA && window.__spAddrSlot && !body.classList.contains('wsPhone')) window.__spAddrSlot.appendChild(addrBox); else top.insertBefore(addrBox, gProj); } };   // (Sandpit: the search goes into the ribbon's Site tab)
     new MutationObserver(syncHero).observe(body, { attributes: true, attributeFilter: ['class'] }); syncHero();
     // the status bar: the whole message on hover (long ones are cut short to fit)
     { const st = $('status'); if (st) { const f = () => { const t = S0(st.textContent); if (st.title !== t) st.title = t; }; new MutationObserver(f).observe(st, { childList: true, characterData: true, subtree: true }); f(); } }
@@ -21121,7 +21147,17 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       const w = el('label', { class: 'rbSelW' }, [deco ? el('span', { class: 'rbSelD' }) : null, s].filter(Boolean)); w.__sync = () => { if (s.options.length !== o.options.length) s.innerHTML = o.innerHTML; if (document.activeElement !== s && s.value !== o.value) s.value = o.value; s.disabled = !!o.disabled; if (deco) { const C = window.__mlApi ? window.__mlApi.cols() : {}; w.querySelector('.rbSelD').style.background = C[o.value] || '#888'; } }; mirrors.push(w); return w; };
     const mirrors = [];
     // ---- the tabs
-    const TABS = [
+    // ---- the Site tab: the address search (it moves here once a site is open), the lots, the site, the project and Groundwork
+    const addrSlot = el('div', { id: 'spAddrSlot' }); window.__spAddrSlot = addrSlot;
+    const htmlBtn = (html, label, fn, cls, title) => { const b = el('button', { type: 'button', class: 'rbB ' + (cls || 'rbS'), title: title || label, html: html + '<span class="rbL">' + label + '</span>' }); b.onclick = fn; return b; };
+    const pickLots = () => { const st = window.__SPState || {}; if (window.__lotPick) window.__lotPick(!st.lotPick); };
+    const TAB_SITE = ['Site', () => [
+      panel('Search', [el('div', { class: 'rbAddrW' }, [addrSlot, el('div', { class: 'rbAddrH', text: 'A new address (or a lot on plan) opens a new site here' })])]),
+      panel('Lots', [htmlBtn(I.site, 'Add lots', pane('site'), 'rbBig', 'Another lot for the site: its address, in the Site panel'), col(htmlBtn(I.plb || I.site, 'Pick lots on the plan', pickLots, 'rbS', 'Click lots on the plan to add them to the site (or take them off)'), htmlBtn(I.props || I.site, 'Site panel', pane('site'), 'rbS', 'The Site panel: the site, its lots and where it came from'))]),
+      panel('Site', [el('div', { class: 'rbChipW' }, [$('wsSiteChip')].filter(Boolean))]),
+      panel('Project', [htmlBtn(I.steps, 'New project', () => newProject(), 'rbBig', 'Start a new project (asks to save this one first)'), col(htmlBtn(I.open, 'Open project', () => { const b = $('loadSet'); if (b) b.click(); }, 'rbS', 'Open a Sandpit (.spt) or Groundwork (.gwk) project'), htmlBtn(I.save, 'Save project', () => { const b = $('saveSet'); if (b) b.click(); }, 'rbS', 'Save the project (.spt)'))]),
+      panel('Groundwork', [htmlBtn('<span class="rbMark">' + GW_MARK + '</span>', 'Push to Groundwork', () => wsApi.push && wsApi.push(), 'rbBig', 'Send this project to Groundwork, in a new tab, to change the site data the design is based on'), col(htmlBtn(I.open, 'Open Groundwork', () => window.open(location.href.replace(/sandpit/ig, 'groundwork'), '_blank'), 'rbS', 'Groundwork in a new tab'))])]];
+    const TABS = [TAB_SITE,
       ['Home', () => [
         panel('Draw', [split(true, [['dLine', 'line', 'Line'], ['dArrow', 'arrow', 'Arrow'], ['dArc', 'arc', 'Arc']]), split(true, [['dPoly', 'poly', 'Polyline'], ['dPolygon', 'polygon', 'Polygon']]),
           col(split(false, [['dRect', 'rect', 'Rectangle'], ['dCircle', 'circle', 'Circle']]), split(false, [['dMeasure', 'measure', 'Measure'], ['dMeasClr', 'measclr', 'Clear measurements']]), sm('dSnap', 'snap', 'Snap'))]),
@@ -21168,7 +21204,13 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         const cur = its.find((o, i) => short(w.__items[i][2]) === w.__face.querySelector('.rbL').textContent) || its[0]; w.__face.disabled = !cur || !!cur.disabled; w.__face.classList.toggle('on', on >= 0); w.querySelector('.rbArr').disabled = its.every(o => !o || o.disabled); }
       for (const m of mirrors) m.__sync(); lySync();
     }
-    showTab('Home'); setInterval(() => sync(false), 300);
+    showTab('Site'); showTab('Home'); setInterval(() => sync(false), 300);
+    { const mb = $('wsMenu'); if (mb) {
+        const logo = el('button', { type: 'button', id: 'spLogo', title: 'Sandpit: the File menu', html: '<span class="spLM">' + SP_MARK + '</span><b>SAND<i>PIT</i></b>' });
+        logo.onclick = () => { const f = mb.querySelector('.wsMb'); if (f) f.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); };
+        const qa = el('div', { id: 'spQa' }, [htmlBtn(I.steps, '', () => newProject(), 'rbQ', 'New project'), htmlBtn(I.open, '', () => { const b = $('loadSet'); if (b) b.click(); }, 'rbQ', 'Open project'), htmlBtn(I.save, '', () => { const b = $('saveSet'); if (b) b.click(); }, 'rbQ', 'Save project'),
+          el('i', { class: 'qSep' }), mk($('dUndo2'), 'undo', '', 'rbQ'), mk($('dRedo'), 'redo', '', 'rbQ')]);
+        mb.insertBefore(qa, mb.firstChild); mb.insertBefore(logo, mb.firstChild); body.classList.add('spQaOn'); } }
     window.__spRibbon = { showTab, tabs: () => TABS.map(t => t[0]) };
   }
   window.__wsView = { view, zoomAt, fitView, apply, cur: viewNow, put };
