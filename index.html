@@ -1448,6 +1448,17 @@ body.spQaOn #wsMenu { height:32px; }
 #spAddrSlot #wsAddr #go { height:32px; padding:0 16px; font-size:14px; }
 #spRb .rbChipW { display:flex; align-items:center; padding-top:8px; } #spRb .rbChipW #wsSiteChip { max-width:340px; }
 #spRb .rbMark, #spRb .rbMark svg { width:32px; height:32px; display:block; }
+
+/* Sandpit: no left rail – the panels open from the ribbon (Properties: Ctrl+1) */
+body.spNoRail:not(.wsPhone) #wsRail { display:none !important; }
+#spRb .rbVisW { display:flex; align-items:stretch; }
+#spRb .rbChk .rbCk { width:14px; height:14px; border:1.5px solid #bbb; border-radius:2px; flex:0 0 auto; display:inline-block; position:relative; }
+#spRb .rbChk.on { background:none; border-color:transparent; } #spRb .rbChk.on:hover { background:#4a4a4a; border-color:#5a5a5a; }
+#spRb .rbChk.on .rbCk { background:#a4532c; border-color:#a4532c; }
+#spRb .rbChk.on .rbCk::after { content:''; position:absolute; left:3.5px; top:0.5px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+#spQa .rbB.rbQ.on { background:#a4532c; border-color:#a4532c; color:#fff; }
+#spRb .rbChk.mixed .rbCk { background:linear-gradient(#a4532c,#a4532c) center/8px 2px no-repeat; border-color:#a4532c; }
+#spRb .rbB[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -19447,6 +19458,7 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 <li><b>Settings</b>: a list of drop-down groups – click a heading to open or close it (only Units is open to start): units, drainage design (cover, grades, drops, pit sizing, freeboard), the Rational Method (IFD table, design storm, C10, uplift, pipe friction and Manning's n), DRAINS export, flow arrows, locality base map, and plan settings (north arrow size, red site highlight). Contours and surfaces are in the Surfaces panel. A setting picked from the menu bar opens its group.</li>
 <li data-app="sandpit"><b>The top of the screen</b> (as in Civil 3D): the Sandpit logo is at the top left of the menu bar (click it for the File menu). Beside it is the quick access toolbar: new, open and save project, undo and redo. Under the menu bar is the ribbon, then the properties bar. Once a site is open there is nothing else above the plan. The address search is in the ribbon's <b>Site</b> tab, with the lots (add a lot, pick lots on the plan), the site, the project (new, open, save) and Groundwork (push to it, or open it).</li>
 <li data-app="sandpit"><b>The ribbon</b>: the tabs hold every drawing tool, in panels named along the bottom. <i>Home</i> has Draw, Modify, Annotation and Layers. <i>Design</i> has Earthworks, Lots and the line tools. <i>Drainage</i> has roof and pavement areas, catchments, pits and pipes, and the outputs. <i>Services</i> has the existing and proposed services and the hydrant check. <i>Sheets</i> has the detail plans, cross sections, the layout and the exports. <i>View</i> has pan and zoom, the aerial, Redraw and Expand view. A button with a small arrow is a drop-down: the arrow lists its tools, and the button runs the last one you picked. A button is greyed out where its tool can't be used yet. Push to Groundwork is in the File menu.</li>
+<li data-app="sandpit"><b>No left bar</b>: the panels open from the ribbon. <b>Properties</b> (the selected object's colour, line and text) shows or hides with the Properties button on the Home tab, the button in the quick access toolbar, or <kbd>Ctrl</kbd>+<kbd>1</kbd>. Some browsers keep Ctrl+1 for their first tab; <kbd>Alt</kbd>+<kbd>1</kbd> shows or hides the side panel too. The <b>Visibility</b> tab (what used to be Layers) switches what is drawn on and off: the base plan (aerial, contours, road names, numbers, lots, easements, levels, flow arrows, buildings, kerbs), the boxes, drainage, services, planning overlays and flood studies, and the markups, with the layer control. Each panel's name opens the Visibility panel, with everything else. Selecting an object no longer opens a bar of options across the top: they are on its right-click menu and in Properties.</li>
 <li data-app="sandpit"><b>The properties bar</b> (under the ribbon): the <b>layer control</b>, then the colour and line weight of the next drawing (or of the selected one), the aerial and its transparency, the scale and the text size. The layer control shows the current layer; click it for every markup layer. Each layer has a bulb (on or off), a lock (a locked layer's drawings can't be selected or changed) and a colour (every markup on the layer takes it, and new markups on it are drawn in it). Click a layer's name to make it current, where new markups go. <i>+ New layer</i> and <i>Layer properties…</i> are at the foot of the list. The same control is in the Home tab's Layers panel.</li>
 <li data-app="sandpit"><b>Drainage</b>: there is no separate drainage mode. Every drainage tool is always there, and the catchments (roof, pavement and ground) show in model space. Drainage catchments in Layers still turns the hatching off on a sheet, and picking a drainage tool turns it back on.</li>
 <li><b>Import</b>: load a project, add an overlay, paste a picture, upload a title block.</li>
@@ -20354,7 +20366,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         { label: 'Close the side panel', disabled: panel.classList.contains('closed'), act: () => openPane(null) }]],
       ['Draw', () => [...palItems('Markup'), { sep: true }, ...palItems('Earthworks'), { sep: true }, ...palItems('Sheets & sections'), { sep: true }, ...palItems('Services'), { sep: true }, ...palItems('Lots')]],
       ['Drainage', () => [...palItems('Drainage'), { sep: true }, grpSub('settings', 'Drainage design', 'Drainage design settings'), grpSub('settings', 'Rational method', 'Rational method and IFD'), grpSub('settings', 'DRAINS export', 'DRAINS export settings'), { sep: true }, ...palItems('Structures & hose')]],
-      ['Layers', () => [...paneItems('show').slice(0, -2), { sep: true }, paneSub('surfaces', 'Surfaces and contours'), paneSub('overlays', 'Overlays'), { sep: true }, { label: 'Open the Layers panel', icon: I.show, act: () => showPane('show') }]],
+      [SPA ? 'Visibility' : 'Layers', () => [...paneItems('show').slice(0, -2), { sep: true }, paneSub('surfaces', 'Surfaces and contours'), paneSub('overlays', 'Overlays'), { sep: true }, { label: 'Open the Layers panel', icon: I.show, act: () => showPane('show') }]],
       ['Sheet', () => [paneSub('sheets', 'Sheets'), paneSub('presets', 'Sheet layout'), paneSub('layout', 'Layout & adjustments')]],
       ['Settings', () => [paneSub('surfaces', 'Surfaces and contours'), { sep: true }, ...paneItems('settings')]],
       ['Help', () => [{ label: 'Search tools and settings…', icon: I.search, key: 'Ctrl+K', act: () => wsApi.cmd && wsApi.cmd() }, { label: 'Keyboard shortcuts', key: '?', act: () => wsApi.keys && wsApi.keys() }, { sep: true }, { label: 'User manual', icon: I.manual, act: () => paneEl.manual.b.click() }, { label: 'Sources', icon: I.sources, act: () => showPane('sources') }, { sep: true }, { label: 'About ' + APPN, icon: I.about, act: () => showPane('about') }]]
@@ -21163,11 +21175,13 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
           col(split(false, [['dRect', 'rect', 'Rectangle'], ['dCircle', 'circle', 'Circle']]), split(false, [['dMeasure', 'measure', 'Measure'], ['dMeasClr', 'measclr', 'Clear measurements']]), sm('dSnap', 'snap', 'Snap'))]),
         panel('Modify', [big('dEdit', 'edit', 'Edit objects'), col(sm('dOffs', 'offs', 'Offset'), sm('dJoin', 'join', 'Join'), sm('dBrk', 'brk', 'Break')), col(sm('dDel', 'del', 'Delete'), sm('dClr', 'clear', 'Clear all'), sm('dUndo2', 'undo', 'Undo'))]),
         panel('Annotation', [big('addNote', 'callout', 'Callout'), col(sm('addText', 'text', 'Text box'), sm('dDim', 'dim', 'Dimension'), sm('dVz', 'vz', 'Vertex level'))]),
-        panel('Layers', [act('show', 'Layer Properties', pane('show'), 'rbBig', 'The Layers panel: every layer of the plan, and the markup layers'), el('div', { class: 'rbCol rbLyCol' }, [lyCtl(), el('div', { class: 'rbRow' }, [act('show', 'All layers', pane('show'), 'rbS', 'Open the Layers panel')])])], ['Layer Properties', pane('show')])]],
+        panel('Properties', [act('props', 'Properties', () => propsToggle(), 'rbBig', 'Show or hide the Properties panel on the left: the colour, line and text of the selected object (Ctrl+1)')]),
+        panel('Layers', [act('show', 'Layer Properties', pane('show'), 'rbBig', 'The Visibility panel: everything drawn on the plan, and the markup layers'), el('div', { class: 'rbCol rbLyCol' }, [lyCtl(), el('div', { class: 'rbRow' }, [act('show', 'Visibility', () => showTab('Visibility'), 'rbS', 'The Visibility tab: switch what is drawn on the plan on and off')])])], ['Layer Properties', pane('show')])]],
       ['Design', () => [
         panel('Earthworks', [big('dPad', 'pad', 'Pad'), col(sm('dFl', 'fl', 'Feature line'), sm('dDpave', 'dpave', 'Design pavement'), sm('dWall', 'rwall', 'Retaining wall')), col(sm('dVz', 'vz', 'Vertex level'), sm('dCutFill', 'cutfill', 'Cut / fill'))]),
         panel('Lots', [big('dPlb', 'plb', 'Lot boundary'), col(sm('dPlbRecalc', 'plbrecalc', 'Recalculate connections'))]),
-        panel('Line tools', [col(sm('dOffs', 'offs', 'Offset'), sm('dJoin', 'join', 'Join lines'), sm('dBrk', 'brk', 'Break a line'))])]],
+        panel('Line tools', [col(sm('dOffs', 'offs', 'Offset'), sm('dJoin', 'join', 'Join lines'), sm('dBrk', 'brk', 'Break a line'))]),
+        panel('Panels', [act('earth', 'Earthworks', pane('earth'), 'rbBig', 'The Earthworks panel: pads, walls, levels and batters'), act('surfaces', 'Surfaces', pane('surfaces'), 'rbBig', 'The Surfaces panel: contours, survey surfaces, the design surface, sections and cut / fill')])]],
       ['Drainage', () => [
         panel('Roof & pavement', [split(true, [['dStruct', 'struct', 'Roof area'], ['dEditStruct', 'editstruct', 'Edit roof areas'], ['dStructRestore', 'restore', 'Restore the mapped roof areas']]),
           split(true, [['dImp', 'pave', 'Pavement'], ['dEditImp', 'editpave', 'Edit pavement area'], ['dPavAuto', 'paveauto', 'Pavement from aerial']])]),
@@ -21182,12 +21196,44 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         panel('Layers', [act('services', 'Services', pane('services'), 'rbBig', 'The services on show, and your own data sources')])]],
       ['Sheets', () => [
         panel('Details', [split(true, [['dDetail', 'detail', 'Detail plan'], ['dDetailP', 'detailp', 'Detail plan, part sheet']]), big('dXsec', 'xsec', 'Cross section')]),
-        panel('Layout', [col(sm('panMode', 'planpan', 'Move layout'), sm('panReset', 'centre', 'Centre layout')), act('sheets', 'Sheets', pane('sheets'), 'rbBig', 'The layout sheets: add, open, rename and reorder them')]),
+        panel('Layout', [act('sheets', 'Sheets', pane('sheets'), 'rbBig', 'The layout sheets: add, open, rename and reorder them'), act('presets', 'Sheet layout', pane('presets'), 'rbBig', 'Title block, plan type, locality and infrastructure maps'), col(sm('panMode', 'planpan', 'Move layout'), sm('panReset', 'centre', 'Centre layout'), act('layout', 'Adjust', pane('layout'), 'rbS', 'Rotation, nudges, aerial and building adjustments'))]),
+        panel('Import', [act('import', 'Import', pane('import'), 'rbBig', 'A project, a proposed plan or survey, a design surface, a title block'), col(act('proposed', 'Overlays', pane('overlays'), 'rbS', 'Proposed plans and surveys laid over the site'))]),
         panel('Export', [act('export', 'Export', pane('export'), 'rbBig', 'PDF, JPG, DXF, Civil 3D and the maps'), col(sm('dlPdf', 'pdf', 'PDF'), sm('dlDxf', 'dxf', 'DXF'), sm('dlJpg', 'jpg', 'JPG'))])]],
       ['View', () => [
         panel('Navigate', [col(mk(vHand, 'hand', 'Pan'), mk(vIn, 'zin', 'Zoom in'), mk(vOut, 'zout', 'Zoom out')), big(vFit, 'zfit', 'Extents')]),
         panel('Aerial', [big(document.querySelector('.wsAerBtn'), 'site', 'Aerial')]),
-        panel('Plan', [big('redraw', 'redraw', 'Redraw'), col(sm('msExpand', 'zfit', 'Expand view'), sm('dlCancel', 'del', 'Stop downloading'))])]]];
+        panel('Plan', [big('redraw', 'redraw', 'Redraw'), col(sm('msExpand', 'zfit', 'Expand view'), sm('dlCancel', 'del', 'Stop downloading'))]),
+        panel('Palettes', [act('props', 'Properties', () => propsToggle(), 'rbBig', 'Show or hide the Properties panel (Ctrl+1)'), col(act('settings', 'Settings', pane('settings'), 'rbS', 'Units, drainage design, the Rational Method and the rest'), act('sources', 'Sources', pane('sources'), 'rbS', 'Every data source used, and your own'), act('manual', 'Manual', () => { if (window.__openManual && window.__openManual()) return; pane('manual')(); }, 'rbS', 'The user manual'))])]],
+      ['Visibility', () => visPanels()]];
+    // the Visibility tab: the Visibility panel's switches (the base plan, services, overlays, flood studies, markups…), one ribbon panel per group, kept in step
+    const visRoot = el('div', { class: 'rbVisW' });
+    function visPanels() { visFill(); return [visRoot]; }
+    const VIS = [['Base plan', ['showAerial', 'showContours', 'showContLabels', 'showStreets', 'numbers', 'showLotPlan', 'showEase', 'showLevels', 'showFlow', 'buildings', 'showKerbs']],
+      ['Boxes', ['showLegend', 'showInfo', 'showDrainBox']], ['Drainage', ['drainMode', 'showDrn', 'showDrnNames', 'dnLevels', 'showDrnPipe', 'showDrnEnds']],
+      ['Services', ['svcAll', 'svcSewer', 'svcWater', 'svcStorm', 'svcPower', 'svcOverhead', 'svcComms', 'svcGas', 'svcLabels', 'svcExt', 'svcFlowArr', 'hydAn']],
+      ['Planning overlays', ['povlAll', 'povl_floodr', 'povl_floodo', 'povl_coast', 'povl_water', 'povl_veg', 'povl_fire', 'povl_slide', 'povl_acid', 'povl_herit']],
+      ['Flood studies', ['floodExt', 'floodCont', 'floodArr']]];
+    const VIS_LAB = { svcPower: 'Underground power', svcOverhead: 'Overhead power', svcExt: 'Extended info', svcFlowArr: 'Flow arrows', hydAn: 'Hydrant check', drainMode: 'Catchments', povl_floodr: 'River and creek flooding', povl_water: 'Waterways', povl_veg: 'Vegetation', povl_coast: 'Coastal hazard', floodExt: 'Flood extent', floodCont: 'Flood level contours', floodArr: 'Flood flow arrows' };
+    const visLab = c => { if (VIS_LAB[c.id]) return VIS_LAB[c.id]; const l = c.closest('label'); if (!l) return c.id; let t = ''; for (const n of l.childNodes) if (n.nodeType === 3) t += n.textContent; t = t.replace(/\s+/g, ' ').trim(); return t.replace(/\s*\(.*\)\s*$/, '') || (l.textContent || '').trim(); };
+    const visBtns = [];
+    function visFill(force) {
+      if (visRoot.childNodes.length && !force) { for (const [b, c] of visBtns) { b.classList.toggle('on', c.checked); b.classList.toggle('mixed', !!c.indeterminate); b.disabled = !!c.disabled; const l = c.closest('label'); b.hidden = !!(c.closest('[hidden]') || (l && l.style.display === 'none')); } return; }
+      visRoot.textContent = ''; visBtns.length = 0;
+      for (const [name, ids] of VIS) { const cs = ids.map(id => $(id)).filter(Boolean); if (!cs.length) continue; const btns = cs.map(c => { const lb = visLab(c), l = c.closest('label'), b = el('button', { type: 'button', class: 'rbB rbS rbChk', title: (l && l.title) || lb, html: '<i class="rbCk"></i><span class="rbL"></span>' }); b.querySelector('.rbL').textContent = lb;
+          b.onclick = () => { if (c.disabled) return; c.click(); setTimeout(() => visFill(false), 60); }; visBtns.push([b, c]); return b; });
+        const cols = []; for (let i = 0; i < btns.length; i += 3) cols.push(col(...btns.slice(i, i + 3))); visRoot.appendChild(panel(name, cols, ['The Visibility panel', pane('show')])); }
+      { const sm = document.querySelector('#mlBox .mlAll input'), b = sm ? el('button', { type: 'button', class: 'rbB rbS rbChk', title: 'Show the markups (your drawings)', html: '<i class="rbCk"></i><span class="rbL">Show markups</span>' }) : null; if (b) { b.onclick = () => { const x = document.querySelector('#mlBox .mlAll input'); if (x) x.click(); setTimeout(() => visFill(true), 120); }; }
+        visRoot.appendChild(panel('Markups', [el('div', { class: 'rbCol rbLyCol' }, [lyCtl(), b].filter(Boolean))], ['Layer properties', pane('show')])); if (b) visBtns.push([b, sm]); lySig = ''; }
+      visRoot.appendChild(panel('Panels', [act('show', 'Visibility panel', pane('show'), 'rbBig', 'All of it in the Visibility panel, with the flood study choices and the markup layers'), col(act('proposed', 'Overlays', pane('overlays'), 'rbS', 'Proposed plans and surveys laid over the site'), act('surfaces', 'Surfaces', pane('surfaces'), 'rbS', 'Contours and the ground surfaces'))]));
+      visFill(false);
+    }
+    // the Properties panel on the left: shown and hidden with the ribbon's Properties button, or Ctrl+1 (as in AutoCAD)
+    function propsToggle(on) { const open = !body.classList.contains('wsNoLeft') && !$('wsPanel').classList.contains('closed') && cur === 'props'; const want = on == null ? !open : !!on; if (want) { body.classList.remove('wsNoLeft'); openPane('props'); } else openPane(null); }
+    window.__spProps = propsToggle;
+    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === '1' || e.code === 'Digit1' || e.code === 'Numpad1')) { e.preventDefault(); e.stopPropagation(); propsToggle(); } }, true);
+    body.classList.add('spNoRail'); openPane(null);
+    { const cx = top.querySelector('.wsg.wsCtx'); if (cx) cx.style.display = 'none'; }   // (no context bar when something is selected: its options are in the ribbon and on the right-click menu)
+    if (paneEl.show) paneEl.show.name = 'Visibility';
     const built = {}; let curTab = 'Home';
     const showTab = name => { curTab = name; shut(); lyShut(); for (const b of tabsRow.children) { const on = b.dataset.t === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }
       for (const k in built) built[k].hidden = k !== name;
@@ -21202,14 +21248,14 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
       for (const [p, o] of proxies) { if (!o) continue; if (!p.isConnected && !force) continue; p.disabled = !!o.disabled; p.classList.toggle('on', o.classList.contains('on') || o.getAttribute('aria-pressed') === 'true'); p.hidden = !!o.hidden; }
       for (const w of splits) { const its = w.__items.map(x => B(x[0])), on = its.findIndex(o => o && (o.classList.contains('on') || o.getAttribute('aria-pressed') === 'true')); if (on >= 0 && w.__face.querySelector('.rbL').textContent !== short(w.__items[on][2])) w.__pick(on);
         const cur = its.find((o, i) => short(w.__items[i][2]) === w.__face.querySelector('.rbL').textContent) || its[0]; w.__face.disabled = !cur || !!cur.disabled; w.__face.classList.toggle('on', on >= 0); w.querySelector('.rbArr').disabled = its.every(o => !o || o.disabled); }
-      for (const m of mirrors) m.__sync(); lySync();
+      for (const m of mirrors) m.__sync(); lySync(); if (curTab === 'Visibility') visFill(false);
     }
     showTab('Site'); showTab('Home'); setInterval(() => sync(false), 300);
     { const mb = $('wsMenu'); if (mb) {
         const logo = el('button', { type: 'button', id: 'spLogo', title: 'Sandpit: the File menu', html: '<span class="spLM">' + SP_MARK + '</span><b>SAND<i>PIT</i></b>' });
         logo.onclick = () => { const f = mb.querySelector('.wsMb'); if (f) f.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); };
         const qa = el('div', { id: 'spQa' }, [htmlBtn(I.steps, '', () => newProject(), 'rbQ', 'New project'), htmlBtn(I.open, '', () => { const b = $('loadSet'); if (b) b.click(); }, 'rbQ', 'Open project'), htmlBtn(I.save, '', () => { const b = $('saveSet'); if (b) b.click(); }, 'rbQ', 'Save project'),
-          el('i', { class: 'qSep' }), mk($('dUndo2'), 'undo', '', 'rbQ'), mk($('dRedo'), 'redo', '', 'rbQ')]);
+          el('i', { class: 'qSep' }), mk($('dUndo2'), 'undo', '', 'rbQ'), mk($('dRedo'), 'redo', '', 'rbQ'), el('i', { class: 'qSep' }), (() => { const b = htmlBtn(I.props, '', () => propsToggle(), 'rbQ', 'Properties panel on or off (Ctrl+1)'); b.id = 'spPropsQ'; setInterval(() => b.classList.toggle('on', !body.classList.contains('wsNoLeft') && !$('wsPanel').classList.contains('closed') && cur === 'props'), 300); return b; })()]);
         mb.insertBefore(qa, mb.firstChild); mb.insertBefore(logo, mb.firstChild); body.classList.add('spQaOn'); } }
     window.__spRibbon = { showTab, tabs: () => TABS.map(t => t[0]) };
   }
