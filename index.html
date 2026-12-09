@@ -11946,9 +11946,10 @@ if (typeof document !== 'undefined') (() => {
     $('opVal').textContent = $('opacity').value + '%'; syncSvcAll(); syncPovlAll(); updNudge(); syncScaleUI(); markPreset(); if (window.__aerTrSync) window.__aerTrSync();
   }
   const layKey = () => JSON.stringify([state.rec && (state.rec.lotplan || state.rec.address), $('epoch').value, opts()]);
+  const layKeyMs = () => { const o = opts(); delete o.msPaper; return JSON.stringify([state.rec && (state.rec.lotplan || state.rec.address), $('epoch').value, o]); };   // (model space: the size of the window on screen left out – a plan already drawn is used again whatever it is; model space fetches more itself if the window has grown)
   function layKeep() {   // the plan on screen is kept with the layout sheet it belongs to (or with model space)
     const L = state.ms ? state.msL : state.layouts[state.lay]; if (!L) return; L.snap = layGrab();
-    if (state.model) Object.defineProperty(L, 'cache', { value: { key: layKey(), model: state.model, imageHref: state.imageHref }, writable: true, configurable: true, enumerable: false });
+    if (state.model) Object.defineProperty(L, 'cache', { value: { key: layKey(), keyMs: state.ms ? layKeyMs() : null, model: state.model, imageHref: state.imageHref }, writable: true, configurable: true, enumerable: false });
   }
   async function layGo(j, quiet) {
     const L = state.layouts[j]; if (!L) return false; if (state.busy) { viewWant({ lay: j }, layName(j)); return false; } if (j === state.lay && !state.ms) { if (state.sheet !== 0) { state.sheet = 0; render(); } return true; }
@@ -12138,7 +12139,7 @@ if (typeof document !== 'undefined') (() => {
     const L = state.msL; if (L.snap) layPut(L.snap); else L.snap = layGrab();
     const k1 = layKey();
     if (k1 === k0 || !state.rec) render();
-    else if (L.cache && L.cache.key === k1 && L.cache.model && state.rec) { state.model = L.cache.model; await setImage(L.cache.imageHref || null); render(); ensureServices(); }
+    else if (L.cache && L.cache.model && state.rec && (L.cache.key === k1 || (L.cache.keyMs && L.cache.keyMs === layKeyMs()))) { state.model = L.cache.model; await setImage(L.cache.imageHref || null); render(); ensureServices(); requestAnimationFrame(() => { try { msCheck(); } catch (e) { /* later */ } }); }   // (back to model space: the plan already drawn, nothing fetched again)
     else { if (!quiet) setStatus('Drawing model space…'); queueRedraw(0); }
     return true;
   }
@@ -19493,7 +19494,7 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 <li data-app="sandpit"><b>No left bar</b>: the panels open from the ribbon. <b>Properties</b> (the selected object's colour, line and text) shows or hides with the Properties button on the Home tab, the button in the quick access toolbar, or <kbd>Ctrl</kbd>+<kbd>1</kbd>. Some browsers keep Ctrl+1 for their first tab; <kbd>Alt</kbd>+<kbd>1</kbd> shows or hides the side panel too. The <b>Visibility</b> tab (what used to be Layers) switches what is drawn on and off: the base plan (aerial, contours, road names, numbers, lots, easements, levels, flow arrows, buildings, kerbs), the boxes, drainage, services, planning overlays and flood studies, and the markups, with the layer control. Each panel's name opens the Visibility panel, with everything else. Selecting an object no longer opens a bar of options across the top: they are on its right-click menu and in Properties.</li>
 <li data-app="sandpit"><b>The properties bar</b> (under the ribbon): the <b>layer control</b>, then the colour and line weight of the next drawing (or of the selected one), the aerial and its transparency, the scale and the text size. The layer control shows the current layer; click it for every markup layer. Each layer has a bulb (on or off), a lock (a locked layer's drawings can't be selected or changed) and a colour (every markup on the layer takes it, and new markups on it are drawn in it). Click a layer's name to make it current, where new markups go. <i>+ New layer</i> and <i>Layer properties…</i> are at the foot of the list. The same control is in the Home tab's Layers panel.</li>
 <li data-app="sandpit"><b>Drainage</b>: there is no separate drainage mode. Every drainage tool is always there, and the catchments and pavement areas you draw always show. The catchment hatching (roof, pavement and ground colours) is off to start with: turn it on with <i>Catchments</i> in the Visibility tab, which also brings the drainage boxes. The pits' and pipes' labels are drawn twice the usual size.</li>
-<li data-app="sandpit"><b>Switching sheets</b>: a sheet tab (or Model) clicked while a plan is still being drawn is underlined and opens as soon as the drawing finishes. The last one clicked wins.</li>
+<li data-app="sandpit"><b>Switching sheets</b>: a sheet tab (or Model) clicked while a plan is still being drawn is underlined and opens as soon as the drawing finishes. The last one clicked wins. Going back to model space shows the plan as you left it, with nothing fetched again. More is fetched only when you then move past what was loaded, zoom a fair way, or the window has grown a lot.</li>
 <li><b>Import</b>: load a project, add an overlay, paste a picture, upload a title block.</li>
 <li><b>Export</b>: PDF, JPG, DXF and infrastructure maps (section 11).</li>
 <li><b>User manual</b>: this manual. <b>About</b>: disclaimer, data sources, version and licences.</li>
