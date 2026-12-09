@@ -1358,6 +1358,71 @@ body.msUnder #plan svg #aerial, body.msUnder #plan svg #aerLive { display:none; 
 .wsAerTr b { min-width:32px; color:#fff; font-weight:600; font-size:13px; }
 .wsAerTr.off { opacity:.45; }
 .wsAerTr input[type=range] { width:88px !important; flex:0 0 88px; min-width:0; }
+/* ---- Sandpit: the Civil 3D-style ribbon and properties bar */
+#spRb { flex-basis:100%; order:0; margin:6px -10px 0; background:#3a3a3a; border-top:1px solid #111; border-bottom:1px solid #111; color:#e6e6e6; user-select:none; }
+#spRb .rbTabs { display:flex; gap:0; background:#262626; padding:0 6px; border-bottom:1px solid #1a1a1a; }
+#spRb .rbT { background:none; border:0; color:#cfcfcf; font:inherit; font-size:14.5px; padding:6px 16px 5px; cursor:pointer; border-top:2px solid transparent; }
+#spRb .rbT:hover { color:#fff; background:#303030; }
+#spRb .rbT.on { background:#3a3a3a; color:#fff; border-top-color:#a4532c; }
+#spRb .rbBody { display:block; min-height:108px; }
+#spRb .rbTab { display:flex; align-items:stretch; overflow-x:auto; scrollbar-width:thin; }
+#spRb .rbTab[hidden] { display:none; }
+#spRb .rbPanel { display:flex; flex-direction:column; border-right:1px solid #262626; flex:0 0 auto; }
+#spRb .rbPB { flex:1; display:flex; align-items:flex-start; gap:2px; padding:4px 6px 3px; }
+#spRb .rbPT { display:flex; align-items:center; justify-content:center; gap:5px; background:#303030; color:#c9c9c9; font-size:12.5px; padding:2px 8px 3px; white-space:nowrap; }
+#spRb .rbPT.more { cursor:pointer; } #spRb .rbPT.more:hover { color:#fff; background:#3c3c3c; } #spRb .rbPTa svg { width:9px; height:6px; display:block; }
+#spRb .rbCol { display:flex; flex-direction:column; gap:1px; justify-content:flex-start; }
+#spRb .rbRow { display:flex; gap:2px; }
+#spRb .rbB { display:flex; align-items:center; gap:6px; background:none; border:1px solid transparent; border-radius:3px; color:#ececec; font:inherit; cursor:pointer; padding:0 6px; white-space:nowrap; }
+#spRb .rbB:hover:not(:disabled) { background:#4a4a4a; border-color:#5a5a5a; }
+#spRb .rbB.on { background:rgba(164,83,44,.35); border-color:#a4532c; color:#fff; }
+#spRb .rbB:disabled { opacity:.38; cursor:default; }
+#spRb .rbB svg { flex:0 0 auto; }
+#spRb .rbS { height:25px; font-size:13.5px; } #spRb .rbS svg { width:18px; height:18px; }
+#spRb .rbBig { flex-direction:column; justify-content:flex-start; gap:3px; height:77px; min-width:58px; max-width:86px; padding:4px 5px 2px; font-size:13px; line-height:1.15; white-space:normal; text-align:center; }
+#spRb .rbBig svg { width:32px; height:32px; } #spRb .rbBig .rbL { display:block; }
+#spRb .rbSplit { display:flex; border:1px solid transparent; border-radius:3px; }
+#spRb .rbSplit:hover, #spRb .rbSplit.open { border-color:#5a5a5a; }
+#spRb .rbSplit .rbB { border:0; border-radius:3px 0 0 3px; }
+#spRb .rbArr { background:none; border:0; border-left:1px solid transparent; color:#cfcfcf; cursor:pointer; padding:0 4px; display:flex; align-items:center; justify-content:center; border-radius:0 3px 3px 0; }
+#spRb .rbArr svg { width:9px; height:6px; }
+#spRb .rbSplit:hover .rbArr { border-left-color:#5a5a5a; } #spRb .rbArr:hover:not(:disabled), #spRb .rbSplit.open .rbArr { background:#4a4a4a; color:#fff; } #spRb .rbArr:disabled { opacity:.35; }
+#spRb .rbBigS { flex-direction:column; height:79px; } #spRb .rbBigS .rbB { border-radius:3px 3px 0 0; height:58px; } #spRb .rbBigS .rbArr { border-left:0; border-top:1px solid transparent; border-radius:0 0 3px 3px; height:19px; } #spRb .rbBigS:hover .rbArr { border-top-color:#5a5a5a; }
+#spRb .rbBigS .rbB { padding-bottom:0; } #spRb .rbBigS .rbB svg { width:32px; height:32px; }
+#spRb .rbSmS .rbB { height:25px; }
+#spRb .rbLyCol { justify-content:center; gap:6px; padding-top:6px; }
+body.noplan #spRb .rbBody { opacity:.45; pointer-events:none; }
+#rbMenu, #rbLyMenu { position:fixed; z-index:9600; background:#2b2b2b; border:1px solid #555; border-radius:4px; box-shadow:0 8px 24px rgba(0,0,0,.5); padding:3px; color:#eee; }
+#rbMenu[hidden], #rbLyMenu[hidden] { display:none; }
+#rbMenu .rbMi { display:flex; align-items:center; gap:8px; width:100%; min-width:200px; background:none; border:0; color:#eee; font:inherit; font-size:14px; padding:5px 10px; text-align:left; cursor:pointer; border-radius:3px; }
+#rbMenu .rbMi svg { width:20px; height:20px; flex:0 0 auto; } #rbMenu .rbMi:hover:not(:disabled) { background:#a4532c; color:#fff; } #rbMenu .rbMi:disabled { opacity:.4; cursor:default; } #rbMenu .rbMi.on { box-shadow:inset 3px 0 0 #a4532c; }
+/* the layer control */
+.lyCtl { display:inline-flex; align-items:center; gap:4px; height:28px; min-width:250px; background:#1c1c1c; border:1px solid #5a5a5a; border-radius:3px; color:#eee; font:inherit; font-size:14px; padding:0 6px; cursor:pointer; }
+.lyCtl:hover, .lyCtl.open { border-color:#a4532c; }
+.lyCtl .lyCN { flex:1; text-align:left; padding-left:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lyCtl .lyChev { width:10px; height:6px; color:#bbb; } .lyI { display:inline-flex; align-items:center; justify-content:center; } .lyI svg { width:16px; height:16px; display:block; }
+.lySw { display:inline-block; width:13px; height:13px; border:1px solid #ddd; }
+#rbLyMenu { min-width:260px; padding:3px 0; }
+#rbLyMenu .lyRow { display:flex; align-items:center; gap:3px; padding:2px 6px; } #rbLyMenu .lyRow:hover { background:#3a3a3a; } #rbLyMenu .lyRow.cur { background:rgba(164,83,44,.3); }
+#rbLyMenu .lyRow.off .lyN { color:#999; }
+#rbLyMenu button.lyI { background:none; border:1px solid transparent; border-radius:3px; width:24px; height:24px; cursor:pointer; padding:0; } #rbLyMenu button.lyI:hover { border-color:#777; background:#444; }
+#rbLyMenu .lyN { flex:1; background:none; border:0; color:#eee; font:inherit; font-size:14px; text-align:left; padding:3px 6px; cursor:pointer; } #rbLyMenu .lyN:hover { color:#fff; text-decoration:underline; }
+#rbLyMenu .lyCnt { color:#999; font-size:12px; min-width:22px; text-align:right; }
+#rbLyMenu .lyPal { display:flex; flex-wrap:wrap; gap:3px; padding:4px 10px 6px 34px; } #rbLyMenu .lyPal button { background:none; border:1px solid transparent; padding:2px; cursor:pointer; border-radius:2px; } #rbLyMenu .lyPal button:hover { border-color:#fff; }
+#rbLyMenu .lyFt { display:flex; justify-content:space-between; gap:6px; border-top:1px solid #444; margin-top:3px; padding:5px 8px 3px; }
+#rbLyMenu .lyFt button { background:#3a3a3a; border:1px solid #555; color:#eee; font:inherit; font-size:13px; padding:3px 9px; border-radius:3px; cursor:pointer; } #rbLyMenu .lyFt button:hover { border-color:#a4532c; }
+/* the properties bar (Civil 3D's: layer, colour, line weight), then the aerial, the scale and the text */
+body.spRbOn #wsTop2 { margin-top:0; border-top:0; background:#262626; margin-left:-10px; margin-right:-10px; padding-left:10px; padding-right:10px; }
+#wsTop .wsg.rbProps { gap:6px; border-left:0; padding-left:0; }
+.rbSelW { display:inline-flex; align-items:center; gap:0; height:28px; background:#1c1c1c; border:1px solid #5a5a5a; border-radius:3px; padding:0 0 0 6px; }
+.rbSelW:hover { border-color:#a4532c; }
+.rbSelD { width:13px; height:13px; border:1px solid #ddd; flex:0 0 auto; }
+.rbSelW .rbSel { background:transparent; border:0; color:#eee; font:inherit; font-size:14px; height:26px; padding:0 6px; min-width:110px; cursor:pointer; }
+.rbSelW .rbSel option { background:#2b2b2b; color:#eee; }
+#wsTop .wsg.rbAer { gap:6px; } #wsTop .wsg.rbAer .rbB { display:flex; align-items:center; gap:6px; background:none; border:1px solid transparent; border-radius:3px; color:#ececec; font:inherit; font-size:14px; height:28px; padding:0 8px; cursor:pointer; }
+#wsTop .wsg.rbAer .rbB svg { width:18px; height:18px; } #wsTop .wsg.rbAer .rbB.on { background:#f3f3f3; color:#111; } #wsTop .wsg.rbAer .rbB:hover { border-color:#666; }
+#wsTop label.rbSelW { display:inline-flex !important; flex-direction:row !important; align-items:center !important; margin:0; }
+#wsTop label.rbSelW .rbSel { margin:0; align-self:center; }
 </style>
 </head>
 <body>
@@ -9174,7 +9239,7 @@ function overlaySvg(o, tf, M, D) {
 const mlName = (s, o) => { if (!s || s.imp || s.cat || s.struct) return null; const L = ((o && o.mlayers) || []).find(l => l.id === (s.ml || 'm0')); const n = L && String(L.name || '').toUpperCase().replace(/[^A-Z0-9 _-]/g, '').trim(); return n && n !== 'MARKUP' ? n : null; };
 const LE_OF = { open: 'OpenArrow', closed: 'ClosedArrow', filled: 'ClosedArrow', dot: 'Circle', tick: 'Slash', none: 'None' };   // PDF line endings
 function markupSvg(model, o, tf) {
-  const list = (o.shapes || []).filter(s => s && s.pts && s.pts.length >= 2 && (s.struct ? o.buildings !== false && !o.bldOff : ((!s.imp && !s.cat) || o.drain || (s.cat && o.drainCats)))); if (!list.length) return '';
+  const list = (o.shapes || []).filter(s => s && s.pts && s.pts.length >= 2 && (s.struct ? o.buildings !== false : ((!s.imp && !s.cat) || o.drain || (s.cat && o.drainCats)))); if (!list.length) return '';
   const D = model.plan.D, g = [];
   if (o.annots) {   // PDF with editable markups: each drawing becomes an annotation (line, polyline, polygon or ellipse) instead of page content
     for (const s of list) {
@@ -10454,7 +10519,7 @@ function buildDXF(model, o) {
     if (s && (s.pad || s.fl || s.dpave)) continue;   // (earthworks pads and feature lines are written with the earthworks, at their levels)
     if (!s || !s.pts || s.pts.length < 2 || ((s.imp || s.cat) && !o.drain && !(s.cat && o.drainCats))) continue;
     if (s.struct) {   // a structure drawn or edited by the person goes on the building layer
-      if (o.buildings !== false && !o.bldOff && s.type === 'polygon' && s.pts.length >= 3) { poly('E_BLDG', s.pts, true); if (hasAreaLbl(s)) { const lp = shapeLabelPt(s); text('E_BLDG', lp[0], lp[1], hs(4.2 * TS), areaLabel(shapeArea(s), s.au), thdG); } }
+      if (o.buildings !== false && s.type === 'polygon' && s.pts.length >= 3) { poly('E_BLDG', s.pts, true); if (hasAreaLbl(s)) { const lp = shapeLabelPt(s); text('E_BLDG', lp[0], lp[1], hs(4.2 * TS), areaLabel(shapeArea(s), s.au), thdG); } }
       continue;
     }
     if (s.cat) {   // drainage catchment: transparent blue hatch, thick dashed outline, the name and the area
@@ -10879,6 +10944,7 @@ if (typeof document !== 'undefined') (() => {
 
   // the drainage catchments' own markup layer (Groundwork): made the first time one is drawn, and switched on then
   function catLayer() { let L = state.mlayers.find(l => l.id === 'mcat'); if (!L) { L = { id: 'mcat', name: 'DRAINAGE CATCHMENTS', on: true }; state.mlayers.push(L); } if (L.on === false) L.on = true; if (window.__renderMl) setTimeout(window.__renderMl, 0); return L.id; }
+  const drnTools = () => APPN === 'Sandpit' || $('drainMode').checked;   // Sandpit: every drainage tool is always there (no drainage analysis mode)
   const mlOn = id => { if (!state.markupsOn) return false; const L = (state.mlayers || []).find(l => l.id === (id || 'm0')); return !L || L.on !== false; };   // is this markup layer on show
   // ---- earthworks pads: the design surface they make (kept until a pad, a wall or the surfaces change), laid over an imported design surface if there is one
   let padCache = { key: null, grid: null }, desMerged = { key: null, d: null }; const padZe = {};
@@ -12009,6 +12075,7 @@ if (typeof document !== 'undefined') (() => {
     try { layPut(sn); $('showFlow').checked = $('showLevels').checked = $('connNotes').checked = $('hydAn').checked = false; state.ts = 0.5; state.tsBefore = null;   // (model space is seen at true size: half-size text reads best)
       if (APPN === 'Groundwork') { setSvcTicks([]); $('showContours').checked = false; }
       $('opacity').value = '100'; $('buildings').checked = false;   // (model space opens on the Site step: the aerial solid)
+      if (APPN === 'Sandpit') $('drainMode').checked = true;
       return layGrab(); } finally { layPut(keep); }
   };
   function msNewSite() {
@@ -15523,6 +15590,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         $('dLo').disabled = !!(s && (s.imp || s.cat || s.struct || s.hose)) || state.tool === 'struct' || state.tool === 'imp' || state.tool === 'cat'; $('dLo').parentNode.classList.toggle('off', $('dLo').disabled);
       }
       function select(id) {
+        if (id != null) { const s0 = shape(id), L0 = s0 && !s0.imp && !s0.cat && !s0.struct && state.mlayers.find(l => l.id === (s0.ml || 'm0')); if (L0 && L0.lock) { setStatus('Layer ' + L0.name + ' is locked: unlock it in the layer list to change its drawings.', 'warn'); id = null; } }   // a locked layer's drawings can't be selected
         if (id != null && window.__clearObjSel) window.__clearObjSel('shape');
         state.sel = id == null ? null : id; for (const h of plan.querySelectorAll('.shph.selh')) h.classList.remove('selh'); if (id != null) { const h = plan.querySelector('.shph[data-sid="' + id + '"]'); if (h) h.classList.add('selh'); } const s = id == null ? null : shape(id);
         $('dDel').disabled = !s; writeCtl(s ? styleOf(s) : defFor(state.tool));   // a drawing's own style, or the default of the tool in use
@@ -15553,6 +15621,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
       window.__svcAskKind = svcAskKind;
       function setTool(t, asked) {
         if (t && !okFor2(t)) t = null;
+        if (APPN === 'Sandpit' && t && /^(imp|editimp|cat|editcat|struct|editstruct|catpt|catline|catcut|pitpipe|qpt)$/.test(t) && !$('drainMode').checked) { $('drainMode').checked = true; $('drainMode').dispatchEvent(new Event('change', { bubbles: true })); }   // (Sandpit: no drainage mode – a drainage tool shows the catchments it works on)
         if ((t === 'svcl' || t === 'svcp') && state.tool !== t && !asked) { svcAskKind(t).then(k => { if (k) setTool(t, true); else setTool(null); }); return; } if (t !== 'pitpipe' && window.__drnEnd) window.__drnEnd(false);
         if (filPick) { filPick = false; plan.classList.remove('filpick'); }
         state.tool = t || null; draft = null; cur = null; press = null; snapHit = null; snapPts = null; state.lt = null; vzHov = null; if (t && state.selNote != null && window.__selectNote) window.__selectNote(null);
@@ -16358,7 +16427,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         }
         if (s) { const ro = APPN === 'Groundwork' && SP.isSpShape(s), nm = s.usvc ? 'Service (drawn in)' : s.struct ? 'Roof area' : s.imp ? 'Pavement area' : (kindOf(s) || 'drawing').replace(/^./, c => c.toUpperCase());
           return { key: 'sh' + s.id, title: nm, items: ro ? [] : [{ label: 'Properties', fn: props }, { label: 'Delete', tip: 'Delete it (Del)', fn: () => $('dDel').click() }] }; }
-        if (APPN !== 'Groundwork' && $('drainMode') && $('drainMode').checked) return { key: 'drn' + state.tool, title: 'Catchments', items: [   // (Groundwork: no catchment bar – the tools are in the Drainage step)
+        if (false && APPN !== 'Groundwork' && $('drainMode') && $('drainMode').checked) return { key: 'drn' + state.tool, title: 'Catchments', items: [   // (Groundwork: no catchment bar – the tools are in the Drainage step)
           { label: 'Draw', tip: 'Draw a catchment by hand', on: state.tool === 'cat', fn: tb('dCat') },
           { label: 'To a point', tip: 'The land that drains to a point, from the contours', on: state.tool === 'catpt', fn: tb('dCatPt') },
           { label: 'To a line', tip: 'The land that drains to a line, from the contours', on: state.tool === 'catline', fn: tb('dCatLine') },
@@ -16392,15 +16461,25 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         box.appendChild(add);
       }
       window.__renderMl = renderMl; renderMl();
+      // the layer control in Sandpit's ribbon (like Civil 3D's): the layers with on / off, lock and colour, and the current one
+      window.__mlApi = {
+        list: () => state.mlayers.map(L => ({ id: L.id, name: L.name, on: L.on !== false, lock: !!L.lock, col: L.col || null, cur: L.id === state.curLayer, n: state.shapes.filter(x => !x.imp && !x.cat && !x.struct && (x.ml || 'm0') === L.id).length + state.userNotes.filter(u => (u.ml || 'm0') === L.id).length })),
+        all: () => state.markupsOn !== false,
+        setCur: id => { const L = state.mlayers.find(l => l.id === id); if (!L) return; state.curLayer = id; if (L.on === false) { L.on = true; renderSoon(); } if (L.col && !state.sel && $('dCol').value !== L.col) { $('dCol').value = L.col; $('dCol').dispatchEvent(new Event('change')); } renderMl(); hint(); setStatus('New markups go on layer ' + L.name + '.', 'ok'); },
+        toggleOn: id => { const L = state.mlayers.find(l => l.id === id); if (!L) return; L.on = L.on === false; if (!L.on) state.sel = null; renderSoon(); renderMl(); },
+        toggleLock: id => { const L = state.mlayers.find(l => l.id === id); if (!L) return; L.lock = !L.lock; if (L.lock) { const sh = state.sel && shape(state.sel); if (sh && (sh.ml || 'm0') === id) select(null); } renderMl(); setStatus('Layer ' + L.name + (L.lock ? ' locked: its drawings can\'t be selected or changed.' : ' unlocked.'), 'ok'); },
+        setCol: (id, col) => { const L = state.mlayers.find(l => l.id === id); if (!L || !SP.MARK_COL[col]) return; undoPush(); L.col = col; for (const x of state.shapes) if (!x.imp && !x.cat && !x.struct && (x.ml || 'm0') === id) x.col = col; if (id === state.curLayer && !state.sel) { $('dCol').value = col; $('dCol').dispatchEvent(new Event('change')); } renderSoon(); renderMl(); },
+        add: () => { const b = document.querySelector('#mlBox .mlAdd'); if (b) b.click(); },
+        cols: () => Object.assign({}, SP.MARK_COL)
+      };
       const moveItems = (obj, done) => { const out = []; const others = state.mlayers.filter(L => L.id !== (obj.ml || 'm0')); if (!others.length) return out; out.push('-', { head: 'Move to layer' }); for (const L of others) out.push({ label: L.name, fn: () => { undoPush(); obj.ml = L.id; if (L.on === false) L.on = true; renderSoon(); renderMl(); if (done) done(); } }); return out; };
       window.__markupRefresh = m => {   // after every redraw: put the overlay back and set the buttons
         measSync(m); snapPts = null; const off = !!(m && m.locality); if (off && state.tool && state.tool !== 'measure') setTool(null);
-        if (!$('drainMode').checked && (state.tool === 'imp' || state.tool === 'editimp' || state.tool === 'cat' || state.tool === 'editcat')) setTool(null);
-        if (!$('buildings').checked && (state.tool === 'struct' || state.tool === 'editstruct')) setTool(null);
+        if (!drnTools() && (state.tool === 'imp' || state.tool === 'editimp' || state.tool === 'cat' || state.tool === 'editcat')) setTool(null);
         const hoseOn = !!(m && !m.locality && $('hydAn').checked && $('svcWater').checked && m.hose && m.hose.ha && m.hose.ha.lays && m.hose.ha.lays.length);
         if (!hoseOn && state.tool === 'edithose') setTool(null);
         { const sh = state.sel && shape(state.sel); if (sh && (sh.imp || sh.cat) && !$('drainMode').checked) state.sel = null; }
-        for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'catpt' || n === 'qpt' || n === 'catline' || n === 'pitpipe' || n === 'xsec' || n === 'pad' || n === 'dpave' || n === 'sbnd' || n === 'fl' || n === 'vz' || n === 'offs' || n === 'join' || n === 'brk' || n === 'rwall' || n === 'plb' || n === 'svcl' || n === 'svcp' ? off || !m || !!m.locality : n === 'catcut' ? off || !m || !state.shapes.some(x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext))) : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !$('drainMode').checked) || ((n === 'struct' || n === 'editstruct') && !$('buildings').checked)); $('dPavAuto').disabled = off || !m || !!m.locality || !$('drainMode').checked || !fetchImagery.last || fetchImagery.lastFor !== m; $('dCatExt').disabled = off || !m || !!m.locality || catBusy; $('dCatClr').disabled = $('dCatCommon').disabled = off || !state.shapes.some(isCatch); if ($('dDrnCat')) $('dDrnCat').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.some(p => SP.pitType(p.type).inlet)); if ($('dDrnSize')) $('dDrnSize').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pipes.length); if ($('dDrnXls')) $('dDrnXls').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dDrnXml')) $('dDrnXml').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dCutFill')) $('dCutFill').disabled = off || !m || !!m.locality; $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
+        for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'catpt' || n === 'qpt' || n === 'catline' || n === 'pitpipe' || n === 'xsec' || n === 'pad' || n === 'dpave' || n === 'sbnd' || n === 'fl' || n === 'vz' || n === 'offs' || n === 'join' || n === 'brk' || n === 'rwall' || n === 'plb' || n === 'svcl' || n === 'svcp' ? off || !m || !!m.locality : n === 'catcut' ? off || !m || !state.shapes.some(x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext))) : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !drnTools())); $('dPavAuto').disabled = off || !m || !!m.locality || !drnTools() || !fetchImagery.last || fetchImagery.lastFor !== m; $('dCatExt').disabled = off || !m || !!m.locality || catBusy; $('dCatClr').disabled = $('dCatCommon').disabled = off || !state.shapes.some(isCatch); if ($('dDrnCat')) $('dDrnCat').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.some(p => SP.pitType(p.type).inlet)); if ($('dDrnSize')) $('dDrnSize').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pipes.length); if ($('dDrnXls')) $('dDrnXls').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dDrnXml')) $('dDrnXml').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dCutFill')) $('dCutFill').disabled = off || !m || !!m.locality; $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
         if (state.sel && !shape(state.sel)) state.sel = null; $('dDel').disabled = off || !state.sel; if (window.__aerBtn) window.__aerBtn(m); refresh(); hint();
       };
     })();
@@ -19341,7 +19420,9 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 <li><b>Overlays</b>: proposed plans, surveys and pictures laid over the site (section 6).</li>
 <li><b>Layout &amp; adjustments</b>: aerial imagery date, orientation and rotation of the plan, moving the aerial on its own, and adjusting the building outlines. <i>Orientation → Rotate to line up with lot</i> turns the plan so the lot's long side runs across the sheet, and of the two ways round picks the one with north pointing up the page rather than down; <i>flipped 180°</i> turns it the other way, <i>North up</i> never turns it, and a Rotation typed in wins over all of them.</li>
 <li><b>Settings</b>: a list of drop-down groups – click a heading to open or close it (only Units is open to start): units, drainage design (cover, grades, drops, pit sizing, freeboard), the Rational Method (IFD table, design storm, C10, uplift, pipe friction and Manning's n), DRAINS export, flow arrows, locality base map, and plan settings (north arrow size, red site highlight). Contours and surfaces are in the Surfaces panel. A setting picked from the menu bar opens its group.</li>
-<li data-app="sandpit"><b>Drainage analysis mode</b>: the slider switch at the top of the Drainage group in the tool palette (and first in the Drainage menu) switches the drainage analysis on or off – the catchment hatching (roof, pavement, ground) and the catchments box, and the drainage tools under it, which are greyed out while it is off. It is the same switch as Drainage catchments in Sheet layout, and the Drainage analysis preset turns it on.</li>
+<li data-app="sandpit"><b>The ribbon</b> (as in Civil 3D): the tabs under the address bar hold every drawing tool, in panels named along the bottom. <i>Home</i> has Draw, Modify, Annotation and Layers. <i>Design</i> has Earthworks, Lots and the line tools. <i>Drainage</i> has roof and pavement areas, catchments, pits and pipes, and the outputs. <i>Services</i> has the existing and proposed services and the hydrant check. <i>Sheets</i> has the detail plans, cross sections, the layout and the exports. <i>View</i> has pan and zoom, the aerial, Redraw and Expand view. A button with a small arrow is a drop-down: the arrow lists its tools, and the button runs the last one you picked. A button is greyed out where its tool can't be used yet. Push to Groundwork is in the File menu.</li>
+<li data-app="sandpit"><b>The properties bar</b> (under the ribbon): the <b>layer control</b>, then the colour and line weight of the next drawing (or of the selected one), the aerial and its transparency, the scale and the text size. The layer control shows the current layer; click it for every markup layer. Each layer has a bulb (on or off), a lock (a locked layer's drawings can't be selected or changed) and a colour (every markup on the layer takes it, and new markups on it are drawn in it). Click a layer's name to make it current, where new markups go. <i>+ New layer</i> and <i>Layer properties…</i> are at the foot of the list. The same control is in the Home tab's Layers panel.</li>
+<li data-app="sandpit"><b>Drainage</b>: there is no separate drainage mode. Every drainage tool is always there, and the catchments (roof, pavement and ground) show in model space. Drainage catchments in Layers still turns the hatching off on a sheet, and picking a drainage tool turns it back on.</li>
 <li><b>Import</b>: load a project, add an overlay, paste a picture, upload a title block.</li>
 <li><b>Export</b>: PDF, JPG, DXF and infrastructure maps (section 11).</li>
 <li><b>User manual</b>: this manual. <b>About</b>: disclaimer, data sources, version and licences.</li>
@@ -19950,7 +20031,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
   const drnTgl = el('button', { type: 'button', id: 'dDrainMode', class: 'drnTgl', title: 'Drainage analysis mode: shows the catchments (roof, pavement and ground) and turns on the drainage tools below. Turn it off to hide the catchments and set the drainage tools aside.' });
   drnTgl.onclick = () => { const c = $('drainMode'); if (!c) return; c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); syncDrn(); };
   const syncDrn = () => { const on = !!($('drainMode') && $('drainMode').checked); drnTgl.classList.toggle('on', on); if (drnTgl.getAttribute('aria-pressed') !== (on ? 'true' : 'false')) drnTgl.setAttribute('aria-pressed', on ? 'true' : 'false'); const g = drnTgl.closest('.wsTg'); if (g) g.classList.toggle('drnOff', !on); };
-  tg('Drainage', [[drnTgl, 'drainmode', 'Drainage analysis mode (catchments and drainage tools)'], [$('dStruct'), 'struct', 'New roof area'], [$('dEditStruct'), 'editstruct', 'Edit roof areas'], [$('dStructRestore'), 'restore', 'Restore the mapped roof areas'], [$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dDrnCat'), 'drncat', 'Network catchments'], [$('dDrnSize'), 'drnsize', 'Size pipes (Rational Method)'], [$('dDrnXls'), 'drnxls', 'Drainage calcs spreadsheet (.xlsx)'], [$('dDrnXml'), 'drnxml', 'DRAINS XML (import into DRAINS) – still being developed, may not work yet'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatExtZoom'), 'catzoom', 'Zoom to external catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
+  tg('Drainage', [SPA ? [null] : [drnTgl, 'drainmode', 'Drainage analysis mode (catchments and drainage tools)'], [$('dStruct'), 'struct', 'New roof area'], [$('dEditStruct'), 'editstruct', 'Edit roof areas'], [$('dStructRestore'), 'restore', 'Restore the mapped roof areas'], [$('dImp'), 'pave', 'Pavement area'], [$('dEditImp'), 'editpave', 'Edit pavement area'], [$('dPavAuto'), 'paveauto', 'Pavement from aerial'], [$('dCat'), 'catch', 'Catchment'], [$('dEditCat'), 'editcatch', 'Edit catchment'], [$('dPitPipe'), 'pitpipe', 'Pits and pipes'], [$('dDrnCat'), 'drncat', 'Network catchments'], [$('dDrnSize'), 'drnsize', 'Size pipes (Rational Method)'], [$('dDrnXls'), 'drnxls', 'Drainage calcs spreadsheet (.xlsx)'], [$('dDrnXml'), 'drnxml', 'DRAINS XML (import into DRAINS) – still being developed, may not work yet'], [$('dCatPt'), 'catpt', 'Catchment to a point'], [$('dCatLine'), 'catline', 'Catchment to a line'], [$('dCatExt'), 'catext', 'External catchments'], [$('dCatExtZoom'), 'catzoom', 'Zoom to external catchments'], [$('dCatCut'), 'catcut', 'Slice catchment'], [$('dCatCommon'), 'catcommon', 'Common boundaries'], [$('dCatClr'), 'catclr', 'Clear all catchments'], [$('dCatReset'), 'fireset', 'Reset all FI values']]);
   drnTgl.innerHTML = '<span class="sw"><i></i></span><span class="lb">Analysis mode</span>'; drnTgl.classList.add('wsSwBtn'); drnTgl.setAttribute('role', 'switch');   // a slider switch across the top of the group
   syncDrn(); if ($('drainMode')) $('drainMode').addEventListener('change', syncDrn); setInterval(syncDrn, 700);   // (presets also switch drainage mode)
   tg('Services', [[$('dSvcLine'), 'svcl', 'Existing service line (traced from a survey or DBYD)'], [$('dSvcPt'), 'svcp', 'Existing fitting / node (valve, hydrant, manhole, pit…)'], [$('dNSvcLine'), 'nsvcl', 'New service line (proposed water main, sewer, property connection …)'], [$('dNSvcPt'), 'nsvcp', 'New fitting (proposed manhole, pit, valve …)'], [$('dEditHose'), 'hose', 'Hydrant check: edit hose lays'], [$('dHoseReset'), 'hosereset', 'Hydrant check: reset hose lays']]);
@@ -20607,7 +20688,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
     { // the way to the other tool, by this one's name: Push to Sandpit in Groundwork, Push to Groundwork in Sandpit
       const pb = el('button', { type: 'button', id: 'wsPush', class: 'needplan', title: SPA ? 'Push to Groundwork: send this project to Groundwork, in a new tab, to change the site data the design is based on (the concept work goes too, read only there). You are asked to save the Sandpit project (.spt) first.' : 'Push to Sandpit: send this site to Sandpit, in a new tab, for the concept design (earthworks, drainage, services and lots). You are asked to save the Groundwork project (.gwk) first.',
         html: SPA ? '<span class="pGo">‹</span><span class="pMark">' + GW_MARK + '</span><span class="pT"><b>Push to Groundwork</b><small>the site data</small></span>' : '<span class="pMark">' + SP_MARK + '</span><span class="pT"><b>Push to Sandpit</b><small>concept design</small></span><span class="pGo">›</span>' });
-      pb.onclick = () => wsApi.push && wsApi.push(); if (SPA) top.insertBefore(pb, addrBox);   // (Groundwork: Push to Sandpit is in the Export step, the File menu and the search, not the top bar)
+      pb.onclick = () => wsApi.push && wsApi.push();   // (Sandpit: Push to Groundwork is in the File menu, not the top bar)   // (Groundwork: Push to Sandpit is in the Export step, the File menu and the search, not the top bar)
       if (false) setInterval(() => { const n = window.__spWork ? window.__spWork().n : 0, sm = pb.querySelector('small'), t = n ? 'back to the concept design' : 'concept design'; if (sm.textContent !== t) sm.textContent = t; pb.classList.toggle('hasSp', !!n); }, 700);
     }
     if (SPA) {
@@ -20972,6 +21053,123 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
         ro.hidden = false; ro.classList.remove('in'); void ro.offsetWidth; ro.classList.add('in'); clearTimeout(roT); roT = setTimeout(window.__roHide, 8000); };
       for (const ev of ['pointerdown', 'wheel']) ro.addEventListener(ev, e => e.stopPropagation());
     }
+  }
+  // ---- Sandpit: a Civil 3D-style ribbon. Tabs (Home, Design, Drainage, Services, Sheets, View), panels with large and small buttons and drop-downs, the panel
+  //      names along the bottom; and under it a properties bar with the layer control, the colour and the line weight (as Civil 3D's). Each ribbon button stands in
+  //      for the tool's own button (which stays in the hidden tool palette, with its shortcut): it clicks it, and shows it greyed out or switched on as that one is.
+  if (SPA) {
+    const rb = el('div', { id: 'spRb', class: 'needplan0' }), tabsRow = el('div', { class: 'rbTabs', role: 'tablist' }), rbBody = el('div', { class: 'rbBody' });
+    rb.append(tabsRow, rbBody); top.insertBefore(rb, top.__r1);
+    const proxies = [];   // [proxy, original]
+    const B = id => (typeof id === 'string' ? $(id) : id);
+    const short = l => String(l || '').replace(/\s*\(.*$/, '').replace(/\s+[–-]\s.*$/, '');
+    const mk = (o, key, label, cls) => { const b = el('button', { type: 'button', class: 'rbB ' + (cls || 'rbS'), title: (o && o.title) || label, html: (I[key] || '') + '<span class="rbL">' + label + '</span>' }); b.onclick = () => { if (o && !o.disabled) o.click(); }; proxies.push([b, o]); return b; };
+    // a drop-down: the face runs the last one picked (Civil 3D's split buttons); the arrow lists them all
+    const menu = el('div', { id: 'rbMenu', role: 'menu' }); menu.hidden = true; body.appendChild(menu);
+    const shut = () => { menu.hidden = true; for (const x of document.querySelectorAll('.rbSplit.open')) x.classList.remove('open'); };
+    document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !(e.target.closest && e.target.closest('.rbArr'))) shut(); }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) shut(); }, true);
+    const split = (big, items) => {   // items: [original, iconKey, label]
+      items = items.filter(x => B(x[0])); if (!items.length) return null;
+      const w = el('div', { class: 'rbSplit ' + (big ? 'rbBigS' : 'rbSmS') }); let cur = 0;
+      const face = el('button', { type: 'button', class: 'rbB ' + (big ? 'rbBig' : 'rbS') }), arr = el('button', { type: 'button', class: 'rbArr', title: 'More', html: '<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>' });
+      const paint = () => { const [o, k, l] = items[cur]; face.innerHTML = (I[k] || '') + '<span class="rbL">' + short(l) + '</span>'; face.title = B(o).title || l; };
+      face.onclick = () => { const o = B(items[cur][0]); if (o && !o.disabled) o.click(); };
+      arr.onclick = e => { e.stopPropagation(); if (!menu.hidden && w.classList.contains('open')) return shut(); shut(); menu.textContent = '';
+        items.forEach(([o0, k, l], i) => { const o = B(o0), b = el('button', { type: 'button', role: 'menuitem', class: 'rbMi', title: o.title || l, html: (I[k] || '') + '<span>' + l + '</span>' }); b.disabled = !!o.disabled; if (o.classList.contains('on')) b.classList.add('on');
+          b.onclick = () => { shut(); cur = i; paint(); if (!o.disabled) o.click(); }; menu.appendChild(b); });
+        const r = w.getBoundingClientRect(); menu.style.left = Math.round(r.left) + 'px'; menu.style.top = Math.round(r.bottom + 2) + 'px'; menu.hidden = false; w.classList.add('open'); };
+      paint(); w.append(face, arr); w.__items = items; w.__face = face; w.__pick = i => { cur = i; paint(); }; splits.push(w); return w;
+    };
+    const splits = [];
+    const col = (...kids) => el('div', { class: 'rbCol' }, kids.filter(Boolean));
+    const panel = (title, kids, more) => { const p = el('div', { class: 'rbPanel' }, [el('div', { class: 'rbPB' }, kids.filter(Boolean)), el('div', { class: 'rbPT' }, [el('span', { text: title })])]);
+      if (more) { const t = p.querySelector('.rbPT'); t.classList.add('more'); t.appendChild(el('span', { class: 'rbPTa', html: '<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>' })); t.title = more[0]; t.onclick = more[1]; } return p; };
+    const big = (id, key, label) => B(id) ? mk(B(id), key, label, 'rbBig') : null;
+    const sm = (id, key, label) => B(id) ? mk(B(id), key, label, 'rbS') : null;
+    const act = (key, label, fn, cls, title) => { const b = el('button', { type: 'button', class: 'rbB ' + (cls || 'rbS'), title: title || label, html: (I[key] || '') + '<span class="rbL">' + label + '</span>' }); b.onclick = fn; return b; };
+    const pane = k => () => { body.classList.remove('wsNoLeft'); if (window.__wsOpenPane) window.__wsOpenPane(k); };
+    // ---- the layer control (twice: in the Home tab's Layers panel and on the properties bar)
+    const BULB = on => '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8a4.2 4.2 0 0 0-2.4 7.6c.5.4.8.9.8 1.5v.6h3.2v-.6c0-.6.3-1.1.8-1.5A4.2 4.2 0 0 0 8 1.8z" fill="' + (on ? '#ffd23f' : '#5a6272') + '" stroke="' + (on ? '#b88f00' : '#3a404c') + '" stroke-width=".8"/><path d="M6.4 12.6h3.2M6.8 14.1h2.4" stroke="#bfc5cf" stroke-width="1"/></svg>';
+    const LOCK = lk => '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1" fill="' + (lk ? '#d9a12b' : '#e7c86a') + '" stroke="#8a6a1c" stroke-width=".8"/>' + (lk ? '<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="#c9ccd2" stroke-width="1.4"/>' : '<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0" fill="none" stroke="#c9ccd2" stroke-width="1.4"/>') + '</svg>';
+    const lyMenu = el('div', { id: 'rbLyMenu', role: 'listbox' }); lyMenu.hidden = true; body.appendChild(lyMenu); let lyFrom = null;
+    const lyShut = () => { lyMenu.hidden = true; if (lyFrom) lyFrom.classList.remove('open'); lyFrom = null; };
+    document.addEventListener('pointerdown', e => { if (!lyMenu.hidden && !lyMenu.contains(e.target) && !(lyFrom && lyFrom.contains(e.target))) lyShut(); }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lyMenu.hidden) lyShut(); }, true);
+    const sw = c => '<i class="lySw" style="background:' + (c || '#e8141c') + '"></i>';
+    const COLN = { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', dkgreen: 'Dark green', cyan: 'Cyan', blue: 'Blue', navy: 'Navy', purple: 'Purple', magenta: 'Magenta', brown: 'Brown', grey: 'Grey', black: 'Black' };
+    const lyList = () => { const A = window.__mlApi; if (!A) return; const C = A.cols(); lyMenu.textContent = '';
+      for (const L of A.list()) {
+        const row = el('div', { class: 'lyRow' + (L.cur ? ' cur' : '') + (L.on ? '' : ' off'), role: 'option' });
+        const bOn = el('button', { type: 'button', class: 'lyI', title: L.on ? 'On: click to turn the layer off' : 'Off: click to turn the layer on', html: BULB(L.on) }); bOn.onclick = e => { e.stopPropagation(); A.toggleOn(L.id); lyList(); lySync(); };
+        const bLk = el('button', { type: 'button', class: 'lyI', title: L.lock ? 'Locked: click to unlock' : 'Unlocked: click to lock (its drawings can\'t be selected or changed)', html: LOCK(L.lock) }); bLk.onclick = e => { e.stopPropagation(); A.toggleLock(L.id); lyList(); lySync(); };
+        const bC = el('button', { type: 'button', class: 'lyI', title: 'Layer colour: every markup on the layer takes it, and new markups on it are drawn in it', html: sw(C[L.col] || null) });
+        bC.onclick = e => { e.stopPropagation(); const pal = el('div', { class: 'lyPal' }); for (const k in C) { const c = el('button', { type: 'button', title: COLN[k] || k, html: sw(C[k]) }); c.onclick = ev => { ev.stopPropagation(); A.setCol(L.id, k); lyList(); lySync(); }; pal.appendChild(c); } const old = lyMenu.querySelector('.lyPal'); if (old) old.remove(); row.after(pal); };
+        const nm = el('button', { type: 'button', class: 'lyN', text: L.name, title: 'Make ' + L.name + ' the current layer (new markups go on it)' }); nm.onclick = () => { A.setCur(L.id); lyShut(); lySync(); };
+        row.append(bOn, bLk, bC, nm, el('span', { class: 'lyCnt', text: String(L.n) })); lyMenu.appendChild(row);
+      }
+      const ft = el('div', { class: 'lyFt' }); const nb = el('button', { type: 'button', text: '+ New layer' }); nb.onclick = () => { lyShut(); A.add(); setTimeout(lySync, 300); };
+      const pb = el('button', { type: 'button', text: 'Layer properties…' }); pb.onclick = () => { lyShut(); pane('show')(); }; ft.append(nb, pb); lyMenu.appendChild(ft); };
+    const lyCtls = [];
+    const lyCtl = () => { const b = el('button', { type: 'button', class: 'lyCtl', title: 'The current layer: click for every layer, to turn them on or off, lock them, colour them or pick the current one' }); b.onclick = e => { e.stopPropagation(); if (lyFrom === b) return lyShut(); lyShut(); lyList(); const r = b.getBoundingClientRect(); lyMenu.style.left = Math.round(r.left) + 'px'; lyMenu.style.top = Math.round(r.bottom + 2) + 'px'; lyMenu.style.minWidth = Math.round(r.width) + 'px'; lyMenu.hidden = false; lyFrom = b; b.classList.add('open'); }; lyCtls.push(b); return b; };
+    let lySig = '';
+    const lySync = () => { const A = window.__mlApi; if (!A) return; const L = A.list(), c = L.find(x => x.cur) || L[0]; if (!c) return; const C = A.cols(), s = JSON.stringify(c);
+      if (s === lySig) return; lySig = s; for (const b of lyCtls) b.innerHTML = '<span class="lyI">' + BULB(c.on) + '</span><span class="lyI">' + LOCK(c.lock) + '</span><span class="lyI">' + sw(C[c.col] || null) + '</span><span class="lyCN">' + c.name + '</span><svg class="lyChev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'; };
+    // ---- the colour and line weight of new drawings (or of the selected one), as Civil 3D's property drop-downs: they stand in for the Properties panel's own
+    const mirror = (id, cls, deco) => { const o = $(id); if (!o) return null; const s = el('select', { class: 'rbSel ' + (cls || ''), title: o.title || '' }); s.innerHTML = o.innerHTML;
+      s.onchange = () => { o.value = s.value; o.dispatchEvent(new Event('change', { bubbles: true })); o.dispatchEvent(new Event('input', { bubbles: true })); };
+      const w = el('label', { class: 'rbSelW' }, [deco ? el('span', { class: 'rbSelD' }) : null, s].filter(Boolean)); w.__sync = () => { if (s.options.length !== o.options.length) s.innerHTML = o.innerHTML; if (document.activeElement !== s && s.value !== o.value) s.value = o.value; s.disabled = !!o.disabled; if (deco) { const C = window.__mlApi ? window.__mlApi.cols() : {}; w.querySelector('.rbSelD').style.background = C[o.value] || '#888'; } }; mirrors.push(w); return w; };
+    const mirrors = [];
+    // ---- the tabs
+    const TABS = [
+      ['Home', () => [
+        panel('Draw', [split(true, [['dLine', 'line', 'Line'], ['dArrow', 'arrow', 'Arrow'], ['dArc', 'arc', 'Arc']]), split(true, [['dPoly', 'poly', 'Polyline'], ['dPolygon', 'polygon', 'Polygon']]),
+          col(split(false, [['dRect', 'rect', 'Rectangle'], ['dCircle', 'circle', 'Circle']]), split(false, [['dMeasure', 'measure', 'Measure'], ['dMeasClr', 'measclr', 'Clear measurements']]), sm('dSnap', 'snap', 'Snap'))]),
+        panel('Modify', [big('dEdit', 'edit', 'Edit objects'), col(sm('dOffs', 'offs', 'Offset'), sm('dJoin', 'join', 'Join'), sm('dBrk', 'brk', 'Break')), col(sm('dDel', 'del', 'Delete'), sm('dClr', 'clear', 'Clear all'), sm('dUndo2', 'undo', 'Undo'))]),
+        panel('Annotation', [big('addNote', 'callout', 'Callout'), col(sm('addText', 'text', 'Text box'), sm('dDim', 'dim', 'Dimension'), sm('dVz', 'vz', 'Vertex level'))]),
+        panel('Layers', [act('show', 'Layer Properties', pane('show'), 'rbBig', 'The Layers panel: every layer of the plan, and the markup layers'), el('div', { class: 'rbCol rbLyCol' }, [lyCtl(), el('div', { class: 'rbRow' }, [act('show', 'All layers', pane('show'), 'rbS', 'Open the Layers panel')])])], ['Layer Properties', pane('show')])]],
+      ['Design', () => [
+        panel('Earthworks', [big('dPad', 'pad', 'Pad'), col(sm('dFl', 'fl', 'Feature line'), sm('dDpave', 'dpave', 'Design pavement'), sm('dWall', 'rwall', 'Retaining wall')), col(sm('dVz', 'vz', 'Vertex level'), sm('dCutFill', 'cutfill', 'Cut / fill'))]),
+        panel('Lots', [big('dPlb', 'plb', 'Lot boundary'), col(sm('dPlbRecalc', 'plbrecalc', 'Recalculate connections'))]),
+        panel('Line tools', [col(sm('dOffs', 'offs', 'Offset'), sm('dJoin', 'join', 'Join lines'), sm('dBrk', 'brk', 'Break a line'))])]],
+      ['Drainage', () => [
+        panel('Roof & pavement', [split(true, [['dStruct', 'struct', 'Roof area'], ['dEditStruct', 'editstruct', 'Edit roof areas'], ['dStructRestore', 'restore', 'Restore the mapped roof areas']]),
+          split(true, [['dImp', 'pave', 'Pavement'], ['dEditImp', 'editpave', 'Edit pavement area'], ['dPavAuto', 'paveauto', 'Pavement from aerial']])]),
+        panel('Catchments', [split(true, [['dCat', 'catch', 'Catchment'], ['dEditCat', 'editcatch', 'Edit catchment'], ['dCatCut', 'catcut', 'Slice catchment'], ['dCatCommon', 'catcommon', 'Common boundaries'], ['dCatClr', 'catclr', 'Clear all catchments'], ['dCatReset', 'fireset', 'Reset all FI values']]),
+          col(sm('dCatPt', 'catpt', 'To a point'), sm('dCatLine', 'catline', 'To a line'), split(false, [['dCatExt', 'catext', 'External catchments'], ['dCatExtZoom', 'catzoom', 'Zoom to external catchments']]))]),
+        panel('Pits & pipes', [big('dPitPipe', 'pitpipe', 'Pits and pipes'), col(sm('dDrnCat', 'drncat', 'Network catchments'), sm('dDrnSize', 'drnsize', 'Size pipes'), sm('dQpt', 'drnsize', 'Flows at a point'))]),
+        panel('Outputs', [col(sm('dDrnXls', 'drnxls', 'Calcs spreadsheet'), sm('dDrnXml', 'drnxml', 'DRAINS XML')), act('settings', 'Drainage panel', pane('drain'), 'rbBig', 'The Drainage panel: every drainage tool and the drainage settings')])]],
+      ['Services', () => [
+        panel('Existing', [big('dSvcLine', 'svcl', 'Service line'), col(sm('dSvcPt', 'svcp', 'Fitting / node'))]),
+        panel('Proposed', [big('dNSvcLine', 'nsvcl', 'New service'), col(sm('dNSvcPt', 'nsvcp', 'New fitting'))]),
+        panel('Hydrant check', [col(sm('dEditHose', 'hose', 'Edit hose lays'), sm('dHoseReset', 'hosereset', 'Reset hose lays'))]),
+        panel('Layers', [act('services', 'Services', pane('services'), 'rbBig', 'The services on show, and your own data sources')])]],
+      ['Sheets', () => [
+        panel('Details', [split(true, [['dDetail', 'detail', 'Detail plan'], ['dDetailP', 'detailp', 'Detail plan, part sheet']]), big('dXsec', 'xsec', 'Cross section')]),
+        panel('Layout', [col(sm('panMode', 'planpan', 'Move layout'), sm('panReset', 'centre', 'Centre layout')), act('sheets', 'Sheets', pane('sheets'), 'rbBig', 'The layout sheets: add, open, rename and reorder them')]),
+        panel('Export', [act('export', 'Export', pane('export'), 'rbBig', 'PDF, JPG, DXF, Civil 3D and the maps'), col(sm('dlPdf', 'pdf', 'PDF'), sm('dlDxf', 'dxf', 'DXF'), sm('dlJpg', 'jpg', 'JPG'))])]],
+      ['View', () => [
+        panel('Navigate', [col(mk(vHand, 'hand', 'Pan'), mk(vIn, 'zin', 'Zoom in'), mk(vOut, 'zout', 'Zoom out')), big(vFit, 'zfit', 'Extents')]),
+        panel('Aerial', [big(document.querySelector('.wsAerBtn'), 'site', 'Aerial')]),
+        panel('Plan', [big('redraw', 'redraw', 'Redraw'), col(sm('msExpand', 'zfit', 'Expand view'), sm('dlCancel', 'del', 'Stop downloading'))])]]];
+    const built = {}; let curTab = 'Home';
+    const showTab = name => { curTab = name; shut(); lyShut(); for (const b of tabsRow.children) { const on = b.dataset.t === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }
+      for (const k in built) built[k].hidden = k !== name;
+      if (!built[name]) { const f = TABS.find(t => t[0] === name); const w = el('div', { class: 'rbTab' }, f[1]().filter(Boolean)); built[name] = w; rbBody.appendChild(w); }
+      sync(true); };
+    for (const [name] of TABS) { const b = el('button', { type: 'button', role: 'tab', class: 'rbT', text: name }); b.dataset.t = name; b.onclick = () => showTab(name); tabsRow.appendChild(b); }
+    // the properties bar (Civil 3D's): the layer control, then the colour and line weight of what is drawn next (or of the selected drawing); the scale, text size and the context options stay after them
+    { const r1 = top.__r1; const ab = document.querySelector('.wsAerBtn'), pr = el('div', { class: 'wsg rbProps' }, [lyCtl(), mirror('dCol', 'rbCol', true), mirror('dW', 'rbLw')].filter(Boolean)), pa = el('div', { class: 'wsg rbAer' }, [ab ? mk(ab, 'site', 'Aerial', 'rbS rbAerB') : null, document.querySelector('.wsAerTr')].filter(Boolean)); r1.insertBefore(pa, r1.firstChild); r1.insertBefore(pr, r1.firstChild); }   // (with the aerial and its transparency)
+    // the old view group and the markup-tools switch go (their tools are in the ribbon); the tool palette stays hidden
+    { const gv = top.querySelector('.wsg.wsView'); if (gv) gv.style.display = 'none'; const tr = $('wsTgRight'); if (tr) tr.style.display = 'none'; const rd = $('redraw') && $('redraw').closest('.wsg'); if (rd) rd.style.display = 'none'; body.classList.add('wsNoRight'); body.classList.add('spRbOn'); }
+    function sync(force) {
+      for (const [p, o] of proxies) { if (!o) continue; if (!p.isConnected && !force) continue; p.disabled = !!o.disabled; p.classList.toggle('on', o.classList.contains('on') || o.getAttribute('aria-pressed') === 'true'); p.hidden = !!o.hidden; }
+      for (const w of splits) { const its = w.__items.map(x => B(x[0])), on = its.findIndex(o => o && (o.classList.contains('on') || o.getAttribute('aria-pressed') === 'true')); if (on >= 0 && w.__face.querySelector('.rbL').textContent !== short(w.__items[on][2])) w.__pick(on);
+        const cur = its.find((o, i) => short(w.__items[i][2]) === w.__face.querySelector('.rbL').textContent) || its[0]; w.__face.disabled = !cur || !!cur.disabled; w.__face.classList.toggle('on', on >= 0); w.querySelector('.rbArr').disabled = its.every(o => !o || o.disabled); }
+      for (const m of mirrors) m.__sync(); lySync();
+    }
+    showTab('Home'); setInterval(() => sync(false), 300);
+    window.__spRibbon = { showTab, tabs: () => TABS.map(t => t[0]) };
   }
   window.__wsView = { view, zoomAt, fitView, apply, cur: viewNow, put };
 })();
