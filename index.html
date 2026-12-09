@@ -1459,6 +1459,7 @@ body.spNoRail:not(.wsPhone) #wsRail { display:none !important; }
 #spQa .rbB.rbQ.on { background:#a4532c; border-color:#a4532c; color:#fff; }
 #spRb .rbChk.mixed .rbCk { background:linear-gradient(#a4532c,#a4532c) center/8px 2px no-repeat; border-color:#a4532c; }
 #spRb .rbB[hidden] { display:none; }
+#sheetTabs .sTab.want { box-shadow:inset 0 -3px 0 #a4532c; color:#fff; }
 </style>
 </head>
 <body>
@@ -3768,7 +3769,8 @@ function buildSVG(model, o, px) {
   }
 
   const flowSlot = R.length; R.push('');
-  const dc = o.drain && !model.locality && PG.mode !== 'map' ? drainCatch(model, o, tf, M) : null; if (dc && !model.isDetail) model._cats = dc.cats || []; if (dc) o._catFi = new Map((dc.cats || []).map(c => [String(c.id), c.fi]));   // drainage analysis: catchment hatching goes just above the flow arrows, under everything else
+  const dc0 = (o.drain || (o.drainCats && o.impShow)) && !model.locality && PG.mode !== 'map' ? drainCatch(model, o, tf, M) : null, dc = o.drain ? dc0 : null;   // (Sandpit: the catchments' figures always worked out; the hatching and its boxes only with Drainage catchments on)
+  if (dc0 && !dc && !model.isDetail) { model._cats = dc0.cats || []; o._catFi = new Map((dc0.cats || []).map(c => [String(c.id), c.fi])); } if (dc && !model.isDetail) model._cats = dc.cats || []; if (dc) o._catFi = new Map((dc.cats || []).map(c => [String(c.id), c.fi]));   // drainage analysis: catchment hatching goes just above the flow arrows, under everything else
   R.push(dc ? dc.svg : '');   // direction-of-fall arrows are filled in here later
   if (o.povl && model.povl && !model.locality) { const pv = povlSvg(model, o, tf, M); R.push(pv.svg); o._povlLeg = pv.leg; } else o._povlLeg = [];   // planning overlays: tinted areas over the aerial, under the linework: above the aerial, under every other drawing object
   { let fv = null; if (floodHook && model.flood && !model.locality) { try { fv = floodHook(model, o, tf, M); } catch (e) { console.error(e); } } R.push(fv ? fv.svg : ''); o._floodLeg = fv ? fv.leg : []; }   // flood study results: over the aerial and the planning overlays, under the linework
@@ -6316,7 +6318,7 @@ function pitSymbol(p, diaMm) {
 function drnSvg(o, tf, D) {
   const N = o.drn; if (!N || !(N.pits || []).length) return '';
   const k = 1000 / D, byId = new Map(N.pits.map(p => [p.id, p])), g = ['<g data-layer="PR-STORMWATER" font-family="Helvetica, Arial, sans-serif">'], ed = !!o.editing, sel = o.selDrn || {};
-  const fs = 2.6 * TS, lab = [], hit = [], L0 = o.drnLay || {}, showNm = L0.names !== false, showPipe = L0.pipe !== false, showEnd = !!L0.ends;
+  const DK = +o.drnK || 1, fs = 2.6 * TS * DK, lab = [], hit = [], L0 = o.drnLay || {}, showNm = L0.names !== false, showPipe = L0.pipe !== false, showEnd = !!L0.ends;
   const extOf = new Map(); for (const p of N.pits) { const q0 = (N.pipes || []).find(q => q.us === p.id || q.ds === p.id), sy = pitSymbol(p, (q0 || {}).dia); extOf.set(p.id, sy.dot ? 0.9 : sy.ext * k); }   // pits are drawn to their actual size
   const boxOf = p => { const P = tf(p.x, p.y), e = extOf.get(p.id) || 1, off = Math.max(2.6, e + 1.4), n = (showNm ? 1 : 0) + (o.drnLevels !== false ? 2 : 0), w = helvW(o.drnLevels !== false ? 'SL 000.00' : String(p.name || '0/0'), fs, false); return n ? [P[0] + off - 0.5, P[1] - off * 0.6 - fs, P[0] + off + w + 0.5, P[1] - off * 0.6 + (n - 1) * fs * 1.15 + 0.6] : null; };   // where a pit's label sits (to keep the end inverts clear of it)
   for (const q of N.pipes || []) {
@@ -6332,9 +6334,9 @@ function drnSvg(o, tf, D) {
         let d = (extOf.get(pid) || 1) + 1.2, sg = 1; if (hitB(d, 1)) { if (!hitB(d, -1)) sg = -1; else { while (d < L / 2 && hitB(d, 1)) d += 0.8; } }   // the side clear of the pit's label (or further along the pipe)
         if (L < 2 * (d + tw) + 1) continue;
         const x = P[0] + ux * d * e2 + uy * side * sg, y = P[1] + uy * d * e2 - ux * side * sg, anc = (e2 > 0) !== flip ? 'start' : 'end';
-        lab.push(`<text data-layer="PR-STORMWATER-IL" transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(ang)})" text-anchor="${anc}" dy="${f2(fe * 0.35)}" font-size="${f2(fe)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(0.8 * TS)}" stroke-linejoin="round" paint-order="stroke">${t}</text>`); } }
+        lab.push(`<text data-layer="PR-STORMWATER-IL" transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(ang)})" text-anchor="${anc}" dy="${f2(fe * 0.35)}" font-size="${f2(fe)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(0.8 * TS * DK)}" stroke-linejoin="round" paint-order="stroke">${t}</text>`); } }
     if (L > 16 && showPipe) { let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180; const t = (q.dia || 375) + ' ' + (q.mat || 'RCP') + (q.grade != null && isFinite(q.grade) ? ' @ ' + (q.grade * 100).toFixed(2) + '%' : '');
-      lab.push(`<text transform="translate(${f2(mx - uy * 2.6)} ${f2(my + ux * 2.6)}) rotate(${f2(ang)})" text-anchor="middle" dy="${f2(fs * 0.35)}" font-size="${f2(fs * 0.9)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(0.9 * TS)}" stroke-linejoin="round" paint-order="stroke">${esc(t)}</text>`); }
+      lab.push(`<text transform="translate(${f2(mx - uy * 2.6 * DK)} ${f2(my + ux * 2.6 * DK)}) rotate(${f2(ang)})" text-anchor="middle" dy="${f2(fs * 0.35)}" font-size="${f2(fs * 0.9)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(0.9 * TS * DK)}" stroke-linejoin="round" paint-order="stroke">${esc(t)}</text>`); }
     if (ed) hit.push(`<line class="drnl" data-id="${q.id}" x1="${f2(A[0])}" y1="${f2(A[1])}" x2="${f2(B[0])}" y2="${f2(B[1])}" stroke="#000" stroke-opacity="0" stroke-width="3.5" pointer-events="stroke" style="cursor:pointer"/>`);
   }
   for (const p of N.pits) {
@@ -6350,7 +6352,7 @@ function drnSvg(o, tf, D) {
     g.push(`<g transform="translate(${f2(P[0])} ${f2(P[1])}) rotate(${f2(ang)})">${sym}</g>`);
     const lines = showNm ? [p.name || '?'] : [], sl = p.sl, il = p.ilOut != null ? p.ilOut : p.ilIn; if (o.drnLevels !== false) { if (sl != null && isFinite(sl)) lines.push('SL ' + sl.toFixed(2)); if (il != null && isFinite(il)) lines.push('IL ' + il.toFixed(2)); }
     const off = Math.max(2.6, extS + 1.4), lx = P[0] + off, ly = P[1] - off * 0.6;
-    if (lines.length) lab.push(`<text x="${f2(lx)}" y="${f2(ly)}" font-size="${f2(fs)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(1 * TS)}" stroke-linejoin="round" paint-order="stroke">${lines.map((t, i) => `<tspan x="${f2(lx)}" dy="${i ? f2(fs * 1.15) : 0}"${i || !showNm ? '' : ' font-weight="700"'}>${esc(t)}</tspan>`).join('')}</text>`);
+    if (lines.length) lab.push(`<text x="${f2(lx)}" y="${f2(ly)}" font-size="${f2(fs)}" fill="${PIT_COL}" stroke="#fff" stroke-width="${f2(1 * TS * DK)}" stroke-linejoin="round" paint-order="stroke">${lines.map((t, i) => `<tspan x="${f2(lx)}" dy="${i ? f2(fs * 1.15) : 0}"${i || !showNm ? '' : ' font-weight="700"'}>${esc(t)}</tspan>`).join('')}</text>`);
     if (ed) hit.push(`<circle class="drnp" data-id="${p.id}" cx="${f2(P[0])}" cy="${f2(P[1])}" r="${f2(Math.max(2.4, off - 0.8))}" fill="#000" fill-opacity="0" pointer-events="all" style="cursor:pointer"/>`);
   }
   g.push(lab.join(''), hit.join(''), '</g>'); return g.join('');
@@ -9275,7 +9277,7 @@ function overlaySvg(o, tf, M, D) {
 const mlName = (s, o) => { if (!s || s.imp || s.cat || s.struct) return null; const L = ((o && o.mlayers) || []).find(l => l.id === (s.ml || 'm0')); const n = L && String(L.name || '').toUpperCase().replace(/[^A-Z0-9 _-]/g, '').trim(); return n && n !== 'MARKUP' ? n : null; };
 const LE_OF = { open: 'OpenArrow', closed: 'ClosedArrow', filled: 'ClosedArrow', dot: 'Circle', tick: 'Slash', none: 'None' };   // PDF line endings
 function markupSvg(model, o, tf) {
-  const list = (o.shapes || []).filter(s => s && s.pts && s.pts.length >= 2 && (s.struct ? o.buildings !== false : ((!s.imp && !s.cat) || o.drain || (s.cat && o.drainCats)))); if (!list.length) return '';
+  const list = (o.shapes || []).filter(s => s && s.pts && s.pts.length >= 2 && (s.struct ? o.buildings !== false : ((!s.imp && !s.cat) || o.drain || (s.cat && o.drainCats) || (s.imp && o.impShow)))); if (!list.length) return '';
   const D = model.plan.D, g = [];
   if (o.annots) {   // PDF with editable markups: each drawing becomes an annotation (line, polyline, polygon or ellipse) instead of page content
     for (const s of list) {
@@ -10553,7 +10555,7 @@ function buildDXF(model, o) {
   for (const s of o.shapes || []) {   // drawn markup: lines, polylines, polygons and circles, on a layer for each colour (impervious areas, in drainage mode, on the drainage layer)
     if (s && s.usvc) continue;   // (drawn-in services are written with the services)
     if (s && (s.pad || s.fl || s.dpave)) continue;   // (earthworks pads and feature lines are written with the earthworks, at their levels)
-    if (!s || !s.pts || s.pts.length < 2 || ((s.imp || s.cat) && !o.drain && !(s.cat && o.drainCats))) continue;
+    if (!s || !s.pts || s.pts.length < 2 || ((s.imp || s.cat) && !o.drain && !(s.cat && o.drainCats) && !(s.imp && o.impShow))) continue;
     if (s.struct) {   // a structure drawn or edited by the person goes on the building layer
       if (o.buildings !== false && s.type === 'polygon' && s.pts.length >= 3) { poly('E_BLDG', s.pts, true); if (hasAreaLbl(s)) { const lp = shapeLabelPt(s); text('E_BLDG', lp[0], lp[1], hs(4.2 * TS), areaLabel(shapeArea(s), s.au), thdG); } }
       continue;
@@ -10903,6 +10905,14 @@ if (typeof document !== 'undefined') (() => {
   function setBusy(b) {
     state.busy = b; $('go').disabled = b; $('go').textContent = b ? 'Working…' : 'Go';
     if (b) showLoading(state.model ? 'Redrawing plan…' : 'Working…'); else if (!pendingRedraw) hideLoading();
+    if (!b && state.wantView) setTimeout(viewWanted, 0);   // a sheet (or model space) picked while the plan was being drawn: opened now
+  }
+  // a sheet or model space picked while a plan is still being drawn: remembered (the last one picked wins), its tab shown as picked, and opened as soon as the drawing finishes
+  function viewWant(w, label) { state.wantView = w; setStatus('Opening ' + label + ' as soon as the plan on screen is drawn…'); const bar = $('sheetTabs'); if (bar) for (const t of bar.querySelectorAll('.sTab')) t.classList.toggle('want', t.dataset.k === (w.ms ? 'MS' : w.lay != null ? 'L' + w.lay : String(w.sheet))); }
+  async function viewWanted() {
+    const w = state.wantView; if (!w || state.busy) return; state.wantView = null; for (const t of document.querySelectorAll('#sheetTabs .sTab.want')) t.classList.remove('want');
+    try { if (w.ms) { await msGo(); } else if (w.lay != null) { await layGo(w.lay); } else if (w.sheet != null) { if (state.ms) { if (!(await layGo(state.lay, true))) return; } state.sheet = w.sheet; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); } } catch (e) { console.error(e); }
+    const V = window.__wsView; if (V && V.fitView && !state.ms) requestAnimationFrame(() => V.fitView());
   }
   // quick redraws (layer switches and similar) happen on the page itself: let the notice paint first, then draw
   // The legend, site details and catchments boxes must not cover the subject site. With an automatic scale, zoom out one standard step at a time until they have room.
@@ -11301,11 +11311,11 @@ if (typeof document !== 'undefined') (() => {
       if (m.structSig !== sig) { const first = m.structSig === undefined; m.structSig = sig; m.effBlds = !state.bldHide && !st.length ? null : (state.bldHide ? [] : (m.buildings || []).map(b => b.rings)).concat(st.map(x => [x.pts])); if (!first && m.hose && !m.hose.failed) m.hose = null; }
     }
     const dE = desEff(), eC = (() => { try { return earthCalc(); } catch (e) { console.error(e); return null; } })();
-    return { surfBnd: (state.surfs || []).filter(x => x.bnd && x.bnd.length >= 3).map(x => ({ name: x.name, bnd: x.bnd })), earthTab: eC ? eC.tab : null, povl: povlOn(), povlOff: (state.povlOff || []).slice(), design: dE && dE.show !== false ? dE : null, padGrid: state.padGrid || null, zeAt: state.model ? ((m, SL) => (x, y) => SP.surfLevel(m, SL, x, y))(state.model, zeSL()) : null, zbAt: state.model && !state.model.locality && state.design ? zBaseOf(state.model, zeSL()) : null, cutfill: eC && eC.cf ? eC.cf : state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], secDwg: (state.sections || []).map((x, i) => SP.dwgNo($('t_dwg').value, (state.layouts || [0]).length + (state.details || []).length + Math.floor(i / SP.SEC_PER_SHEET))), selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
+    return { surfBnd: (state.surfs || []).filter(x => x.bnd && x.bnd.length >= 3).map(x => ({ name: x.name, bnd: x.bnd })), earthTab: eC ? eC.tab : null, povl: povlOn(), povlOff: (state.povlOff || []).slice(), design: dE && dE.show !== false ? dE : null, padGrid: state.padGrid || null, zeAt: state.model ? ((m, SL) => (x, y) => SP.surfLevel(m, SL, x, y))(state.model, zeSL()) : null, zbAt: state.model && !state.model.locality && state.design ? zBaseOf(state.model, zeSL()) : null, cutfill: eC && eC.cf ? eC.cf : state.cutfill && state.cutfill.show ? state.cutfill.res : null, sections: state.sections || [], secDwg: (state.sections || []).map((x, i) => SP.dwgNo($('t_dwg').value, (state.layouts || [0]).length + (state.details || []).length + Math.floor(i / SP.SEC_PER_SHEET))), selSec: state.selSec, drn: state.drn && state.drn.pits && state.drn.pits.length && (!$('showDrn') || $('showDrn').checked) ? state.drn : null, drnLay: { names: !$('showDrnNames') || $('showDrnNames').checked, pipe: !$('showDrnPipe') || $('showDrnPipe').checked, ends: !!($('showDrnEnds') && $('showDrnEnds').checked) }, selDrn: state.selDrn, drnLevels: !$('dnLevels') || $('dnLevels').checked, drnK: APPN === 'Sandpit' ? 2 : 1, selDet: state.selDet, details: state.details, hoseOv: state.hoseOv, bldHide: !!state.bldHide, noteText: state.noteText, planType: state.planType, frame: state.frame, sideTable: state.sideTable, locDist: $('locDist').checked, redSite: $('redSite').checked, textScale: state.ts, legend: $('showLegend').checked, infoBox: $('showInfo').checked, drainBox: $('showDrainBox').checked, opacity: +$('opacity').value / 100, aerial: $('showAerial').checked, streets: $('showStreets').checked,
       bOffset: [+$('bx').value, +$('by').value], bScale: +$('bsc').value / 100, bRot: +$('brot').value, pan: [+$('panx').value, -$('pany').value], aerialOffset: [+$('aerx').value, +$('aery').value],
       contours: $('showContours').checked, contLabels: $('showContLabels').checked, contLabelMode: $('contLabelMode').value,
       numbers: $('numbers').checked, lotPlan: !!($('showLotPlan') && $('showLotPlan').checked), numOff: state.numOff || {}, cfOp: state.cfOp != null ? state.cfOp : 100, buildings: true, bldOff: !$('buildings').checked, kerbs: $('showKerbs').checked, easements: $('showEase').checked, flow: $('showFlow').checked, levels: $('showLevels').checked,
-      drain: $('drainMode').checked && (!document.body.classList.contains('modeSI') || SP_PRESETS.has(state.preset)), drainCats: $('drainMode').checked, services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked, comms: !!($('svcComms') && $('svcComms').checked), gas: !!($('svcGas') && $('svcGas').checked) }, svcLabels: $('svcLabels').checked, svcFlow: !$('svcFlowArr') || $('svcFlowArr').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked && !state.ms, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || (x.cat && !x.ml) || x.struct || mlOn(x.ml)) && onThisPlan(x)), propLots: state.preset === 'exsite' ? [] : plotsNow(), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml) && (state.preset !== 'exsite' || !u.lotAuto)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], surfaces: window.__surfOpts ? window.__surfOpts() || undefined : undefined, survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
+      drain: $('drainMode').checked && (!document.body.classList.contains('modeSI') || SP_PRESETS.has(state.preset)), drainCats: APPN === 'Sandpit' || $('drainMode').checked, impShow: APPN === 'Sandpit', services: { sewer: $('svcSewer').checked, water: $('svcWater').checked, storm: $('svcStorm').checked, power: $('svcPower').checked, ohpower: $('svcOverhead').checked, comms: !!($('svcComms') && $('svcComms').checked), gas: !!($('svcGas') && $('svcGas').checked) }, svcLabels: $('svcLabels').checked, svcFlow: !$('svcFlowArr') || $('svcFlowArr').checked, svcExt: $('svcExt').checked, hydAn: $('hydAn').checked, connNotes: $('connNotes').checked && !state.ms, boxOver: state.boxOver, noteOver: state.noteOver, tipOver: state.tipOver, shapes: state.shapes.filter(x => x && (x.imp || (x.cat && !x.ml) || x.struct || mlOn(x.ml)) && onThisPlan(x)), propLots: state.preset === 'exsite' ? [] : plotsNow(), mlayers: state.mlayers, userNotes: state.userNotes.filter(u => mlOn(u.ml) && (state.preset !== 'exsite' || !u.lotAuto)), planType: state.planType, overlays: state.model && !state.model.locality ? (state.ovs || []) : [], surfaces: window.__surfOpts ? window.__surfOpts() || undefined : undefined, survey: state.model && !state.model.locality && state.survey && state.survey.on ? (state.ovs || []).find(v => v.id === state.survey.id) || null : null };
   }
 
   // the aerial for a plan: fetched in tiles (from the middle out) and put together on a canvas. On screen (live) each tile is shown on the plan as it comes in.
@@ -11941,7 +11951,7 @@ if (typeof document !== 'undefined') (() => {
     if (state.model) Object.defineProperty(L, 'cache', { value: { key: layKey(), model: state.model, imageHref: state.imageHref }, writable: true, configurable: true, enumerable: false });
   }
   async function layGo(j, quiet) {
-    const L = state.layouts[j]; if (!L || state.busy) return false; if (j === state.lay && !state.ms) { if (state.sheet !== 0) { state.sheet = 0; render(); } return true; }
+    const L = state.layouts[j]; if (!L) return false; if (state.busy) { viewWant({ lay: j }, layName(j)); return false; } if (j === state.lay && !state.ms) { if (state.sheet !== 0) { state.sheet = 0; render(); } return true; }
     layKeep(); const k0 = layKey(); msTok++; state.ms = false; state._msPlan = null; state.lay = j; state.sheet = 0; state.selNote = null; if (window.__setTool) window.__setTool(null); msBody();
     if (L.snap) layPut(L.snap); else { L.snap = layGrab(); }
     const k1 = layKey();
@@ -12111,7 +12121,7 @@ if (typeof document !== 'undefined') (() => {
     try { layPut(sn); $('showFlow').checked = $('showLevels').checked = $('connNotes').checked = $('hydAn').checked = false; state.ts = 0.5; state.tsBefore = null;   // (model space is seen at true size: half-size text reads best)
       if (APPN === 'Groundwork') { setSvcTicks([]); $('showContours').checked = false; }
       $('opacity').value = '100'; $('buildings').checked = false;   // (model space opens on the Site step: the aerial solid)
-      if (APPN === 'Sandpit') $('drainMode').checked = true;
+      if (APPN === 'Sandpit') $('drainMode').checked = false;   // (Sandpit: the catchment hatching – roof, pavement, ground – off to start with; the catchments themselves always show)
       return layGrab(); } finally { layPut(keep); }
   };
   function msNewSite() {
@@ -12122,7 +12132,7 @@ if (typeof document !== 'undefined') (() => {
   function msHud(busy) { const h = $('wsMsHud'); if (!h) return; const m = state.model; h.hidden = !state.ms || !m || m.locality; if (h.hidden) return;
     const t = h.querySelector('.msT'); if (t) t.textContent = 'Model space · true north · about 1:' + (m && m.plan ? m.plan.D : '–'); if (busy != null) h.classList.toggle('busy', !!busy); }
   async function msGo(quiet) {
-    if (!MS_ON || state.busy) return false;
+    if (!MS_ON) return false; if (state.busy) { viewWant({ ms: true }, 'model space'); return false; }
     if (state.ms) { if (state.sheet !== 0) { state.sheet = 0; render(); } return true; }
     layKeep(); const k0 = layKey(); state.ms = true; state.sheet = 0; state.selNote = null; state._msPlan = null; if (window.__setTool) window.__setTool(null); msBody();
     const L = state.msL; if (L.snap) layPut(L.snap); else L.snap = layGrab();
@@ -12685,7 +12695,7 @@ if (typeof document !== 'undefined') (() => {
     const add = (label, sub, k) => {
       const row = document.createElement('div'); row.className = 'sheetRow' + (state.sheet === k ? ' on' : '') + (state._freshSheet === k ? ' fresh' : '');
       row.dataset.k = k; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sheetBtn'; b.innerHTML = '<img class="sheetThumb none" alt=""><b></b><span></span>'; b.querySelector('b').textContent = label; b.querySelector('span').textContent = sub;
-      b.onclick = async () => { if (state.sheet === k && !state.ms) { sheetFit(); return; } if (state.ms) { await layGo(state.lay, true); } state.sheet = k; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); sheetFit(); }; row.appendChild(b);   // (from model space: the layout sheet's plan first, as the detail plans and sections are drawn from it)
+      b.onclick = async () => { if (state.sheet === k && !state.ms) { sheetFit(); return; } if (state.busy) { viewWant({ sheet: k }, label); return; } if (state.ms) { if (!(await layGo(state.lay, true))) return; } state.sheet = k; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); sheetFit(); }; row.appendChild(b);   // (from model space: the layout sheet's plan first, as the detail plans and sections are drawn from it)
       if (k > 0) { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn sheetDel'; x.title = secOf(k) ? 'Delete this section sheet (its sections and their lines on the plan)' : drnLsOf(k) ? 'Delete this long section sheet (the network stays as it is)' : 'Delete this detail plan'; x.textContent = '×'; x.onclick = () => sheetDelete(k); row.appendChild(x); }
       row.addEventListener('contextmenu', e => { e.preventDefault(); if (!window.__cmShow) return; const sx = secOf(k); const items = [{ head: label }, { label: 'Open the sheet', fn: () => { state.sheet = k; state.selNote = null; if (window.__setTool) window.__setTool(null); render(); sheetFit(); } }];
         if (sx) for (const q of sx) items.push('-', { head: 'Section ' + q.name }, { label: 'Reverse its direction', fn: () => { if (window.__undoPush) window.__undoPush(); [q.a, q.b] = [q.b, q.a]; if (Array.isArray(q.pts)) q.pts.reverse(); render(); } }, { label: 'Band of levels under it' + (q.band ? '  ✓' : ''), fn: () => { if (window.__undoPush) window.__undoPush(); if (q.band) delete q.band; else q.band = true; render(); } }, { label: 'Delete section ' + q.name, fn: () => { if (window.__undoPush) window.__undoPush(); state.sections = state.sections.filter(x => x !== q); if (state.sheet > state.details.length + secPages()) state.sheet = Math.max(0, state.details.length + secPages()); render(); } });
@@ -12764,7 +12774,7 @@ if (typeof document !== 'undefined') (() => {
   function catPropsUi() {
     const box = $('catProps'); if (!box) return; const m = state.model; box.innerHTML = '';
     const cs = (state.shapes || []).filter(x => x.cat), figs = new Map(((m && m._cats) || []).map(c => [c.id, c]));
-    if (!cs.length) { box.textContent = $('drainMode').checked ? 'No catchments yet: draw one with Catchment, or click a point with Catchment to a point.' : 'Turn on Drainage catchments (Sheet layout) to work with catchments.'; box.className = 'hint'; return; }
+    if (!cs.length) { box.textContent = drnTools() ? 'No catchments yet: draw one with Catchment, or click a point with Catchment to a point.' : 'Turn on Drainage catchments (Sheet layout) to work with catchments.'; box.className = 'hint'; return; }
     box.className = 'catProps';
     const ha = a => a >= 10000 ? (a / 10000).toFixed(3) + ' ha' : Math.round(a).toLocaleString('en-AU') + ' m²';
     const tbl = document.createElement('table'); tbl.className = 'catTbl'; tbl.innerHTML = '<tr><th>Name</th><th>Area</th><th>FI</th></tr>';
@@ -13721,7 +13731,7 @@ if (typeof document !== 'undefined') (() => {
         const out = await window.__catchForPits(inl); if (!out) return; if (out.err) { setStatus('The catchments could not be worked out: ' + out.err, 'err'); return; }
         window.__undoPush(); const ids = new Set(inl.map(p => p.id));
         state.shapes = state.shapes.filter(x => !(x.from && x.from.pitcat && ids.has(x.from.pitcat)));
-        if (!$('drainMode').checked) $('drainMode').checked = true;
+        if (!$('drainMode').checked && APPN !== 'Sandpit') $('drainMode').checked = true;
         const used = new Set(state.shapes.filter(x => x.cat).map(x => x.name)); let made = 0, area = 0;
         for (const rr of out.res) { const p = inl[rr.i]; let nm = String(p.name || pitName(p)).toUpperCase(), k = 2; while (used.has(nm)) nm = String(p.name).toUpperCase() + '-' + k++; used.add(nm);
           const sh = { id: state.shapeSeq++, type: 'polygon', pts: rr.parts[0].ring, col: 'red', w: 0.5, cat: true, name: nm, area: true, from: { catpt: rr.pour.map(v => +v.toFixed(2)), pitcat: p.id } }; if (APPN === 'Groundwork') sh.ml = catLayer();
@@ -13749,7 +13759,7 @@ if (typeof document !== 'undefined') (() => {
       window.__hglRun = hglRun;
       window.__ratRun = ratRun;
       const whenDrawn = () => new Promise(r => { const t0 = Date.now(), k = () => ((!state.busy && Date.now() - t0 > 300) || Date.now() - t0 > 10000) ? r() : setTimeout(k, 100); setTimeout(k, 150); });
-      const ensureCats = async () => { if (!$('drainMode').checked) { $('drainMode').checked = true; $('drainMode').dispatchEvent(new Event('change', { bubbles: true })); renderSoon(); } await whenDrawn(); };
+      const ensureCats = async () => { if (!$('drainMode').checked && APPN !== 'Sandpit') { $('drainMode').checked = true; $('drainMode').dispatchEvent(new Event('change', { bubbles: true })); renderSoon(); } await whenDrawn(); };
       // the IFD table
       const AEP_STD = [63.2, 39.35, 18.13, 10, 5, 2, 1];
       function ifdUi() {
@@ -15125,7 +15135,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
           if (catCancelled) throw new Error('cancelled');
           const what = target.area ? 'the site' : target.line ? 'that line' : 'that point';
           if (res.err) { setStatus(res.err === 'no contours' || res.err === 'no contours here' ? 'There are no contours at ' + what + ' to work the catchment out from.' : res.err === 'too small' ? (target.area ? 'No outside ground drains into the site that the contours show (it sits higher than the land round it, or the land falls away from it).' : 'Hardly anything drains to ' + what + ' (it is on a ridge or a slope). Try a low point or a drainage line.') : res.err === 'area too large' ? 'That is too big an area to work out a catchment for here.' : 'The catchment could not be worked out there (' + res.err + ').', 'warn'); return; }
-          const drain = $('drainMode').checked, added = [];
+          const drain = drnTools(), added = [];
           undoPush();
           for (const part of res.parts) {
             const s = { id: state.shapeSeq++, type: 'polygon', pts: part.ring, col: 'red', w: 0.5 };
@@ -15198,7 +15208,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         + '\n\nRational Method (QUDM): approximate – the catchment is from contours and the time of concentration from a formula for rural catchments. Check it before relying on it.';
       async function flowsAt(g) {
         if (!state.model || state.model.locality) return; if (!window.__ensureIfd || !(await window.__ensureIfd())) { setStatus('The flows need a rainfall (IFD) table: load one, or use the Brisbane CBD table, then click the point again.', 'warn'); return; }
-        if (!$('drainMode').checked) { $('drainMode').checked = true; $('drainMode').dispatchEvent(new Event('change', { bubbles: true })); }
+        if (!$('drainMode').checked && APPN !== 'Sandpit') { $('drainMode').checked = true; $('drainMode').dispatchEvent(new Event('change', { bubbles: true })); }
         const r = await catchmentFor0({ pt: g }); if (!r || !r.added || !r.added.length) return;
         const list = r.added, pour = r.res.pour || g, head = list[0], nm = list.map(x => x.name || 'Catchment').join(' + ');
         let path = null; try { path = r.fl ? SP.catchPath(r.fl, r.res) : null; } catch (e) { console.error(e); path = null; }
@@ -15680,7 +15690,6 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
       window.__svcAskKind = svcAskKind;
       function setTool(t, asked) {
         if (t && !okFor2(t)) t = null;
-        if (APPN === 'Sandpit' && t && /^(imp|editimp|cat|editcat|struct|editstruct|catpt|catline|catcut|pitpipe|qpt)$/.test(t) && !$('drainMode').checked) { $('drainMode').checked = true; $('drainMode').dispatchEvent(new Event('change', { bubbles: true })); }   // (Sandpit: no drainage mode – a drainage tool shows the catchments it works on)
         if ((t === 'svcl' || t === 'svcp') && state.tool !== t && !asked) { svcAskKind(t).then(k => { if (k) setTool(t, true); else setTool(null); }); return; } if (t !== 'pitpipe' && window.__drnEnd) window.__drnEnd(false);
         if (filPick) { filPick = false; plan.classList.remove('filpick'); }
         state.tool = t || null; draft = null; cur = null; press = null; snapHit = null; snapPts = null; state.lt = null; vzHov = null; if (t && state.selNote != null && window.__selectNote) window.__selectNote(null);
@@ -16188,7 +16197,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
       const convert = (s, to) => {
         undoPush(); const closedNow = s.type === 'polygon' || s.type === 'rect' || s.type === 'circle'; if (SP.hasFil(s)) s.pts = SP.effPts(s).map(p => p.slice()); delete s.fr;
         if (to === 'markup') { delete s.imp; delete s.cat; delete s.struct; delete s.name; delete s.fi; s.type = 'polygon'; }
-        else if (to === 'imp' || to === 'cat' || to === 'struct') { s.pts = ptsAs(s, true); s.type = 'polygon'; delete s.imp; delete s.cat; delete s.struct; delete s.fill; s[to] = true; if (to === 'cat') { s.name = s.name || catName(); s.area = true; } if (to === 'cat' || to === 'imp') { $('drainMode').checked = true; } }
+        else if (to === 'imp' || to === 'cat' || to === 'struct') { s.pts = ptsAs(s, true); s.type = 'polygon'; delete s.imp; delete s.cat; delete s.struct; delete s.fill; s[to] = true; if (to === 'cat') { s.name = s.name || catName(); s.area = true; } if ((to === 'cat' || to === 'imp') && APPN !== 'Sandpit') { $('drainMode').checked = true; } }
         else if (to === 'line' || to === 'arrow' || to === 'dim') { s.pts = [s.pts[0], s.pts[s.type === 'dim' ? 1 : s.pts.length - 1]]; s.type = to; }
         else if (to === 'poly') { s.pts = ptsAs(s, false); s.type = 'poly'; delete s.fill; delete s.area; }
         else if (to === 'polygon') { let P = ptsAs(s, true); if (!closedNow && P.length > 3) { const a = P[0], b = P[P.length - 1]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6) P = P.slice(0, -1); } s.pts = P; s.type = 'polygon'; }
@@ -16537,7 +16546,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         if (!drnTools() && (state.tool === 'imp' || state.tool === 'editimp' || state.tool === 'cat' || state.tool === 'editcat')) setTool(null);
         const hoseOn = !!(m && !m.locality && $('hydAn').checked && $('svcWater').checked && m.hose && m.hose.ha && m.hose.ha.lays && m.hose.ha.lays.length);
         if (!hoseOn && state.tool === 'edithose') setTool(null);
-        { const sh = state.sel && shape(state.sel); if (sh && (sh.imp || sh.cat) && !$('drainMode').checked) state.sel = null; }
+        { const sh = state.sel && shape(state.sel); if (sh && (sh.imp || sh.cat) && !drnTools()) state.sel = null; }
         for (const n in tools) tools[n].disabled = state.sheet > 0 || (n === 'measure' ? !m : n === 'catpt' || n === 'qpt' || n === 'catline' || n === 'pitpipe' || n === 'xsec' || n === 'pad' || n === 'dpave' || n === 'sbnd' || n === 'fl' || n === 'vz' || n === 'offs' || n === 'join' || n === 'brk' || n === 'rwall' || n === 'plb' || n === 'svcl' || n === 'svcp' ? off || !m || !!m.locality : n === 'catcut' ? off || !m || !state.shapes.some(x => x.cat || (x.type === 'polygon' && x.from && (x.from.catpt || x.from.catline || x.from.catext))) : n === 'detail' || n === 'detailp' ? off || state.planType === 'map' || state.planType === 'locality' : off || ((n === 'imp' || n === 'editimp' || n === 'cat' || n === 'editcat') && !drnTools())); $('dPavAuto').disabled = off || !m || !!m.locality || !drnTools() || !fetchImagery.last || fetchImagery.lastFor !== m; $('dCatExt').disabled = off || !m || !!m.locality || catBusy; $('dCatClr').disabled = $('dCatCommon').disabled = off || !state.shapes.some(isCatch); if ($('dDrnCat')) $('dDrnCat').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.some(p => SP.pitType(p.type).inlet)); if ($('dDrnSize')) $('dDrnSize').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pipes.length); if ($('dDrnXls')) $('dDrnXls').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dDrnXml')) $('dDrnXml').disabled = off || !m || !!m.locality || !(state.drn && state.drn.pits.length); if ($('dCutFill')) $('dCutFill').disabled = off || !m || !!m.locality; $('dStructRestore').disabled = off || !state.bldHide; tools.edithose.disabled = off || !hoseOn; $('dHoseReset').disabled = off || !Object.keys(state.hoseOv).length; $('dClr').disabled = off || !state.shapes.length; $('dCatReset').disabled = off || !state.shapes.some(x => x.cat && x.fi != null); updUndo(); $('dCol').disabled = $('dW').disabled = off;
         if (state.sel && !shape(state.sel)) state.sel = null; $('dDel').disabled = off || !state.sel; if (window.__aerBtn) window.__aerBtn(m); refresh(); hint();
       };
@@ -19483,7 +19492,8 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 <li data-app="sandpit"><b>The ribbon</b>: the tabs hold every drawing tool, in panels named along the bottom. <i>Home</i> has Draw, Modify, Annotation and Layers. <i>Design</i> has Earthworks, Lots and the line tools. <i>Drainage</i> has roof and pavement areas, catchments, pits and pipes, and the outputs. <i>Services</i> has the existing and proposed services and the hydrant check. <i>Sheets</i> has the detail plans, cross sections, the layout and the exports. <i>View</i> has pan and zoom, the aerial, Redraw and Expand view. A button with a small arrow is a drop-down: the arrow lists its tools, and the button runs the last one you picked. A button is greyed out where its tool can't be used yet. Push to Groundwork is in the File menu.</li>
 <li data-app="sandpit"><b>No left bar</b>: the panels open from the ribbon. <b>Properties</b> (the selected object's colour, line and text) shows or hides with the Properties button on the Home tab, the button in the quick access toolbar, or <kbd>Ctrl</kbd>+<kbd>1</kbd>. Some browsers keep Ctrl+1 for their first tab; <kbd>Alt</kbd>+<kbd>1</kbd> shows or hides the side panel too. The <b>Visibility</b> tab (what used to be Layers) switches what is drawn on and off: the base plan (aerial, contours, road names, numbers, lots, easements, levels, flow arrows, buildings, kerbs), the boxes, drainage, services, planning overlays and flood studies, and the markups, with the layer control. Each panel's name opens the Visibility panel, with everything else. Selecting an object no longer opens a bar of options across the top: they are on its right-click menu and in Properties.</li>
 <li data-app="sandpit"><b>The properties bar</b> (under the ribbon): the <b>layer control</b>, then the colour and line weight of the next drawing (or of the selected one), the aerial and its transparency, the scale and the text size. The layer control shows the current layer; click it for every markup layer. Each layer has a bulb (on or off), a lock (a locked layer's drawings can't be selected or changed) and a colour (every markup on the layer takes it, and new markups on it are drawn in it). Click a layer's name to make it current, where new markups go. <i>+ New layer</i> and <i>Layer properties…</i> are at the foot of the list. The same control is in the Home tab's Layers panel.</li>
-<li data-app="sandpit"><b>Drainage</b>: there is no separate drainage mode. Every drainage tool is always there, and the catchments (roof, pavement and ground) show in model space. Drainage catchments in Layers still turns the hatching off on a sheet, and picking a drainage tool turns it back on.</li>
+<li data-app="sandpit"><b>Drainage</b>: there is no separate drainage mode. Every drainage tool is always there, and the catchments and pavement areas you draw always show. The catchment hatching (roof, pavement and ground colours) is off to start with: turn it on with <i>Catchments</i> in the Visibility tab, which also brings the drainage boxes. The pits' and pipes' labels are drawn twice the usual size.</li>
+<li data-app="sandpit"><b>Switching sheets</b>: a sheet tab (or Model) clicked while a plan is still being drawn is underlined and opens as soon as the drawing finishes. The last one clicked wins.</li>
 <li><b>Import</b>: load a project, add an overlay, paste a picture, upload a title block.</li>
 <li><b>Export</b>: PDF, JPG, DXF and infrastructure maps (section 11).</li>
 <li><b>User manual</b>: this manual. <b>About</b>: disclaimer, data sources, version and licences.</li>
