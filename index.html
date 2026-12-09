@@ -11972,7 +11972,7 @@ if (typeof document !== 'undefined') (() => {
   window.__msExpand = msExpand;
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#msExpand')) msExpand(); });
   // a step of the site investigation opened (ws.js): model space with that step's layers – services, contours and labels, levels, flow arrows, planning overlays,
-  // flood studies, connection callouts – and everything else off; then back on the site at the scale that fits it
+  // flood studies, connection callouts – and everything else off; model space stays at the place and zoom it is at
   let stepTry = 0;
   // one planning overlay (or a group: flooding is both flood overlays) on and the rest off, for stepping through them one at a time
   window.__povlHave = async keys => {   // the planning overlays round the site, fetched (kept for drawing later) to see which have any areas: { theme: 1, 0 none, -1 not known }
@@ -11992,11 +11992,7 @@ if (typeof document !== 'undefined') (() => {
     if ('povl' in P) { for (const b of povlBoxes()) b.checked = P.povl === 'all' || (Array.isArray(P.povl) && P.povl.includes(b.dataset.k)); state.povlOff = []; syncPovlAll(); }
     if ('flood' in P) floodStep(!!P.flood);
     if ('cats' in P) { const L = state.mlayers.find(l => l.id === 'mcat'); if (L) { L.on = !!P.cats; if (window.__renderMl) window.__renderMl(); } }   // the drainage catchments' layer
-    const m = state.model, home = !scaleValue() && !state.viewOff[0] && !state.viewOff[1] && m && m.plan && m.plan.ms && !state.sheet;
-    if (state.heldAt && Date.now() - state.heldAt < 15000) { state.heldAt = 0; layKeep(); renderSoon(title ? title + '…' : 'Updating…'); ensureServices(); return; }   // the site has just opened where the start map flew in to: it stays there
-    state.viewOff = [0, 0]; $('scale').value = ''; setCustom(''); syncScaleUI(); msTok++; layKeep();
-    if (home) { renderSoon(title ? title + '…' : 'Updating…'); ensureServices(); const V = window.__wsView; if (V && V.fitView) V.fitView(); }
-    else { setStatus((title ? title + ': ' : '') + 'back on the site…'); queueRedraw(0); }
+    layKeep(); renderSoon(title ? title + '…' : 'Updating…'); ensureServices();   // model space stays where it is (the same place and zoom): only what is shown changes
   };
   // the flood studies for a step: off keeps the studies chosen (and their results) but draws none; on draws them again, or every study found for the site the first time
   function floodStep(on) {
@@ -12073,8 +12069,8 @@ if (typeof document !== 'undefined') (() => {
       const ep = currentEpoch(); let href = null;
       const prev = fetchImagery.lastFor === m0 && fetchImagery.last ? { cv: fetchImagery.last, bbox: m0.imgBBox, epoch: fetchImagery.lastEpoch } : null;
       const jobs = [ep && $('showAerial').checked && !ulCan() ? fetchImagery(model, ep, (d, n) => { if (!stale()) $('loadingMsg').textContent = 'Fetching the aerial imagery round the view – ' + d + ' of ' + n + ' tiles…'; }, { live: aerLiveStart(), prev, focus: G, cancel: stale }).then(h => { href = h; }, () => {}) : null];   // the aerial, the services and the overlays on show are all fetched before the plan is swapped, so nothing blinks
-      if (model.within) { for (const c in m0.svc || {}) if (m0.svc[c] && !m0.svc[c].failed) model.svc[c] = m0.svc[c]; }   // zoomed in within what was fetched: the services and overlays already here do
-      for (const c of SP.UG_ORDER.filter(c => $(SVC_BOX[c]).checked && !model.svc[c])) jobs.push(SP.getServices(c, model).then(v => { model.svc[c] = v; }, () => { model.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; }));
+      if (model.within) { for (const c in m0.svc || {}) if (m0.svc[c] && !m0.svc[c].failed) model.svc[c] = m0.svc[c]; } svcFill(model);   // zoomed in within what was fetched: the services and overlays already here do
+      for (const c of SP.UG_ORDER.filter(c => $(SVC_BOX[c]).checked && !model.svc[c])) jobs.push(svcGet(c, model).then(v => { model.svc[c] = v; }, () => { model.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; }));
       const on = povlOn() || {}; model.povl = {}; model.povlLoading = {}; if (model.within) for (const k in m0.povl || {}) if (m0.povl[k] && !m0.povl[k].error) model.povl[k] = m0.povl[k];
       for (const k of Object.keys(on).filter(k => !model.povl[k])) jobs.push(SP.getPlanOverlay(k, model).then(v => { model.povl[k] = v; }, e => { model.povl[k] = { theme: k, results: [], count: 0, tried: 0, failed: 0, by: [], error: String(e.message || e) }; }));
       await Promise.all(jobs.filter(Boolean)); if (stale()) return;
@@ -12293,14 +12289,32 @@ if (typeof document !== 'undefined') (() => {
     }
     return bits.join('  ·  ');
   }
+  // ---- the services fetched for the site are kept: going back to a step, a redraw, or moving about within what was fetched uses them again rather than fetching them anew.
+  //      Fetched again only for a different site (or another lot added), a view reaching past what was fetched, a change to the data sources, or a fetch that partly failed.
+  const svcKeep = new Map();   // kind -> { site, sig, wk, bb, v }
+  const svcSite = () => state.rec ? String(state.rec.lotplan || state.rec.address || '') + '|' + (state.extra || []).map(r => r.lotplan || r.address).join(',') : '';
+  const svcSig = c => { try { return JSON.stringify(((SP.UG[c] && SP.UG[c].items) || []).map(i => [i.url || i.srcUrl || '', i.where || '', i.by || '', i.lga ? String(i.lga) : '', !!i.load])); } catch (e) { return String(Math.random()); } };
+  function svcHit(c, m) {
+    const bb = SP.groundBBox(m.plan), k = svcKeep.get(c);
+    return k && k.site === svcSite() && k.sig === svcSig(c) && k.wk === (m.subject && m.subject.wkid) && k.bb[0] <= bb[0] + 0.5 && k.bb[1] <= bb[1] + 0.5 && k.bb[2] >= bb[2] - 0.5 && k.bb[3] >= bb[3] - 0.5 ? k.v : null;
+  }
+  function svcFill(m) { if (!m || m.locality) return; m.svc = m.svc || {}; for (const c of SP.UG_ORDER) if (!m.svc[c] && $(SVC_BOX[c]) && $(SVC_BOX[c]).checked) { const v = svcHit(c, m); if (v) m.svc[c] = v; } }   // (straight away, so the plan is never drawn without them)
+  async function svcGet(c, m) {
+    const hit = svcHit(c, m); if (hit) return hit;
+    const bb = SP.groundBBox(m.plan), site = svcSite(), sig = svcSig(c), wk = m.subject && m.subject.wkid;
+    const v = await SP.getServices(c, m);
+    if (v && !v.failed && svcSite() === site) svcKeep.set(c, { site, sig, wk, bb, v });
+    return v;
+  }
+  window.__svcKeepClear = () => svcKeep.clear();
   async function ensureServices() {
     const m = state.model; if (!m || m.locality) return;
-    m.svc = m.svc || {};
+    m.svc = m.svc || {}; svcFill(m);
     const need = SP.UG_ORDER.filter(c => $(SVC_BOX[c]).checked && !m.svc[c]);
     if (!need.length) { $('svcStatus').textContent = svcSummary(m); return; }
     const loadMsg = 'Loading ' + need.map(c => SP.UG[c].label.toLowerCase()).join(', ') + '…';
     $('svcStatus').textContent = loadMsg; showLoading(loadMsg); svcLoading++;
-    try { await Promise.all(need.map(async c => { try { m.svc[c] = await SP.getServices(c, m); } catch (e) { m.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; } })); }
+    try { await Promise.all(need.map(async c => { try { m.svc[c] = await svcGet(c, m); } catch (e) { m.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; } })); }
     finally { svcLoading--; }
     if (state.model !== m) { if (!state.busy && !pendingRedraw) hideLoading(); return; }
     $('svcStatus').textContent = svcSummary(m);
@@ -12807,7 +12821,7 @@ if (typeof document !== 'undefined') (() => {
       const sameSite = !!(state.model && state.model.rec === rec);
       const model = await SP.generate(rec, o, m => setStatus(m));
       if (!sameSite || !state._povlCols) state._povlCols = new Map(); model._povlCol = state._povlCols;   // the overlay areas keep their colours for the site, on every sheet and in model space
-      state.model = model; model.svc = {};
+      state.model = model; model.svc = {}; svcFill(model);
       if (!state.addrEdited) $('t_addr').value = SP.planAddressLineMulti(rec, state.extra);
       fillEpochs(model, keepEpoch);
       // aerial
@@ -17434,7 +17448,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         }
         m.svc = m.svc || {};
         const need = SP.UG_ORDER.filter(c => !m.svc[c]); setStatus('Loading the services…');
-        await Promise.all(need.map(async c => { try { m.svc[c] = await SP.getServices(c, m); } catch (e) { m.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; } }));
+        await Promise.all(need.map(async c => { try { m.svc[c] = await svcGet(c, m); } catch (e) { m.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; } }));
         const base = drawOpts(), files = [], keepHref = m.imageHref; m.imageHref = img;
         let i = 0;
         for (const [nm, list] of SETS) {
@@ -17491,7 +17505,7 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         const rm = await SP.generate(state.rec, base, msg => say('Site report – ' + msg)); rm.imageHref = await aerial(rm, 'the site');
         rm.zone = rm.zone || m0.zone; rm.titles = m0.titles; rm.svc = {};
         say('Site report – loading the services…');
-        await Promise.all(SP.UG_ORDER.map(async c => { try { rm.svc[c] = await SP.getServices(c, rm); } catch (e) { rm.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; } }));
+        await Promise.all(SP.UG_ORDER.map(async c => { try { rm.svc[c] = await svcGet(c, rm); } catch (e) { rm.svc[c] = { cat: c, results: [], count: 0, by: [], failed: 1, tried: 1 }; } }));
         // every planning overlay theme, and which of its areas are over the site
         rm.povl = {}; let got = 0;
         await Promise.all(SP.POVL_T.map(async T => { try { rm.povl[T.k] = await SP.getPlanOverlay(T.k, rm); } catch (e) { rm.povl[T.k] = { theme: T.k, results: [], count: 0, by: [], error: String(e.message || e) }; } got++; say('Site report – planning overlays: ' + got + ' of ' + SP.POVL_T.length + '…'); }));
@@ -19272,7 +19286,7 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 <p class="manIntro" data-app="groundwork"><b>Groundwork</b> draws a true-to-scale site plan for any Queensland property from an address: the lot and the lots round it, the aerial photo, contours, buildings, kerbs, easements and the existing underground services. It is for the site as it is – the planning overlays, services, levels and drainage – with markups, detail sheets, surveys and plans laid over it, and exports as PDF, JPG or DXF. When the site is investigated, <i>Push to Sandpit</i> sends it on to <b>Sandpit</b> for the concept design.</p>
 <p class="manIntro" data-app="sandpit"><b>Sandpit</b> is the concept design tool: earthworks (pads, retaining walls, feature lines, design surfaces and pavements, sections and cut / fill), stormwater drainage (catchments, pits and pipes, the Rational Method), new services and proposed lots, drawn in model space and put on A1 sheets, with markups, and exports as PDF, JPG or DXF. Start it on its own from an address (or a survey plan), or with a site investigated in <b>Groundwork</b>.</p>
 <p class="manBtns"><button class="btn sm" id="manOpen" type="button">Open in its own window</button> <button class="btn sm" id="manPrint" type="button">Print / save the manual as a PDF</button></p>
-<p><b>Groundwork and Sandpit.</b> They are two tools that look and work the same way and go one after the other. <b>Groundwork</b> (the G mark) is the site investigation: the <i>Steps</i> panel on the left takes you through it one step at a time – find the property (and any other lots), look at the existing services (and the hydrant coverage), check the planning overlays, check the flood studies (Brisbane sites), levels (contours, spot levels, a survey's contours or TIN), drainage, generate plans (tick the plans you want as sheets) and export. Each step has its own switches and buttons, <i>Next</i> and <i>Back</i> move between them, and a tick shows the ones done; click a step's heading to jump to it. A site opens in model space showing just the site: the aerial, the cadastre, road names and house numbers. Opening a step – with Next, Back or its heading – sets model space up for it: that step's layers go on and the others off (finding the property shows just the site again; the planning overlays step shows every overlay, with the contours; the flood studies step the flood studies found for the site; the services step every existing service and the connection callouts; the levels step the contours, their labels and the spot levels; the drainage step the contours, flow arrows and stormwater; the survey step the contours), and the view goes back to the site at the scale that fits it. Its tools are the existing-site ones: markups, measuring, tracing existing services from a survey or BYD plan, and detail plans. <b>Sandpit</b> (the S mark) is the concept design: earthworks, drainage, new services, proposed lots, cross sections, cut / fill and the design drawings, with the tools listed by name on the right, and markups too. Both have the same panels, menus, search, sheets and exports. The line along the top of the drawing is white in Groundwork and rust in Sandpit.</p>
+<p><b>Groundwork and Sandpit.</b> They are two tools that look and work the same way and go one after the other. <b>Groundwork</b> (the G mark) is the site investigation: the <i>Steps</i> panel on the left takes you through it one step at a time – find the property (and any other lots), look at the existing services (and the hydrant coverage), check the planning overlays, check the flood studies (Brisbane sites), levels (contours, spot levels, a survey's contours or TIN), drainage, generate plans (tick the plans you want as sheets) and export. Each step has its own switches and buttons, <i>Next</i> and <i>Back</i> move between them, and a tick shows the ones done; click a step's heading to jump to it. A site opens in model space showing just the site: the aerial, the cadastre, road names and house numbers. Opening a step – with Next, Back or its heading – sets model space up for it: that step's layers go on and the others off (finding the property shows just the site again; the planning overlays step shows every overlay, with the contours; the flood studies step the flood studies found for the site; the services step every existing service and the connection callouts; the levels step the contours, their labels and the spot levels; the drainage step the contours, flow arrows and stormwater; the survey step the contours). Model space stays at whatever place and zoom it is at; only what is shown changes (the Fit button in the zoom box takes you back to the site). Services already fetched for the site are kept, so going back to a step doesn't fetch them again. They are fetched again only for another site or lot, a view that reaches past what was fetched, a change to your data sources, or a fetch that partly failed. Its tools are the existing-site ones: markups, measuring, tracing existing services from a survey or BYD plan, and detail plans. <b>Sandpit</b> (the S mark) is the concept design: earthworks, drainage, new services, proposed lots, cross sections, cut / fill and the design drawings, with the tools listed by name on the right, and markups too. Both have the same panels, menus, search, sheets and exports. The line along the top of the drawing is white in Groundwork and rust in Sandpit.</p>
 <p><b>Project files.</b> Each tool saves its own project file: Groundwork a <b>.gwk</b>, Sandpit a <b>.spt</b> (<i>File → Save project</i>, or the save button by PROJECT). Where the browser can (Chrome, Edge), a Save As box asks for the name and folder; otherwise the file goes to your downloads. <i>File → Open project</i> opens one again: Groundwork opens a .gwk (and the older .json project files), or a Sandpit .spt – its concept work is then shown read only; Sandpit opens a .spt, or a Groundwork .gwk to start (or carry on) a concept design from. Every project file carries all of it – the site investigation and the concept design – so nothing is lost going from one tool to the other. A Sandpit project remembers the Groundwork file it came from (shown in the site box at the top and in the Site panel).</p>
 <p><b>Pushing between the tools.</b> When the site is investigated, press <b>Push to Sandpit</b> (in the Export step, the last of the steps; also in the File menu and the search). In Sandpit, <b>Push to Groundwork</b> (at the top, by the Sandpit name, or in the File menu) goes the other way, to change the site data the design is based on – the services, levels, a new survey, overlays, existing and external catchments – without starting the design again. Either way you are first asked to save this tool's project (<i>Save and push</i>, or <i>Push without saving</i>), then the other tool opens in a new tab with the project as it is: the site, markups, sheets, settings and the concept work. If the Save As box is used, one more click (<i>Open Sandpit</i> or <i>Open Groundwork</i>) opens the tab. The new tab fetches the site's data again and draws it. When the other tool has the project, the window you pushed from changes: it greys out and says the project is now in the other tool, in another tab – <b>don't keep working in this window</b>: anything changed there won't go across, and is lost when the tab is closed – and its tab title starts <i>Moved to Sandpit</i> (or <i>Moved to Groundwork</i>). <i>Close this tab</i> closes it (a tab you opened yourself may not let a page close it: use Ctrl+W, or the × on the tab). <i>Keep this window open</i> leaves it there to look at or print from, with a rust bar across the top of the drawing saying it is an old copy. On the web, Groundwork is at <i>jamesblyth85-dev.github.io/groundwork/</i> and Sandpit at <i>jamesblyth85-dev.github.io/sandpit/</i>. Using the downloaded HTML files, keep them in the same folder with their names as they came (Groundwork_v1.0_iteration… and Sandpit_v1.0_iteration… with the same number), so each can find the other; if it can't, it says so and you can open the other tool yourself and open the saved file there. Sandpit's start screen has <i>Open a site or project…</i> and <i>Go to Groundwork</i>.</p>
 <p><b>Sandpit's work in Groundwork (read only).</b> A project that has been in Sandpit shows its concept work in Groundwork as it is in Sandpit – earthworks pads (and their batters), retaining walls, feature lines, design pavements and surfaces, proposed lots, new services, roof and pavement areas, proposed catchments, the stormwater network, cross sections, and Sandpit's own sheets (concept services, proposed site, drainage, external catchments and earthworks plans, section and long section sheets) – but it can't be changed there: a click, double-click or right-click on any of it (with no drawing tool on) brings up a note at the top of the drawing – <i>Earthworks pad – Sandpit work: it is read only in Groundwork</i> – with <b>Edit in Sandpit ›</b>, which pushes the project to Sandpit. Groundwork's own work is all still editable: markups (drawn in either tool), existing services traced in, hose lays, detail plans, existing and external catchments. A markup can still be drawn over the Sandpit work. <i>Clear all drawings</i> in Groundwork leaves the Sandpit work alone. The Steps panel notes when the project has Sandpit work in it. Change the site in Groundwork (a new survey, a traced service, a moved catchment), push it back to Sandpit, and the design carries on with the new ground: pads keep their levels and their batters run to the new surface.</p>
