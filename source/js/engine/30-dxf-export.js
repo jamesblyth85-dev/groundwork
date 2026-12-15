@@ -325,13 +325,16 @@ function buildDXF(model, o) {
   // linetypes: contours are dashed; each service has a "solid line - letter - solid line" linetype made for this plan scale
   const LTYPES = [];
   const needLT = new Map();
-  const dashLT = () => { if (!needLT.has('DASHED')) { needLT.set('DASHED', 1); LTYPES.push(['0', 'LTYPE', '5', HD(), '330', '2', '100', 'AcDbSymbolTableRecord', '100', 'AcDbLinetypeTableRecord', '2', 'DASHED', '70', '0', '3', 'Dashed __ __ __', '72', '65', '73', '2', '40', f5(hs(9.2)), '49', f5(hs(6.4)), '74', '0', '49', f5(-hs(2.8)), '74', '0']); } return 'DASHED'; };
+  // linetype patterns: in model metres at the sheet's scale (for PSLTSCALE 0, as this DXF has it); in paper mm when the drawing goes onto a
+  // template that has PSLTSCALE 1 (o.paperLT), where AutoCAD scales them by each viewport's scale
+  const lk = mm => o.paperLT ? mm : hs(mm);
+  const dashLT = () => { if (!needLT.has('DASHED')) { needLT.set('DASHED', 1); LTYPES.push(['0', 'LTYPE', '5', HD(), '330', '2', '100', 'AcDbSymbolTableRecord', '100', 'AcDbLinetypeTableRecord', '2', 'DASHED', '70', '0', '3', 'Dashed __ __ __', '72', '65', '73', '2', '40', f5(lk(9.2)), '49', f5(lk(6.4)), '74', '0', '49', f5(-lk(2.8)), '74', '0']); } return 'DASHED'; };
   // dsh = overhead / pressure: the solid runs are dashed (2.4 mm dash, 1.2 mm gap on paper) with the letter code between
   const textLT = (name, desc, str, dsh, rep) => {   // rep: the length of one repeat on paper (mm), 60 unless given
     if (needLT.has(name)) return name; needLT.set(name, 1);
-    const h = hs(2.7), w = 0.8 * h * str.length, gap = w + 2 * hs(1.8), total = hs(rep || 60), els = [];   // AutoCAD allows 12 pattern elements at most
-    if (dsh) { const n = 5; for (let i = 0; i < n; i++) { if (i) els.push([-hs(1.2), 0]); els.push([hs(2.4), 0]); } }
-    else els.push([Math.max(hs(9), total - gap), 0]);
+    const h = lk(2.7), w = 0.8 * h * str.length, gap = w + 2 * lk(1.8), total = lk(rep || 60), els = [];   // AutoCAD allows 12 pattern elements at most
+    if (dsh) { const n = 5; for (let i = 0; i < n; i++) { if (i) els.push([-lk(1.2), 0]); els.push([lk(2.4), 0]); } }
+    else els.push([Math.max(lk(9), total - gap), 0]);
     els.push([-gap / 2, 1], [-gap / 2, 0]);
     const e = ['0', 'LTYPE', '5', HD(), '330', '2', '100', 'AcDbSymbolTableRecord', '100', 'AcDbLinetypeTableRecord', '2', name, '70', '0', '3', desc, '72', '65', '73', String(els.length), '40', f5(els.reduce((a, v) => a + Math.abs(v[0]), 0))];
     for (const [len, tx] of els) { e.push('49', f5(len)); if (tx) e.push('74', '2', '75', '0', '340', STYLE_H, '46', f5(h), '50', '0.0', '44', f5(-w / 2), '45', f5(-h / 2), '9', str); else e.push('74', '0'); }
@@ -340,7 +343,7 @@ function buildDXF(model, o) {
   };
   // plain dashed linetypes: pattern in paper mm (positive = dash, negative = gap), scaled to model metres unless paper = true
   const dashed = (name, desc, pat, paper) => {
-    if (needLT.has(name)) return name; needLT.set(name, 1); const k = paper ? 1 : D / 1000, tot = pat.reduce((a, v) => a + Math.abs(v), 0) * k;
+    if (needLT.has(name)) return name; needLT.set(name, 1); const k = paper || o.paperLT ? 1 : D / 1000, tot = pat.reduce((a, v) => a + Math.abs(v), 0) * k;
     const e = ['0', 'LTYPE', '5', HD(), '330', '2', '100', 'AcDbSymbolTableRecord', '100', 'AcDbLinetypeTableRecord', '2', name, '70', '0', '3', desc, '72', '65', '73', String(pat.length), '40', f5(tot)];
     for (const v of pat) e.push('49', f5(v * k), '74', '0'); LTYPES.push(e); return name;
   };
@@ -383,7 +386,7 @@ function buildDXF(model, o) {
     used.set(layer, 1); let r = rot || 0;
     if (layer !== 'GEOREF') { const sa = (((r - thdG) % 360) + 360) % 360; if (sa > 90 && sa < 270) r += 180; }
     const p0 = txtStart(x, y, h, str, r, 1, 2, 1, false);   // (the start of the text, for a DWG: see txtStart)
-    E.push('0', 'TEXT', '5', HD(), '330', MS, '100', 'AcDbEntity', '8', layer, ...(tc != null ? ['420', String(tc)] : []), '100', 'AcDbText', '10', f(p0[0]), '20', f(p0[1]), '30', f(z || 0), '40', f(h), '1', dxfAscii(str), '50', f(r), '72', '1', '11', f(x), '21', f(y), '31', f(z || 0), '100', 'AcDbText', '73', '2');
+    E.push('0', 'TEXT', '5', HD(), '330', MS, '100', 'AcDbEntity', '8', layer, ...(tc != null ? ['420', String(tc)] : []), '100', 'AcDbText', '10', f(p0[0]), '20', f(p0[1]), '30', f(z || 0), '40', f(h), '1', dxfAscii(str), '50', f(r), '7', 'TB-TEXT', '72', '1', '11', f(x), '21', f(y), '31', f(z || 0), '100', 'AcDbText', '73', '2');   // (in Arial Narrow, by name: a template's Standard may be another font)
   };
   const poly3 = (layer, pts, closed) => {   // 3D polyline: [x, y, z] vertices
     if (pts.length < 2) return; used.set(layer, 1); const h = HD();

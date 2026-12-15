@@ -1,0 +1,29 @@
+[package]
+name = "cadwasm"
+version = "0.2.0"
+edition = "2021"
+description = "C-ABI WebAssembly wrapper around acadrust: DXF/DWG conversion and Civil 3D surface reading"
+
+[lib]
+crate-type = ["cdylib"]
+path = "lib.rs"
+
+[dependencies]
+# https://github.com/hakanaktt/acadrust (MPL-2.0). Built and tested at commit
+# 48df436879e19d3175987a90b4590bee8f3ec367 (15 Dec 2026, crate version 0.6.9).
+acadrust = { git = "https://github.com/hakanaktt/acadrust", rev = "48df436879e19d3175987a90b4590bee8f3ec367", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+
+[patch.crates-io]
+web-time = { path = "webtime-stub" }
+
+[[bin]]
+name = "dev"
+path = "dev.rs"

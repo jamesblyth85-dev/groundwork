@@ -72,17 +72,22 @@
     $('scaleVal').textContent = D ? '1:' + D + (v || live !== (m && m.plan.D) ? '' : ' (auto)') : 'auto';
     if (live && v && document.activeElement !== $('scaleCustom')) $('scaleCustom').value = String(live);   // (shown only: the plan is drawn at it when the view settles)
   }
-  // CAD files: DWG (AutoCAD 2018 format) by default, made in the page from the DXF the engine writes (vendor/dwgkit.js and the acadrust engine
-  // in #dwgEngine, loaded on first use); a DXF when "as DXF" is ticked (or asked for by name)
-  let dwgKitP = null;
+  // CAD files: DWG by default, a DXF when "as DXF instead" is ticked (or asked for by name). The DWG is built on the PBG civil template
+  // (assets/pbg-civil-template.dwt, in #dwgTemplate): its drawing objects removed, its layers, styles, blocks, page setup and plot style kept,
+  // and the drawing put into it, in the page by the acadrust engine (vendor/dwgkit.js, the engine in #dwgEngine; both loaded on first use).
+  let dwgKitP = null, dwgTplP = null;
   const dwgKit = () => dwgKitP || (dwgKitP = DwgKit.load($('dwgEngine').textContent.trim()).catch(e => { dwgKitP = null; throw e; }));
+  const dwgKitTpl = () => dwgTplP || (dwgTplP = dwgKit().then(async kit => { if ($('dwgTemplate')) await kit.setTemplate($('dwgTemplate').textContent); return kit; }).catch(e => { dwgTplP = null; throw e; }));
   const cadFmt = () => ($('cadDxf') && $('cadDxf').checked ? 'dxf' : 'dwg');
-  async function cadFile(dxfText, fmt) {   // -> { ext, data, type, note }
+  async function cadFile(dxfText, fmt, layoutName) {   // -> { ext, data, type, note }
     if ((fmt || cadFmt()) === 'dxf') return { ext: 'dxf', data: new TextEncoder().encode(dxfText), type: 'application/dxf', note: '' };
-    const kit = await dwgKit(), data = kit.dxfToDwg(dxfText), dr = (kit.lastLog && kit.lastLog.dropped) || [];
-    return { ext: 'dwg', data, type: 'application/acad', note: dr.length ? ' Not carried over into the DWG: ' + dr.join(', ') + '.' : '' };
+    let kit, data, note = '';
+    try { kit = await dwgKitTpl(); data = kit.dxfIntoTemplate(dxfText, String(layoutName || '').replace(/[<>\/":;?*|,=`]/g, '-').slice(0, 250)); }
+    catch (e) { console.error(e); kit = await dwgKit(); data = kit.dxfToDwg(dxfText); note = ' (The PBG template could not be used, so this DWG is not on it: ' + (e.message || e) + '.)'; }   // (a drawing the merge cannot take still comes out, plain)
+    const dr = (kit.lastLog && kit.lastLog.dropped) || [];
+    return { ext: 'dwg', data, type: 'application/acad', note: note + (dr.length ? ' Not carried over into the DWG: ' + dr.join(', ') + '.' : '') };
   }
-  async function saveCad(dxfText, base) { const c = await cadFile(dxfText); download(new Blob([c.data], { type: c.type }), base + '.' + c.ext); return c; }
+  async function saveCad(dxfText, base, layoutName) { const c = await cadFile(dxfText, null, layoutName); download(new Blob([c.data], { type: c.type }), base + '.' + c.ext); return c; }
   window.__scaleLive = () => { try { syncScaleUI(); } catch (e) { /* the page is still starting */ } };   // called as the view zooms
   let redrawTimer = null;
   function queueRedraw(delay) {

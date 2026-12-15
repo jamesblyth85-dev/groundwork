@@ -67,12 +67,13 @@
     for (const line of text.split('\n')) {
       if (!line) continue;
       // whole-line notes first (their text contains spaces and commas)
-      const whole = /^(dropped|tidied|test)=(.*)$/.exec(line);
+      const whole = /^(dropped|tidied|test|template)=(.*)$/.exec(line);
       for (const m of (whole ? [whole] : line.matchAll(/(\w+)=((?:(?! \w+=).)*)/g))) {
         const k = m[1], v = m[2].trim();
         if (k === 'dropped') log.dropped = v.split(', ').filter(Boolean);
         else if (k === 'tidied') log.tidied = v;
         else if (k === 'test') log.test = v;
+        else if (k === 'template') log.template = v;
         else if (k === 'entities' || k === 'bytes') log[k] = Number(v);
         else if (k === 'version') log[log.target ? 'targetVersion' : 'sourceVersion'] = v;
         else log[k] = v;
@@ -111,6 +112,25 @@
       this.lastLog = parseLog(logText);
       if (status !== 0) throw new Error('DwgKit: ' + new TextDecoder().decode(out));
       return out;
+    }
+    /** A DWG template (DWT) to build drawings on: read once and kept (bytes, or a base64 string of them, gzipped or not). */
+    async setTemplate(src) {
+      let b = typeof src === 'string' ? b64ToBytes(src.trim()) : src instanceof ArrayBuffer ? new Uint8Array(src) : src;
+      if (b[0] === 0x1f && b[1] === 0x8b) b = await gunzip(b);
+      if (!this.x.cad_set_template) throw new Error('DwgKit: this engine has no template support');
+      const [ptr, len] = this._send(b); let st;
+      try { st = this.x.cad_set_template(ptr, len); } catch (e) { this.dead = true; throw new Error('DwgKit: the template could not be read (' + (e && e.message || e) + ')'); } finally { if (!this.dead) this.x.cad_free(ptr, len); }
+      const msg = new TextDecoder().decode(this._out()); if (st !== 0) throw new Error('DwgKit: ' + msg); this.template = msg; return msg;
+    }
+    /** The DXF (text or bytes) put into the template given to setTemplate: the template's drawing objects removed, its
+     *  layers, styles, blocks, page setup and plot style kept, the paper-space layout named layoutName. Returns the DWG bytes. */
+    dxfIntoTemplate(dxf, layoutName) {
+      const x = this.x, d = typeof dxf === 'string' ? new TextEncoder().encode(dxf) : dxf, nm = new TextEncoder().encode(layoutName || '');
+      const [p1, l1] = this._send(d), p2 = x.cad_alloc(nm.length); new Uint8Array(x.memory.buffer, p2, nm.length).set(nm); let st;
+      try { st = x.cad_merge(p1, l1, p2, nm.length); } catch (e) { this.dead = true; throw new Error('DwgKit: the template merge stopped on this drawing (' + (e && e.message || e) + ')'); }
+      finally { if (!this.dead) { x.cad_free(p1, l1); x.cad_free(p2, nm.length); } }
+      const out = this._out(); this.lastLog = parseLog(new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.cad_log_ptr(), x.cad_log_len())));
+      if (st !== 0) throw new Error('DwgKit: ' + new TextDecoder().decode(out)); return out;
     }
     /** Test switches, 0 in normal use: 1 = no tidy-up, 2 = leave out MTEXT, 4 = leave out raster images. */
     setFlags(bits) { if (this.x.cad_set_flags) this.x.cad_set_flags(bits >>> 0); }

@@ -93,6 +93,8 @@ spreadsheet, DRAINS XML and LandXML, save the project and open it again. Any pag
 - PDF.js – Apache-2.0
 - LibreDWG (WebAssembly build, for reading DWG) – GPL-3.0
 - acadrust (WebAssembly build, for writing DWG; vendor/cadwasm.wasm.gz.b64, loaded by vendor/dwgkit.js) – Mozilla Public License 2.0.
+  The wrapper around it (vendor/cadwasm-src: lib.rs, merge.rs; rebuild as BUILD.md says) adds cad_set_template / cad_merge: every DWG export
+  is put into the PBG civil template (assets/PBG - Civil Template - LAYOUT.dwt, carried in the page as assets/pbg-civil-template.dwt.gz.b64).
   Source: https://github.com/hakanaktt/acadrust (commit 48df4368)
 - polygon-clipping – MIT
 - Delaunator – ISC
