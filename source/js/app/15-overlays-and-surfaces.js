@@ -34,12 +34,15 @@
         return dwgLib;
       }
       const isDwg = (bytes, name) => /\.dwg$/i.test(name || '') || (bytes[0] === 0x41 && bytes[1] === 0x43 && bytes[2] === 0x31 && bytes[3] === 0x30);   // "AC10.." version header
-      async function dwgToDoc(bytes) {
+      async function dwgToDoc(bytes, c3d) {   // c3d: the Civil 3D surfaces chosen when this drawing was first added (a saved project); none given: ask
         const L = await loadDwg(), inF = 'in' + Date.now() + '.dwg', outF = inF.replace('.dwg', '.dxf'); let txt = '';
         L.FS.writeFile(inF, bytes);
         try { const r = L.dwg_write_dxf(inF, outF); let out = null; try { out = L.FS.readFile(outF); } catch (e) { /* none written */ } if (!out || !out.length) throw new Error('that DWG could not be read (LibreDWG error ' + r + '). Save it as a DXF from CAD instead'); txt = new TextDecoder('utf-8').decode(out); }
         finally { try { L.FS.unlink(inF); } catch (e) { /* ignore */ } try { L.FS.unlink(outF); } catch (e) { /* ignore */ } }
-        const doc = SP.parseDxf(txt); doc.src = 'dwg'; Object.defineProperty(doc, '_txt', { value: txt, enumerable: false, writable: true }); return doc;
+        // a Civil 3D drawing keeps its surfaces as objects LibreDWG cannot read: they are read from the DWG itself and put in as 3D faces, a layer each
+        let c3dNames = [];
+        if (window.DwgBridge) { try { const pick = await window.DwgBridge.chooseSurfaces(bytes, 'This drawing', c3d ? { multi: true, names: c3d } : { multi: true }); if (pick && pick !== 'cancel') { txt = window.DwgBridge.appendFaces(txt, pick); c3dNames = pick.map(p => p.name); } } catch (e) { /* the drawing still comes in without them */ } }
+        const doc = SP.parseDxf(txt); doc.src = 'dwg'; Object.defineProperty(doc, '_txt', { value: txt, enumerable: false, writable: true }); Object.defineProperty(doc, 'c3d', { value: c3dNames, enumerable: false, writable: true }); return doc;
       }
       async function pdfToDoc(bytes, pageNo) {
         await loadPdfjs();
@@ -571,11 +574,16 @@
       $('surfDemFile').addEventListener('change', async () => { const f = $('surfDemFile').files && $('surfDemFile').files[0]; if (f) await importDem(f); });
       $('surfTinFile').addEventListener('change', async () => {
         const f = $('surfTinFile').files && $('surfTinFile').files[0]; if (!f) return; showLoading('Reading the 3D faces…');
-        try { const b = new Uint8Array(await f.arrayBuffer()), txt = isDwg(b, f.name) ? await dwgToText(b) : new TextDecoder('utf-8').decode(b), m = state.model;
+        try { const b = new Uint8Array(await f.arrayBuffer()), m = state.model; let txt, nm = f.name;
+          if (isDwg(b, f.name)) {   // a Civil 3D drawing: its surfaces are read straight from the DWG (the user picks one); any other DWG: its 3D faces
+            const pick = window.DwgBridge ? await window.DwgBridge.chooseSurfaces(b, f.name) : null;
+            if (pick === 'cancel') { hideLoading(); setStatus('TIN import cancelled.'); return; }
+            if (pick && pick.length) { txt = pick[0].dxf(); nm = f.name.replace(/\.dwg$/i, '') + ' – ' + pick[0].name; } else txt = await dwgToText(b);
+          } else txt = new TextDecoder('utf-8').decode(b);
           let x = 0, y = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { x += p[0]; y += p[1]; n++; }
-          const bb = SP.tinBBox(txt); hideLoading(); const dt = await askGridCrs(f.name, bb, null); if (!dt) { setStatus('TIN import cancelled.'); return; }
+          const bb = SP.tinBBox(txt); hideLoading(); const dt = await askGridCrs(nm, bb, null); if (!dt) { setStatus('TIN import cancelled.'); return; }
           showLoading('Building the TIN surface…'); await new Promise(r => setTimeout(r, 20));
-          const g = SP.surfTinDxf(txt, [x / n, y / n], dt.T || dt.xf || null); g.localOf = dt.label; g.reproj = !!dt.from || !!dt.T; addGridSurface('tin', f.name, g);
+          const g = SP.surfTinDxf(txt, [x / n, y / n], dt.T || dt.xf || null); g.localOf = dt.label; g.reproj = !!dt.from || !!dt.T; addGridSurface('tin', nm, g);
         } catch (e) { setStatus('That TIN could not be read: ' + (e.message || e), 'err'); } finally { hideLoading(); }
       });
       window.__surfSave = () => (state.surfaces || []).map(x => x.grid ? { kind: x.kind, on: !!x.on, name: x.name, g: { x0: x.grid.x0, y0: x.grid.y0, cx: x.grid.cx, cy: x.grid.cy, W: x.grid.W, H: x.grid.H, epsg: x.grid.epsg || null, z: b64(new Uint8Array(x.grid.Z.buffer, x.grid.Z.byteOffset, x.grid.Z.byteLength)) } } : { kind: x.kind, on: !!x.on });
@@ -770,7 +778,7 @@
       // ---- project file
       window.__ovSave = () => state.ovs.length ? state.ovs.map(saveOne) : null;
       const saveOne = ov => {
-        const o = { name: ov.name, page: ov.page || 1, T: ov.T, crop: ov.crop, frame: ov.frame || null, tr: ov.tr, noHatch: !!ov.noHatch, noText: !!ov.noText, lineCol: ov.lineCol || null, contShow: ov.contShow !== false, contCol: ov.contCol || null, contUnit: ov.contUnit || 'auto', contUse: !!(state.survey && state.survey.id === ov.id && state.survey.on), surv: !!(state.survey && state.survey.id === ov.id), isSurvey: !!ov.isSurvey, datum: state.projDatum === ov.id, show: ov.show !== false };
+        const o = { name: ov.name, page: ov.page || 1, c3d: (ov.doc && ov.doc.c3d && ov.doc.c3d.length) ? ov.doc.c3d : undefined, T: ov.T, crop: ov.crop, frame: ov.frame || null, tr: ov.tr, noHatch: !!ov.noHatch, noText: !!ov.noText, lineCol: ov.lineCol || null, contShow: ov.contShow !== false, contCol: ov.contCol || null, contUnit: ov.contUnit || 'auto', contUse: !!(state.survey && state.survey.id === ov.id && state.survey.on), surv: !!(state.survey && state.survey.id === ov.id), isSurvey: !!ov.isSurvey, datum: state.projDatum === ov.id, show: ov.show !== false };
         if (ov.bytes && ov.bytes.length < 40e6) o.b64 = b64(ov.bytes); else o.tooBig = true; return o;
       };
       window.__ovLoad = async d0 => {
@@ -782,7 +790,7 @@
         if (!d.b64) { setStatus('The project\'s overlay ' + (d.name || '') + ' was too large to be stored in the file: import it again.', 'warn'); return; }
         try {
           const bytes = unb64(d.b64), isPdf = String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-';
-          const doc = isPdf ? await pdfToDoc(bytes, d.page || 1) : isImg(bytes, d.name) ? await imgToDoc(bytes) : isDwg(bytes, d.name) ? await dwgToDoc(bytes) : SP.parseDxf(new TextDecoder('utf-8').decode(bytes));
+          const doc = isPdf ? await pdfToDoc(bytes, d.page || 1) : isImg(bytes, d.name) ? await imgToDoc(bytes) : isDwg(bytes, d.name) ? await dwgToDoc(bytes, d.c3d || []) : SP.parseDxf(new TextDecoder('utf-8').decode(bytes));
           const nv = { doc, T: d.T, crop: d.crop || null, frame: d.frame || null, tr: d.tr == null ? 40 : d.tr, op: 1 - (d.tr == null ? 40 : d.tr) / 100, noHatch: !!d.noHatch, noText: !!d.noText, lineCol: d.lineCol || null, contShow: d.contShow !== false, contCol: d.contCol || null, contUnit: d.contUnit || 'auto', contUse: !!d.contUse, show: d.show !== false, name: d.name || 'Proposed plan', bytes, page: d.page || 1, fit: {} }; ovId(nv); state.ovs.push(nv); state.ov = nv; if (d.surv || d.contUse) state.survey = { id: nv.id, on: !!d.contUse }; nv.isSurvey = !!d.isSurvey; if (d.datum) setTimeout(() => setProjDatum(nv.id), 0);
         } catch (e) { setStatus('The proposed plan in the project file could not be read: ' + (e.message || e), 'warn'); }
       };

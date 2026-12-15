@@ -148,8 +148,8 @@
   // import and export: each its own side panel
   const xrow = (title, desc, ...ctrls) => el('div', { class: 'wsXRow' }, [el('div', { class: 'wsXHd' }, ctrls), desc ? el('div', { class: 'hint', text: desc }) : null]);
   const relabel = (lbl, t) => { if (lbl) for (const n of lbl.childNodes) if (n.nodeType === 3 && n.textContent.trim()) n.textContent = ' ' + t; };
-  iconTxt($('dlPdf'), 'pdf'); iconTxt($('dlJpg'), 'jpg'); iconTxt($('dlDxf'), 'dxf'); iconTxt($('dlMaps'), 'maps');
-  { const short = (id, t) => { const sp = $(id) && $(id).querySelector('span'); if (sp) sp.textContent = t; }; short('dlPdf', 'PDF'); short('dlJpg', 'JPG'); short('dlDxf', 'DXF'); short('dlMaps', 'Infrastructure maps'); }
+  iconTxt($('dlPdf'), 'pdf'); iconTxt($('dlJpg'), 'jpg'); iconTxt($('dlDxf'), 'dxf'); iconTxt($('dlDwg'), 'dxf'); iconTxt($('dlMaps'), 'maps');
+  { const short = (id, t) => { const sp = $(id) && $(id).querySelector('span'); if (sp) sp.textContent = t; }; short('dlPdf', 'PDF'); short('dlJpg', 'JPG'); short('dlDxf', 'DXF'); short('dlDwg', 'DWG'); short('dlMaps', 'Infrastructure maps'); }
   relabel($('pdfMarkLbl'), 'Editable markups (Bluebeam)'); $('pdfMarkLbl').classList.add('chk'); relabel($('dxfAerialLbl'), 'Include the aerial (ZIP)');
   const expBox = el('div', { id: 'wsExpBox', class: 'needplan' }, [
     xrow('PDF', 'Every sheet (the layout and each detail plan) in one vector PDF, with named layers.', $('dlPdf'), $('pdfMarkLbl')),
@@ -740,7 +740,7 @@
     { const xb = el('button', { type: 'button', id: 'wsSheetExp', hidden: true, title: 'Export this sheet: PDF, JPG or DXF of the sheet on screen, or all the sheets as one PDF', html: I.export + '<span>Export sheet</span><span class="tChev" aria-hidden="true">▾</span>' }), xm = el('div', { id: 'wsSheetExpM', hidden: true, role: 'menu' });
       bR.parentNode.insertBefore(xb, bR); document.body.appendChild(xm);
       const clk = id => { const b = $(id); if (b && !b.disabled) b.click(); };
-      const ITEMS = [['PDF of this sheet', 'Vector, with named layers', () => { window.__pdfOneOnce = true; clk('dlPdf'); }], ['JPG of this sheet', 'The sheet as a picture', () => clk('dlJpg')], ['DXF of this sheet', 'MGA coordinates, title block in paper space', () => clk('dlDxf')],
+      const ITEMS = [['PDF of this sheet', 'Vector, with named layers', () => { window.__pdfOneOnce = true; clk('dlPdf'); }], ['JPG of this sheet', 'The sheet as a picture', () => clk('dlJpg')], ['DXF of this sheet', 'MGA coordinates, title block in paper space', () => clk('dlDxf')], ['DWG of this sheet', 'The same as an AutoCAD drawing (2018 format)', () => clk('dlDwg')],
         ['DXF with the aerial (ZIP)', 'The DXF, the aerial JPG in place under it and its world file', () => { const b = $('dlDxf'); if (!b || b.disabled) return; window.__dxfAerOnce = true; b.click(); window.__dxfAerOnce = false; }], null,
         ['All sheets – combined PDF', 'Every layout sheet and detail plan in one PDF', () => clk('dlPdf')], ['More export options…', 'The Export panel', () => { if (window.__wsOpenPane) window.__wsOpenPane('export'); }]];
       for (const it of ITEMS) { if (!it) { xm.appendChild(el('div', { class: 'xmSep' })); continue; } const b = el('button', { type: 'button', role: 'menuitem', html: '<b>' + it[0] + '</b><small>' + it[1] + '</small>' }); b.onclick = () => { shut(); it[2](); }; xm.appendChild(b); }
@@ -887,7 +887,7 @@
       { t: 'Generate plans', d: 'Tick the plans you want: each one becomes a layout sheet – a tab along the bottom, after Model – set up with its own layers, legend, title and title block, at the scale that fits the site. Untick one to take it off. Open a sheet from its tab to see it (its plan is drawn then); model space stays as it is.',
         done: () => !!(window.__layKinds && window.__layKinds().length), body: bd => planList(bd) },
       { t: 'Export', d: 'Download the drawing, and save the Groundwork project (.gwk) to carry on later. Push to Sandpit sends the site on for the concept design.',
-        body: bd => bd.append(big('dlPdf', 'PDF', 'Every sheet, vector, with named layers', 'pdf'), big('dlJpg', 'JPG', 'The sheet on screen, as a picture (open a sheet first)', 'jpg'), big('dlDxf', 'DXF', 'The sheet on screen in MGA coordinates, for CAD (open a sheet first)', 'dxf'),
+        body: bd => bd.append(big('dlPdf', 'PDF', 'Every sheet, vector, with named layers', 'pdf'), big('dlJpg', 'JPG', 'The sheet on screen, as a picture (open a sheet first)', 'jpg'), big('dlDxf', 'DXF', 'The sheet on screen in MGA coordinates, for CAD (open a sheet first)', 'dxf'), big('dlDwg', 'DWG', 'The same sheet as an AutoCAD drawing, 2018 format (open a sheet first)', 'dxf'),
           act('DXF with the aerial (ZIP)', 'The sheet on screen in MGA coordinates with the aerial photo attached in place under the linework (georeferenced): the DXF, the JPG beside it and its world file (open a sheet first)', 'dxf', () => { const b = $('dlDxf'); if (!b || b.disabled) return; window.__dxfAerOnce = true; b.click(); window.__dxfAerOnce = false; }, noplanNow()),
           big('dlMaps', 'Infrastructure maps (ZIP)', 'All services, sewer, water and stormwater maps', 'maps'), act('Full site report (PDF)', 'An A4 report: the site details, the locality plan, the services, a page for each planning overlay and flood study over the site, and the external catchments', 'pdf', () => { if (window.__siteReport) window.__siteReport(); }, noplanNow()), big('saveSet', 'Save project (.gwk)', 'Everything, to open again later', 'save'), act('Push to Sandpit', window.__spWork && window.__spWork().n ? 'Back to the concept design: this project has Sandpit work in it' : 'The concept design: earthworks, drainage, services and lots, in Sandpit', 'proposed', () => wsApi.push && wsApi.push(), noplanNow())) }
     ];
@@ -1489,7 +1489,7 @@
         panel('Details', [split(true, [['dDetail', 'detail', 'Detail plan'], ['dDetailP', 'detailp', 'Detail plan, part sheet']]), big('dXsec', 'xsec', 'Cross section')]),
         panel('Layout', [act('sheets', 'Sheets', pane('sheets'), 'rbBig', 'The layout sheets: add, open, rename and reorder them'), act('presets', 'Sheet layout', pane('presets'), 'rbBig', 'Title block, plan type, locality and infrastructure maps'), col(sm('panMode', 'planpan', 'Move layout'), sm('panReset', 'centre', 'Centre layout'), act('layout', 'Adjust', pane('layout'), 'rbS', 'Rotation, nudges, aerial and building adjustments'))]),
         panel('Import', [act('import', 'Import', pane('import'), 'rbBig', 'A project, a proposed plan or survey, a design surface, a title block'), col(act('proposed', 'Overlays', pane('overlays'), 'rbS', 'Proposed plans and surveys laid over the site'))]),
-        panel('Export', [act('export', 'Export', pane('export'), 'rbBig', 'PDF, JPG, DXF, Civil 3D and the maps'), col(sm('dlPdf', 'pdf', 'PDF'), sm('dlDxf', 'dxf', 'DXF'), sm('dlJpg', 'jpg', 'JPG'))])]],
+        panel('Export', [act('export', 'Export', pane('export'), 'rbBig', 'PDF, JPG, DXF, DWG, Civil 3D and the maps'), col(sm('dlPdf', 'pdf', 'PDF'), sm('dlDxf', 'dxf', 'DXF'), sm('dlJpg', 'jpg', 'JPG'))])]],
       ['View', () => [
         panel('Navigate', [col(mk(vHand, 'hand', 'Pan'), mk(vIn, 'zin', 'Zoom in'), mk(vOut, 'zout', 'Zoom out')), big(vFit, 'zfit', 'Extents')]),
         panel('Aerial', [big(document.querySelector('.wsAerBtn'), 'site', 'Aerial')]),

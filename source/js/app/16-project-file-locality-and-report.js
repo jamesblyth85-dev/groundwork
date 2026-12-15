@@ -341,7 +341,7 @@
       } catch (e) { setStatus(e.message || String(e), 'err'); }
       finally { setBusy(false); if (window.__msPg) window.__msPg(); }
     };
-    $('dlDxf').onclick = async () => { if (msNoSheet()) { window.__dxfAerOnce = false; return; }
+    const dlCad = async asDwg => { if (msNoSheet()) { window.__dxfAerOnce = false; return; }
       try {
         const cs = $('dxfCoords') ? $('dxfCoords').value : 'mga', lov = cs !== 'mga' ? (state.ovs || []).find(v => String(v.id) === cs && v.T) : null;
         if (cs !== 'mga' && !lov) { setStatus('That overlay is no longer on the plan: pick the coordinates again.', 'warn'); return; }
@@ -350,12 +350,15 @@
         const o2 = det ? SP.detailOpts(drawOpts()) : drawOpts(); if (lov) o2.localDatum = { T: lov.T, name: lov.name || 'overlay' };
         const aer = ($('dxfAerial').checked || window.__dxfAerOnce) ? await aerialFiles(lov ? lov.T : null) : null; if (aer && aer.meta && !lov) o2.aerialImg = aer.meta;   // (in MGA the aerial goes into the DXF too, as an attached image)
         const dxf = SP.buildDXF(det ? SP.detailModel(state.model, det, k, state.details.length) : state.model, o2), tag = lov ? '_local' : '', how = lov ? 'in the local coordinates of ' + (lov.name || 'the overlay') + ' (its own datum, from fitting it to the site)' : 'georeferenced: GDA2020 MGA, real-world coordinates in metres, north up';
-        if (!aer) { download(new Blob([dxf], { type: 'application/dxf' }), fileBase() + tag + '.dxf'); setStatus('DXF saved (' + how + ', no aerial).', 'ok'); return; }
+        let cad = null; const ext = asDwg ? '.dwg' : '.dxf', KIND = asDwg ? 'DWG' : 'DXF';
+        if (asDwg) { setStatus('Creating DWG…'); cad = (await window.DwgBridge.dxfToDwg(dxf)).bytes; }   // the DXF, written as a DWG (2018 format)
+        if (!aer) { download(asDwg ? new Blob([cad], { type: 'application/acad' }) : new Blob([dxf], { type: 'application/dxf' }), fileBase() + tag + ext); setStatus(KIND + ' saved (' + how + ', no aerial).', 'ok'); return; }
         setStatus('Creating ZIP…');
-        const files = [{ name: fileBase() + tag + '.dxf', data: new TextEncoder().encode(dxf) }, ...aer];
-        download(zipStore(files), fileBase() + tag + '_dxf_aerial.zip'); setStatus('ZIP saved: DXF + aerial with its world file (' + how + (o2.aerialImg ? '; the aerial is attached in the DXF, under the linework – keep the JPG beside the DXF' : '') + ').', 'ok');
-      } catch (e) { setStatus(e.message, 'err'); }
+        const files = [{ name: fileBase() + tag + ext, data: asDwg ? cad : new TextEncoder().encode(dxf) }, ...aer];
+        download(zipStore(files), fileBase() + tag + '_' + ext.slice(1) + '_aerial.zip'); setStatus('ZIP saved: ' + KIND + ' + aerial with its world file (' + how + (o2.aerialImg ? '; the aerial is attached in the ' + KIND + ', under the linework – keep the JPG beside the ' + KIND : '') + ').', 'ok');
+      } catch (e) { setStatus((asDwg ? 'The DWG could not be made: ' : '') + (e.message || e), 'err'); }
     };
+    $('dlDxf').onclick = () => dlCad(false); if ($('dlDwg')) $('dlDwg').onclick = () => dlCad(true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.__SPState = state;
