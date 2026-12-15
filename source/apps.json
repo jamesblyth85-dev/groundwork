@@ -1,0 +1,10 @@
+{
+  "groundwork": {
+    "title": "Workspace – Groundwork",
+    "icon": "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a4532c'/%3E%3Cg fill='none' stroke='%23f6ead2' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M47.5 19.5A19.5 19.5 0 1 0 51.5 32H32'/%3E%3Cpath d='M42 24.5A12.5 12.5 0 1 0 44.5 32'/%3E%3Cpath d='M37 28.6A5.6 5.6 0 1 0 37.6 32'/%3E%3C/g%3E%3C/svg%3E\">"
+  },
+  "sandpit": {
+    "title": "Workspace – Sandpit",
+    "icon": "<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a4532c'/%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M41.43 21.34C38.97 18.55 35.61 17.24 32 17.24c-5.17 0-8.86 2.95-8.86 7.05 0 9.51 17.71 6.07 17.71 15.58 0 4.26-3.77 6.89-8.86 6.89-3.69 0-7.22-1.31-9.59-3.94' stroke='%23f6ead2' stroke-width='15.2'/%3E%3Cpath d='M41.43 21.34C38.97 18.55 35.61 17.24 32 17.24c-5.17 0-8.86 2.95-8.86 7.05 0 9.51 17.71 6.07 17.71 15.58 0 4.26-3.77 6.89-8.86 6.89-3.69 0-7.22-1.31-9.59-3.94' stroke='%23a4532c' stroke-width='9.6'/%3E%3Cpath d='M41.43 21.34C38.97 18.55 35.61 17.24 32 17.24c-5.17 0-8.86 2.95-8.86 7.05 0 9.51 17.71 6.07 17.71 15.58 0 4.26-3.77 6.89-8.86 6.89-3.69 0-7.22-1.31-9.59-3.94' stroke='%23f6ead2' stroke-width='3.2'/%3E%3C/g%3E%3C/svg%3E\">"
+  }
+}

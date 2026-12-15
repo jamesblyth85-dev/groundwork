@@ -1,0 +1,636 @@
+<!-- ==============================================================================================================
+     controls.html – every control of both tools as plain HTML (forms, buttons, check boxes, dialogs). workspace.js moves them into
+     the menus, panels and ribbon when the page loads; the code finds them by id.
+     ============================================================================================================== -->
+<header>
+  <div class="titles"><div class="tbox"><h1 class="gwH1"><span class="gwMark" style="width:45px;height:45px;vertical-align:-12px;margin-right:12px"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#a4532c"/><g fill="none" stroke="#f6ead2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M47.5 19.5A19.5 19.5 0 1 0 51.5 32H32"/><path d="M42 24.5A12.5 12.5 0 1 0 44.5 32"/><path d="M37 28.6A5.6 5.6 0 1 0 37.6 32"/></g></svg></span><span class="gwG">GROUND</span><span class="gwW">WORK</span></h1></div><div class="sbox"><span>Automatically generate an existing site plan for any Queensland property from open data, then add your own information with the drawing tools and the title block. Output to PDF, DXF or JPG, or save the project to carry on later.</span></div></div>
+</header>
+<main>
+  <div class="card" id="cardAddr">
+    <div class="cardtitle">Site address</div>
+    <div class="row">
+      <div class="addrwrap"><input id="addr" type="text" placeholder="&lt; INPUT SITE ADDRESS &gt;" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" autofocus><div id="sugg" class="sugg" hidden></div></div>
+      <button id="go" type="button">Go</button>
+    </div>
+    <div id="status" class="status"></div>
+    <div id="choices"></div>
+    <div id="extraBox" hidden style="margin-top:10px;padding-top:8px;border-top:1px solid #ccc">
+      <div style="font-size:12px;font-weight:600;margin-bottom:4px">Site covers more than one lot? Add the other lots here</div>
+      <div class="row">
+        <div class="addrwrap"><input id="addr2" type="text" placeholder="Address of another lot, e.g. 39 Glenbrae St, The Gap" autocomplete="off" spellcheck="false"><div id="sugg2" class="sugg" hidden></div></div>
+        <button id="add2" type="button" class="btn">Add lot</button>
+      </div>
+      <div style="margin-top:6px"><button id="lotPick" type="button" class="btn sm tgl" aria-pressed="false" title="Pick lots on the plan: click inside a lot to add it to the site, or click a lot you added to take it off. Esc to stop. (Or right-click a lot.)">Pick lots on the plan</button></div>
+      <div id="extraList" style="margin-top:6px"></div>
+      <div id="choices2"></div>
+    </div>
+  </div>
+  <div id="projBar">
+      <button class="btn xs" id="saveSet" type="button" title="Saves the whole project to a file: the address, the layout and title block choices, the display switches, your drawings, structures, callouts, text boxes, moved boxes and edited hose lays">Save project</button>
+      <button class="btn xs" id="loadSet" type="button" title="Loads a project file saved earlier. If it is for a different site, that site is drawn first, then everything is put back as it was saved.">Load project</button>
+      <input type="hidden" id="uiMode" value="si"><input type="file" id="setFile" accept=".json,application/json" hidden></div>
+
+  <div class="card" id="cardOpts">
+    <details id="detShow">
+      <summary>What to show</summary>
+      <div class="grp first">
+        <div class="grid">
+          <label class="chk"><input type="checkbox" id="showAerial" checked> Aerial</label>
+          <label class="chk"><input type="checkbox" id="showStreets" checked> Road names</label>
+          <label class="chk"><input type="checkbox" id="showContours" checked> Contours</label>
+          <label class="chk"><input type="checkbox" id="showContLabels" checked> Contour labels</label>
+          <label class="chk" title="Small blue arrows showing which way the land falls, worked out from the contours"><input type="checkbox" id="showFlow"> Flow arrows (direction of fall)</label>
+          <label class="chk" title="Levels at the lot corners (or a few points round an irregular boundary), interpolated from the contours"><input type="checkbox" id="showLevels"> Surface levels at lot corners</label>
+          <label class="chk"><input type="checkbox" id="buildings"> Building outlines</label>
+          <label class="chk" title="Estimated from the road reserve width – not surveyed"><input type="checkbox" id="showKerbs"> Kerb lines (estimated)</label>
+          <label class="chk" title="Easement parcels from the Queensland cadastre, drawn as a dash-dot line and labelled with the easement letter and plan. What each easement is for (drainage, sewer, access and so on) is on the title, not in the open data"><input type="checkbox" id="showEase" checked> Easements (labelled)</label>
+          <label class="chk"><input type="checkbox" id="numbers" checked> House numbers</label>
+          <label class="chk" title="The lot on plan (e.g. L12 RP123456) in smaller text a little below each house number (on to start with); lots with no house number get it in the middle of the lot"><input type="checkbox" id="showLotPlan" checked> Lot on plan</label>
+          <label class="chk" title="The legend box at the top left of the plan"><input type="checkbox" id="showLegend" checked> Legend</label>
+          <label class="chk" title="The council / authority / address / lot strip at the bottom left of the plan"><input type="checkbox" id="showInfo" checked> Site details box</label>
+          <label class="chk" title="The drainage catchments box (areas and runoff) and the catchment table, shown when Drainage catchments is on (Sheet layout)"><input type="checkbox" id="showDrainBox" checked> Drainage catchments box</label>
+        
+        </div>
+        <div class="grid" id="drnLayers"><div class="wide" style="font-weight:700;margin-top:6px">Stormwater network</div>
+          <label class="chk" title="The proposed pits and pipes (Drainage → Pits and pipes)"><input type="checkbox" id="showDrn" checked> Pits and pipes</label>
+          <label class="chk" title="Pit names (1/1, 2/1 …) beside each pit"><input type="checkbox" id="showDrnNames" checked> Pit names</label>
+          <label class="chk" title="The surface level and invert (SL / IL) under each pit name"><input type="checkbox" id="dnLevels" checked> Pit levels (SL / IL)</label>
+          <label class="chk" title="Diameter, material and grade along each pipe"><input type="checkbox" id="showDrnPipe" checked> Pipe size and grade</label>
+          <label class="chk" title="The invert level at each end of every pipe, written along the pipe near each pit"><input type="checkbox" id="showDrnEnds"> Pipe inverts at each end</label></div>
+      </div>
+    </details>
+    <details id="detSettings">
+      <summary>Settings</summary>
+      <div class="grp first"><h4>Units</h4><div class="grid">
+          <label title="Units for every dimension, the measuring tool and drawing lengths (set here only)">Lengths <select id="setLen"><option value="m">Metres (0.00 m)</option><option value="m3">Metres (0.000 m)</option><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="ft">Feet</option></select></label>
+          <label title="Default units for area labels on drawings and catchments. A drawing can have its own (right-click it)">Areas <select id="setArea"><option value="m2">Square metres (m²)</option><option value="ha">Hectares (ha)</option><option value="ft2">Square feet (ft²)</option></select></label>
+      </div></div>
+      <div class="grp"><h4>Contours</h4><div class="grid">
+          <label>Contour interval
+            <select id="contours"><option value="auto">Auto (1 m where available)</option><option value="1">1 m</option><option value="5">5 m</option><option value="10">10 m</option></select></label>
+          <label>Label which contours<select id="contLabelMode"><option value="all">Every contour (incl. minor)</option><option value="5">5 m contours only</option></select></label>
+          <div class="wide surfBox" id="surfBox" title="The ground surface the contours, fall arrows, levels and catchments come from. Where surfaces overlap, the one higher in the list is used; below it shows only outside it.">
+            <div class="surfHd">Surfaces <span>top of the list wins where they overlap</span></div>
+            <div id="surfList"></div>
+            <div class="surfBtns"><button class="btn sm" id="survPick" type="button" title="Use the contours in a DXF or DWG (an overlay already added, or a new one) as a surface">+ Survey contours (DXF/DWG)…</button>
+              <button class="btn sm" id="surfDemBtn" type="button" title="A DEM: GeoTIFF (.tif), ESRI ASCII grid (.asc) or x y z points on a grid (.xyz, .txt, .csv), in MGA coordinates (the same zone as the site)">+ DEM (GeoTIFF, ASCII grid, XYZ)…</button>
+              <button class="btn sm" id="surfTinBtn" type="button" title="A TIN: a DXF or DWG of 3D faces (a triangulated surface from CAD), in MGA coordinates">+ TIN (DXF/DWG 3D faces)…</button></div>
+            <div class="surfHd" style="margin-top:8px">Design surface <span>for cross sections and cut / fill</span></div>
+            <div id="desInfo" class="hint" style="margin:0"></div>
+            <label style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0;font-size:12px" title="The coordinates the design surface DXF is drawn in. Design surfaces normally come from the designer in the survey's local coordinates; choose MGA (or another zone or datum) if it was drawn in those, or As placed to fit it to the site like any overlay. Changing it reads the design surface again.">Design surface coordinates <select id="desCrs"><option value="local">Local survey coordinates (the survey plan's)</option></select></label>
+            <div class="surfBtns"><button class="btn sm" id="desImp" type="button" title="Import the design surface: a DXF or DWG with 3D faces (a TIN; contour lines at their levels if it has none), read in the coordinates chosen below (the survey's local coordinates by default).">+ Design surface (DXF/DWG)…</button><button class="btn sm" id="desClr" type="button" title="Stop using the design surface (its DXF stays on the plan as an overlay)">Remove</button></div>
+            <label class="chk"><input type="checkbox" id="desShow" checked> Show the design contours on the plan</label>
+            <input type="file" id="desFile" accept=".dxf,.dwg" hidden>
+          </div>
+          <input type="file" id="surfDemFile" accept=".tif,.tiff,.asc,.xyz,.txt,.csv" hidden><input type="file" id="surfTinFile" accept=".dxf,.dwg" hidden>
+          <input type="file" id="survFile" accept=".dxf,.dwg" hidden>
+      </div></div>
+      <div class="grp"><h4>Drainage design</h4><div class="grid">
+          <div class="wide" style="font-size:12px;line-height:1.4">Minimum cover to the obvert along the whole length of each pipe (rigid | flexible pipes), QUDM Table 7.10.1; never under 300 mm.</div>
+          <label title="Road pavements and under kerb and channel (QUDM Table 7.10.1). Rigid: concrete, FRC; flexible: plastic, thin metal.">Cover – road pavement / kerb (mm)<span style="display:flex;gap:6px"><input type="number" id="dnCovRoad" value="600" min="300" step="25" title="Rigid pipes"><input type="number" id="dnCovRoadF" value="600" min="300" step="25" title="Flexible pipes"></span></label>
+          <label title="Footpaths (QUDM Table 7.10.1). Rigid: concrete, FRC; flexible: plastic, thin metal.">Cover – footpath / verge (mm)<span style="display:flex;gap:6px"><input type="number" id="dnCovVerge" value="450" min="300" step="25" title="Rigid pipes"><input type="number" id="dnCovVergeF" value="600" min="300" step="25" title="Flexible pipes"></span></label>
+          <label title="Private property and parks subject to occasional traffic (QUDM Table 7.10.1). Rigid: concrete, FRC; flexible: plastic, thin metal.">Cover – private / park, occasional traffic (mm)<span style="display:flex;gap:6px"><input type="number" id="dnCovTraf" value="450" min="300" step="25" title="Rigid pipes"><input type="number" id="dnCovTrafF" value="450" min="300" step="25" title="Flexible pipes"></span></label>
+          <label title="Residential private property, and parks not subject to traffic (QUDM Table 7.10.1). Rigid: concrete, FRC; flexible: plastic, thin metal.">Cover – private / park, no traffic (mm)<span style="display:flex;gap:6px"><input type="number" id="dnCovLand" value="300" min="300" step="25" title="Rigid pipes"><input type="number" id="dnCovLandF" value="450" min="300" step="25" title="Flexible pipes"></span></label>
+          <label title="The least grade a pipe is given. Blank: QUDM Table 7.12.1 for its diameter (0.5% for 300 mm and smaller down to 0.1% for 1050 mm and larger)">Min pipe grade (%)<input type="number" id="dnGrade" value="" min="0" step="0.05" placeholder="QUDM Table 7.12.1"></label>
+          <label title="Drop in invert through a pit with the flow going straight through (deflection up to 15°)">Drop – straight (mm)<input type="number" id="dnDropS" value="30" min="0" step="5"></label>
+          <label title="Drop in invert through a pit where the flow changes direction">Drop – bend (mm)<input type="number" id="dnDropB" value="50" min="0" step="5"></label>
+          <label title="Drop in invert through a pit with two or more pipes coming in">Drop – junction (mm)<input type="number" id="dnDropJ" value="70" min="0" step="5"></label>
+          <label title="Diameter given to new pipes">New pipe diameter<select id="dnDia"><option>225</option><option>300</option><option selected>375</option><option>450</option><option>525</option><option>600</option><option>675</option><option>750</option><option>900</option><option>1050</option><option>1200</option></select></label>
+          <label class="chk wide" title="Field inlets and junction pits get the size their depth to invert needs (450 × 450 to 0.6 m, 600 × 600 to 0.75 m, 600 × 900 to 1.2 m, 900 × 900 to 3.0 m, then 1050 and 1200 square), and never smaller than their biggest pipe needs (150 mm clear each side). A size chosen by hand is kept."><input type="checkbox" id="dnPitAuto" checked> Size pits from their depth and pipes</label>
+          <label title="Freeboard from the water surface in a pit to its grate, lid or kerb invert (QUDM Table 7.16.1)">Freeboard at pits (mm)<input type="number" id="dnFb" value="150" min="0" step="10"></label>
+          <label title="Water level at the outlet for the hydraulic grade line (QUDM 7.16.5). Blank: a free outfall (normal depth in the outlet pipe)">Tailwater level at the outlet (m)<input type="number" id="dnTw" value="" step="0.01" placeholder="free outfall"></label>
+          <label title="Design blockage of grated sag inlets for their inflow capacity (ARR 2019 Book 9 Table 9.5.1: 0–50%; QUDM Table 7.5.1: 50% elevated, 80% flush field inlets)">Grated inlet blockage (%)<input type="number" id="dnBlk" value="50" min="0" max="100" step="5"></label>
+          <label title="Ponding depth over a sag grated inlet for its inflow capacity">Ponding at sag grates (m)<input type="number" id="dnPond" value="0.15" min="0.02" step="0.01"></label>
+      </div></div>
+      <div class="grp"><h4>Rational method</h4><div class="grid">
+          <div class="wide" id="ifdInfo" style="font-size:12px;line-height:1.4">No IFD table loaded yet: press Get this site's IFD, or paste or load one from the ARR Data Hub or the BoM.</div>
+          <div class="wide" style="display:flex;flex-wrap:wrap;gap:5px"><button class="btn sm primary" id="ifdGet" type="button" title="Fetch the IFD depth tables for this site straight from the ARR Data Hub (the middle of the catchments, or of the site; with no site drawn, a latitude and longitude you type): its default table for the place on the 2030 and 1961–1990 baselines and each dataset behind it. You choose which to use. Needs an internet connection.">Get this site's IFD</button><button class="btn sm" id="ifdPaste" type="button" title="Paste an IFD table copied from the ARR Data Hub or the BoM IFD page (depths or intensities, durations down the side and AEPs across the top), or the whole of the Data Hub's results">Paste IFD table…</button><button class="btn sm" id="ifdLoad" type="button" title="Load the IFD CSV from the BoM, or the results saved from the ARR Data Hub (.txt or .json): every IFD table in it is read">Load IFD file…</button><button class="btn sm" id="ifdHub" type="button" title="Open the ARR Data Hub in a new tab with this site's coordinates filled in (the middle of the catchments, or of the site): its results, with the IFD depths, load straight away">ARR Data Hub ↗</button><button class="btn sm" id="ifdBom" type="button" title="Open the BoM 2016 IFD page at this site in a new tab">BoM IFD ↗</button><button class="btn sm" id="ifdClr" type="button" title="Remove the IFD table from this project">Clear</button><button class="btn sm" id="ifdRpt" type="button" title="The design rainfall set out in a report to print or keep: where the IFD table is for (on a map of Australia and the aerial round the site), the table and how it compares with the others the ARR Data Hub gave, a chart, and the intensities the drainage uses. Opens in a new tab.">IFD report</button></div>
+          <input type="file" id="ifdFile" accept=".csv,.txt,.json,text/csv,text/plain" hidden>
+          <label title="Development category: sets the minor system design storm from QUDM Table 7.3.1">Development category<select id="dnDevCat"><option value="10">Central business / commercial (10% AEP)</option><option value="39.35">Industrial (39% AEP)</option><option value="10">Urban residential – high density (10% AEP)</option><option value="39.35" selected>Urban residential – low density (39% AEP)</option><option value="39.35">Rural residential (39% AEP)</option><option value="63.2">Open space – parks (63% AEP)</option><option value="10">Major road – kerb and channel (10% AEP)</option></select></label>
+          <label title="The land of the pervious part of the catchments, for C10 at zero fraction impervious (QUDM Table 4.5.4)">Pervious land (C10 at fi = 0)<select id="dnLand"><option value="bushH">Dense bushland – high permeability</option><option value="bushM">Dense bushland – medium permeability</option><option value="bushL">Dense bushland – low permeability</option><option value="grassH">Good grass / medium bush – high permeability</option><option value="grassM" selected>Good grass / medium bush – medium permeability</option><option value="grassL">Good grass / medium bush – low permeability</option><option value="poorH">Light cover / poor grass – high permeability</option><option value="poorM">Light cover / poor grass – medium permeability</option><option value="poorL">Light cover / poor grass – low permeability</option></select></label>
+          <label title="The design storm for sizing the pipes (the minor system)">Design storm (AEP)<select id="dnAep"><option value="63.2">63.2% AEP (1 EY)</option><option value="39.35">39% AEP (0.5 EY)</option><option value="18.13">18% AEP (0.2 EY)</option><option value="10" selected>10% AEP</option><option value="5">5% AEP</option><option value="2">2% AEP</option><option value="1">1% AEP</option></select></label>
+          <label title="Time of concentration for a catchment that has no time of its own. Blank: the QUDM standard inlet time (Table 4.6.2) from its fraction impervious and slope – 5 min for paved areas, 5 to 15 min for residential by slope">Default catchment tc (min)<input type="number" id="dnTc" value="" min="5" step="1" placeholder="QUDM standard inlet time"></label>
+          <label title="C10 at zero fraction impervious. Blank: QUDM Table 4.5.4 for the pervious land above and the 1 hour 10% AEP intensity; C10 for the catchment then from Table 4.5.3; Cy = Fy × C10 (Table 4.5.2), no more than 1.">C10 at fi = 0 (blank = auto)<input type="number" id="dnC10p" value="" min="0" max="1" step="0.01" placeholder="auto"></label>
+          <label title="Climate change: rainfall intensities are increased by this much (ARR 2024 Book 1 Chapter 6, or the climate change factors on the ARR Data Hub)">Rainfall uplift (%)<input type="number" id="dnUplift" value="0" min="0" step="1"></label>
+          <label title="How the full-pipe capacity is worked out: Manning (n by material) or Colebrook-White (wall roughness ks by material)">Pipe friction<select id="dnFric"><option value="man" selected>Manning's n</option><option value="cw">Colebrook-White (ks)</option></select></label>
+          <div class="wide" id="dnNBox"><div style="font-size:12px;margin:2px 0 4px">Manning's n by material (a pipe can have its own n in its Properties)</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px"><label title="Manning's n for Reinforced concrete pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">RCP<input type="number" id="dnN_RCP" value="0.013" min="0.005" max="0.05" step="0.001" style="width:100%"></label><label title="Manning's n for Fibre reinforced concrete pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">FRC<input type="number" id="dnN_FRC" value="0.013" min="0.005" max="0.05" step="0.001" style="width:100%"></label><label title="Manning's n for PVC (uPVC) pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">uPVC<input type="number" id="dnN_uPVC" value="0.011" min="0.005" max="0.05" step="0.001" style="width:100%"></label><label title="Manning's n for HDPE (smooth bore) pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">HDPE<input type="number" id="dnN_HDPE" value="0.011" min="0.005" max="0.05" step="0.001" style="width:100%"></label><label title="Manning's n for Polypropylene pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">PP<input type="number" id="dnN_PP" value="0.011" min="0.005" max="0.05" step="0.001" style="width:100%"></label><label title="Manning's n for Glass reinforced plastic pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">GRP<input type="number" id="dnN_GRP" value="0.011" min="0.005" max="0.05" step="0.001" style="width:100%"></label><label title="Manning's n for Ductile iron, cement lined pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">DICL<input type="number" id="dnN_DICL" value="0.012" min="0.005" max="0.05" step="0.001" style="width:100%"></label><label title="Manning's n for Corrugated steel pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">CSP<input type="number" id="dnN_CSP" value="0.024" min="0.005" max="0.05" step="0.001" style="width:100%"></label><label title="Manning's n for Reinforced concrete box culvert pipes" style="display:flex;flex-direction:column;gap:2px;font-size:11.5px">RCBC<input type="number" id="dnN_RCBC" value="0.013" min="0.005" max="0.05" step="0.001" style="width:100%"></label></div></div>
+          <label title="The smallest pipe the sizing will give">Smallest pipe when sizing<select id="dnDmin"><option>225</option><option>300</option><option selected>375</option><option>450</option></select></label>
+      </div></div>
+      <div class="grp"><h4>DRAINS export</h4><div class="grid">
+          <div class="wide" style="font-size:12px;line-height:1.4">Names must match the pit and pipe databases in your DRAINS model exactly.</div>
+          <label class="wide" title="DRAINS pit family for field inlets, grated gullies and anti-ponding gullies">Field / grated inlet family<input type="text" id="dxFamF" value="IPWEA Field Inlets"></label>
+          <label class="wide" title="DRAINS pit size for field inlets, grated gullies and anti-ponding gullies">Field / grated inlet size<input type="text" id="dxSizeF" value="IPWEA Type 1 900x900"></label>
+          <label class="wide" title="DRAINS pit family for kerb inlet pits">Kerb inlet family<input type="text" id="dxFamK" value="IPWEA Field Inlets"></label>
+          <label class="wide" title="DRAINS pit size for kerb inlet pits">Kerb inlet size<input type="text" id="dxSizeK" value="IPWEA Type 1 900x900"></label>
+          <label class="wide" title="DRAINS pipe type for concrete pipes (RCP, FRC, box culverts)">Pipe type – concrete<input type="text" id="dxTypeC" value="Concrete, not under roads, 1% minimum slope"></label>
+          <label class="wide" title="DRAINS pipe type for plastic, iron and steel pipes (blank: the concrete type; the roughness carries each pipe's Manning's n either way)">Pipe type – other materials<input type="text" id="dxTypeP" value="" placeholder="same as concrete"></label>
+          <label title="Tc of the pervious area (PA). Blank: the catchment's tc, as for the EIA">Tc pervious (min)<input type="number" id="dxTcPa" value="" min="1" step="1" placeholder="= tc"></label>
+          <label title="Ponding depth at sag pits (m)">Sag ponding depth (m)<input type="number" id="dxPond" value="0.15" min="0" step="0.05"></label>
+          <label title="Safe depth at sag pits in the minor storm (m)">Safe depth minor (m)<input type="number" id="dxSafeMin" value="0.15" min="0" step="0.05"></label>
+          <label title="Safe depth at sag pits in the major storm (m)">Safe depth major (m)<input type="number" id="dxSafeMaj" value="0.3" min="0" step="0.05"></label>
+      </div></div>
+      <div class="grp"><h4>Flow arrows</h4><div class="grid">
+          <label class="wide" title="How many flow arrows are drawn (100% is the standard spacing)">Density: <b id="setFlowDVal">250%</b>
+            <input type="range" id="setFlowD" min="25" max="400" step="25" value="250"></label>
+          <label class="chk wide" title="Show the grade on every flow arrow, as a percentage. Off: no grades on the arrows."><input type="checkbox" id="setFlowG" checked> Show grades on flow arrows (%)</label>
+      </div></div>
+      <div class="grp"><h4>Locality plan</h4><div class="grid">
+          <label>Base map <select id="locBase"><option value="gstyle">Google-style (clean, no business icons)</option><option value="qld">Queensland Base map (colour)</option><option value="qldpastel">Queensland Base map (pastel)</option><option value="qldgrey">Queensland Base map (grey)</option><option value="osm">OpenStreetMap</option></select></label>
+          <label class="chk" title="Locality plan: arrows at the edge of the sheet pointing to the nearest CBD and nearby landmarks, with the rough straight-line distance"><input type="checkbox" id="locDist" checked> Distance indicators</label>
+      </div></div>
+      <div class="grp"><h4>Plan</h4><div class="grid">
+          <label class="wide" title="Size of the north arrow on every sheet">North arrow: <b id="setNorthVal">100%</b><input type="range" id="setNorthK" min="25" max="200" step="5" value="100"></label>
+          <label class="chk" title="Layout and locality plans: red highlight and outline over the subject site. Untick for a simple thick black line."><input type="checkbox" id="redSite" checked> Red site highlight</label>
+          <label class="wide" hidden>Aerial visibility: <b id="opVal">100%</b>
+            <input type="range" id="opacity" min="10" max="100" step="5" value="100"></label>
+      </div></div>
+    </details>
+    <details id="detSvc">
+      <summary>Services</summary>
+      <div class="grp first">
+        <p class="hint" style="margin:0 0 4px">Existing as-built services from council and water-authority open data, drawn over the plan and included in the DXF. Tick a service to load it (it is fetched for this address only).</p>
+        <div class="grid">
+          <label class="chk wide" style="font-weight:600"><input type="checkbox" id="svcAll" checked> All services</label>
+          <label class="chk"><input type="checkbox" id="svcSewer" checked> Sewer</label>
+          <label class="chk"><input type="checkbox" id="svcWater" checked> Water</label>
+          <label class="chk"><input type="checkbox" id="svcStorm" checked> Stormwater</label>
+          <label class="chk"><input type="checkbox" id="svcPower" checked> Electricity (underground)</label>
+          <label class="chk"><input type="checkbox" id="svcOverhead" checked> Electricity (overhead lines)</label>
+          <label class="chk" title="Communications: council conduit where published (Moreton Bay), plus any you draw in. Telstra / NBN networks are not open data: trace them from a BYDA plan with Existing service line."><input type="checkbox" id="svcComms" checked> Communications</label>
+          <label class="chk" title="Gas: not published as open data, so only what you draw in (traced from a BYDA plan) is shown"><input type="checkbox" id="svcGas" checked> Gas</label>
+          <label class="chk"><input type="checkbox" id="svcLabels" checked> Pipe size labels</label>
+          <label class="chk wide" title="A leader note at each water and sewer property connection point into the subject site (one per connection): EXISTING SEWER / WATER PROPERTY CONNECTION POINT, with the pipe diameter and levels where the data has them"><input type="checkbox" id="connNotes" checked> Property connection notes (leader at each connection point)</label>
+          <label style="justify-content:flex-end"><button class="btn" id="connReset" type="button" title="Drag a callout in the plan to move it, or click a property connection callout to edit its wording. This puts them all back to the standard wording and the positions they were placed in automatically">Reset callouts</button></label>
+          <label class="chk wide" title="Adds invert levels (USIL / DSIL), surface levels (SL) and asset numbers to pipes and structures where the council or water authority publishes them"><input type="checkbox" id="svcExt"> Extended services info (levels and asset numbers)</label>
+          <label class="chk wide" title="Arrows along the sewer and stormwater lines showing the way they flow, from the invert levels in the data"><input type="checkbox" id="svcFlowArr" checked> Flow direction arrows (sewer and stormwater)</label>
+          <label class="chk wide" title="Draws an orange dashed hose lay route from the fire hydrant nearest to the site (up to 200 m away, even outside the plan area) to the site corner furthest from it, and shows the route length. The route follows streets, verges and the site itself, goes round buildings on the site and does not cross neighbouring lots. Needs water services on. Off by default; switches on with detailed analysis mode."><input type="checkbox" id="hydAn"> Hydrant coverage check (hose lay route, hydrants within 200 m)</label>
+        </div>
+        <div id="svcStatus" class="hint"></div>
+        <p class="hint">Sources: Urban Utilities and Unitywater (sewer, water), Brisbane, Moreton Bay, Logan, Noosa and Sunshine Coast councils (stormwater), City of Gold Coast (stormwater, sewer, water), Energex (electricity). Gas (Jemena/APA/AGN) and communications (Telstra, NBN) are not offered: they do not publish open maps, so they can only come from a Before You Dig Australia (BYDA) enquiry. Positions are indicative, not survey.</p>
+      </div>
+    </details>
+    <details id="detPovl">
+      <summary>Planning overlays</summary>
+      <div class="grp first">
+        <p class="hint" style="margin:0 0 4px">Planning scheme overlay mapping from the council's open data (ArcGIS REST), plus the state's regulated vegetation map. Tick an overlay to fetch and draw it for this site; each area is drawn in the council's own planning scheme colours where its map service gives them (otherwise a colour of its own, the same every time), and goes in the legend and the DXF (layer EX-PLANNING-OVERLAYS). Overlays the site is in are listed in the site details box. Open <b>Flooding</b> to switch each flood area on or off.</p>
+        <div class="grid">
+          <label class="chk wide" style="font-weight:600"><input type="checkbox" id="povlAll"> All overlays</label>
+          <div class="povlAllRow wide"><button type="button" class="btn sm" id="povlAllTog" title="Fold up or open out every overlay: the flood overlays and each overlay's list of areas">Collapse all</button></div>
+          <div class="povlGrp wide" id="povlFloodGrp">
+            <div class="povlGrpHead"><button type="button" class="povlTog" id="povlFloodTog" aria-expanded="true" title="Show or hide the flood overlays and their areas"></button><input type="checkbox" id="povlFlood" title="Every flood overlay and every flood area on (or all off)"><span id="povlFloodLbl" class="povlGrpLbl">Flooding <span class="povlN">– all flood overlays</span></span></div>
+            <div class="povlGrpBody" id="povlFloodBody">
+              <label class="chk wide"><input type="checkbox" class="povlBox" data-k="floodr" id="povl_floodr"> <span>River, creek and flood hazard (flood planning areas) <span class="povlN" id="povlN_floodr"></span></span></label>
+              <div class="povlAreas" id="povlAreas_floodr" hidden></div>
+              <label class="chk wide"><input type="checkbox" class="povlBox" data-k="floodo" id="povl_floodo"> <span>Overland flow <span class="povlN" id="povlN_floodo"></span></span></label>
+              <div class="povlAreas" id="povlAreas_floodo" hidden></div>
+            </div>
+          </div>
+          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="coast" id="povl_coast"> <span>Coastal hazard (storm tide, erosion, sea level rise) <span class="povlN" id="povlN_coast"></span></span></label>
+          <div class="povlAreas" id="povlAreas_coast" hidden></div>
+          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="water" id="povl_water"> <span>Waterways, wetlands and riparian corridors <span class="povlN" id="povlN_water"></span></span></label>
+          <div class="povlAreas" id="povlAreas_water" hidden></div>
+          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="veg" id="povl_veg"> <span>Vegetation and biodiversity (incl. koala habitat) <span class="povlN" id="povlN_veg"></span></span></label>
+          <div class="povlAreas" id="povlAreas_veg" hidden></div>
+          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="fire" id="povl_fire"> <span>Bushfire hazard <span class="povlN" id="povlN_fire"></span></span></label>
+          <div class="povlAreas" id="povlAreas_fire" hidden></div>
+          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="slide" id="povl_slide"> <span>Landslide and steep land <span class="povlN" id="povlN_slide"></span></span></label>
+          <div class="povlAreas" id="povlAreas_slide" hidden></div>
+          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="acid" id="povl_acid"> <span>Acid sulfate soils <span class="povlN" id="povlN_acid"></span></span></label>
+          <div class="povlAreas" id="povlAreas_acid" hidden></div>
+          <label class="chk wide"><input type="checkbox" class="povlBox" data-k="herit" id="povl_herit"> <span>Heritage <span class="povlN" id="povlN_herit"></span></span></label>
+          <div class="povlAreas" id="povlAreas_herit" hidden></div>
+        </div>
+        <div id="povlStatus" class="hint"></div>
+        <p class="hint">Covered: Brisbane, Gold Coast, Moreton Bay, Sunshine Coast and Toowoomba (most themes); Logan and Rockhampton (flooding); vegetation statewide (regulated vegetation management map). Overlay mapping is indicative: confirm against the council's planning scheme and flood search before relying on it.</p>
+      </div>
+    </details>
+    <details id="detFlood">
+      <summary>Flood studies</summary>
+      <div class="grp first">
+        <p class="hint" style="margin:0 0 4px">Brisbane City Council's flood model results for this site, from the council's open data: the creek, coastal and overland flow studies whose areas the site is in. Tick a study to fetch its results and draw them over the plan for a design event – depth, flood level, velocity or hazard – with what they read on the site.</p>
+        <p class="fsFindP"><button class="btn sm" id="floodFind" type="button" title="Looks up which flood studies cover this site, and the council's flood levels for the lot">Find the flood studies for this site</button></p>
+        <div id="floodStatus" class="hint"></div>
+        <div id="floodList"></div>
+        <div class="grid" id="floodOpts">
+          <label class="wide">Flood layer visibility: <b id="floodOpVal">70%</b>
+            <input type="range" id="floodOp" min="20" max="100" step="5" value="70"></label>
+          <label class="chk wide" title="A line round the edge of the modelled water"><input type="checkbox" id="floodExt" checked> Flood extent line (the edge of the water)</label>
+          <label class="chk wide" title="Contours of the flood surface, labelled in metres AHD. The flood level results are fetched as well when another result is being drawn."><input type="checkbox" id="floodCont" checked> Flood level contours (m AHD)</label>
+          <label>Flood contour interval<select id="floodContIv"><option value="0.05">0.05 m</option><option value="0.1">0.1 m</option><option value="0.25" selected>0.25 m</option><option value="0.5">0.5 m</option><option value="1">1 m</option></select></label>
+          <label class="chk wide" title="Arrows pointing down the slope of the flood surface: the way the flood water runs. Indicative – worked out from the flood levels, not the model's own velocity directions."><input type="checkbox" id="floodArr"> Flow direction arrows (down the flood surface)</label>
+        </div>
+        <p style="margin:6px 0 2px"><button class="btn sm" id="floodStyleBtn" type="button" title="The bands (their steps and colours) for depth, velocity, hazard and flood level, the extent line, the flood contours and the flow arrows – and a style file to give other projects the same look">Style of the flood layers…</button></p>
+        <input type="hidden" id="floodSet" value="">
+        <div id="floodFam"></div>
+        <div id="floodNotes"></div>
+        <p class="hint">Flood study results © Brisbane City Council (open data, CC BY 4.0). They are model results made for planning, on the ground as it was when each study was done, and are indicative only: read the study's report (linked on each study) before relying on them, and get a FloodWise Property Report or a flood search for the council's formal advice. With a flood layer on, the value under the pointer is shown at the bottom right, after the coordinates.</p>
+      </div>
+    </details>
+    <input type="hidden" id="floodStyle" value="">
+    <details id="detDA">
+      <summary>Nearby development applications</summary>
+      <div class="grp first">
+        <p class="hint" style="margin:0 0 6px">Every application lodged with Brisbane City Council within a radius of the site, from the council's Development.i: what each is for, its status and outcome, and its documents to preview, download or keyword search. They are numbered on the plan.</p>
+        <div id="daSite" class="daSite"></div>
+        <div class="daRow"><label class="daL" for="daRadius">Radius</label><input type="number" id="daRadius" min="10" max="5000" step="10" value="250"><span>m</span>
+          <span class="daPresets"><button type="button" class="daChip" data-r="100">100</button><button type="button" class="daChip" data-r="250">250</button><button type="button" class="daChip" data-r="500">500</button><button type="button" class="daChip" data-r="1000">1 km</button></span></div>
+        <div class="daRow"><label class="daL" for="daFrom">From</label><input type="date" id="daFrom"><label class="daL" for="daTo" style="min-width:0">to</label><input type="date" id="daTo"></div>
+        <div class="daRow"><label class="daL" for="daDF">Dates</label><select id="daDF"><option value="submitted">by date lodged</option><option value="decided">by date decided</option></select>
+          <span class="daYrs"><button type="button" class="daChip" data-y="1">1 yr</button><button type="button" class="daChip" data-y="5">5 yr</button><button type="button" class="daChip" data-y="10">10 yr</button><button type="button" class="daChip" data-y="0">All</button></span></div>
+        <label class="chk wide"><input type="checkbox" id="daDA" checked> Development applications (MCU, ROL, OPW, building work…)</label>
+        <label class="chk wide"><input type="checkbox" id="daBA"> Building referrals (siting variations, since Dec 2021)</label>
+        <p class="daGo"><button class="btn sm primary" id="daFind" type="button" title="Asks Development.i for every application within the radius of the site">Find the applications</button> <button class="btn sm" id="daFindView" type="button" title="Every application inside the part of the plan on screen (model space), whatever the radius">Search this view</button>
+          <label class="chk" title="Numbered markers on the plan, coloured by status, and the search circle (layer EX-DEV-APPLICATIONS)"><input type="checkbox" id="daPlan" checked> Show on the plan <span id="daPlanN" class="hint" style="margin:0"></span></label></p>
+        <div id="daProg" class="daProg" hidden><span id="daProgT"></span><span class="daTrack"><span id="daProgF"></span></span><button type="button" class="daLink" id="daProgX" hidden>Stop</button></div>
+        <div id="daStatus" class="daStatus"></div>
+        <div id="daRes" hidden>
+          <div class="daBox">
+            <div class="daFh">Status</div><div class="daChips" id="daSt"></div>
+            <div class="daFh">Outcome</div><div class="daChips" id="daStg"></div>
+            <div class="daFh">Application type</div><div class="daChips" id="daTy"></div>
+            <div class="daRow" style="margin-top:6px"><select id="daLv"></select><button type="button" class="daLink" data-k="reset">Reset filters</button></div>
+          </div>
+          <div class="daBar">
+            <input type="search" data-k="kw" placeholder="Keyword: address, use, applicant, document name or PDF text" aria-label="Keyword search">
+            <div class="daRow"><select data-k="sort" aria-label="Sort"><option value="dist">Nearest first</option><option value="new">Newest lodged</option><option value="old">Oldest lodged</option><option value="dec">Newest decided</option></select>
+              <button type="button" class="btn sm" data-k="ft" title="Reads the text of the PDFs so the keyword box searches inside them">Search inside PDFs</button></div>
+            <div class="daRow"><button type="button" class="btn sm" data-k="zipall" title="The documents of every application in the list, in one zip">Download all</button><button type="button" class="btn sm" data-k="csv" title="The list as a spreadsheet">CSV</button><button type="button" class="btn sm" data-k="wide" title="Widens the panel so the list is easier to read">Wider panel</button></div>
+            <div id="daSum" class="daSum"></div>
+          </div>
+          <div id="daList"></div>
+        </div>
+        <details class="daConn">
+          <summary>Connection <span id="daConnState" class="daConnState"></span></summary>
+          <p class="hint">Development.i doesn't let other websites read it, so Groundwork reaches it through a small proxy: the Cloudflare Worker gw-devi (worker.js), built in. To use another one in this browser, paste its address here; clear the box to go back to the built-in one.</p>
+          <div class="daRow"><input type="text" data-k="proxy" placeholder="https://gw-devi.yourname.workers.dev" spellcheck="false" autocomplete="off"><button type="button" class="btn sm" data-k="connTest">Save and test</button></div>
+        </details>
+        <p class="hint">Data from Brisbane City Council's Development.i: applications properly made since 1 January 2004 where the council is the assessment manager (not Priority Development Areas, private certifiers' building approvals or plumbing), updated nightly. It does not replace the council's official property searches.</p>
+      </div>
+    </details>
+    <details id="detEarth">
+      <summary>Earthworks</summary>
+      <div class="grp first">
+        <p class="hint" style="margin:0 0 6px">The design surfaces: each is named, and made of earthworks pads and feature lines (3D break lines), with batters out to the ground. Together they are drawn as design contours on the plan, shown in the cross sections and used for cut / fill. Retaining walls stop the batters.</p>
+        <div class="grid">
+          <button class="btn sm" id="eaPad" type="button">Draw a pad</button>
+          <button class="btn sm" id="eaWall" type="button">Draw a retaining wall</button>
+          <button class="btn sm" id="eaFl" type="button">Draw a feature line</button>
+          <button class="btn sm" id="eaPave" type="button">Draw a design pavement</button>
+          <label class="wide">Depth for new pavements (mm)<input type="number" id="eaPd" min="10" max="3000" step="25" value="300" style="width:76px"></label>
+          <label class="wide">Batter for new pads 1:<input type="number" id="eaBat" min="0.2" max="50" step="0.5" value="2" style="width:64px"></label>
+        </div>
+        <div id="earthBox"></div>
+        <div id="padProps"></div>
+        <label class="dfa" id="cfOpBox" title="How solid the cut and fill colours are: lower lets the aerial and the plan show through"><input type="range" id="cfOp" min="10" max="100" step="5" value="100"><b id="cfOpVal">100%</b></label>
+      </div>
+    </details>
+    <div id="mlBox" class="mlBox"></div>
+    <div id="ovLayBox" class="mlBox" hidden></div>
+    <details id="detProp">
+      <summary>Proposed site plan</summary>
+      <div class="grp first dtools" style="border:0;padding:0;margin:6px 0 0;border-radius:0">
+        <p class="hint" style="margin:0 0 6px">Import a proposed site plan (PDF or DXF). It is laid over the plan, fitted to the site boundary, so it can be checked against the existing services and buildings. It is included in the PDF, JPG and DXF, and saved in the project file.</p>
+        <div class="drow">
+          <button class="btn sm" id="ovImport" type="button" title="Choose a PDF, DXF or picture (JPG, PNG …) of the proposed site plan. A picture can also be pasted: copy it, then press Ctrl+V on the page">Import PDF, DXF or image</button>
+          <button class="btn sm" id="ovPaste" type="button" title="Import the picture on the clipboard (or just press Ctrl+V on the page)">Paste image</button>
+          <input type="file" id="ovFile" accept=".pdf,.dxf,.dwg,application/pdf,image/*,.jpg,.jpeg,.png,.gif,.bmp,.webp" hidden>
+          <span id="ovName" class="hint" style="margin:0"></span>
+        </div>
+        <div id="ovCtl" hidden>
+          <div class="drow" id="ovPageRow" hidden><span class="plabel">PDF page</span><select id="ovPage" title="Which page of the PDF to use"></select></div>
+          <div class="grid" style="margin-top:4px">
+            <label class="chk"><input type="checkbox" id="ovShow" checked> Show the proposed plan</label>
+            <label class="chk" title="Takes out every hatch and solid fill (and lines that are really an exploded hatch pattern), so only the linework and text are left"><input type="checkbox" id="ovNoHatch"> Remove all hatches</label>
+            <label class="chk" title="Takes out all the text (notes, dimensions, labels and tags) so only the linework is left. Vector plans only"><input type="checkbox" id="ovNoText"> Remove all text</label>
+            <label class="chk" title="Draws all the linework, fills and text of the proposed plan in one colour, so it stands out from the existing plan. Vector plans only"><input type="checkbox" id="ovForceCol"> Force all to one colour <input type="color" id="ovCol" value="#ff0000" disabled style="width:34px;height:20px;padding:0;vertical-align:middle"></label>
+            <label class="wide">Transparency: <b id="ovTrVal">0%</b>
+              <input type="range" id="ovTr" min="0" max="90" step="5" value="0" title="0% is solid, higher is more see-through"></label>
+          </div>
+          <div id="ovContBox" hidden style="margin-top:6px;padding:6px 8px;border:1px solid #bbb;border-radius:6px">
+            <span class="plabel">Contours on the proposed plan</span>
+            <div id="ovContInfo" class="hint" style="margin:2px 0 4px"></div>
+            <div class="grid">
+              <label class="chk" title="Shows or hides the contour lines and their level labels from the imported plan"><input type="checkbox" id="ovContShow" checked> Show contours</label>
+              <label class="chk" title="Draws the imported contours in their own colour"><input type="checkbox" id="ovContForce"> Contour colour <input type="color" id="ovContCol" value="#0070c0" disabled style="width:34px;height:20px;padding:0;vertical-align:middle"></label>
+              <label class="chk" title="Which unit the contour levels in the file are in. Auto reads levels above 1700 as millimetres (e.g. 34678 is 34.678 m)">Levels in <select id="ovContUnit"><option value="auto">auto</option><option value="m">metres</option><option value="mm">millimetres</option></select></label>
+              <label class="chk wide" hidden title="Uses the imported contours as the site levels over the area of the imported plan, in place of the public contours: the contours drawn on the plan, the direction of fall, the surface levels and the DXF contours all follow. The public contours are kept outside that area."><input type="checkbox" id="ovContUse"> Use as the site levels (inside the imported plan)</label>
+            </div>
+          </div>
+          <div class="drow">
+            <button class="btn sm tgl" id="ovMove" type="button" aria-pressed="false" title="Drag the proposed plan to move it. Drag a corner square to scale it, or the round handle to rotate it (hold Shift to turn in 5 degree steps)">Move / rotate / scale</button>
+            <button class="btn sm tgl" id="ov3" type="button" aria-pressed="false" title="Locate the proposed plan with three reference points: click a point on the proposed plan, then the place on the existing plan it belongs, three times">Locate with 3 points</button>
+            <button class="btn sm" id="ovFit" type="button" title="Fit the proposed site boundary to the subject site boundary again">Fit to site boundary</button> <button class="btn sm" id="ovFlip" type="button" title="Turn the overlay half a turn (180°) about the middle of the site: for a rectangular site where the plan landed the wrong way round">Flip 180° about the site</button>
+          </div>
+          <div class="drow">
+            <button class="btn sm tgl" id="ovCrop" type="button" aria-pressed="false" title="Drag a rectangle on the plan: only the part of the proposed plan inside it is kept (useful to hide the sheet border and title block of a PDF)">Crop to area</button>
+            <button class="btn sm" id="ovCropClr" type="button" title="Show the whole proposed plan again">Clear crop</button>
+            <button class="btn sm" id="ovRemove" type="button" title="Take the proposed plan off this plan">Remove</button>
+          </div>
+          <div class="drow">
+            <span class="plabel">Rotation</span><input type="number" id="ovRot" step="0.1" style="width:78px" title="Turn the proposed plan: degrees anticlockwise on the ground"> <span class="plabel">&deg;</span>
+            <span class="plabel">Scale</span><input type="text" id="ovScale" style="width:92px" title="PDF: the drawing scale it was printed at (type 1:500, or a number). DXF: the size multiplier. Press Enter">
+          </div>
+          <div id="ovHint" class="hint"></div>
+        </div>
+      </div>
+    </details>
+    <details id="detLayout">
+      <summary>Layout &amp; adjustments</summary>
+      <div class="grp first">
+        <h4>Layout (the plan redraws automatically when you change these)</h4>
+        <div class="grid">
+          <label class="wide">Aerial imagery date
+            <select id="epoch"><option value="">(look up an address first)</option></select></label>
+          <label>Orientation
+            <select id="orient"><option value="auto">Rotate to line up with lot</option><option value="auto-flip">Rotate to lot, flipped 180°</option><option value="north">North up</option></select></label>
+          <label>Rotation override (°, clockwise)<input type="text" id="rotation" placeholder="auto" inputmode="decimal"></label>
+        </div>
+      </div>
+      <div id="panBox" hidden>
+        <b id="panxVal">0.0 mm</b><input type="range" id="panx" min="-150" max="150" step="0.5" value="0">
+        <b id="panyVal">0.0 mm</b><input type="range" id="pany" min="-150" max="150" step="0.5" value="0">
+      </div>
+      <div class="grp" id="aerBox">
+        <h4>Move aerial only</h4>
+        <div class="grid">
+          <label style="grid-column:1 / -1"><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn tgl" id="aerMove" type="button" aria-pressed="false" title="Aerial move mode: drag the plan to slide the aerial photo under the linework (the linework stays put). Click again, or press Esc, to finish.">&#9995; Move aerial</button>
+            <button class="btn" id="aerReset" type="button">Reset aerial</button><b id="aerxVal" style="font-weight:400"></b><b id="aeryVal" style="font-weight:400"></b></span></label>
+          <div hidden><input type="range" id="aerx" min="-15" max="15" step="0.1" value="0"><input type="range" id="aery" min="-15" max="15" step="0.1" value="0"></div>
+        </div>
+      </div>
+      <div class="grp" id="nudgeBox">
+        <h4>Adjust building outlines</h4>
+        <div class="grid" style="margin-bottom:6px">
+          <label class="chk wide" title="Starts from the GIS outlines and moves each one a little (shift and small rotation, shape unchanged) to sit on the roof lines in the aerial photo. Needs the aerial photo."><input type="checkbox" id="bFit" checked> Fit outlines to the aerial roof lines</label>
+          <label style="justify-content:flex-end"><button class="btn" id="bRefit" type="button">Re-fit</button></label>
+          <span class="hint wide" id="bFitInfo"></span>
+        </div>
+        <div class="grid">
+          <label class="wide">Left / right: <b id="bxVal">0.0 m</b>
+            <input type="range" id="bx" min="-15" max="15" step="0.1" value="0"></label>
+          <label class="wide">Down / up: <b id="byVal">0.0 m</b>
+            <input type="range" id="by" min="-15" max="15" step="0.1" value="0"></label>
+          <label class="wide">Scale: <b id="bscVal">100.0%</b>
+            <input type="range" id="bsc" min="50" max="150" step="0.1" value="100"></label>
+          <label class="wide">Rotate (clockwise): <b id="brotVal">0.0°</b>
+            <input type="range" id="brot" min="-45" max="45" step="0.1" value="0"></label>
+          <label style="justify-content:flex-end"><button class="btn" id="nudgeReset" type="button">Reset outlines</button></label>
+        </div>
+      </div>
+      <p class="hint">Text fields, tick boxes and sliders update the plan instantly. The layout sliders move everything together (up to 300 mm); the aerial and building sliders move just that layer, so you can line the outlines up with the aerial. Building scale and rotation pivot about the middle of the outlines.</p>
+    </details>
+    <div id="tbBox" class="card">
+      <div class="hint">The title block on every sheet. Upload your own as a DXF: a drawing the shape of the sheet (border and title block) is stretched to fit it; a title block on its own goes in the bottom right corner inside a border. The plan fills the largest clear area left. Attributes or text named like SCALE, DATE, SHEET_TITLE, DRAWING_NUMBER, REV, PROJECT_NUMBER, CLIENT, ADDRESS, DRAWN, CHECKED, APPROVED, STATUS (or written as {SCALE} etc.) are filled in. Double-click the title block on the sheet to edit its fields.</div>
+      <div class="row tbrow"><button class="btn" id="tbLoad" type="button" title="Upload your own title block (ASCII DXF, in mm)">Upload title block (DXF)</button><input type="file" id="tbFile" accept=".dxf" hidden>
+        <button class="btn" id="tbClear" type="button" disabled title="Go back to the built-in PBG title block">Use the built-in title block</button></div>
+      <div class="hint" id="tbInfo">Using the built-in PBG title block.</div>
+    </div>
+    <details id="details">
+      <summary>Title block details</summary>
+      <div class="grp first">
+        <div class="grid">
+          <label class="wide">Sheet title<input type="text" id="t_title" placeholder="e.g. EXISTING SITE PLAN"></label>
+          <label class="wide">Project / client<input type="text" id="t_client" placeholder="e.g. SMITH RESIDENCE"></label>
+          <label class="wide">Site address<input type="text" id="t_addr" placeholder="filled in automatically"></label>
+          <label>Discipline<input type="text" id="t_disc" placeholder="e.g. CIVIL"></label>
+          <label>Status<input type="text" id="t_status"></label>
+          <label>Project no.<input type="text" id="t_job" placeholder="e.g. 24208"></label>
+          <label>Drawing no.<input type="text" id="t_dwg" placeholder="SK001 if left blank" title="The drawing number of the layout. Each sheet after it counts on from it: detail plans, then the section sheets (SK001, SK002, SK003 … or 24208-C-001, 24208-C-002 …)"></label>
+          <label>Revision<input type="text" id="t_rev"></label>
+          <label>Issue date<input type="text" id="t_date"></label>
+          <label>Designed<input type="text" id="t_designed" placeholder="initials"></label>
+          <label>Drawn<input type="text" id="t_by" placeholder="initials"></label>
+          <label>Checked<input type="text" id="t_checked" placeholder="initials"></label>
+          <label>Approved<input type="text" id="t_approved" placeholder="initials"></label>
+          <label class="wide">Revisions (one per line, oldest first: REV | DETAILS | DRWN | APP'D | DATE)<textarea id="t_revs" rows="3" placeholder="A | PRELIMINARY ISSUE | JB | | 15.11.26"></textarea></label>
+        </div>
+      </div>
+    </details>
+    <details id="detTypes" open>
+      <summary>Sheet layout</summary>
+      <p class="hint msHint" id="msPresetHint" hidden>You are in model space, which has no sheet. Pick a plan type below to open that layout sheet (or add it), or pick a sheet from the tabs at the bottom.</p>
+      <div class="ptypes" style="margin-top:5px">
+        <div class="prow"><span class="plabel">Presets</span><span class="pbtns">
+          <button class="preset" id="prExSite" type="button" title="Existing site plan: the site as it is now – services, levels and flow arrows, with the existing and external catchments. Proposed lots, proposed services and proposed catchments are left off.">Existing site plan</button>
+          <button class="preset" id="prPrSite" type="button" title="Proposed site plan: the proposed lots (with their names and areas), the proposed services and connections, and the proposed and external catchments. Existing catchments are left off.">Proposed site plan</button>
+          <button class="preset" id="prDD" type="button" title="Due diligence plan: everything on the concept services plan, plus a table down the right-hand side with the full site details (zone, easements, fall, services, hydrant, buildings)">Due diligence</button>
+          <button class="preset" id="prConcept" type="button" title="Concept services plan: every service, the property connection notes and the hydrant coverage check">Concept services plan</button>
+          <button class="preset" id="prDrain" type="button" title="Drainage analysis plan: stormwater network with all its detail, flow arrows, surface levels and the drainage catchments">Drainage analysis</button>
+          <button class="preset" id="prExtC" type="button" title="External catchments: works out the ground outside the site that drains into it (if not done already), shows it with the stormwater and flow arrows, and zooms the plan out to show all of it">External catchments</button><button class="preset" id="prEarth" type="button" title="Earthworks concept plan: the cut and fill over the earthworks pads and batters (hatched in the same colours as the sections), the design contours over the hatching, a summary table of the cut and fill volumes, and a warning if any excavation goes below 5 m AHD (acid sulfate soils). Draw the earthworks section lines on this sheet.">Earthworks concept plan</button></span></div>
+        <div class="prow"><span class="plabel">Title block</span><span class="pbtns">
+          <button class="preset" id="frPbg" type="button" title="Plan with the full Pitch Black Group title block">PBG title block</button>
+          <button class="preset" id="frSimple" type="button" title="A simple frame: the site details, a scale bar and the date the plan was generated">Simple frame</button>
+          <button class="preset" id="frNone" type="button" title="No title block: the plan fills the frame, with the legend and site information strip">No title block</button></span></div>
+        <div class="prow"><span class="plabel">Overlay maps</span><span class="pbtns">
+          <button class="preset" id="prPovlMap" type="button" title="Planning overlays map: the council planning scheme overlays over the aerial (coastal hazard, waterways, vegetation, bushfire, landslide, acid sulfate soils and heritage), with their legend. No services or contours.">Planning overlays map</button>
+          <button class="preset" id="prFloodMap" type="button" title="Flooding overlays map: the planning scheme flood overlays over the aerial (flood planning areas and overland flow), with their legend">Flooding overlays map</button>
+          <button class="preset" id="prFsMap" type="button" title="Flood study map (Brisbane): the council flood study results that cover the site, over the aerial – every study found for the site is ticked">Flood study map</button>
+          <button class="preset" id="prFsDep" type="button" title="Flood depth plan (Brisbane): every council flood study that covers the site, drawn as the depth of water (m)">Flood depth plan</button>
+          <button class="preset" id="prFsLev" type="button" title="Flood level plan (Brisbane): every council flood study that covers the site, drawn as the flood level (m AHD)">Flood level plan</button>
+          <button class="preset" id="prFsDv" type="button" title="Flood hazard (D×V) plan (Brisbane): every council flood study that covers the site, drawn as depth × velocity (m²/s)">Flood hazard (D×V) plan</button></span></div>
+        <div class="prow"><span class="plabel">Infrastructure maps</span><span class="pbtns">
+          <button class="preset" id="prAll" type="button" title="Infrastructure map: subject site highlighted in red, all services shown, larger text, no legend or site details box">Infrastructure map – all services</button>
+          <button class="preset" id="prSewer" type="button" title="Infrastructure map: subject site highlighted in red, sewer only, larger text, no legend or site details box">Infrastructure map – sewer only</button>
+          <button class="preset" id="prWater" type="button" title="Infrastructure map: subject site highlighted in red, water only, larger text, no legend or site details box">Infrastructure map – water only</button>
+          <button class="preset" id="prStorm" type="button" title="Infrastructure map: subject site highlighted in red, stormwater only, larger text, no legend or site details box">Infrastructure map – stormwater only</button></span></div>
+        <div class="prow"><span class="plabel">Legend &amp; details</span><span class="pbtns">
+          <select id="colSide" style="width:auto" title="Where the legend and site details column sits (or right-click it on the plan)"><option value="left">Left side</option><option value="right">Right side</option><option value="top">Along the top</option><option value="bottom">Along the bottom</option></select>
+          <label class="wide" id="colWLbl" title="How wide (or tall, along the top or bottom) the legend and site details column is; or drag its inner edge on the plan">Width <b id="colWVal">136 mm</b><input type="range" id="colW" min="60" max="260" step="2" value="136"></label></span></div>
+        <div class="prow"><span class="plabel">Display</span><span class="pbtns">
+          <label class="switch" title="Adds the additional service data to any preset: invert levels, surface levels, pit details and asset numbers, where the council or water authority publishes them."><input type="checkbox" id="detailMode"><span class="sl"></span>Show detailed service information</label>
+          <label class="switch" title="Shows the drainage catchments of the subject site: transparent colour over the roof areas (the buildings), the pavement areas (drawn by you, or a first pass from the aerial) and the ground (pervious balance), and a box under the legend with the catchment areas split into roof, pavement and ground, and the fraction impervious. Layout plans only."><input type="checkbox" id="drainMode"><span class="sl"></span>Drainage catchments</label></span></div>
+        <div class="prow" id="locRow"><span class="plabel">Locality plan</span><span class="pbtns">
+          <button class="btn sm" id="locPopBtn" type="button" title="Makes a locality plan of this site – a street map round it with the site called out – in its own window, without changing your layout sheets. Zoom it and export it as a JPG.">Locality plan…</button></span></div>
+      </div>
+    </details>
+  </div>
+
+  <div id="actions" hidden>
+    <div class="presets scctl" style="margin-bottom:10px;gap:8px 14px">
+      <span class="sgrp sg1"><span class="plabel">Plan scale</span>
+        <select id="scale" style="width:auto;padding:4px 8px;font-size:14px" title="Pick a preset scale, or Auto to fit the lot (A1 sheet)"><option value="">Auto (fit lot)</option></select></span>
+      <span class="sgrp sg2"><span class="plabel">Custom 1 :</span>
+        <input type="text" id="scaleCustom" inputmode="numeric" placeholder="e.g. 350" title="Type your own scale (1:10 to 1:25000) and press Enter" style="width:84px;padding:4px 8px;font-size:14px">
+        <button class="btn" id="scDown" type="button" title="Zoom out to the next standard scale" style="padding:2px 12px">&minus;</button>
+        <button class="btn" id="scUp" type="button" title="Zoom in to the next standard scale" style="padding:2px 12px">+</button>
+        <b id="scaleVal" class="scalebadge">auto</b></span>
+      <span class="sgrp sg3"><span class="plabel">Text size</span>
+        <button class="btn" id="tsDown" type="button" title="Make all text on the plan smaller">&minus;</button>
+        <b id="tsVal" style="min-width:44px;text-align:center">100%</b>
+        <button class="btn" id="tsUp" type="button" title="Make all text on the plan larger">+</button></span>
+      <span class="sgrp sg4">
+        <button class="btn tgl" id="panMode" type="button" aria-pressed="false" title="Panning mode: drag the plan to move it, and use the mouse scroll wheel (or pinch on a touch screen) to zoom. Click again to switch it off.">&#9995; Pan / zoom</button>
+        <button class="btn" id="panReset" type="button" title="Put the layout back in the middle of the sheet">Centre layout</button>
+        <button class="btn" id="redraw" type="button" title="Redraw the plan from scratch: fetches the data again and redraws every detail">&#8635; Redraw</button>
+        <button class="btn msOnly" id="msExpand" type="button" title="Expand view (model space): download another ring of the aerial, the lots, roads, contours and the services and overlays on show all round what is loaded, so you can zoom out further and move about more without waiting. Click again for another ring (up to four).">&#10530; Expand view</button><button class="btn" id="dlCancel" type="button" hidden title="Stop downloading: cancels the data still coming in (aerial, lots, contours, services, overlays, flood studies) – for when a download hangs. What has arrived stays.">&#10005; Stop downloading</button></span>
+    </div>
+    <details id="drawTools" class="dtools"><summary>Drawing tools</summary>
+      <div id="drawrow">
+        <div class="drow"><span class="plabel">Add</span>
+          <button class="btn sm tgl dtool" id="dLine" data-tool="line" type="button" title="Draw a straight line: click the start, then click the end">Line</button>
+          <button class="btn sm tgl dtool" id="dArrow" data-tool="arrow" type="button" title="Draw an arrow: click the tail, then click where it points (Shift keeps it horizontal or vertical)">Arrow</button>
+          <button class="btn sm tgl dtool" id="dArc" data-tool="arc" type="button" title="Draw an arc: click the start, click the end, then click a point the arc passes through">Arc</button>
+          <button class="btn sm tgl dtool" id="dPoly" data-tool="poly" type="button" title="Draw a polyline: click each point, then double-click or press Finish">Polyline</button>
+          <button class="btn sm tgl dtool" id="dPolygon" data-tool="polygon" type="button" title="Draw a polygon: click each corner, then double-click or press Finish to close it">Polygon</button>
+          <button class="btn sm tgl dtool" id="dDim" data-tool="dim" type="button" title="Dimension: click the two points to dimension. The length in metres is written over the line (Shift keeps it horizontal or vertical)">Dimension</button>
+          <button class="btn sm tgl dtool" id="dRect" data-tool="rect" type="button" title="Draw a rectangle: click one corner, then the opposite corner. Hold Shift for a square">Rectangle</button>
+          <button class="btn sm tgl dtool" id="dCircle" data-tool="circle" type="button" title="Draw a circle: click the centre, then click a point on the circle">Circle</button>
+          <button class="btn sm tgl dtool" id="addNote" data-tool="callout" type="button" title="Add a callout: click on the plan where it should point, then type its text. Drag the box to move it, drag the arrowhead to point it somewhere else">Callout</button>
+          <button class="btn sm tgl dtool" id="addText" data-tool="textbox" type="button" title="Add a text box: click on the plan where it should go, then type its text. Drag the box to move it, click it to edit the text">Text box</button>
+          <button class="btn sm tgl dtool" id="dDetail" data-tool="detail" type="button" title="Detail plan, full sheet: click one corner, then the opposite corner. The rectangle keeps the shape of the sheet's plan window, and the detail fills its own sheet at the nearest standard scale (1:20, 1:50 …), with the same title block. The layout shows the rectangle with REFER TO DETAIL SHEET n.">Detail (full sheet)</button>
+          <button class="btn sm tgl dtool" id="dDetailP" data-tool="detailp" type="button" title="Detail plan, part sheet: drag any rectangle. The detail sheet shows exactly that area in a viewport of the same shape, at the largest standard scale that fits. The layout shows the rectangle with REFER TO DETAIL SHEET n.">Detail (part sheet)</button>
+          <button class="btn sm tgl dtool" id="dXsec" data-tool="xsec" type="button" title="Cross section: click the start and the end of a line. A window opens with the existing ground, the design surface (if one is loaded), the cut and fill between them and the lot boundaries, with a Measure tool for distances and grades">Cross section</button>
+          <button class="btn sm tgl dtool" id="dPad" data-tool="pad" type="button" title="Earthworks pad: click each corner of the pad, then right-click (or double-click) to finish. It starts flat at the existing level in its middle; right-click a corner to set its level, or the pad to raise or lower it or set its batter slope. The pads make the design surface (shown in the sections and used for cut / fill)">Earthworks pad</button>
+          <button class="btn sm tgl dtool" id="dFl" data-tool="fl" type="button" title="Feature line: click along the line, then right-click (or double-click, or press Enter) to finish. It is a 3D line on the current design surface – the surface is triangulated through it (a break line). Each vertex starts at the level under it; set them with the Vertex level tool or right-click.">Feature line</button>
+          <button class="btn sm tgl dtool" id="dDpave" data-tool="dpave" type="button" title="Design pavement: click each corner, then right-click to finish. It has a depth (set for new ones in the Earthworks panel; right-click to change it): the earthworks surface is taken down to its underside.">Design pavement</button>
+          <button class="btn sm tgl dtool" id="dSbnd" data-tool="sbnd" type="button" title="Draw the boundary of a design surface (from its card in the Earthworks panel)." style="display:none">Surface boundary</button>
+          <button class="btn sm tgl dtool" id="dVz" data-tool="vz" type="button" title="Vertex level: the level of every vertex of the feature lines and pads is shown; click one to type its level.">Vertex level</button>
+          <button class="btn sm tgl dtool" id="dOffs" data-tool="offs" type="button" title="Offset a line: click the line, then the side to offset it to; then type the distance (and, for a 3D line, a vertical step up or down).">Offset</button>
+          <button class="btn sm tgl dtool" id="dJoin" data-tool="join" type="button" title="Join two lines: click the first line, then the second. They become one line, joined between their nearest ends.">Join</button>
+          <button class="btn sm tgl dtool" id="dBrk" data-tool="brk" type="button" title="Break a line: click on the line where it should be broken. An open line becomes two; a closed one opens there.">Break</button>
+          <button class="btn sm tgl dtool" id="dPlb" data-tool="plb" type="button" title="Proposed lot boundary: click along the new boundary, right across the site (snap helps on the site boundary), then right-click to finish. The site is cut into proposed lots along it – Proposed Lot 1, 2 … – each labelled with its area; right-click a label to rename it.">Proposed lot boundary</button>
+          <button class="btn sm" id="dPlbRecalc" type="button" title="Recalculate the sewer and water connections to the proposed lots: every connection made for the lots is drawn again from the nearest main it can reach (the ones you moved, edited or deleted too). Use it after moving the lot boundaries.">Recalculate lot connections</button>
+          <button class="btn sm tgl dtool" id="dWall" data-tool="rwall" type="button" title="Retaining wall: click along the wall (usually on a pad edge), then right-click to finish. No batter is drawn where a wall runs along a pad edge; the wall's height (pad level less existing ground) is labelled along it">Retaining wall</button>
+          <button class="btn sm tgl dtool" id="dMeasure" data-tool="measure" type="button" title="Measure distances on the plan: click the points to measure between (it snaps to boundary and building corners and edges; hold Alt to turn that off, Shift to keep it straight), then double-click or press Finish. Each leg and the total are shown in metres. Measurements are only for looking at: they are not saved or exported.">Measure</button>
+          <button class="btn sm tgl" id="dSnap" type="button" aria-pressed="false" title="Snap (F3): while drawing, points snap to the corners and edges of the site boundary, the lots, the buildings and your own drawings. Hold Alt to place a point freely.">Snap</button>
+          <button class="btn sm" id="dMeasClr" type="button" disabled title="Remove the measurements from the screen">Clear measurements</button>
+          <button class="btn sm" id="dCutFill" type="button" title="Cut / fill: the volumes between the design surface and the existing ground (over the whole design surface, or inside the selected polygon or catchment), with cut shaded pale red and fill pale green on the plan">Cut / fill</button></div>
+        <div class="drow"><span class="plabel">Edit</span>
+          <button class="btn sm tgl dtool" id="dEdit" data-tool="edit" type="button" title="Edit objects: click a drawing to select it, then change its colour, line, fill or area label, drag it to move it, or drag its round handles to move each corner. Hold Ctrl while dragging to copy it; hold Shift to keep the move horizontal or vertical. Double-click a corner to remove it, or double-click an edge to add one.">Edit objects</button></div>
+        <div class="drow"><span class="plabel">Colour</span>
+          <select id="dCol"><option value="red">Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="dkgreen">Dark green</option><option value="cyan">Cyan</option><option value="blue">Blue</option><option value="navy">Navy</option><option value="purple">Purple</option><option value="magenta">Magenta</option><option value="brown">Brown</option><option value="grey">Grey</option><option value="black">Black</option></select>
+          <span class="plabel">Line</span>
+          <span class="lwstep" id="dWBox"><button class="btn sm" type="button" data-lwfor="dW" data-step="-1" title="Thinner line">−</button><select id="dW" title="Line thickness on the printed sheet"><option value="0.18">0.18 mm</option><option value="0.25">0.25 mm</option><option value="0.35">0.35 mm</option><option value="0.5" selected>0.5 mm</option><option value="0.7">0.7 mm</option><option value="1">1 mm</option><option value="1.5">1.5 mm</option><option value="2">2 mm</option><option value="3">3 mm</option><option value="4">4 mm</option><option value="5">5 mm</option><option value="6">6 mm</option><option value="8">8 mm</option><option value="10">10 mm</option><option value="12">12 mm</option><option value="15">15 mm</option><option value="20">20 mm</option></select><button class="btn sm" type="button" data-lwfor="dW" data-step="1" title="Thicker line">+</button></span>
+          <label class="dfa" title="Line transparency: low is more see-through"><input type="range" id="dLo" min="5" max="100" step="5" value="100"><b id="dLoVal">100%</b></label>
+          <label class="np" title="Arrowhead type (arrows and dimensions)">Arrowhead <select id="dAht"><option value="open">Open</option><option value="closed">Closed</option><option value="filled">Filled</option><option value="dot">Dot</option><option value="tick">Tick</option><option value="none">None</option></select></label>
+          <label class="np" title="Arrowhead size (arrows and dimensions)">Head size <select id="dAhs"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></label>
+          <span class="np drot" id="dRotBox" title="Rotation about the drawing's centre, in degrees (anticlockwise is positive). Shift + click steps 15°. You can also drag the round handle above the selected drawing."><button class="btn sm" id="dRotM" type="button" title="Rotate 1° clockwise (Shift: 15°)">−</button><input type="number" id="dRot" step="0.1" value="0" aria-label="Rotation in degrees"><button class="btn sm" id="dRotP" type="button" title="Rotate 1° anticlockwise (Shift: 15°)">+</button><span class="drotu">°</span></span>
+          <label class="np" hidden title="Units are set once, in Settings">Units <select id="dUn"><option value="">Default</option><option value="m">m (0.00)</option><option value="m3">m (0.000)</option><option value="mm">mm</option><option value="cm">cm</option><option value="ft">ft</option></select></label>
+          <label class="np" hidden title="Area units are set once, in Settings">Area units <select id="dAu"><option value="">Default</option><option value="m2">m²</option><option value="ha">ha</option><option value="ft2">ft²</option></select></label>
+
+          <label class="chk" title="Fill polygons and circles with a solid, transparent colour"><input type="checkbox" id="dFill"> Fill</label>
+          <select id="dFc" title="Fill colour (can be different from the outline)"><option value="">Same as line</option><option value="red">Red</option><option value="orange">Orange</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="dkgreen">Dark green</option><option value="cyan">Cyan</option><option value="blue">Blue</option><option value="navy">Navy</option><option value="purple">Purple</option><option value="magenta">Magenta</option><option value="brown">Brown</option><option value="grey">Grey</option><option value="black">Black</option></select>
+          <label class="chk" title="Write the area (m²) in the middle of a polygon, circle or pavement area"><input type="checkbox" id="dArea"> Show area</label>
+          <label class="dfa" title="How solid the fill is: low is more transparent"><input type="range" id="dFa" min="5" max="100" step="5" value="30"><b id="dFaVal">30%</b></label></div>
+        <div class="drow" id="drnRow"><span class="plabel">Drainage network</span><div id="drnProps"></div></div>
+<div class="drow" id="detRefRow"><span class="plabel">Detail reference</span><div id="detRefProps"></div></div>
+<div class="drow" id="catPropsRow"><span class="plabel">Catchments</span><div id="catProps"></div></div>
+        <div class="drow" id="noteProps"><span class="plabel">Callout / text box</span>
+          <label class="np" title="Outline (and leader) colour">Line <input type="color" id="nCol" value="#000000"></label>
+          <label class="np" title="Fill colour">Fill <input type="color" id="nFill" value="#ffffff"></label>
+          <label class="np" title="Opacity of the outline, leader and text (0-100)">Opacity <input type="number" id="nOp" min="0" max="100" step="5" value="100" style="width:58px"></label>
+          <label class="np" title="Opacity of the fill (0 = no fill)">Fill opacity <input type="number" id="nFillOp" min="0" max="100" step="5" value="100" style="width:58px"></label>
+          <label class="np" title="Outline thickness on the printed sheet">Line width <button class="btn sm" type="button" data-lwfor="nLw" data-step="-1" title="Thinner outline">−</button><select id="nLw"><option value="0">none</option><option value="0.13">0.13 mm</option><option value="0.18">0.18 mm</option><option value="0.25" selected>0.25 mm</option><option value="0.35">0.35 mm</option><option value="0.5">0.5 mm</option><option value="0.7">0.7 mm</option><option value="1">1 mm</option><option value="1.5">1.5 mm</option><option value="2">2 mm</option><option value="3">3 mm</option><option value="4">4 mm</option><option value="5">5 mm</option><option value="6">6 mm</option><option value="8">8 mm</option><option value="10">10 mm</option><option value="12">12 mm</option><option value="15">15 mm</option><option value="20">20 mm</option></select><button class="btn sm" type="button" data-lwfor="nLw" data-step="1" title="Thicker outline">+</button></label>
+          <label class="np" title="Outline style">Style <select id="nLs"><option value="solid">Solid</option><option value="dash">Dashed</option><option value="dot">Dotted</option><option value="dashdot">Dash dot</option></select></label>
+          <label class="np" title="Font size in points on the printed sheet. Auto follows the plan's text size">Font size <select id="nFsz" disabled><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12" selected>12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="48">48</option></select></label>
+          <label class="np chk" title="Automatic font size (follows the plan's text size)"><input type="checkbox" id="nFszAuto" checked> Auto</label>
+          <label class="np" title="Text colour">Font <input type="color" id="nFcol" value="#000000"></label>
+          <span class="np nbtns nszb" title="Size of the text and arrowhead"><button class="btn sm nbt" type="button" data-sz="s" title="Small">Small</button><button class="btn sm nbt" type="button" data-sz="m" title="Medium (the plan's text size)">Medium</button><button class="btn sm nbt" type="button" data-sz="l" title="Large">Large</button></span>
+          <span class="np nbtns" title="Alignment"><button class="btn sm nbt" type="button" data-al="l" title="Align left">&#8676;</button><button class="btn sm nbt" type="button" data-al="c" title="Centre">&#8596;</button><button class="btn sm nbt" type="button" data-al="r" title="Align right">&#8677;</button></span>
+          <span class="np nbtns" title="Font style"><button class="btn sm nbt" type="button" data-st="b" title="Bold"><b>B</b></button><button class="btn sm nbt" type="button" data-st="i" title="Italic"><i>I</i></button><button class="btn sm nbt" type="button" data-st="u" title="Underline"><u>U</u></button><button class="btn sm nbt" type="button" data-st="s" title="Strikethrough"><s>S</s></button><button class="btn sm nbt" type="button" data-st="sup" title="Superscript (the whole box)">T&#178;</button><button class="btn sm nbt" type="button" data-st="sub" title="Subscript (the whole box)">T&#8322;</button></span>
+        </div>
+        <div class="dsub"><span class="plabel">Drainage</span>
+          <button class="btn sm tgl dtool" id="dImp" data-tool="imp" type="button" disabled title="Drainage catchments only: draw a pavement area (driveway, carpark, path, paving) as a polygon. Buildings count as roof automatically, so draw only the paved surfaces. It is hatched orange and added to the impervious area.">Pavement area</button>
+          <button class="btn sm tgl dtool" id="dCat" data-tool="cat" type="button" disabled title="Drainage catchments only: draw a drainage catchment as a polygon. It gets a blue transparent hatch, a thick dashed blue outline, a name (PR01, PR02 ...) and its area, and is added to the catchment summary table with its fraction impervious. Double-click the name on the plan to rename it.">Catchment</button>
+          <button class="btn sm tgl dtool" id="dEditImp" data-tool="editimp" type="button" disabled title="Drainage catchments only: click a pavement area to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit pavement area</button>
+          <button class="btn sm tgl dtool" id="dEditCat" data-tool="editcat" type="button" disabled title="Drainage catchments only: click a catchment to select it, then drag it to move it or drag its round handles to adjust each corner. Ctrl copies it, Shift keeps the move horizontal or vertical. Double-click a corner to remove it, or an edge to add one.">Edit catchment</button>
+          <button class="btn sm tgl dtool" id="dPitPipe" data-tool="pitpipe" type="button" title="Pits and pipes: click the outlet first (a headwall), then each pit upstream (600 × 900 grated field inlets) – each is joined to the one before by a pipe draining towards the outlet. Start on an existing pit to branch into it. Double-click, Enter or right-click finishes a run.">Pits and pipes</button>
+          <button class="btn sm" id="dDrnCat" type="button" title="Catchments for the pipe network: work out a catchment for every inlet pit from the surfaces (no overlaps), or link the catchments already drawn to the inlet pits">Network catchments</button>
+          <button class="btn sm" id="dDrnSize" type="button" title="Size pipes (Rational Method): works out the flow in every pipe (Q = C·I·A / 360, QUDM) from the catchments on the inlet pits and the IFD table in Settings → Rational method, and gives each pipe the smallest standard diameter that carries it flowing full (Manning's n for its material, or Colebrook-White if chosen in Settings), never smaller than the pipes coming in">Size pipes</button>
+          <button class="btn sm" id="dDrnXls" type="button" title="Drainage calculations spreadsheet (.xlsx): inputs, IFD, catchments, pits and the pipe-by-pipe Rational Method calculation, with the formulas left in the cells for checking">Drainage calcs (.xlsx)</button>
+          <button class="btn sm" id="dDrnXml" type="button" title="DRAINS XML: the pits, pipes and the catchments on the inlet pits, as an XML file to import into DRAINS (catchments as EIA and PA from their fraction impervious). Still being developed: it may not work yet.">DRAINS XML</button>
+          <button class="btn sm" id="dDrnLxml" type="button" title="Civil 3D pipe network: the pits and pipes as LandXML to import into Civil 3D (Insert → LandXML). Still being developed: it may not work yet.">Civil 3D pipe network (LandXML)</button>
+          <button class="btn sm tgl dtool" id="dQpt" data-tool="qpt" type="button" title="Flows at a point: click where the water goes (a culvert, a low corner, a creek, the site boundary). The catchment that drains there is worked out from the contours and its peak flows for each storm (63% to 1% AEP) by the Rational Method (QUDM).">Flows at a point</button>
+          <button class="btn sm tgl dtool" id="dCatPt" data-tool="catpt" type="button" title="Catchment to a point: click where the water drains to (a pit, low corner, culvert or creek) and the area that drains to it is drawn from the contours (survey contours where there is a survey, GIS elsewhere). It becomes a drainage catchment when drainage catchments are on, otherwise a blue area with its size.">Catchment to a point</button>
+          <button class="btn sm tgl dtool" id="dCatLine" data-tool="catline" type="button" title="Catchment to a line: draw a line (a property boundary, a kerb, a swale, a fence) and the area that drains to it is drawn from the contours. Double-click, Enter or right-click finishes the line. Drawn along a site boundary, it shows the outside ground that drains onto the site there.">Catchment to a line</button>
+          <button class="btn sm" id="dCatExt" type="button" title="External catchments: works out the ground outside the subject site that drains into it, from the contours (survey contours where there is a survey), and adds each piece as a catchment (EXT01, EXT02 …, drawn in purple so they stand apart from the site catchments and pavement) when drainage catchments are on, otherwise as purple areas.">External catchments</button>
+          <button class="btn sm" id="dCatExtZoom" type="button" title="Zoom to external catchments: zooms the plan out (or in) to the smallest standard scale that shows the subject site and every external catchment">Zoom to external catchments</button>
+          <button class="btn sm tgl dtool" id="dCatCut" data-tool="catcut" type="button" title="Slice catchment: draw a line right across a catchment (along a road, kerb or drain that takes the flow away) and it is split into separate catchments along the line. Delete the piece that no longer drains this way, or keep it as its own catchment. With a catchment selected, only that one is cut.">Slice catchment</button>
+          <button class="btn sm" id="dCatCommon" type="button" title="Common boundaries: where catchments overlap, both get one shared boundary down the middle of the overlap. (Done automatically for catchments from the catchment tools; use this for ones you drew or moved.) Ctrl + Z puts them back.">Common boundaries</button>
+          <button class="btn sm" id="dCatClr" type="button" title="Clear all catchments: removes every drainage catchment (and every area drawn by the catchment tools). Ctrl + Z brings them back.">Clear all catchments</button>
+          <button class="btn sm" id="dPavAuto" type="button" disabled title="First pass at the pavement (driveways, carparks, paths) from the aerial photo. Only clear, well-defined hard surfaces on the site are drawn; if the photo is unclear, shaded or doubtful, nothing is drawn. Check the result and edit or delete shapes as needed. Replaces earlier automatic pavement you have not edited.">Pavement from aerial</button>
+          <button class="btn sm" id="dCatReset" type="button" disabled title="Puts every catchment's fraction impervious back to the automatic value (worked out from the roofs and pavement inside it). Values you have typed into the catchment table are shown in blue italics until you do.">Reset all FI values</button></div>
+        <div class="dsub"><span class="plabel">Services</span>
+          <button class="btn sm tgl dtool" id="dSvcLine" data-tool="svcl" type="button" disabled title="Draw an existing service (water, sewer, stormwater, power, communications or gas) traced from a survey plan or a DBYD overlay: pick the kind, then click along it (it snaps to the overlay linework) and double-click to finish. It is drawn like the GIS services; if it runs along a GIS line of the same kind you are asked whether to replace that section (and its fittings).">Existing service line</button>
+          <button class="btn sm tgl dtool" id="dSvcPt" data-tool="svcp" type="button" disabled title="Place existing fittings and nodes: valves, hydrants, meters, end caps, sewer manholes and inspection openings, stormwater pits and manholes, power pillars, pits, transformers and poles. Pick the kind, then click each one.">Existing fitting / node</button>
+          <button class="btn sm tgl dtool" id="dNSvcLine" type="button" title="New service line (proposed): a new water main, sewer, property connection, stormwater pipe or other service. Pick the kind, click along it, double-click or Enter to finish. Drawn as a heavier solid line in the colour of the service, labelled PROP. with its size and material">New service line</button>
+          <button class="btn sm tgl dtool" id="dNSvcPt" type="button" title="New fitting (proposed): a manhole, pit, inspection opening, valve, hydrant, meter and so on. Pick the kind, then click each one">New fitting</button></div>
+        <div class="dsub"><span class="plabel">Structures</span>
+          <button class="btn sm tgl dtool" id="dStruct" data-tool="struct" type="button" disabled title="Draw a new roof area (a building, shed or pergola roof) on the site as a polygon: click each corner, then double-click or press Finish. It is drawn like the mapped buildings, counts as roof in the drainage catchments, in the building footprint and site cover, blocks the hydrant hose route and goes to the DXF building layer.">Draw roof area</button>
+          <button class="btn sm tgl dtool" id="dEditStruct" data-tool="editstruct" type="button" disabled title="Edit roof areas: the mapped building outlines become editable roof areas (with any nudge you set already applied). Click one to select it, drag it to move it, drag its round handles to move a corner, Ctrl + drag to copy it, double-click a corner to remove it or an edge to add one, Delete removes it. Courtyard holes in a mapped outline are not kept.">Edit roof areas</button>
+          <button class="btn sm" id="dStructRestore" type="button" disabled title="Puts the mapped building outlines back and removes the roof areas made from them. Roof areas you drew yourself stay.">Restore mapped roof areas</button></div>
+        <div class="dsub"><span class="plabel">Hydrant</span>
+          <button class="btn sm tgl dtool" id="dEditHose" data-tool="edithose" type="button" disabled title="Edit the hydrant hose lays (switch on the Hydrant coverage check first): click a hose lay to select it, then drag its round handles to move a corner. Shift + click on the line adds a corner, Shift + click on a corner removes it. The hose length on the plan follows your changes. The end at the hydrant stays put.">Edit hose lays</button>
+          <button class="btn sm" id="dHoseReset" type="button" disabled title="Puts every hose lay back to the route the tool worked out">Reset hose lays</button></div>
+        <div class="drow">
+          <button class="btn sm" id="dUndo2" type="button" title="Undo the last change to the drawings or your callouts (Ctrl+Z)" disabled>Undo</button>
+          <button class="btn sm" id="dRedo" type="button" title="Put back what was undone (Ctrl+Y)" disabled>Redo</button>
+          <button class="btn sm" id="dDel" type="button" title="Delete the selected drawing (or press the Delete key)" disabled>Delete</button>
+          <button class="btn sm" id="dClr" type="button" title="Remove every drawn line and shape">Clear drawings</button>
+          <span class="dhelp">To change a drawing, pick Edit objects, click it, then drag it to move it or drag its round handles to move each corner (Ctrl copies it, Shift keeps the move horizontal or vertical). Colour, line, fill, transparency and area label apply to the selected drawing.</span></div>
+      </div>
+    </details>
+    <div id="sheetBox" class="dsub"><span class="plabel">Sheets</span><div id="sheetList"></div></div>
+    <div id="drawBar" hidden><span id="drawHint"></span>
+      <button class="btn" id="dDone" type="button">Finish</button><button class="btn" id="dUndo" type="button" title="Take back the last point, or undo the last change (Ctrl+Z)">Undo</button><button class="btn" id="dCancel" type="button">Cancel</button></div>
+    <div id="info"></div>
+  </div>
+  <div id="pgDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pgTitle"><div class="ndbox">
+    <div class="ndt" id="pgTitle">Which sheet is the proposed site plan?</div>
+    <div id="pgSub"></div>
+    <div id="pgList"></div>
+    <div class="pgrow"><label for="pgNum">Sheet number</label><input id="pgNum" type="number" min="1" step="1" inputmode="numeric"></div>
+    <div class="ndb"><span style="flex:1"></span><button class="btn" id="pgCancel" type="button">Cancel</button><button class="btn primary" id="pgOk" type="button">Use this sheet</button></div>
+  </div></div>
+  <div id="noteDlg" hidden><div class="ndbox">
+    <div class="ndt">Callout text</div>
+    <textarea id="noteTxt" rows="4" placeholder="Type the callout text (one line per row)"></textarea>
+    <div class="ndb"><button class="btn" id="noteDel" type="button">Delete callout</button><span style="flex:1"></span><button class="btn" id="noteCancel" type="button">Cancel</button><button class="btn primary" id="noteOk" type="button">OK</button></div>
+  </div></div>
+  <div id="locDlg" hidden><div class="locBox" role="dialog" aria-label="Locality plan">
+    <div class="locHead"><b>Locality plan</b><span id="locMsg" class="locMsg"></span>
+      <span class="locCtl"><button class="btn sm" id="locOut" type="button" title="Zoom out (a smaller scale)">−</button><span id="locScale">–</span><button class="btn sm" id="locIn" type="button" title="Zoom in (a larger scale)">+</button>
+      <button class="btn sm" id="locJpg" type="button" title="Save the locality plan as a JPG (A1)">Export JPG</button><button class="btn sm" id="locClose" type="button" title="Close">×</button></span></div>
+    <div class="locView" id="locView"></div></div></div>
+  <div id="tbDlg" hidden><div class="ndbox">
+    <div class="ndt" id="tbTitle">Title block</div>
+    <div id="tbBody"></div>
+    <div class="ndb"><span style="flex:1"></span><button class="btn" id="tbCancel" type="button">Cancel</button><button class="btn primary" id="tbOk" type="button">OK</button></div>
+  </div></div>
+  <div id="survDlg" hidden><div class="ndbox">
+    <div class="ndt">Survey contours</div>
+    <div class="survSub">Choose the DXF or DWG overlay whose contours replace the GIS contours over the area it covers.</div>
+    <div id="survList"></div>
+    <div class="ndb"><button class="btn" id="survImp" type="button">Import a DXF or DWG…</button><span style="flex:1"></span><button class="btn" id="survCancel" type="button">Cancel</button></div>
+  </div></div>
+  <div id="ifdDlg" hidden><div class="ndbox">
+    <div class="ndt">Paste IFD table</div>
+    <div class="survSub">Copy the IFD table from the ARR Data Hub or the BoM IFD page (the whole table, with the row of AEPs across the top and the durations down the side) and paste it here. Depths or intensities both work. The whole of the Data Hub's results can be pasted too (select all, copy): every IFD table in it is read and you choose which to use.</div>
+    <textarea id="ifdTxt" rows="12" spellcheck="false" style="width:100%;font:11.5px/1.35 Consolas,monospace;white-space:pre" placeholder="Duration, Duration in min, 63.2%, 50%, 20%, 10%, 5%, 2%, 1%&#10;1 min, 1, 2.02, 2.27, …"></textarea>
+    <div class="ndb"><span style="flex:1"></span><button class="btn" id="ifdCancel" type="button">Cancel</button><button class="btn primary" id="ifdOk" type="button">Read table</button></div>
+  </div></div>
+  <div id="askDlg" hidden><div class="ndbox">
+    <div class="ndt" id="askT"></div>
+    <div class="survSub" id="askX"></div>
+    <div id="askC"></div>
+    <label id="askChkL" class="survSub" hidden style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="askChk"> <span id="askChkT"></span></label>
+    <div class="ndb"><span style="flex:1"></span><button class="btn" id="askCancel" type="button">Cancel</button></div>
+  </div></div>
+  <div id="loading" role="status" aria-live="polite"><span class="spin"></span><span id="loadingMsg">Updating plan…</span></div>
+  <div id="tipBox" hidden><span class="tipk">TIP</span><span id="tipTxt"></span><span class="tipb"><button class="btn sm" id="tipNext" type="button" title="Show another tip">Next tip</button><button class="btn sm" id="tipOff" type="button" title="Hide the tips" aria-label="Hide the tips">&times;</button></span></div>
+  <div id="plan" class="empty"></div>
+  <div id="dlbar" hidden>
+    <div class="btns">
+      <button class="btn" id="dlPdf" type="button">Download PDF</button>
+      <label class="chk" id="pdfMarkLbl" title="Tick to keep your drawings, callouts, text boxes, pavement, catchments, structures and detail references as editable markups (PDF annotations, on their own layers) that Bluebeam Revu and other PDF editors can move and change. The PDF also carries the plan scale for measuring. Untick for a flat PDF."><input type="checkbox" id="pdfMarkups" checked> editable markups</label>
+      <button class="btn" id="dlJpg" type="button">Download JPG</button>
+      <span class="dxfgrp dxfdxf"><button class="btn" id="dlDxf" type="button">Download DXF</button>
+      <label class="chk" id="dxfAerialLbl" title="Tick to download a ZIP containing the DXF with the aerial attached in it (an image in place under the linework, in MGA), plus the aerial JPG (keep it beside the DXF), its world file and projection file. Untick for the DXF file only."><input type="checkbox" id="dxfAerial"> with georeferenced aerial (ZIP)</label>
+      <label class="chk" id="dxfCoordLbl" title="The coordinates the DXF is written in: MGA (real-world), or the local coordinates of a DXF overlay (e.g. a survey plan on its own datum), worked out from where that overlay sits on the site">Coordinates <select id="dxfCoords" style="width:auto"><option value="mga">MGA (GDA2020)</option></select></label></span>
+      <span class="dxfgrp dxfmaps"><button class="btn" id="dlMaps" type="button" title="Draws the four infrastructure maps (all services, sewer only, water only, stormwater only) for this site and saves them together in one ZIP">Download all 4 infrastructure maps (ZIP)</button>
+      <select id="mapsFmt" style="width:auto;padding:4px 8px;font-size:14px" title="File type for the maps in the ZIP"><option value="pdf">PDF</option><option value="jpg">JPG</option><option value="dxf">DXF</option></select>
+      <button class="btn" id="dlMapsLoc" type="button" title="The four infrastructure maps (all services, sewer, water, stormwater) and the locality plan for this site, in one ZIP (in the file type chosen beside the maps; the locality plan is a street map, so with DXF it comes as a PDF)">Download maps + locality plan (ZIP)</button></span>
+    </div>
+  </div>
+  <p class="hint" id="credit"></p>
+</main>
