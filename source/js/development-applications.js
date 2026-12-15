@@ -290,6 +290,14 @@ if (typeof document !== 'undefined') (() => {
 
   // ---- search
   const where = q => q.view ? 'in the view' : 'within ' + fmtDist(q.radius);
+  // the search's own keyword and types (in the panel, before Find): applications that don't match are left out as they arrive, before the slow part (locating each and listing its documents)
+  const kwTerms = s => { const t = []; String(s || '').replace(/"([^"]+)"|(\S+)/g, (m0, a, b) => { const v = (a || b || '').toLowerCase().trim(); if (v) t.push(v); return ''; }); return t; };
+  const QTY = { mcu: /material change/i, rol: /reconfigur/i, opw: /operational/i, bw: /building work/i };
+  const QTY_NAME = { mcu: 'MCU', rol: 'ROL', opw: 'OPW', bw: 'building work', oth: 'other' };
+  const typeOk = (a, ty) => { if (!ty || !ty.length) return true; const ts = a._types.length ? a._types : [a.applicationType || ''];
+    return ts.some(t => ty.some(k => k === 'oth' ? !Object.values(QTY).some(rx => rx.test(t)) : QTY[k].test(t))); };
+  const qOk = (a, q) => typeOk(a, q.ty) && (!q.terms || q.terms.every(w => a._hay.includes(w)));
+  const qNarrow = q => (q.terms && q.terms.length ? 'matching “' + q.kw + '”' : '') + (q.ty && q.ty.length ? (q.terms && q.terms.length ? ', ' : '') + q.ty.map(k => QTY_NAME[k]).join(', ') + ' only' : '');
   function readQ(opt) {
     const s = siteOf(model()); if (!s) { say('Find a site first.', 'warn'); return null; }
     let poly = null, vr = 0;
@@ -304,7 +312,8 @@ if (typeof document !== 'undefined') (() => {
     const fv = $('daFrom').value, tv = $('daTo').value; let from = fv ? new Date(fv + 'T00:00:00').getTime() : null, to = tv ? new Date(tv + 'T23:59:59').getTime() : null;
     if (from && !to) to = Date.now() + 864e5; if (to && !from) from = new Date('2000-01-01T00:00:00').getTime();
     if (from && to && from > to) { say('The start date is after the end date.', 'warn'); return null; }
-    return Object.assign({ site: s, lat: s.lat, lng: s.lng, radius, from, to, df: $('daDF').value === 'decided' ? 'decided' : 'submitted', incDA, incBA }, poly ? { view: true, poly, radius: Math.round(vr) } : {});
+    const kw = ($('daQKw') || {}).value ? $('daQKw').value.trim() : '', ty = [...document.querySelectorAll('#daQTy [data-qt].on')].map(b => b.dataset.qt);
+    return Object.assign({ site: s, lat: s.lat, lng: s.lng, radius, from, to, df: $('daDF').value === 'decided' ? 'decided' : 'submitted', incDA, incBA, kw, terms: kwTerms(kw), ty }, poly ? { view: true, poly, radius: Math.round(vr) } : {});
   }
   const BIG_R = 5000;   // a search reaching further than this (m) is checked with the person first
   function bigAsk(q) {   // a big search: say it may take a long time and find too many, and offer to narrow it down first. Resolves true to go ahead.
@@ -313,8 +322,8 @@ if (typeof document !== 'undefined') (() => {
       const dates = q.from || q.to ? (q.df === 'decided' ? 'decided ' : 'lodged ') + (q.from ? new Date(q.from).toLocaleDateString('en-AU') : '') + ' to ' + (q.to ? new Date(Math.min(q.to, Date.now())).toLocaleDateString('en-AU') : 'now') : 'all dates';
       const w = dialog('This is a big search',
         '<p>' + (q.view ? 'The view reaches ' : 'This searches ') + fmtDist(q.radius) + (q.view ? ' from the site.' : ' round the site.') + ' A search that big covers a large part of the city: it may take a long time (several minutes), and it can find thousands of applications, which are slow to locate, list and download.</p>' +
-        '<p>At the moment it is ' + esc(kinds) + ', ' + esc(dates) + '.</p>' +
-        '<p>Would you like to cancel and narrow it down first – a smaller radius, a shorter date range, or only development or only building applications – and then search again?</p>',
+        '<p>At the moment it is ' + esc(kinds) + ', ' + esc(dates) + (qNarrow(q) ? ', ' + esc(qNarrow(q)) : '') + '.' + (qNarrow(q) ? ' (The keyword and types narrow the list as it comes in, so the locating and listing is quicker, but every application in the area is still asked for.)' : '') + '</p>' +
+        '<p>Would you like to cancel and narrow it down first – a smaller radius, a shorter date range, only development or only building applications, a keyword or some application types – and then search again?</p>',
         [['Cancel and refine', 'no', true], ['Search anyway', 'go']]);
       let done = false; const fin = v => { if (!done) { done = true; ob.disconnect(); res(v); } };
       const ob = new MutationObserver(() => { if (!w.isConnected) fin(false); }); ob.observe(document.body, { childList: true });   // (closed any other way: cancelled)
@@ -332,24 +341,26 @@ if (typeof document !== 'undefined') (() => {
     prog('Finding applications…', null);
     try {
       const groups = []; if (q.incDA) groups.push([true, false]); if (q.incBA) groups.push([false, true]);
-      const seen = {};
+      const seen = {}, nar = qNarrow(q); let got = 0;
       for (const [da, ba] of groups) {   // Development.i keeps the two groups as separate layers, so they are asked for one at a time
         for (let start = 0; start < 20000; start += 500) {
           const d = await postJ('/Home/ApplicationFilterCSVPaged', filterBody(q, start, 500, da, ba)); if (gen !== S.gen) return;
-          const a = d.applications || []; for (const x of a) if (!seen[x.ramId]) { seen[x.ramId] = 1; S.apps.push(prep(x)); }
-          prog('Finding applications… ' + S.apps.length + (d.totalRecords ? ' of ' + d.totalRecords : ''), d.totalRecords ? S.apps.length / d.totalRecords : null);
+          const a = d.applications || []; for (const x of a) if (!seen[x.ramId]) { seen[x.ramId] = 1; got++; const p = prep(x); if (qOk(p, q)) S.apps.push(p); }
+          prog('Finding applications… ' + got + (d.totalRecords ? ' of ' + d.totalRecords : '') + (nar ? ' (' + S.apps.length + ' ' + nar + ')' : ''), d.totalRecords ? got / d.totalRecords : null);
           if (a.length < 500) break;
         }
       }
+      S.found = got;
     } catch (e) { if (gen === S.gen) { stopProg(); $('daFind').disabled = false; say(e.message, 'err'); } return; }
     for (const a of S.apps) S.byId[a.ramId] = a;
     $('daFind').disabled = false; stopProg();
-    if (!S.apps.length) { say('No applications ' + where(q) + ' for those dates. Try ' + (q.view ? 'zooming out' : 'a bigger radius') + ' or a wider date range.', 'warn'); redraw(); return; }
+    const nar = qNarrow(q);
+    if (!S.apps.length) { say(nar && S.found ? S.found + ' application' + (S.found === 1 ? '' : 's') + ' ' + where(q) + ', but none ' + nar + '. Try other words or types, or clear them.' : 'No applications ' + where(q) + ' for those dates. Try ' + (q.view ? 'zooming out' : 'a bigger radius') + ' or a wider date range.', 'warn'); redraw(); return; }
     $('daRes').hidden = false; chips(); apply();
-    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + where(q) + '. Locating them and listing their documents…', 'ok');
+    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + where(q) + (nar ? ' ' + nar + ' (of ' + S.found + ' found)' : '') + '. Locating them and listing their documents…', 'ok');
     await locate(q, gen); if (gen !== S.gen) return;
     await listAllDocs(gen); if (gen !== S.gen) return;
-    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + (q.view ? 'in the view' : 'within ' + fmtDist(q.radius) + ' of ' + q.site.label) + '.', 'ok');
+    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + (q.view ? 'in the view' : 'within ' + fmtDist(q.radius) + ' of ' + q.site.label) + (nar ? ', ' + nar + ' (of ' + S.found + ' found)' : '') + '.', 'ok');
   }
   function prep(a) {
     const d = a.description || '', t = a.applicationType || ''; let addr = d, who = '';
@@ -728,6 +739,8 @@ if (typeof document !== 'undefined') (() => {
       window.__cmShow(e.clientX, e.clientY, items);
     }, true);
     q1('.daPresets').onclick = e => { const b = e.target.closest('[data-r]'); if (b) $('daRadius').value = b.dataset.r; };
+    if ($('daQTy')) $('daQTy').onclick = e => { const b = e.target.closest('[data-qt]'); if (b) b.classList.toggle('on'); };
+    if ($('daQKw')) $('daQKw').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('daFind').click(); } });
     q1('.daYrs').onclick = e => { const b = e.target.closest('[data-y]'); if (!b) return; const y = +b.dataset.y; if (!y) { $('daFrom').value = ''; $('daTo').value = ''; return; } const t = new Date(), f = new Date(t); f.setFullYear(t.getFullYear() - y); $('daFrom').value = isoDate(f.getTime()); $('daTo').value = isoDate(t.getTime()); };
     $('daPlan').onchange = redraw;
     q1('[data-k=connTest]').onclick = e => testConn(e.currentTarget);

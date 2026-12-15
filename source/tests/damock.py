@@ -3,7 +3,10 @@ import json, time, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 BIG = 6 * 1048576
 APPS = [{'ramId': 'A006000001', 'description': '12 JONES ST BARDON QLD 4065 - Material Change of Use - Test Pty Ltd', 'applicationType': 'Material Change of Use', 'dateReceived': 1767225600000, 'progress': 'Decided', 'stage': 'Approved', 'category': 'development', 'useLevel1': 'Residential', 'useLevel2': 'Dual occupancy'},
-        {'ramId': 'A006000002', 'description': '16 JONES ST BARDON QLD 4065 - Reconfiguring a Lot - Someone', 'applicationType': 'Reconfiguring a Lot', 'dateReceived': 1764547200000, 'progress': 'In progress', 'stage': 'Assessment', 'category': 'development'}]
+        {'ramId': 'A006000002', 'description': '16 JONES ST BARDON QLD 4065 - Reconfiguring a Lot - Someone', 'applicationType': 'Reconfiguring a Lot', 'dateReceived': 1764547200000, 'progress': 'In progress', 'stage': 'Assessment', 'category': 'development'},
+        {'ramId': 'A006000003', 'description': '20 SMITH ST BARDON QLD 4065 - Operational Work - Civil Co', 'applicationType': 'Operational Work', 'dateReceived': 1760000000000, 'progress': 'Decided', 'stage': 'Approved', 'category': 'development', 'useLevel1': 'Earthworks'},
+        {'ramId': 'A006000004', 'description': '22 SMITH ST BARDON QLD 4065 - Material Change of Use;Building Work - Childcare Pty Ltd', 'applicationType': 'Material Change of Use;Building Work', 'dateReceived': 1755000000000, 'progress': 'Decided', 'stage': 'Approved', 'category': 'development', 'useLevel1': 'Community', 'useLevel2': 'Childcare centre'},
+        {'ramId': 'A006000005', 'description': '5 BROWN ST BARDON QLD 4065 - Change to Existing Approval - Owner', 'applicationType': 'Change to Existing Approval', 'dateReceived': 1750000000000, 'progress': 'Decided', 'stage': 'Approved', 'category': 'development'}]
 DOCS = {'A006000001': [{'documentId': 'D1', 'fileName': 'Big site plans', 'fileextension': 'pdf', 'category': 'Plans', 'fileDate': '02/01/2026', 'fileSize': BIG // 1024},
                        {'documentId': 'D2', 'fileName': 'Decision notice', 'fileextension': 'pdf', 'category': 'Decision', 'fileDate': '20/02/2026', 'fileSize': 300}],
         'A006000002': [{'documentId': 'D3', 'fileName': 'Proposal plan', 'fileextension': 'pdf', 'category': 'Plans', 'fileDate': '01/12/2025', 'fileSize': 900}]}

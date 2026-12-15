@@ -1192,7 +1192,8 @@ body.lotPick #plan, body.lotPick #plan svg { cursor:copy !important; }
   :is(#detDA, #daPop) input[type=date], :is(#detDA, #daPop) input[type=number], :is(#detDA, #daPop) input[type=search], :is(#detDA, #daPop) input[data-k=proxy] { font:inherit; font-size:13px; color:var(--t0, var(--ink)); padding:4px 6px; border:1px solid rgba(128,128,128,.6); border-radius:6px; background:var(--c1, #fff); min-width:0; color-scheme:light dark; }
   :is(#detDA, #daPop) input[type=search] { width:100%; padding:6px 8px; font-size:14px; }
   :is(#detDA, #daPop) .daL { font-size:12px; font-weight:600; color:var(--t2, var(--mute)); min-width:42px; }
-  :is(#detDA, #daPop) .daPresets, :is(#detDA, #daPop) .daYrs { display:inline-flex; gap:3px; flex-wrap:wrap; }
+  :is(#detDA, #daPop) .daPresets, :is(#detDA, #daPop) .daYrs, :is(#detDA, #daPop) .daQTy { display:inline-flex; gap:3px; flex-wrap:wrap; }
+  #detDA #daQKw { flex:1; min-width:0; }   /* the search's keyword box: the width of the row */
   :is(#detDA, #daPop) .daChip { font:inherit; font-size:11.5px; line-height:1.5; padding:0 6px; border:1px solid rgba(128,128,128,.6); border-radius:5px; background:var(--c3, #fff); color:var(--t0, #111); cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
   :is(#detDA, #daPop) .daChip.on { background:var(--hl, #111); color:#fff; border-color:var(--hl, #111); } body.ws :is(.wsPane #detDA, #daPop) .daChip span { color:inherit; }
   :is(#detDA, #daPop) .daChip i { font-style:normal; opacity:.6; font-size:10.5px; }
@@ -1756,6 +1757,8 @@ body.spNoRail:not(.wsPhone) #wsRail { display:none !important; }
         <div class="daRow"><label class="daL" for="daFrom">From</label><input type="date" id="daFrom"><label class="daL" for="daTo" style="min-width:0">to</label><input type="date" id="daTo"></div>
         <div class="daRow"><label class="daL" for="daDF">Dates</label><select id="daDF"><option value="submitted">by date lodged</option><option value="decided">by date decided</option></select>
           <span class="daYrs"><button type="button" class="daChip" data-y="1">1 yr</button><button type="button" class="daChip" data-y="5">5 yr</button><button type="button" class="daChip" data-y="10">10 yr</button><button type="button" class="daChip" data-y="0">All</button></span></div>
+        <div class="daRow"><label class="daL" for="daQKw">Keyword</label><input type="search" id="daQKw" placeholder="e.g. dual occupancy, childcare, Smith St" title="Only the applications whose address, use, description or applicant has all these words (put a phrase in quotes). Leave it empty for all of them."></div>
+        <div class="daRow"><label class="daL">Types</label><span class="daQTy" id="daQTy" title="Only these kinds of application (none picked: all of them)"><button type="button" class="daChip" data-qt="mcu" title="Material change of use">MCU</button><button type="button" class="daChip" data-qt="rol" title="Reconfiguring a lot (subdivision)">ROL</button><button type="button" class="daChip" data-qt="opw" title="Operational work">OPW</button><button type="button" class="daChip" data-qt="bw" title="Building work">Building work</button><button type="button" class="daChip" data-qt="oth" title="Anything else (changes to approvals, extensions, siting variations…)">Other</button></span></div>
         <label class="chk wide"><input type="checkbox" id="daDA" checked> Development applications (MCU, ROL, OPW, building work…)</label>
         <label class="chk wide"><input type="checkbox" id="daBA"> Building referrals (siting variations, since Dec 2021)</label>
         <p class="daGo"><button class="btn sm primary" id="daFind" type="button" title="Asks Development.i for every application within the radius of the site">Find the applications</button> <button class="btn sm" id="daFindView" type="button" title="Every application inside the part of the plan on screen (model space), whatever the radius">Search this view</button>
@@ -19163,6 +19166,14 @@ if (typeof document !== 'undefined') (() => {
 
   // ---- search
   const where = q => q.view ? 'in the view' : 'within ' + fmtDist(q.radius);
+  // the search's own keyword and types (in the panel, before Find): applications that don't match are left out as they arrive, before the slow part (locating each and listing its documents)
+  const kwTerms = s => { const t = []; String(s || '').replace(/"([^"]+)"|(\S+)/g, (m0, a, b) => { const v = (a || b || '').toLowerCase().trim(); if (v) t.push(v); return ''; }); return t; };
+  const QTY = { mcu: /material change/i, rol: /reconfigur/i, opw: /operational/i, bw: /building work/i };
+  const QTY_NAME = { mcu: 'MCU', rol: 'ROL', opw: 'OPW', bw: 'building work', oth: 'other' };
+  const typeOk = (a, ty) => { if (!ty || !ty.length) return true; const ts = a._types.length ? a._types : [a.applicationType || ''];
+    return ts.some(t => ty.some(k => k === 'oth' ? !Object.values(QTY).some(rx => rx.test(t)) : QTY[k].test(t))); };
+  const qOk = (a, q) => typeOk(a, q.ty) && (!q.terms || q.terms.every(w => a._hay.includes(w)));
+  const qNarrow = q => (q.terms && q.terms.length ? 'matching “' + q.kw + '”' : '') + (q.ty && q.ty.length ? (q.terms && q.terms.length ? ', ' : '') + q.ty.map(k => QTY_NAME[k]).join(', ') + ' only' : '');
   function readQ(opt) {
     const s = siteOf(model()); if (!s) { say('Find a site first.', 'warn'); return null; }
     let poly = null, vr = 0;
@@ -19177,7 +19188,8 @@ if (typeof document !== 'undefined') (() => {
     const fv = $('daFrom').value, tv = $('daTo').value; let from = fv ? new Date(fv + 'T00:00:00').getTime() : null, to = tv ? new Date(tv + 'T23:59:59').getTime() : null;
     if (from && !to) to = Date.now() + 864e5; if (to && !from) from = new Date('2000-01-01T00:00:00').getTime();
     if (from && to && from > to) { say('The start date is after the end date.', 'warn'); return null; }
-    return Object.assign({ site: s, lat: s.lat, lng: s.lng, radius, from, to, df: $('daDF').value === 'decided' ? 'decided' : 'submitted', incDA, incBA }, poly ? { view: true, poly, radius: Math.round(vr) } : {});
+    const kw = ($('daQKw') || {}).value ? $('daQKw').value.trim() : '', ty = [...document.querySelectorAll('#daQTy [data-qt].on')].map(b => b.dataset.qt);
+    return Object.assign({ site: s, lat: s.lat, lng: s.lng, radius, from, to, df: $('daDF').value === 'decided' ? 'decided' : 'submitted', incDA, incBA, kw, terms: kwTerms(kw), ty }, poly ? { view: true, poly, radius: Math.round(vr) } : {});
   }
   const BIG_R = 5000;   // a search reaching further than this (m) is checked with the person first
   function bigAsk(q) {   // a big search: say it may take a long time and find too many, and offer to narrow it down first. Resolves true to go ahead.
@@ -19186,8 +19198,8 @@ if (typeof document !== 'undefined') (() => {
       const dates = q.from || q.to ? (q.df === 'decided' ? 'decided ' : 'lodged ') + (q.from ? new Date(q.from).toLocaleDateString('en-AU') : '') + ' to ' + (q.to ? new Date(Math.min(q.to, Date.now())).toLocaleDateString('en-AU') : 'now') : 'all dates';
       const w = dialog('This is a big search',
         '<p>' + (q.view ? 'The view reaches ' : 'This searches ') + fmtDist(q.radius) + (q.view ? ' from the site.' : ' round the site.') + ' A search that big covers a large part of the city: it may take a long time (several minutes), and it can find thousands of applications, which are slow to locate, list and download.</p>' +
-        '<p>At the moment it is ' + esc(kinds) + ', ' + esc(dates) + '.</p>' +
-        '<p>Would you like to cancel and narrow it down first – a smaller radius, a shorter date range, or only development or only building applications – and then search again?</p>',
+        '<p>At the moment it is ' + esc(kinds) + ', ' + esc(dates) + (qNarrow(q) ? ', ' + esc(qNarrow(q)) : '') + '.' + (qNarrow(q) ? ' (The keyword and types narrow the list as it comes in, so the locating and listing is quicker, but every application in the area is still asked for.)' : '') + '</p>' +
+        '<p>Would you like to cancel and narrow it down first – a smaller radius, a shorter date range, only development or only building applications, a keyword or some application types – and then search again?</p>',
         [['Cancel and refine', 'no', true], ['Search anyway', 'go']]);
       let done = false; const fin = v => { if (!done) { done = true; ob.disconnect(); res(v); } };
       const ob = new MutationObserver(() => { if (!w.isConnected) fin(false); }); ob.observe(document.body, { childList: true });   // (closed any other way: cancelled)
@@ -19205,24 +19217,26 @@ if (typeof document !== 'undefined') (() => {
     prog('Finding applications…', null);
     try {
       const groups = []; if (q.incDA) groups.push([true, false]); if (q.incBA) groups.push([false, true]);
-      const seen = {};
+      const seen = {}, nar = qNarrow(q); let got = 0;
       for (const [da, ba] of groups) {   // Development.i keeps the two groups as separate layers, so they are asked for one at a time
         for (let start = 0; start < 20000; start += 500) {
           const d = await postJ('/Home/ApplicationFilterCSVPaged', filterBody(q, start, 500, da, ba)); if (gen !== S.gen) return;
-          const a = d.applications || []; for (const x of a) if (!seen[x.ramId]) { seen[x.ramId] = 1; S.apps.push(prep(x)); }
-          prog('Finding applications… ' + S.apps.length + (d.totalRecords ? ' of ' + d.totalRecords : ''), d.totalRecords ? S.apps.length / d.totalRecords : null);
+          const a = d.applications || []; for (const x of a) if (!seen[x.ramId]) { seen[x.ramId] = 1; got++; const p = prep(x); if (qOk(p, q)) S.apps.push(p); }
+          prog('Finding applications… ' + got + (d.totalRecords ? ' of ' + d.totalRecords : '') + (nar ? ' (' + S.apps.length + ' ' + nar + ')' : ''), d.totalRecords ? got / d.totalRecords : null);
           if (a.length < 500) break;
         }
       }
+      S.found = got;
     } catch (e) { if (gen === S.gen) { stopProg(); $('daFind').disabled = false; say(e.message, 'err'); } return; }
     for (const a of S.apps) S.byId[a.ramId] = a;
     $('daFind').disabled = false; stopProg();
-    if (!S.apps.length) { say('No applications ' + where(q) + ' for those dates. Try ' + (q.view ? 'zooming out' : 'a bigger radius') + ' or a wider date range.', 'warn'); redraw(); return; }
+    const nar = qNarrow(q);
+    if (!S.apps.length) { say(nar && S.found ? S.found + ' application' + (S.found === 1 ? '' : 's') + ' ' + where(q) + ', but none ' + nar + '. Try other words or types, or clear them.' : 'No applications ' + where(q) + ' for those dates. Try ' + (q.view ? 'zooming out' : 'a bigger radius') + ' or a wider date range.', 'warn'); redraw(); return; }
     $('daRes').hidden = false; chips(); apply();
-    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + where(q) + '. Locating them and listing their documents…', 'ok');
+    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + where(q) + (nar ? ' ' + nar + ' (of ' + S.found + ' found)' : '') + '. Locating them and listing their documents…', 'ok');
     await locate(q, gen); if (gen !== S.gen) return;
     await listAllDocs(gen); if (gen !== S.gen) return;
-    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + (q.view ? 'in the view' : 'within ' + fmtDist(q.radius) + ' of ' + q.site.label) + '.', 'ok');
+    say(S.apps.length + ' application' + (S.apps.length === 1 ? '' : 's') + ' ' + (q.view ? 'in the view' : 'within ' + fmtDist(q.radius) + ' of ' + q.site.label) + (nar ? ', ' + nar + ' (of ' + S.found + ' found)' : '') + '.', 'ok');
   }
   function prep(a) {
     const d = a.description || '', t = a.applicationType || ''; let addr = d, who = '';
@@ -19601,6 +19615,8 @@ if (typeof document !== 'undefined') (() => {
       window.__cmShow(e.clientX, e.clientY, items);
     }, true);
     q1('.daPresets').onclick = e => { const b = e.target.closest('[data-r]'); if (b) $('daRadius').value = b.dataset.r; };
+    if ($('daQTy')) $('daQTy').onclick = e => { const b = e.target.closest('[data-qt]'); if (b) b.classList.toggle('on'); };
+    if ($('daQKw')) $('daQKw').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('daFind').click(); } });
     q1('.daYrs').onclick = e => { const b = e.target.closest('[data-y]'); if (!b) return; const y = +b.dataset.y; if (!y) { $('daFrom').value = ''; $('daTo').value = ''; return; } const t = new Date(), f = new Date(t); f.setFullYear(t.getFullYear() - y); $('daFrom').value = isoDate(f.getTime()); $('daTo').value = isoDate(t.getTime()); };
     $('daPlan').onchange = redraw;
     q1('[data-k=connTest]').onclick = e => testConn(e.currentTarget);
@@ -19958,7 +19974,7 @@ The <b>section line stays on the layout</b> as a thin solid black line with a <b
 <details><summary>12c. Development applications (Brisbane City Council, Development.i)</summary>
 <p>The <b>Development applications</b> panel (<b>Nearby DAs</b> on the left bar, after Flooding) lists every application lodged with Brisbane City Council within a radius of the site, from the council's <b>Development.i</b>: applications properly made since 1 January 2004 where the council is the assessment manager (not Priority Development Areas, private certifiers' building approvals or plumbing). It works for sites in Brisbane City Council's area.</p>
 <p><b>Connection (set up once).</b> Development.i doesn't let other websites read it, so Groundwork reaches it through a small proxy of your own: a free Cloudflare Worker (<i>worker.js</i>, with its set-up steps). Paste the worker's address under <i>Connection</i> at the bottom of the panel and press <i>Save and test</i>. It is kept in this browser, not in the project.</p>
-<p><b>Finding them.</b> Set the <b>radius</b> (10 m to 20 km, measured from the middle of the site's lots; over 5 km you are asked first, as a search that big can take several minutes and find thousands of applications – <i>Cancel and refine</i> lets you narrow it down with a smaller radius, a shorter date range or one kind of application), a <b>date range</b> by date lodged or date decided (or none, for everything since 2004), and the groups: development applications (material change of use, reconfiguring a lot, operational work, building work and so on) and building referrals (siting variations, since December 2021). Press <i>Find the applications</i>. The radius, dates and groups are saved with the project.</p>
+<p><b>Finding them.</b> Set the <b>radius</b> (10 m to 20 km, measured from the middle of the site's lots; over 5 km you are asked first, as a search that big can take several minutes and find thousands of applications – <i>Cancel and refine</i> lets you narrow it down with a smaller radius, a shorter date range or one kind of application), a <b>date range</b> by date lodged or date decided (or none, for everything since 2004), and the groups: development applications (material change of use, reconfiguring a lot, operational work, building work and so on) and building referrals (siting variations, since December 2021). Press <i>Find the applications</i>. The radius, dates and groups are saved with the project. Before you search you can also narrow it: a <b>Keyword</b> (only the applications whose address, use, description or applicant has all the words; put a phrase in quotes) and the <b>Types</b> – MCU, ROL, OPW, building work or other (changes to approvals, extensions and the like; none picked: all of them). The applications that don't match are left out as they come in, before each is located and its documents listed, so a big search goes quicker. Press Enter in the keyword box to search. After the search, the filters and keyword box over the list narrow it further.</p>
 <p><b>The list.</b> Each application shows its address and number, its distance from the site, its status (in progress, on public notification, decided – the current approval – or past – superseded), its outcome, its types, a short description of the use, the dates, the assessment level and officer, and the applicant and consultant. The filters for status, outcome, application type and assessment level change the list at once; sort it by distance or date. Each application has a number, and the same number is on the plan in a marker coloured by status, with the search circle (layer EX-DEV-APPLICATIONS; untick <i>Show on the plan</i> to leave them off). <i>Wider panel</i> makes the list easier to read.</p>
 <p><b>Documents.</b> Open <i>Documents</i> on an application for its published documents, newest first, each with its category, date and size: the eye previews it in a window over the page (← and → step through the application's documents), the arrow downloads it. <i>Submissions received</i> lists the public submissions. <i>Download all</i> on an application saves its documents in one zip; <i>Download all</i> above the list saves the documents of every application in the list in one zip, a folder for each, with an index spreadsheet (it can leave out the plans, or keep to the documents matching the keyword). <i>CSV</i> saves the list as a spreadsheet; <i>Development.i</i> opens the application on the council's site.</p>
 <p><b>On the plan.</b> The markers show only in model space while the <b>Nearby DAs</b> panel is open (never on a sheet); each step shows only what it is about (on Nearby DAs and Import overlays: just the lots and buildings). <i>Search this view</i> (or right-click the plan while on Nearby DAs) finds every application inside the part of model space on screen, whatever the radius. Click an application in the list to outline its property on the plan in a yellow glow (in model space the view zooms out until it shows); click it again to clear it. Each property with applications has one marker on the plan (twice the size in model space), set just below the lot's house number and lot on plan with a dotted leader back to the spot: its application number, or, where there are several, how many (coloured by the most active of them). Click it for the application's card in a larger window, or for the property's list – each with its number, status, type, dates and a line of what it is for – then click one in the list to open its full card and documents in place. The document preview opens on the first page with the whole page in view, and its bottom right corner drags to resize it.</p>
