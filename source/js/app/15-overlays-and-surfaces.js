@@ -576,9 +576,9 @@
         const f = $('surfTinFile').files && $('surfTinFile').files[0]; if (!f) return; showLoading('Reading the 3D faces…');
         try { const b = new Uint8Array(await f.arrayBuffer()), m = state.model; let txt, nm = f.name;
           if (isDwg(b, f.name)) {   // a Civil 3D drawing: its surfaces are read straight from the DWG (the user picks one); any other DWG: its 3D faces
-            const pick = window.DwgBridge ? await window.DwgBridge.chooseSurfaces(b, f.name) : null;
+            const pick = window.DwgBridge ? await window.DwgBridge.chooseSurfaces(b, f.name, { ownFaces: true }) : null;   // (a drawing with both: its own 3D faces are the last choice in the list)
             if (pick === 'cancel') { hideLoading(); setStatus('TIN import cancelled.'); return; }
-            if (pick && pick.length) { txt = pick[0].dxf(); nm = f.name.replace(/\.dwg$/i, '') + ' – ' + pick[0].name; } else txt = await dwgToText(b);
+            if (Array.isArray(pick) && pick.length) { txt = pick[0].dxf(); nm = f.name.replace(/\.dwg$/i, '') + ' – ' + pick[0].name; } else txt = await dwgToText(b);
           } else txt = new TextDecoder('utf-8').decode(b);
           let x = 0, y = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { x += p[0]; y += p[1]; n++; }
           const bb = SP.tinBBox(txt); hideLoading(); const dt = await askGridCrs(nm, bb, null); if (!dt) { setStatus('TIN import cancelled.'); return; }

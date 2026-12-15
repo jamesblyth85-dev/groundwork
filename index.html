@@ -2473,7 +2473,6 @@ return maplibregl$1;
 
   return { load, VERSIONS: Object.keys(VERSIONS), DEFAULT_DWG_VERSION, meshToDxf, meshToLandXml, meshToObj };
 });
-
 /* dwg-bridge.js - DWG writing and Civil 3D surface reading for the toolbelt tools.
  * Needs dwgkit.js (window.DwgKit) and the engine, cadwasm.wasm.gz, either inlined as base64 in
  * <script type="text/plain" id="dwgkitwasm"> or at window.DWGKIT_URL. The engine is acadrust
@@ -2483,6 +2482,10 @@ return maplibregl$1;
  *   const pick = await DwgBridge.chooseSurfaces(dwgBytes, fileName);  // null: no Civil 3D surfaces in it
  *                                                                     // 'cancel': the user closed the list
  *                                                                     // [{ name, layer, info, mesh, dxf(), landxml() }]
+ *   chooseSurfaces(bytes, name, { ownFaces: true })                   // also offers the drawing's own 3D faces, when it has
+ *                                                                     // both: resolves to 'faces' when those are chosen
+ *   DwgBridge.replaceFaces(dxfText, pick)                             // that DXF with its own 3D faces taken out and the chosen
+ *                                                                     // surfaces put in as 3D faces (appendFaces keeps its own)
  */
 (function (root) {
   'use strict';
@@ -2523,7 +2526,7 @@ return maplibregl$1;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /** A small list to pick from; resolves to the chosen indices, or null when closed. */
-  function pickDialog(list, fileName, multi) {
+  function pickDialog(list, fileName, multi, own) {   // own: how many 3D faces the drawing has of its own, offered as a last choice (single choice only)
     return new Promise(resolve => {
       const d = root.document, cs = root.getComputedStyle(d.documentElement);
       const v = (n, f) => (cs.getPropertyValue(n) || '').trim() || f;
@@ -2534,7 +2537,9 @@ return maplibregl$1;
       const rows = list.map((s, i) => '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-top:1px solid ' + line + ';cursor:pointer">' +
         '<input type="' + (multi ? 'checkbox' : 'radio') + '" name="c3dsurf" value="' + i + '"' + (i === 0 ? ' checked' : '') + ' style="margin-top:3px">' +
         '<span><b>' + esc(s.name || '(unnamed)') + '</b><br><span style="opacity:.75">' + s.triangles.toLocaleString() + ' triangles' +
-        (s.min ? ', levels ' + s.min[2].toFixed(2) + ' to ' + s.max[2].toFixed(2) + ', ' + Math.round(s.area2d).toLocaleString() + ' m² in plan' : '') + '</span></span></label>').join('');
+        (s.min ? ', levels ' + s.min[2].toFixed(2) + ' to ' + s.max[2].toFixed(2) + ', ' + Math.round(s.area2d).toLocaleString() + ' m² in plan' : '') + '</span></span></label>').join('') +
+        (own ? '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-top:1px solid ' + line + ';cursor:pointer"><input type="radio" name="c3dsurf" value="faces" style="margin-top:3px">' +
+          '<span><b>The 3D faces drawn in the file</b><br><span style="opacity:.75">' + own.toLocaleString() + ' 3D faces, not a Civil 3D surface</span></span></label>' : '');
       ov.innerHTML = '<div style="background:' + bg + ';color:' + fg + ';border:1px solid ' + line + ';border-radius:8px;width:min(520px,92vw);max-height:84vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.5)">' +
         '<div style="padding:14px 16px 10px"><div style="font-size:16px;font-weight:700">Civil 3D surfaces in this drawing</div>' +
         '<div style="opacity:.75;margin-top:2px">' + esc(fileName || '') + ': choose ' + (multi ? 'the surfaces' : 'the surface') + ' to bring in.</div></div>' +
@@ -2543,7 +2548,7 @@ return maplibregl$1;
         '<button type="button" data-a="x" style="padding:7px 14px;border-radius:5px;border:1px solid ' + line + ';background:transparent;color:' + fg + ';cursor:pointer;font:inherit">Cancel</button>' +
         '<button type="button" data-a="ok" style="padding:7px 14px;border-radius:5px;border:1px solid ' + acc + ';background:' + acc + ';color:#fff;cursor:pointer;font:inherit;font-weight:700">Bring in</button></div></div>';
       const done = val => { d.removeEventListener('keydown', onKey, true); ov.remove(); resolve(val); };
-      const chosen = () => Array.from(ov.querySelectorAll('input[name=c3dsurf]:checked')).map(e => +e.value);
+      const chosen = () => { const c = Array.from(ov.querySelectorAll('input[name=c3dsurf]:checked')).map(e => e.value); return c.indexOf('faces') >= 0 ? 'faces' : c.map(Number); };
       const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } else if (e.key === 'Enter') { e.stopPropagation(); const c = chosen(); if (c.length) done(c); } };
       ov.addEventListener('click', e => { const a = e.target && e.target.getAttribute && e.target.getAttribute('data-a'); if (a === 'x' || e.target === ov) done(null); else if (a === 'ok') { const c = chosen(); if (c.length) done(c); } });
       d.addEventListener('keydown', onKey, true);
@@ -2552,8 +2557,9 @@ return maplibregl$1;
     });
   }
 
-  /** Look for Civil 3D surfaces in a DWG and let the user choose. opt: { multi, pick(list) => indices (for tests) }.
-   *  Resolves to null (none in the file, or the engine could not read it), 'cancel', or the chosen surfaces. */
+  /** Look for Civil 3D surfaces in a DWG and let the user choose. opt: { multi, ownFaces, pick(list) => indices (for tests) }.
+   *  Resolves to null (none in the file, or the engine could not read it), 'cancel', 'faces' (opt.ownFaces: the drawing's
+   *  own 3D faces were chosen instead), or the chosen surfaces. */
   async function chooseSurfaces(bytes, fileName, opt) {
     const o = opt || {};
     if (!isDwg(bytes)) return null;
@@ -2562,7 +2568,9 @@ return maplibregl$1;
     if (!s.list.length) return null;
     // opt.names: the surfaces chosen when this file was first brought in (a saved project opening again): no question asked
     if (o.names) { const want = o.names.map(String), got = s.list.map((x, i) => want.indexOf(x.name) >= 0 ? i : -1).filter(i => i >= 0); if (!got.length) return null; return build(s, got); }
-    const idx = o.pick ? o.pick(s.list) : (root.__c3dPick ? root.__c3dPick(s.list) : await pickDialog(s.list, fileName, !!o.multi));
+    const own = o.ownFaces && !o.multi && s.faces3d > 0 ? s.faces3d : 0;
+    const idx = o.pick ? o.pick(s.list, own) : (root.__c3dPick ? root.__c3dPick(s.list, own) : await pickDialog(s.list, fileName, !!o.multi, own));
+    if (idx === 'faces') return own ? 'faces' : 'cancel';
     if (!idx || !idx.length) return 'cancel';
     return build(s, idx);
   }
@@ -2587,7 +2595,15 @@ return maplibregl$1;
     return dxfText.slice(0, at) + ents + dxfText.slice(at);
   }
 
-  root.DwgBridge = { kit, dxfToDwg, isDwg, surfaces, chooseSurfaces, appendFaces, hasEngine: () => !!(root.DwgKit && engineSource()) };
+  /** The same, with the DXF's own 3DFACE entities taken out first: the drawing then holds the chosen surfaces only. */
+  function replaceFaces(dxfText, picks) {
+    const L = dxfText.split(/\r?\n/), out = []; let skip = false;
+    for (let i = 0; i + 1 < L.length; i += 2) { if (L[i].trim() === '0') skip = L[i + 1].trim() === '3DFACE'; if (!skip) out.push(L[i], L[i + 1]); }
+    if (L.length % 2 && !skip) out.push(L[L.length - 1]);
+    return appendFaces(out.join('\n'), picks);
+  }
+
+  root.DwgBridge = { kit, dxfToDwg, isDwg, surfaces, chooseSurfaces, appendFaces, replaceFaces, hasEngine: () => !!(root.DwgKit && engineSource()) };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define(e):(t="undefined"!=typeof globalThis?globalThis:t||self).polygonClipping=e()}(this,(function(){"use strict";
@@ -17795,9 +17811,9 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         const f = $('surfTinFile').files && $('surfTinFile').files[0]; if (!f) return; showLoading('Reading the 3D faces…');
         try { const b = new Uint8Array(await f.arrayBuffer()), m = state.model; let txt, nm = f.name;
           if (isDwg(b, f.name)) {   // a Civil 3D drawing: its surfaces are read straight from the DWG (the user picks one); any other DWG: its 3D faces
-            const pick = window.DwgBridge ? await window.DwgBridge.chooseSurfaces(b, f.name) : null;
+            const pick = window.DwgBridge ? await window.DwgBridge.chooseSurfaces(b, f.name, { ownFaces: true }) : null;   // (a drawing with both: its own 3D faces are the last choice in the list)
             if (pick === 'cancel') { hideLoading(); setStatus('TIN import cancelled.'); return; }
-            if (pick && pick.length) { txt = pick[0].dxf(); nm = f.name.replace(/\.dwg$/i, '') + ' – ' + pick[0].name; } else txt = await dwgToText(b);
+            if (Array.isArray(pick) && pick.length) { txt = pick[0].dxf(); nm = f.name.replace(/\.dwg$/i, '') + ' – ' + pick[0].name; } else txt = await dwgToText(b);
           } else txt = new TextDecoder('utf-8').decode(b);
           let x = 0, y = 0, n = 0; for (const r of m.subject.rings) for (const p of r) { x += p[0]; y += p[1]; n++; }
           const bb = SP.tinBBox(txt); hideLoading(); const dt = await askGridCrs(nm, bb, null); if (!dt) { setStatus('TIN import cancelled.'); return; }
