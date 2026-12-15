@@ -111,7 +111,7 @@ function buildSVG(model, o, px) {
     for (let i = 0; i < B.length; i++) { let h = false; for (let j = i + 1; j < B.length && B[j][0] < B[i][2]; j++) if (B[j][1] < B[i][3] && B[j][3] > B[i][1]) { h = true; break; } if (!h) for (let j = i - 1; j >= 0 && B[i][0] < B[j][2]; j--) if (B[j][1] < B[i][3] && B[j][3] > B[i][1]) { h = true; break; } if (h) hit++; }
     return hit > 0.1 * B.length;
   })();
-  const eLbl = numsOff || (o.easeHatch && D > 100) ? [] : ease.map(e => ({ p0: tf(e.pos[0], e.pos[1]), t: 'EMT' }));   // horizontal, in the house-number style (left off with the neighbours' house numbers when zoomed right out)
+  const eLbl = numsOff || (o.easeHatch && D > 500) ? [] : ease.map(e => ({ p0: tf(e.pos[0], e.pos[1]), t: 'EMT' }));   // horizontal, in the house-number style (left off with the neighbours' house numbers when zoomed right out)
   for (const l of eLbl) { const w = helvW(l.t, FSE) / 2 + 0.6; obst.push(mkBox(l.p0[0], l.p0[1], 0, -w, w, 2 * TS - 0.75 * FSE, 2 * TS + 0.22 * FSE)); }
   for (const b of numberBoxes(model, tf, M, o)) obst.push(b);
   const sv = drawServices(model, o, tf, M, obst); R.push(sv.svg);

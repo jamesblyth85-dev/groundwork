@@ -131,7 +131,7 @@ function povlSvg(model, o, tf, M) {
 }
 // Easements: the easement parcels from the cadastre, each labelled EMT at a spot on the strip
 const EASE_COL = '#000';
-const EASE_FILL = '#ffe866';   // Groundwork's easements: light yellow, see-through (the EMT label only from 1:100 in)
+const EASE_FILL = '#ffe866';   // Groundwork's easements: light yellow, see-through (the EMT label only from 1:500 in)
 function easeList(model, inside, hl) {   // hl: half the length of the shortest label in ground metres, so the whole label stays inside the window   // inside(x, y): is a ground point where a label may go (inside the visible window)
   const out = [], seen = new Set();
   for (const ft of model.easements || []) {
