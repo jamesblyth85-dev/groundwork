@@ -368,10 +368,22 @@ function buildDXF(model, o) {
     E.push('75', '0', '76', '1', '98', '0');
   };
   const thdG = plan.theta * 180 / Math.PI;
+  // Where centred or right-aligned text starts. A TEXT with an alignment (72 / 73) is placed by its alignment point (11), and its first point (10) is
+  // the left end of its baseline. AutoCAD works 10 out again when it reads a DXF, so a DXF can carry 11 in both; a DWG is drawn from the points as
+  // stored, so 10 must be right or the text slides off its alignment point. The width is the text set in Arial Narrow (the styles' font) at cap height h (AutoCAD's text height for a TrueType font).
+  // h72: 0 left, 1 centre, 2 right; v73: 0 baseline, 2 middle; wf: the width factor (41); rotDeg: the text's angle (50).
+  // Arial Narrow's character widths (space to ~), in thousandths of the cap height, regular and bold: from Liberation Sans Narrow, whose widths are Arial Narrow's
+  const NARROW_W = { r: [331, 331, 423, 663, 663, 1060, 795, 229, 397, 397, 463, 696, 331, 397, 331, 331, 663, 663, 663, 663, 663, 663, 663, 663, 663, 663, 331, 331, 696, 696, 696, 663, 1209, 795, 795, 860, 860, 795, 728, 928, 860, 331, 596, 795, 663, 993, 860, 928, 795, 928, 860, 795, 728, 860, 795, 1125, 795, 795, 728, 331, 331, 331, 559, 663, 397, 663, 663, 596, 663, 663, 331, 663, 663, 265, 265, 596, 265, 993, 663, 663, 663, 663, 397, 596, 331, 663, 596, 860, 596, 596, 596, 398, 309, 398, 696], b: [331, 397, 566, 663, 663, 1060, 860, 283, 397, 397, 463, 696, 331, 397, 331, 331, 663, 663, 663, 663, 663, 663, 663, 663, 663, 663, 397, 397, 696, 696, 696, 728, 1163, 860, 860, 860, 860, 795, 728, 928, 860, 331, 663, 860, 728, 993, 860, 928, 795, 928, 860, 795, 728, 860, 795, 1125, 795, 795, 728, 397, 331, 397, 696, 663, 397, 663, 728, 663, 728, 663, 397, 728, 728, 331, 331, 663, 331, 1060, 728, 728, 728, 728, 463, 663, 397, 728, 663, 928, 663, 663, 596, 463, 334, 463, 696] };
+  const narrowW = (s, h, bold) => { const t = bold ? NARROW_W.b : NARROW_W.r; let w = 0; for (const ch of String(s)) { const c = ch.charCodeAt(0); w += (c >= 32 && c < 127 ? t[c - 32] : t[31]) / 1000 * h; } return w; };
+  function txtStart(x, y, h, str, rotDeg, h72, v73, wf, bold) {
+    const w = narrowW(str, h, bold) * (wf || 1), dx = h72 === 1 ? -w / 2 : h72 === 2 ? -w : 0, dy = v73 === 2 ? -h / 2 : 0, a = (rotDeg || 0) * Math.PI / 180;
+    return [x + dx * Math.cos(a) - dy * Math.sin(a), y + dx * Math.sin(a) + dy * Math.cos(a)];
+  }
   const text = (layer, x, y, h, str, rot, z, tc) => {   // rot: the angle on the ground; text that would read upside down in the sheet view (the plan is turned by theta) is flipped
     used.set(layer, 1); let r = rot || 0;
     if (layer !== 'GEOREF') { const sa = (((r - thdG) % 360) + 360) % 360; if (sa > 90 && sa < 270) r += 180; }
-    E.push('0', 'TEXT', '5', HD(), '330', MS, '100', 'AcDbEntity', '8', layer, ...(tc != null ? ['420', String(tc)] : []), '100', 'AcDbText', '10', f(x), '20', f(y), '30', f(z || 0), '40', f(h), '1', dxfAscii(str), '50', f(r), '72', '1', '11', f(x), '21', f(y), '31', f(z || 0), '100', 'AcDbText', '73', '2');
+    const p0 = txtStart(x, y, h, str, r, 1, 2, 1, false);   // (the start of the text, for a DWG: see txtStart)
+    E.push('0', 'TEXT', '5', HD(), '330', MS, '100', 'AcDbEntity', '8', layer, ...(tc != null ? ['420', String(tc)] : []), '100', 'AcDbText', '10', f(p0[0]), '20', f(p0[1]), '30', f(z || 0), '40', f(h), '1', dxfAscii(str), '50', f(r), '72', '1', '11', f(x), '21', f(y), '31', f(z || 0), '100', 'AcDbText', '73', '2');
   };
   const poly3 = (layer, pts, closed) => {   // 3D polyline: [x, y, z] vertices
     if (pts.length < 2) return; used.set(layer, 1); const h = HD();
@@ -703,8 +715,8 @@ function buildDXF(model, o) {
     q.forEach((p, i) => PT.push(String(10 + i), pf(p[0]), String(20 + i), pf(p[1]), String(30 + i), '0'));
   };
   const pText = (layer, style, x, y, h, str, anchor, rot, aci, obl, tc) => {
-    used.set(layer, 1); const al = anchor === 'middle' ? '1' : anchor === 'end' ? '2' : '0';
-    PT.push('0', 'TEXT', '5', HD(), '330', PS, '100', 'AcDbEntity', '67', '1', '8', layer, ...(aci ? ['62', String(aci)] : []), ...(tc != null ? ['420', String(tc)] : []), '100', 'AcDbText', '10', pf(x), '20', pf(y), '30', '0', '40', pf(h), '1', dxfAscii(str), '50', pf(rot || 0), '41', '0.9665', ...(obl ? ['51', String(obl)] : []), '7', style);
+    used.set(layer, 1); const al = anchor === 'middle' ? '1' : anchor === 'end' ? '2' : '0', p0 = al === '0' ? [x, y] : txtStart(x, y, h, str, rot || 0, +al, 0, 0.9665, style === 'TB-TEXT-BOLD');
+    PT.push('0', 'TEXT', '5', HD(), '330', PS, '100', 'AcDbEntity', '67', '1', '8', layer, ...(aci ? ['62', String(aci)] : []), ...(tc != null ? ['420', String(tc)] : []), '100', 'AcDbText', '10', pf(p0[0]), '20', pf(p0[1]), '30', '0', '40', pf(h), '1', dxfAscii(str), '50', pf(rot || 0), '41', '0.9665', ...(obl ? ['51', String(obl)] : []), '7', style);
     if (al !== '0') PT.push('72', al, '11', pf(x), '21', pf(y), '31', '0');
     PT.push('100', 'AcDbText', '73', '0');
   };
@@ -892,8 +904,8 @@ function buildDXF(model, o) {
       for (let i = 0; i < ents.length; i += 2) { if (ents[i] === '67') continue; BLK.push(ents[i], ents[i] === '330' && ents[i + 1] === PS ? rh : ents[i + 1]); }   // block contents are not paper-space entities and belong to the block record
       BLK.push('0', 'ENDBLK', '5', eh, '330', rh, '100', 'AcDbEntity', '8', '0', '100', 'AcDbBlockEnd');
     };
-    const txtHead = (t, attr) => { const x = TX(t.x), y = TY(t.y) - t.h / 2, al = t.a === 'c' ? '1' : t.a === 'r' ? '2' : '0';
-      return ['100', 'AcDbText', '10', pf(x), '20', pf(y), '30', '0', '40', pf(t.h), '1', dxfAscii(attr), '41', '0.9665', ...(t.i ? ['51', '12'] : []), '7', t.b ? 'TB-TEXT-BOLD' : 'TB-TEXT', ...(al !== '0' ? ['72', al, '11', pf(x), '21', pf(y), '31', '0'] : [])]; };
+    const txtHead = (t, attr) => { const x = TX(t.x), y = TY(t.y) - t.h / 2, al = t.a === 'c' ? '1' : t.a === 'r' ? '2' : '0', p0 = al === '0' ? [x, y] : txtStart(x, y, t.h, attr, 0, +al, 0, 0.9665, !!t.b);
+      return ['100', 'AcDbText', '10', pf(p0[0]), '20', pf(p0[1]), '30', '0', '40', pf(t.h), '1', dxfAscii(attr), '41', '0.9665', ...(t.i ? ['51', '12'] : []), '7', t.b ? 'TB-TEXT-BOLD' : 'TB-TEXT', ...(al !== '0' ? ['72', al, '11', pf(x), '21', pf(y), '31', '0'] : [])]; };
     const fieldPrompt = tag => tag.replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
     const defs = [];
     for (const t of it.A) defs.push('0', 'ATTDEF', '5', HD(), '330', PS, '100', 'AcDbEntity', '8', 'TITLEBLOCK', ...txtHead(t, t.s), '100', 'AcDbAttributeDefinition', '3', fieldPrompt(t.tag), '2', t.tag, '70', '0');
