@@ -72,6 +72,17 @@
     $('scaleVal').textContent = D ? '1:' + D + (v || live !== (m && m.plan.D) ? '' : ' (auto)') : 'auto';
     if (live && v && document.activeElement !== $('scaleCustom')) $('scaleCustom').value = String(live);   // (shown only: the plan is drawn at it when the view settles)
   }
+  // CAD files: DWG (AutoCAD 2018 format) by default, made in the page from the DXF the engine writes (vendor/dwgkit.js and the acadrust engine
+  // in #dwgEngine, loaded on first use); a DXF when "as DXF" is ticked (or asked for by name)
+  let dwgKitP = null;
+  const dwgKit = () => dwgKitP || (dwgKitP = DwgKit.load($('dwgEngine').textContent.trim()).catch(e => { dwgKitP = null; throw e; }));
+  const cadFmt = () => ($('cadDxf') && $('cadDxf').checked ? 'dxf' : 'dwg');
+  async function cadFile(dxfText, fmt) {   // -> { ext, data, type, note }
+    if ((fmt || cadFmt()) === 'dxf') return { ext: 'dxf', data: new TextEncoder().encode(dxfText), type: 'application/dxf', note: '' };
+    const kit = await dwgKit(), data = kit.dxfToDwg(dxfText), dr = (kit.lastLog && kit.lastLog.dropped) || [];
+    return { ext: 'dwg', data, type: 'application/acad', note: dr.length ? ' Not carried over into the DWG: ' + dr.join(', ') + '.' : '' };
+  }
+  async function saveCad(dxfText, base) { const c = await cadFile(dxfText); download(new Blob([c.data], { type: c.type }), base + '.' + c.ext); return c; }
   window.__scaleLive = () => { try { syncScaleUI(); } catch (e) { /* the page is still starting */ } };   // called as the view zooms
   let redrawTimer = null;
   function queueRedraw(delay) {

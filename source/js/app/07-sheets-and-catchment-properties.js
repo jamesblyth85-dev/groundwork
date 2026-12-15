@@ -327,8 +327,8 @@
       (m.plan.ms ? '' : ' <span class="sep">&nbsp;|&nbsp;</span> <span class="ii"><span class="scalebadge">' + (m.plan.ms ? 'Model space, about 1:' + m.plan.D : 'Scale 1:' + m.plan.D + ' @ A1') + '</span></span> <span class="sep">&nbsp;|&nbsp;</span> <span class="ii">' + (m.plan.ms ? 'True north' : 'Rotation ' + (Math.round(m.plan.theta * 1800 / Math.PI) / 10) + '°') + '</span> ' +
       '<span class="sep">&nbsp;|&nbsp;</span> <span class="ii">Contours: ' + (m.cont && m.cont.interval ? m.cont.interval + ' m' : 'none available') + '</span>');   // (in model space: just the lot, no scale, north or contour line)
     if (m.locality) $('info').innerHTML = '<b>' + escapeHtml(SP.lotOnPlan(m.subject.lotplan || '')) + '</b> · ' + ar + ' &nbsp;|&nbsp; <span class="scalebadge">Locality plan 1:' + m.plan.D + ' @ A1</span> &nbsp;|&nbsp; Street map: ' + (m.baseAttr ? escapeHtml(m.baseAttr) : 'loading…');
-    $('dlDxf').disabled = $('dxfAerial').disabled = ($('dlDwg') || {}).disabled = !!m.locality || !!sx || !!lx;   // (a section sheet has no plan for a DXF)
-    $('dlDxf').title = m.locality ? 'The locality plan is a street-map image, so there is no DXF for it – use the PDF or JPG' : sx || lx ? 'A section sheet has no plan to put in a DXF – use the PDF or JPG' : '';
+    $('dlDxf').disabled = $('dxfAerial').disabled = !!m.locality || !!sx || !!lx;   // (a section sheet has no plan for a CAD drawing)
+    $('dlDxf').title = m.locality ? 'The locality plan is a street-map image, so there is no CAD drawing of it – use the PDF or JPG' : sx || lx ? 'A section sheet has no plan to put in a CAD drawing – use the PDF or JPG' : 'The sheet on screen as a CAD drawing: a DWG (AutoCAD 2018 format) in MGA coordinates, title block in paper space (a DXF if "as DXF instead" is ticked)';
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 

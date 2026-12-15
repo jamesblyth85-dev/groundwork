@@ -91,6 +91,8 @@ spreadsheet, DRAINS XML and LandXML, save the project and open it again. Any pag
 
 - MapLibre GL JS – BSD-3-Clause
 - PDF.js – Apache-2.0
-- LibreDWG (WebAssembly build) – GPL-3.0
+- LibreDWG (WebAssembly build, for reading DWG) – GPL-3.0
+- acadrust (WebAssembly build, for writing DWG; vendor/cadwasm.wasm.gz.b64, loaded by vendor/dwgkit.js) – Mozilla Public License 2.0.
+  Source: https://github.com/hakanaktt/acadrust (commit 48df4368)
 - polygon-clipping – MIT
 - Delaunator – ISC

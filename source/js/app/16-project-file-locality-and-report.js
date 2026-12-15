@@ -103,7 +103,7 @@
           const o = Object.assign({}, base, { planType: 'map', textScale: own ? 1.4 : state.ts, legend: false, infoBox: false, flow: false, levels: false, svcExt: false, hydAn: false, connNotes: list.includes('water'), noteOver: own ? {} : base.noteOver, userNotes: own ? [] : base.userNotes, shapes: own ? [] : base.shapes, drain: false, redSite: own ? true : $('redSite').checked, pan: own ? [0, 0] : base.pan,
             services: { sewer: list.includes('sewer'), water: list.includes('water'), storm: list.includes('storm'), power: list.includes('power'), ohpower: list.includes('ohpower'), comms: list.includes('comms'), gas: list.includes('gas') } });
           const nameBase = fileBase() + '_Map_' + nm;
-          if (fmt === 'dxf') files.push({ name: nameBase + '.dxf', data: new TextEncoder().encode(SP.buildDXF(m, o)) });
+          if (fmt === 'dxf' || fmt === 'dwg') { const c = await cadFile(SP.buildDXF(m, o), fmt); files.push({ name: nameBase + '.' + c.ext, data: c.data }); }
           else if (fmt === 'jpg') { const cv = await rasterise(outDpi(), m, o); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); files.push({ name: nameBase + '.jpg', data: new Uint8Array(await blob.arrayBuffer()) }); }
           else if (typeof CompressionStream !== 'undefined' && window.SP_PDFDATA) files.push({ name: nameBase + '.pdf', data: await SP.svgToPdf(SP.buildSVG(m, o), window.SP_PDFDATA, { DOMParser: window.DOMParser, deflate, pngToRaw }) });
           else { const cv = await rasterise(outDpi(), m, o); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); files.push({ name: nameBase + '.pdf', data: new Uint8Array(await pdfFromJpeg(new Uint8Array(await blob.arrayBuffer()), cv.width, cv.height).arrayBuffer()) }); }
@@ -123,7 +123,7 @@
       }
       const keep = lm.imageHref; lm.imageHref = img;
       const o = Object.assign({}, drawOpts(), { planType: 'locality', textScale: state.model && state.model.locality ? state.ts : 1.6, legend: false, infoBox: false, noteOver: state.model && state.model.locality ? drawOpts().noteOver : {} });
-      const nameBase = fileBase() + '_Locality_plan', f2 = fmt === 'dxf' ? 'pdf' : fmt; let out;
+      const nameBase = fileBase() + '_Locality_plan', f2 = fmt === 'dxf' || fmt === 'dwg' ? 'pdf' : fmt; let out;
       try {
         if (f2 === 'jpg') { const cv = await rasterise(outDpi(), lm, o); const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)); out = { name: nameBase + '.jpg', data: new Uint8Array(await blob.arrayBuffer()) }; }
         else if (typeof CompressionStream !== 'undefined' && window.SP_PDFDATA) out = { name: nameBase + '.pdf', data: await SP.svgToPdf(SP.buildSVG(lm, o), window.SP_PDFDATA, { DOMParser: window.DOMParser, deflate, pngToRaw }) };
@@ -337,28 +337,27 @@
         const fmt = $('mapsFmt').value, files = await mapFiles(fmt);
         setStatus('Creating the locality plan…'); files.push(await localityFile(fmt));
         download(zipStore(files), fileBase() + '_maps_and_locality_' + fmt + '.zip');
-        setStatus('ZIP saved: all services, sewer, water and stormwater maps and the locality plan (' + fmt.toUpperCase() + (fmt === 'dxf' ? '; the locality plan is a street map, so it is a PDF' : '') + ').', 'ok');
+        setStatus('ZIP saved: all services, sewer, water and stormwater maps and the locality plan (' + fmt.toUpperCase() + (fmt === 'dxf' || fmt === 'dwg' ? '; the locality plan is a street map, so it is a PDF' : '') + ').', 'ok');
       } catch (e) { setStatus(e.message || String(e), 'err'); }
       finally { setBusy(false); if (window.__msPg) window.__msPg(); }
     };
-    const dlCad = async asDwg => { if (msNoSheet()) { window.__dxfAerOnce = false; return; }
+    $('dlDxf').onclick = async () => { if (msNoSheet()) { window.__dxfAerOnce = false; return; }
       try {
         const cs = $('dxfCoords') ? $('dxfCoords').value : 'mga', lov = cs !== 'mga' ? (state.ovs || []).find(v => String(v.id) === cs && v.T) : null;
         if (cs !== 'mga' && !lov) { setStatus('That overlay is no longer on the plan: pick the coordinates again.', 'warn'); return; }
         const k = state.sheet, det = k > 0 && !state.model.locality && !secOf(k) && !drnLsOf(k) ? state.details[k - 1] : null;   // a detail plan sheet: its own window and scale
-        if (k > 0 && !det) { setStatus('A section sheet has no plan to put in a DXF: download it as a PDF or JPG.', 'warn'); return; }
+        if (k > 0 && !det) { setStatus('A section sheet has no plan to put in a CAD file: download it as a PDF or JPG.', 'warn'); return; }
         const o2 = det ? SP.detailOpts(drawOpts()) : drawOpts(); if (lov) o2.localDatum = { T: lov.T, name: lov.name || 'overlay' };
         const aer = ($('dxfAerial').checked || window.__dxfAerOnce) ? await aerialFiles(lov ? lov.T : null) : null; if (aer && aer.meta && !lov) o2.aerialImg = aer.meta;   // (in MGA the aerial goes into the DXF too, as an attached image)
         const dxf = SP.buildDXF(det ? SP.detailModel(state.model, det, k, state.details.length) : state.model, o2), tag = lov ? '_local' : '', how = lov ? 'in the local coordinates of ' + (lov.name || 'the overlay') + ' (its own datum, from fitting it to the site)' : 'georeferenced: GDA2020 MGA, real-world coordinates in metres, north up';
-        let cad = null; const ext = asDwg ? '.dwg' : '.dxf', KIND = asDwg ? 'DWG' : 'DXF';
-        if (asDwg) { setStatus('Creating DWG…'); cad = (await window.DwgBridge.dxfToDwg(dxf)).bytes; }   // the DXF, written as a DWG (2018 format)
-        if (!aer) { download(asDwg ? new Blob([cad], { type: 'application/acad' }) : new Blob([dxf], { type: 'application/dxf' }), fileBase() + tag + ext); setStatus(KIND + ' saved (' + how + ', no aerial).', 'ok'); return; }
+        if (cadFmt() === 'dwg') setStatus('Creating the DWG…');
+        const c = await cadFile(dxf), X = c.ext.toUpperCase();
+        if (!aer) { download(new Blob([c.data], { type: c.type }), fileBase() + tag + '.' + c.ext); setStatus(X + ' saved (' + how + ', no aerial).' + c.note, 'ok'); return; }
         setStatus('Creating ZIP…');
-        const files = [{ name: fileBase() + tag + ext, data: asDwg ? cad : new TextEncoder().encode(dxf) }, ...aer];
-        download(zipStore(files), fileBase() + tag + '_' + ext.slice(1) + '_aerial.zip'); setStatus('ZIP saved: ' + KIND + ' + aerial with its world file (' + how + (o2.aerialImg ? '; the aerial is attached in the ' + KIND + ', under the linework – keep the JPG beside the ' + KIND : '') + ').', 'ok');
-      } catch (e) { setStatus((asDwg ? 'The DWG could not be made: ' : '') + (e.message || e), 'err'); }
+        const files = [{ name: fileBase() + tag + '.' + c.ext, data: c.data }, ...aer];
+        download(zipStore(files), fileBase() + tag + '_' + c.ext + '_aerial.zip'); setStatus('ZIP saved: ' + X + ' + aerial with its world file (' + how + (o2.aerialImg ? '; the aerial is attached in the ' + X + ', under the linework – keep the JPG beside it' : '') + ').' + c.note, 'ok');
+      } catch (e) { setStatus(e.message, 'err'); }
     };
-    $('dlDxf').onclick = () => dlCad(false); if ($('dlDwg')) $('dlDwg').onclick = () => dlCad(true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.__SPState = state;

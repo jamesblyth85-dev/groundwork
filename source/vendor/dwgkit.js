@@ -81,29 +81,6 @@
     return log;
   }
 
-  /** A DXF that does not say whether it is metric (R12 and other minimal DXFs do not) is given $MEASUREMENT before it is
-   *  converted: metric, unless its $INSUNITS are inches, feet, miles or yards. Without the variable the DWG would say
-   *  imperial (which only chooses the linetype and hatch pattern files a CAD program offers). A DXF that says is not touched. */
-  function withMeasurement(input) {
-    const isStr = typeof input === 'string';
-    const bytes = isStr ? null : input instanceof ArrayBuffer ? new Uint8Array(input) : ArrayBuffer.isView(input) ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength) : null;
-    if (!isStr && !bytes) return input;
-    const head = isStr ? input.slice(0, 1 << 20) : new TextDecoder('latin1').decode(bytes.subarray(0, Math.min(bytes.length, 1 << 20)));   // (latin1: one character a byte, so positions match)
-    if (!/^\s*(999\s*\r?\n[^\n]*\n\s*)*0\s*\r?\n\s*SECTION\s*\r?\n/.test(head)) return input;   // not a text DXF
-    const eol = /\r\n/.test(head.slice(0, 200)) ? '\r\n' : '\n';
-    const h = /(^|\n)[ \t]*0[ \t]*\r?\n[ \t]*SECTION[ \t]*\r?\n[ \t]*2[ \t]*\r?\n[ \t]*HEADER[ \t]*\r?\n/.exec(head);
-    let at, add;
-    if (h) {
-      const from = h.index + h[0].length, e = /\n[ \t]*0[ \t]*\r?\n[ \t]*ENDSEC/.exec(head.slice(from)), hdr = e ? head.slice(from, from + e.index + 1) : head.slice(from);
-      if (/\$MEASUREMENT/.test(hdr)) return input;
-      const u = /\$INSUNITS[ \t]*\r?\n[ \t]*70[ \t]*\r?\n[ \t]*(\d+)/.exec(hdr), imperial = u && [1, 2, 3, 8, 9, 10, 21, 22, 23, 24].indexOf(+u[1]) >= 0;
-      at = from; add = '9' + eol + '$MEASUREMENT' + eol + '70' + eol + (imperial ? '0' : '1') + eol;
-    } else { at = 0; add = '0' + eol + 'SECTION' + eol + '2' + eol + 'HEADER' + eol + '9' + eol + '$MEASUREMENT' + eol + '70' + eol + '1' + eol + '0' + eol + 'ENDSEC' + eol; }
-    if (isStr) return input.slice(0, at) + add + input.slice(at);
-    const out = new Uint8Array(bytes.length + add.length); out.set(bytes.subarray(0, at), 0); for (let i = 0; i < add.length; i++) out[at + i] = add.charCodeAt(i); out.set(bytes.subarray(at), at + add.length);
-    return out;
-  }
-
   class Kit {
     constructor(instance) { this.x = instance.exports; this.lastLog = null; }
 
@@ -113,7 +90,6 @@
       let ver = 0;
       if (o.version) { ver = VERSIONS[String(o.version).toUpperCase()]; if (!ver) throw new Error('DwgKit: unknown version ' + o.version); }
       let bytes;
-      if (toDwg) input = withMeasurement(input);   // (a DXF that does not say metric or imperial; a DWG passes through)
       if (typeof input === 'string') bytes = new TextEncoder().encode(input);
       else if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
       else if (ArrayBuffer.isView(input)) bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
@@ -232,139 +208,3 @@
 
   return { load, VERSIONS: Object.keys(VERSIONS), DEFAULT_DWG_VERSION, meshToDxf, meshToLandXml, meshToObj };
 });
-/* dwg-bridge.js - DWG writing and Civil 3D surface reading for the toolbelt tools.
- * Needs dwgkit.js (window.DwgKit) and the engine, cadwasm.wasm.gz, either inlined as base64 in
- * <script type="text/plain" id="dwgkitwasm"> or at window.DWGKIT_URL. The engine is acadrust
- * (https://github.com/hakanaktt/acadrust, MPL-2.0) as WebAssembly; it is only loaded on first use.
- *
- *   const { bytes } = await DwgBridge.dxfToDwg(dxfText);              // a DWG (2018 format) of that DXF
- *   const pick = await DwgBridge.chooseSurfaces(dwgBytes, fileName);  // null: no Civil 3D surfaces in it
- *                                                                     // 'cancel': the user closed the list
- *                                                                     // [{ name, layer, info, mesh, dxf(), landxml() }]
- *   chooseSurfaces(bytes, name, { pre: list => index })               // which one is ticked to begin with
- *   chooseSurfaces(bytes, name, { ownFaces: true })                   // also offers the drawing's own 3D faces, when it has
- *                                                                     // both: resolves to 'faces' when those are chosen
- *   DwgBridge.replaceFaces(dxfText, pick)                             // that DXF with its own 3D faces taken out and the chosen
- *                                                                     // surfaces put in as 3D faces (appendFaces keeps its own)
- */
-(function (root) {
-  'use strict';
-  let kitP = null;
-
-  function engineSource() {
-    const el = root.document && root.document.getElementById('dwgkitwasm');
-    const t = el ? el.textContent.trim() : '';
-    if (t.length > 1000) return t;
-    return root.DWGKIT_URL || null;
-  }
-
-  function kit() {
-    if (!kitP) {
-      const src = engineSource();
-      if (!root.DwgKit || !src) return Promise.reject(new Error('the DWG engine is not part of this page'));
-      kitP = root.DwgKit.load(src).catch(e => { kitP = null; throw e; });
-    }
-    return kitP;
-  }
-
-  /** DXF text to DWG bytes. version: 'AC1032' (2018, the default) or 'AC1018' (2004). */
-  async function dxfToDwg(dxfText, version) {
-    const k = await kit();
-    const bytes = k.dxfToDwg(dxfText, version);
-    return { bytes, log: k.lastLog, blob: new Blob([bytes], { type: 'application/acad' }) };
-  }
-
-  const isDwg = b => !!b && b.length > 6 && b[0] === 0x41 && b[1] === 0x43 && b[2] >= 0x30 && b[2] <= 0x39;
-
-  /** The built Civil 3D surfaces in a DWG: { list: [{index, name, layer, triangles, vertices, min, max, area2d}], mesh(i) }. */
-  async function surfaces(bytes) {
-    const k = await kit();
-    const r = k.surfaces(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
-    return { list: r.surfaces.filter(s => s.triangles > 0), all: r.surfaces, notDecoded: r.notDecoded, faces3d: r.faces3d, mesh: i => k.surfaceMesh(i) };
-  }
-
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-  /** A small list to pick from; resolves to the chosen indices, or null when closed. */
-  function pickDialog(list, fileName, multi, own, pre) {   // pre: the row ticked to begin with (the first, unless given)   // own: how many 3D faces the drawing has of its own, offered as a last choice (single choice only)
-    return new Promise(resolve => {
-      const d = root.document;
-      // its own colours, light or dark to suit the page behind it (none borrowed from the page: the tools name their colours differently)
-      const lum = c => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/.exec(c || ''); return m && (m[4] === undefined || +m[4] > 0.5) ? (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255 : null; };
-      let L = lum(root.getComputedStyle(d.body).backgroundColor); if (L == null) L = lum(root.getComputedStyle(d.documentElement).backgroundColor); if (L == null) L = 1;
-      const dark = L < 0.5, bg = dark ? '#262422' : '#ffffff', fg = dark ? '#f1e9dc' : '#1a1a1a', line = dark ? '#4a443d' : '#c9c9cc', acc = '#a4532c';
-      const ov = d.createElement('div');
-      ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Civil 3D surfaces');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font:14px/1.4 "Arial Narrow",Arial,sans-serif';
-      const rows = list.map((s, i) => '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-top:1px solid ' + line + ';cursor:pointer;color:' + fg + ';font:inherit;text-transform:none;letter-spacing:normal;flex-direction:row;flex-wrap:nowrap;margin:0;width:auto">' +
-        '<input type="' + (multi ? 'checkbox' : 'radio') + '" name="c3dsurf" value="' + i + '"' + (i === (pre > 0 && pre < list.length ? pre : 0) ? ' checked' : '') + ' style="margin:3px 0 0 0;flex:0 0 auto;width:auto;height:auto;display:inline-block">' +
-        '<span><b>' + esc(s.name || '(unnamed)') + '</b><br><span style="opacity:.75">' + s.triangles.toLocaleString() + ' triangles' +
-        (s.min ? ', levels ' + s.min[2].toFixed(2) + ' to ' + s.max[2].toFixed(2) + ', ' + Math.round(s.area2d).toLocaleString() + ' m² in plan' : '') + '</span></span></label>').join('') +
-        (own ? '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-top:1px solid ' + line + ';cursor:pointer;color:' + fg + ';font:inherit;text-transform:none;letter-spacing:normal;flex-direction:row;flex-wrap:nowrap;margin:0;width:auto"><input type="radio" name="c3dsurf" value="faces" style="margin:3px 0 0 0;flex:0 0 auto;width:auto;height:auto;display:inline-block">' +
-          '<span><b>The 3D faces drawn in the file</b><br><span style="opacity:.75">' + own.toLocaleString() + ' 3D faces, not a Civil 3D surface</span></span></label>' : '');
-      ov.innerHTML = '<div style="background:' + bg + ';color:' + fg + ';border:1px solid ' + line + ';border-radius:8px;width:min(520px,92vw);max-height:84vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.5)">' +
-        '<div style="padding:14px 16px 10px"><div style="font-size:16px;font-weight:700">Civil 3D surfaces in this drawing</div>' +
-        '<div style="opacity:.75;margin-top:2px">' + esc(fileName || '') + ': choose ' + (multi ? 'the surfaces' : 'the surface') + ' to bring in.</div></div>' +
-        '<div style="overflow:auto;flex:1">' + rows + '</div>' +
-        '<div style="display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid ' + line + '">' +
-        '<button type="button" data-a="x" style="padding:7px 14px;border-radius:5px;border:1px solid ' + line + ';background:transparent;color:' + fg + ';cursor:pointer;font:inherit">Cancel</button>' +
-        '<button type="button" data-a="ok" style="padding:7px 14px;border-radius:5px;border:1px solid ' + acc + ';background:' + acc + ';color:#fff;cursor:pointer;font:inherit;font-weight:700">Bring in</button></div></div>';
-      ov.querySelectorAll('div,span,b,label').forEach(e => e.style.setProperty('color', fg, 'important'));   // (a page's own rule for b or label would otherwise win)
-      const done = val => { d.removeEventListener('keydown', onKey, true); ov.remove(); resolve(val); };
-      const chosen = () => { const c = Array.from(ov.querySelectorAll('input[name=c3dsurf]:checked')).map(e => e.value); return c.indexOf('faces') >= 0 ? 'faces' : c.map(Number); };
-      const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } else if (e.key === 'Enter') { e.stopPropagation(); const c = chosen(); if (c.length) done(c); } };
-      ov.addEventListener('click', e => { const a = e.target && e.target.getAttribute && e.target.getAttribute('data-a'); if (a === 'x' || e.target === ov) done(null); else if (a === 'ok') { const c = chosen(); if (c.length) done(c); } });
-      d.addEventListener('keydown', onKey, true);
-      d.body.appendChild(ov);
-      const first = ov.querySelector('button[data-a=ok]'); if (first) first.focus();
-    });
-  }
-
-  /** Look for Civil 3D surfaces in a DWG and let the user choose. opt: { multi, ownFaces, pick(list) => indices (for tests) }.
-   *  Resolves to null (none in the file, or the engine could not read it), 'cancel', 'faces' (opt.ownFaces: the drawing's
-   *  own 3D faces were chosen instead), or the chosen surfaces. */
-  async function chooseSurfaces(bytes, fileName, opt) {
-    const o = opt || {};
-    if (!isDwg(bytes)) return null;
-    let s;
-    try { s = await surfaces(bytes); } catch (e) { if (root.console) root.console.warn('Civil 3D surfaces not read: ' + (e && e.message || e)); return null; }
-    if (!s.list.length) return null;
-    // opt.names: the surfaces chosen when this file was first brought in (a saved project opening again): no question asked
-    if (o.names) { const want = o.names.map(String), got = s.list.map((x, i) => want.indexOf(x.name) >= 0 ? i : -1).filter(i => i >= 0); if (!got.length) return null; return build(s, got); }
-    const own = o.ownFaces && !o.multi && s.faces3d > 0 ? s.faces3d : 0;
-    const idx = o.pick ? o.pick(s.list, own) : (root.__c3dPick ? root.__c3dPick(s.list, own) : await pickDialog(s.list, fileName, !!o.multi, own, o.pre ? o.pre(s.list) : 0));
-    if (idx === 'faces') return own ? 'faces' : 'cancel';
-    if (!idx || !idx.length) return 'cancel';
-    return build(s, idx);
-  }
-
-  function build(s, idx) {
-    return idx.map(i => {
-      const info = s.list[i], mesh = s.mesh(info.index);
-      return { name: info.name || ('surface ' + (i + 1)), layer: info.layer, info, mesh,
-        dxf: () => root.DwgKit.meshToDxf(mesh, { layer: info.layer || ('SURFACE-' + info.name) }),
-        landxml: () => root.DwgKit.meshToLandXml(mesh, { name: info.name }) };
-    });
-  }
-
-  /** Put the chosen surfaces' triangles into a DXF text as 3DFACEs (each surface on its own layer), so code
-   *  that reads 3D faces from a drawing finds them. */
-  function appendFaces(dxfText, picks) {
-    let ents = '';
-    for (const p of picks) { const d = p.dxf(), a = d.indexOf('ENTITIES\n'), b = d.lastIndexOf('0\nENDSEC'); if (a >= 0 && b > a) ents += d.slice(a + 9, b); }
-    const m = /(\r?\n[ \t]*0\r?\nSECTION\r?\n[ \t]*2\r?\nENTITIES\r?\n)/.exec(dxfText);
-    if (!m || !ents) return dxfText;
-    const at = m.index + m[0].length;
-    return dxfText.slice(0, at) + ents + dxfText.slice(at);
-  }
-
-  /** The same, with the DXF's own 3DFACE entities taken out first: the drawing then holds the chosen surfaces only. */
-  function replaceFaces(dxfText, picks) {
-    const L = dxfText.split(/\r?\n/), out = []; let skip = false;
-    for (let i = 0; i + 1 < L.length; i += 2) { if (L[i].trim() === '0') skip = L[i + 1].trim() === '3DFACE'; if (!skip) out.push(L[i], L[i + 1]); }
-    if (L.length % 2 && !skip) out.push(L[L.length - 1]);
-    return appendFaces(out.join('\n'), picks);
-  }
-
-  root.DwgBridge = { kit, dxfToDwg, isDwg, surfaces, chooseSurfaces, appendFaces, replaceFaces, hasEngine: () => !!(root.DwgKit && engineSource()) };
-})(typeof window !== 'undefined' ? window : globalThis);
