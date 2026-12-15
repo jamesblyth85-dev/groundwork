@@ -232,8 +232,8 @@
       <div class="grp first">
         <p class="hint" style="margin:0 0 6px">Every application lodged with Brisbane City Council within a radius of the site, from the council's Development.i: what each is for, its status and outcome, and its documents to preview, download or keyword search. They are numbered on the plan.</p>
         <div id="daSite" class="daSite"></div>
-        <div class="daRow"><label class="daL" for="daRadius">Radius</label><input type="number" id="daRadius" min="10" max="5000" step="10" value="250"><span>m</span>
-          <span class="daPresets"><button type="button" class="daChip" data-r="100">100</button><button type="button" class="daChip" data-r="250">250</button><button type="button" class="daChip" data-r="500">500</button><button type="button" class="daChip" data-r="1000">1 km</button></span></div>
+        <div class="daRow"><label class="daL" for="daRadius">Radius</label><input type="number" id="daRadius" min="10" max="20000" step="10" title="10 m to 20 km. Over 5 km you are asked first: a big search is slow and can find thousands" value="250"><span>m</span>
+          <span class="daPresets"><button type="button" class="daChip" data-r="100">100</button><button type="button" class="daChip" data-r="250">250</button><button type="button" class="daChip" data-r="500">500</button><button type="button" class="daChip" data-r="1000">1 km</button><button type="button" class="daChip" data-r="5000">5 km</button></span></div>
         <div class="daRow"><label class="daL" for="daFrom">From</label><input type="date" id="daFrom"><label class="daL" for="daTo" style="min-width:0">to</label><input type="date" id="daTo"></div>
         <div class="daRow"><label class="daL" for="daDF">Dates</label><select id="daDF"><option value="submitted">by date lodged</option><option value="decided">by date decided</option></select>
           <span class="daYrs"><button type="button" class="daChip" data-y="1">1 yr</button><button type="button" class="daChip" data-y="5">5 yr</button><button type="button" class="daChip" data-y="10">10 yr</button><button type="button" class="daChip" data-y="0">All</button></span></div>

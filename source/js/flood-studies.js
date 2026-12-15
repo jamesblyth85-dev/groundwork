@@ -534,7 +534,7 @@ if (typeof document !== 'undefined') (() => {
   const shortName = s => String(s.name || s.id).replace(/ flood study.*$/i, '').replace(/^Overland flow – /, 'Overland flow, ').replace(/ sub-model$/, '');
   function getF(m) {
     const key = siteKey(m); let F = m.flood;
-    if (!F || F.key !== key) { if (!layerMemo.has(key)) { layerMemo.set(key, { layers: {}, found: null }); if (layerMemo.size > 4) layerMemo.delete(layerMemo.keys().next().value); } const memo = layerMemo.get(key); F = m.flood = { key, layers: memo.layers, order: [], set: disp(), found: memo.found, memo }; }
+    if (!F || F.key !== key) { if (!layerMemo.has(key)) { layerMemo.set(key, { layers: {}, found: null }); if (layerMemo.size > 4) layerMemo.delete(layerMemo.keys().next().value); } const memo = layerMemo.get(key); F = m.flood = { key, layers: memo.layers, order: [], set: disp(), found: memo.found, memo, fresh: true }; }
     return F;
   }
   async function find(quiet) {
@@ -552,6 +552,7 @@ if (typeof document !== 'undefined') (() => {
     const ticked = Object.keys(set.L).filter(id => set.L[id] && set.L[id].on), onIds = F.found ? ticked.filter(id => F.found.studies.some(s => s.id === id)) : [];   // (a study ticked for another site is left alone here)
     if (!F.found && !F.finding && !F.findErr && (ticked.length || showing || set.auto) && inBrisbane(m)) find(true);   // (layers kept with a project or a layout sheet are found again by themselves)
     let changed = false;
+    if (F.fresh) { F.fresh = false; if (onIds.some(id => F.layers[id] && F.layers[id].pic)) changed = true; }   // a plan drawn afresh (model space moved or zoomed) before its flood layers were put back on it: draw it again with them
     for (const id of Object.keys(F.layers)) { const L = F.layers[id], want = onIds.includes(id); if (!!L.on !== want) { L.on = want; changed = true; } }
     const rank = id => { const s = F.found && F.found.studies.find(x => x.id === id); return s ? (s.kind === 'coastal' ? 0 : s.kind === 'creek' ? 1 : 2) : 3; };
     F.order = onIds.slice().sort((a, b) => rank(a) - rank(b));   // the overland flow paths are drawn over the creek flooding
@@ -562,7 +563,8 @@ if (typeof document !== 'undefined') (() => {
     let L = F.layers[id]; const wk = wantKey(sel, D);
     if (L && L.loading) return;   // when it finishes, this is looked at again
     const area = b => (b[2] - b[0]) * (b[3] - b[1]), coarse = !!(L && L.grid && L.grid.thin > 1 && L.bbox && area(need) < 0.45 * area(L.bbox));   // (cut coarse for a bigger plan area: cut again now the plan is closer in)
-    if (L && L.want === wk && (L.error || L.none || (covers(L.bbox, need) && !coarse))) return;
+    if (L && L.want === wk && L.error && L.retryAt > Date.now()) return;   // (a failed cut is tried again after a pause, not on every redraw)
+    if (L && L.want === wk && covers(L.bbox, need) && (L.error || L.none || !coarse)) return;   // (dry, or failed, for this window or a bigger one: nothing more to fetch)
     L = F.layers[id] = Object.assign(L || {}, { id, on: true, loading: true, status: 'Starting…', error: null });
     load(m, F, L, sel, need, zone, D);
   }
@@ -584,7 +586,11 @@ if (typeof document !== 'undefined') (() => {
       const wet = !!(r.grid && r.grid.n), rings = siteRings(m);
       Object.assign(L, { cat, study, choices: ch, scen, res, evs, ev: ev.key, evLabel: ev.label, name: study.name, short: shortName(study), grid: wet ? r.grid : null, hgrid: hgrid && hgrid.n ? hgrid : null, file: r.file, hdr: r.hdr, bbox: need.slice(), none: !wet, error: null, pic: null, stats: null, hstats: null, hwarn: hgrid || !(res !== 'h' && (D.cont || D.arr)) ? null : (L.hwarn || (rs.includes('h') ? 'no flood levels for this event' : 'this study has no flood level results')), table: L.table && L.table.scen === scen ? L.table : null });
       if (wet) { stage('Drawing…'); const P = paint(r.grid, res); L.pic = { href: pngOf(P.px, P.W, P.H), classes: P.classes, used: P.used, sk: styleKey() }; L.stats = siteStats(r.grid, rings); L.hstats = L.hgrid ? siteStats(L.hgrid, rings) : null; L.near = L.stats && !L.stats.wet ? nearestWet(r.grid, rings) : null; if (L.near && L.hgrid) L.near.h = gridAt(L.hgrid, L.near.x, L.near.y); }
-    } catch (e) { console.error(e); Object.assign(L, { error: String(e.message || e), pic: null, grid: null, hgrid: null, stats: null, hstats: null, none: false, bbox: need.slice() }); }
+    } catch (e) {
+      console.error(e);
+      if (L.grid && L.pic) Object.assign(L, { error: String(e.message || e), retryAt: Date.now() + 20000 });   // a new cut for a moved or zoomed view failed: what was drawn stays on the plan, and it is tried again later
+      else Object.assign(L, { error: String(e.message || e), retryAt: Date.now() + 20000, pic: null, grid: null, hgrid: null, stats: null, hstats: null, none: false, bbox: need.slice() });
+    }
     { const set = getSet(); if (set.L[L.id] && model() === m) { const cur = set.L[L.id]; if ((cur.scen || '') === (sel.scen || '') && (cur.res || '') === (sel.res || '') && (cur.ev || '') === (sel.ev || '')) { Object.assign(cur, used); putSet(set); } } }   // the choices made for the person go into the lists (unless they have picked again meanwhile)
     L.want = wantKey(used, D); L.loading = false; L.status = '';
     if (!L.error && L.on) say('Flood: ' + L.short + ', ' + (L.evLabel || '') + ' – ' + (L.none ? 'no flooding in the plan area.' : statLine(L) + '.'), 'ok'); else if (L.error) say('Flood: ' + L.error, 'warn');

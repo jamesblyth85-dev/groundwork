@@ -195,6 +195,15 @@
       const short = k === 'MS' ? 'Model' : /^L\d+$/.test(k) ? lab : lab.replace(/^Detail plan (\d+) of \d+$/, 'Detail $1').replace(/^Sections – Sheet (\d+) of \d+$/, 'Sections $1').replace(/^Long sections – Sheet (\d+) of \d+$/, 'Long sections $1'); t.textContent = short; t.title = lab + (sub ? ' – ' + sub : '') + '. Right-click for more.';
       if (k === 'MS') { t.classList.add('ms'); t.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 9.6 11 6 8.6 2.4 11Z"/></svg>Model'; t.title = 'Model space: the plan on its own, true north, with no sheet round it – move around it and check the data and overlays. The layout sheets are to the right.'; }
       t.onclick = () => { const b = row.querySelector('.sheetBtn'); if (b) b.click(); };
+      if (/^L\d+$/.test(k)) {   // a layout sheet's tab can be dragged to another place among the layout sheets: the sheets and their drawing numbers take the new order
+        t.draggable = true; t.title += ' Drag to reorder the layout sheets.';
+        const side = e => { const r = t.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? 'L' : 'R'; }, clear = () => { for (const x of bar.querySelectorAll('.dropL, .dropR, .dragging')) x.classList.remove('dropL', 'dropR', 'dragging'); };
+        t.addEventListener('dragstart', e => { bar._drag = +k.slice(1); t.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', k); } catch (x) { /* some browsers */ } });
+        t.addEventListener('dragover', e => { if (bar._drag == null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; const s = side(e); t.classList.toggle('dropL', s === 'L'); t.classList.toggle('dropR', s === 'R'); });
+        t.addEventListener('dragleave', () => t.classList.remove('dropL', 'dropR'));
+        t.addEventListener('drop', e => { e.preventDefault(); const from = bar._drag, j = +k.slice(1); bar._drag = null; clear(); if (from == null) return; let to = side(e) === 'L' ? j : j + 1; if (from < to) to--; layMoveTo(from, to); });
+        t.addEventListener('dragend', () => { bar._drag = null; clear(); });
+      }
       t.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); });
       bar.appendChild(t); }
     const add = document.createElement('button'); add.type = 'button'; add.className = 'sTab sAdd'; add.textContent = '+'; add.title = 'New layout sheet'; add.onclick = () => layAdd(); bar.appendChild(add);
@@ -303,7 +312,7 @@
     }
     $('plan').innerHTML = sxr ? sxr.svg : det ? SP.buildSVG(SP.detailModel(m, det, state.sheet, state.details.length), SP.detailOpts(drawOpts())) : SP.buildSVG(m, Object.assign(drawOpts(), { editing: true }, msNow ? MS_DRAW : {}));
     if (keepV === 'fit') V.fitView(); else if (keepV) { const P1 = m.plan, k1 = 1000 / P1.D; V.put(P1.pc[0] + (keepV.G[0] - P1.cx) * k1, P1.pc[1] - (keepV.G[1] - P1.cy) * k1, P1.D / 1000 / keepV.mpp); }
-    msHud(); if (aerLive.list.length && !det && !sxr) aerLivePaint();   // aerial tiles still coming in stay on the plan
+    msHud(); if (msNow) requestAnimationFrame(syncScaleUI); if (aerLive.list.length && !det && !sxr) aerLivePaint();   // (the scale readout: the view as it is on the screen once laid out)   // aerial tiles still coming in stay on the plan
     $('plan').classList.remove('empty'); $('plan').classList.toggle('detailview', !!det || !!sxr); $('plan').classList.toggle('secview', !!sxr);
     $('panReset').disabled = !!det || !!sxr || msNow; if ($('panMode')) { $('panMode').disabled = !!sxr || msNow; if (msNow && $('panMode').classList.contains('on') && window.__setPanMode) window.__setPanMode(false); }   // (model space moves by itself: drag it, and the wheel zooms)
     if (state.selCnKey != null) { const g = $('plan').querySelector('.cn[data-key="' + state.selCnKey + '"]'); if (g) g.classList.add('sel'); else { state.selCnKey = null; state.selNote = null; } }

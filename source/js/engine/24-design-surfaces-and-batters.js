@@ -211,10 +211,10 @@ const wallLabelsDefault = P => { if (!Array.isArray(P)) return [{ c: 0 }]; const
 // a pad's levels on the plan. A level pad: its level boxed in the middle (RL 12.345m). A sloped pad: a small cross on each corner with its level boxed just inside it, and the
 // fall across the pad – one arrow and grade for a plane, or one for each part of a warped pad (big enough to hold it), pointing downhill.
 function padLabelsSvg(p0, pg, tf, out) {
-  const Z = padZ(p0), P = p0.pts, n = P.length, fs = 2.2 * TS, box = (x, y, t, bold, F) => { const z = F || fs, w = helvW(t, z, bold) + 0.75 * z, h = z * 1.45; return `<rect x="${f2(x - w / 2)}" y="${f2(y - h / 2)}" width="${f2(w)}" height="${f2(h)}" fill="#fff" stroke="#000" stroke-width="${F ? 0.3 : 0.18}"/><text x="${f2(x)}" y="${f2(y + z * 0.36)}" text-anchor="middle" font-size="${f2(z)}"${bold ? ' font-weight="700"' : ''} fill="#000">${t}</text>`; };
+  const Z = padZ(p0), P = p0.pts, n = P.length, fs = 3.2 * TS * DES, box = (x, y, t, bold, F) => { const z = F || fs, w = helvW(t, z, bold) + 0.75 * z, h = z * 1.45; return `<rect x="${f2(x - w / 2)}" y="${f2(y - h / 2)}" width="${f2(w)}" height="${f2(h)}" fill="#fff" stroke="#000" stroke-width="${F ? 0.3 : 0.18}"/><text x="${f2(x)}" y="${f2(y + z * 0.36)}" text-anchor="middle" font-size="${f2(z)}"${bold ? ' font-weight="700"' : ''} fill="#000">${t}</text>`; };
   const G = pg || p0, inside = (x, y) => inPoly(G.pts, x, y), zmin = Math.min(...Z), zmax = Math.max(...Z), g = ['<g pointer-events="none">'];
   const mid = (() => { let ax = 0, ay = 0, A = 0; for (let i = 0; i < G.pts.length; i++) { const a = G.pts[i], b = G.pts[(i + 1) % G.pts.length], k = a[0] * b[1] - b[0] * a[1]; A += k; ax += (a[0] + b[0]) * k; ay += (a[1] + b[1]) * k; } if (Math.abs(A) < 1e-9) return G.pts[0]; const c = [ax / (3 * A), ay / (3 * A)]; return inside(c[0], c[1]) ? c : (lotInterior([G.pts.concat([G.pts[0]])]) || c); })();
-  if (zmax - zmin < 0.0015) { const q = tf(mid[0], mid[1]); g.push(box(q[0], q[1], 'PAD RL ' + ((zmax + zmin) / 2).toFixed(3) + 'm', true, 4.2 * TS)); g.push('</g>'); out.push(g.join('')); return; }
+  if (zmax - zmin < 0.0015) { const q = tf(mid[0], mid[1]); g.push(box(q[0], q[1], 'PAD RL ' + ((zmax + zmin) / 2).toFixed(3) + 'm', true, 4.8 * TS * DES)); g.push('</g>'); out.push(g.join('')); return; }
   const C = tf(mid[0], mid[1]);
   for (let i = 0; i < n; i++) {   // the corners: a cross on the corner (on the curve of a rounded one) and the level boxed just inside
     let c = P[i]; if (pg && pg !== p0 && p0.fr && +p0.fr[i] > 0) { const v = P[i]; let bd = Infinity; for (const q of pg.pts) { const d = Math.hypot(q[0] - v[0], q[1] - v[1]); if (d < bd) { bd = d; c = q; } } }
@@ -226,7 +226,7 @@ function padLabelsSvg(p0, pg, tf, out) {
   const fit = (I) => { let sx = 0, sy = 0, sz = 0, sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0; const m = I.length, ox = P[I[0]][0], oy = P[I[0]][1]; for (const i of I) { const x = P[i][0] - ox, y = P[i][1] - oy, z = Z[i]; sx += x; sy += y; sz += z; sxx += x * x; syy += y * y; sxy += x * y; sxz += x * z; syz += y * z; }
     const a11 = sxx - sx * sx / m, a12 = sxy - sx * sy / m, a22 = syy - sy * sy / m, b1 = sxz - sx * sz / m, b2 = syz - sy * sz / m, det = a11 * a22 - a12 * a12; if (Math.abs(det) < 1e-12) return null; const gx = (b1 * a22 - b2 * a12) / det, gy = (a11 * b2 - a12 * b1) / det;
     const c0 = (sz - gx * sx - gy * sy) / m; let res = 0; for (const i of I) res = Math.max(res, Math.abs(c0 + gx * (P[i][0] - ox) + gy * (P[i][1] - oy) - Z[i])); return { gx, gy, res }; };
-  const arrow = (at, gx, gy) => { const gr = Math.hypot(gx, gy); if (gr < 1e-5) return; const ux = -gx / gr, uy = -gy / gr, q = tf(at[0], at[1]), q2 = tf(at[0] + ux, at[1] + uy), vx = q2[0] - q[0], vy = q2[1] - q[1], vl = Math.hypot(vx, vy) || 1, ex = vx / vl, ey = vy / vl, L = 14 * TS;
+  const arrow = (at, gx, gy) => { const gr = Math.hypot(gx, gy); if (gr < 1e-5) return; const ux = -gx / gr, uy = -gy / gr, q = tf(at[0], at[1]), q2 = tf(at[0] + ux, at[1] + uy), vx = q2[0] - q[0], vy = q2[1] - q[1], vl = Math.hypot(vx, vy) || 1, ex = vx / vl, ey = vy / vl, L = 19 * TS * DES;
     const a = [q[0] - ex * L / 2, q[1] - ey * L / 2], b = [q[0] + ex * L / 2, q[1] + ey * L / 2], hl = 2 * TS, hw = 0.8 * TS; let ang = Math.atan2(ey, ex) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180; const t = (gr * 100).toFixed(gr * 100 < 1 ? 2 : 1) + '%';
     g.push(`<path d="M${f2(a[0])} ${f2(a[1])}L${f2(b[0] - ex * hl)} ${f2(b[1] - ey * hl)}" stroke="#000" stroke-width="0.3" fill="none"/><path d="M${f2(b[0])} ${f2(b[1])}L${f2(b[0] - ex * hl - ey * hw)} ${f2(b[1] - ey * hl + ex * hw)}L${f2(b[0] - ex * hl + ey * hw)} ${f2(b[1] - ey * hl - ex * hw)}Z" fill="#000"/>`
       + `<text transform="translate(${f2(q[0])} ${f2(q[1])}) rotate(${f2(ang)})" y="${f2(-0.9 * TS)}" text-anchor="middle" font-size="${f2(fs)}" font-weight="700" fill="#000" stroke="#fff" stroke-width="${f2(0.6 * TS)}" paint-order="stroke">${t}</text>`); };
@@ -249,7 +249,7 @@ function hatchPath(P, sp, ang) {
 }
 // design pavements on the plan: the outline, hatched, with its depth
 function paveSvg(s, tf, out) {
-  const P = s.pts.map(q => tf(q[0], q[1])), d = 'M' + P.map(q => f2(q[0]) + ' ' + f2(q[1])).join('L') + 'Z', h = hatchPath(P, 1.6, 45), fs = 2.4 * TS;
+  const P = s.pts.map(q => tf(q[0], q[1])), d = 'M' + P.map(q => f2(q[0]) + ' ' + f2(q[1])).join('L') + 'Z', h = hatchPath(P, 1.6, 45), fs = 3.2 * TS * DES;
   out.push(`<g data-layer="PR-PAVEMENT" pointer-events="none"><path d="${h}" stroke="#000" stroke-width="0.13" fill="none"/><path d="${d}" fill="none" stroke="#000" stroke-width="0.35" stroke-linejoin="round"/>`);
   let cx = 0, cy = 0, A = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], k = a[0] * b[1] - b[0] * a[1]; A += k; cx += (a[0] + b[0]) * k; cy += (a[1] + b[1]) * k; } if (Math.abs(A) > 1e-9) { cx /= 3 * A; cy /= 3 * A; } else { cx = P[0][0]; cy = P[0][1]; } cy += 2.2 * fs;   // (below the middle, clear of a pad's level label there)
   const t = 'PAVEMENT ' + Math.round((+s.pd || 0.3) * 1000) + 'mm DEEP', w = helvW(t, fs, true) + 2;
@@ -257,23 +257,23 @@ function paveSvg(s, tf, out) {
 }
 // a feature line on the plan: a heavy dash-dot line, a small cross on each vertex and its level beside it (the labels kept off the line, alternately either side)
 function flSvg(f, tf, out) {
-  const P = f.pts.map(q => tf(q[0], q[1])), Z = flZ(f), cl = flClosed(f), fs = 1.9 * TS, d = P.map((q, i) => (i ? 'L' : 'M') + f2(q[0]) + ' ' + f2(q[1])).join('') + (cl ? 'Z' : ''), g = ['<g pointer-events="none">'];
+  const P = f.pts.map(q => tf(q[0], q[1])), Z = flZ(f), cl = flClosed(f), fs = 2.8 * TS * DES, d = P.map((q, i) => (i ? 'L' : 'M') + f2(q[0]) + ' ' + f2(q[1])).join('') + (cl ? 'Z' : ''), g = ['<g pointer-events="none">'];
   g.push(`<path d="${d}" fill="none" stroke="#000" stroke-width="0.4" stroke-dasharray="${f2(5 * TS)} ${f2(1.2 * TS)} ${f2(0.6 * TS)} ${f2(1.2 * TS)}" stroke-linejoin="round"/>`);
   const n = P.length; P.forEach((q, i) => { const k = 0.8 * TS, a = P[cl ? (i - 1 + n) % n : Math.max(0, i - 1)], b = P[cl ? (i + 1) % n : Math.min(n - 1, i + 1)], ux = b[0] - a[0], uy = b[1] - a[1], ul = Math.hypot(ux, uy) || 1, sg = i % 2 ? 1 : -1, nx = -uy / ul * sg, ny = ux / ul * sg;
     g.push(`<path d="M${f2(q[0] - k)} ${f2(q[1] - k)}L${f2(q[0] + k)} ${f2(q[1] + k)}M${f2(q[0] - k)} ${f2(q[1] + k)}L${f2(q[0] + k)} ${f2(q[1] - k)}" stroke="#000" stroke-width="0.25" fill="none"/>`);
-    const t = 'RL ' + (+Z[i]).toFixed(2), x = q[0] + nx * 2.4 * TS, y = q[1] + ny * 2.4 * TS + fs * 0.35;
+    const t = 'RL ' + (+Z[i]).toFixed(2), x = q[0] + nx * 3.2 * TS, y = q[1] + ny * 3.2 * TS + fs * 0.35;
     g.push(`<text x="${f2(x)}" y="${f2(y)}" text-anchor="${nx >= 0.3 ? 'start' : nx <= -0.3 ? 'end' : 'middle'}" font-size="${f2(fs)}" fill="#000" stroke="#fff" stroke-width="${f2(0.5 * TS)}" paint-order="stroke">${t}</text>`); });
   g.push('</g>'); out.push(g.join(''));
 }
 function earthSvg(model, o, tf) {
   const pads0 = (o.shapes || []).filter(s => s && s.pad && s.pts && s.pts.length >= 3), pads = pads0.map(padGeom), walls = (o.shapes || []).filter(s => s && s.wall && s.pts && s.pts.length >= 2), fls = (o.shapes || []).filter(s => s && s.fl && s.pts && s.pts.length >= 2), pvs = (o.shapes || []).filter(s => s && s.dpave && s.pts && s.pts.length >= 3), bnds = o.editing ? (o.surfBnd || []) : []; if (!pads.length && !walls.length && !fls.length && !pvs.length && !bnds.length) return '';
-  const out = [`<g data-layer="PR-EARTHWORKS" font-family="Helvetica, Arial, sans-serif">`], fs = 2.2 * TS, ed = !!o.editing;
+  const out = [`<g data-layer="PR-EARTHWORKS" font-family="Helvetica, Arial, sans-serif">`], fs = 3.2 * TS * DES, ed = !!o.editing;
   if (o.padGrid) { const g = o.padGrid, B = Object.assign({}, g, { Z: new Float32Array(g.Z.length) }); for (let i = 0; i < g.Z.length; i++) B.Z[i] = g.Z[i] === g.Z[i] ? 1 : 0; gridStats(B);   // the outer line of the pads and batters (where the batters meet the ground)
     const gc = gridContours(B, 0.5, null); for (const f of gc.feats) { if (Math.abs(+f.attributes.elevation_m - 0.5) > 0.01) continue; for (const pth of f.geometry.paths) if (pth.length > 2) out.push(`<path d="${pth.map((q, i) => (i ? 'L' : 'M') + (r => f2(r[0]) + ' ' + f2(r[1]))(tf(q[0], q[1]))).join('')}" fill="none" stroke="#8b4513" stroke-width="0.25" stroke-dasharray="1.6 0.8" pointer-events="none"/>`); } }
   pads0.forEach((p0, pi) => padLabelsSvg(p0, pads[pi], tf, out));
   for (const pv of pvs) paveSvg(pv, tf, out);
   for (const f of fls) flSvg(f, tf, out);
-  for (const b of bnds) { const P = b.bnd.map(q => tf(q[0], q[1])); out.push(`<g pointer-events="none"><path d="M${P.map(q => f2(q[0]) + ' ' + f2(q[1])).join('L')}Z" fill="none" stroke="#a4532c" stroke-width="0.3" stroke-dasharray="4 1.5"/><text x="${f2(P[0][0] + 1)}" y="${f2(P[0][1] - 1)}" font-size="${f2(2.2 * TS)}" fill="#a4532c">${esc(String(b.name).toUpperCase())} BOUNDARY</text></g>`); }
+  for (const b of bnds) { const P = b.bnd.map(q => tf(q[0], q[1])); out.push(`<g pointer-events="none"><path d="M${P.map(q => f2(q[0]) + ' ' + f2(q[1])).join('L')}Z" fill="none" stroke="#a4532c" stroke-width="0.3" stroke-dasharray="4 1.5"/><text x="${f2(P[0][0] + 1)}" y="${f2(P[0][1] - 1)}" font-size="${f2(3.2 * TS * DES)}" fill="#a4532c">${esc(String(b.name).toUpperCase())} BOUNDARY</text></g>`); }
   const ze = o.zbAt || o.zeAt || (() => null);   // (the wall height is to what the pad sits on: the imported design where there is one)
   for (const w of walls) { const P = w.pts, L = pathLen(P), labs = Array.isArray(w.wl) ? w.wl : wallLabelsDefault(P);
     labs.forEach((lb, li) => { if (!lb || lb.del) return; const at = pathAt(P, Math.min(L, Math.max(0, +lb.c || 0))), h = wallHeightAt(pads, ze, at.p[0], at.p[1]), q = tf(at.p[0], at.p[1]);

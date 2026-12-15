@@ -202,6 +202,6 @@ function designContSvg(g, tf, box, iv) {
   const gc = gridContours(g, iv || 0.25, box), out = [`<g data-layer="PR-DESIGN-CONTOURS" fill="none">`], maj = contMajor(iv || 0.25);
   for (const f of gc.feats) { const z = +f.attributes.elevation_m, M = isMajorLv(z, maj); for (const p of f.geometry.paths) { if (p.length < 2) continue; out.push(`<path d="${p.map((q, i) => (i ? 'L' : 'M') + (r => f2(r[0]) + ' ' + f2(r[1]))(tf(q[0], q[1]))).join('')}" stroke="${DES_COL}" stroke-width="${M ? 0.35 : 0.18}"/>`);
       if (M && p.length > 6) { const m = p[Math.floor(p.length / 2)], m2 = p[Math.floor(p.length / 2) + 1], a = tf(m[0], m[1]), b = tf(m2[0], m2[1]); let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180;
-        out.push(`<text transform="translate(${f2(a[0])} ${f2(a[1])}) rotate(${f2(ang)})" text-anchor="middle" dy="0.8" font-size="${f2(2.2 * TS)}" fill="${DES_COL}" stroke="#fff" stroke-width="${f2(0.8 * TS)}" paint-order="stroke" font-family="Helvetica, Arial, sans-serif">${z.toFixed(2)}</text>`); } } }
+        out.push(`<text transform="translate(${f2(a[0])} ${f2(a[1])}) rotate(${f2(ang)})" text-anchor="middle" dy="0.8" font-size="${f2(3.0 * TS * DES)}" fill="${DES_COL}" stroke="#fff" stroke-width="${f2(0.8 * TS)}" paint-order="stroke" font-family="Helvetica, Arial, sans-serif">${z.toFixed(2)}</text>`); } } }
   out.push('</g>'); return out.join('');
 }

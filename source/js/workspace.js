@@ -444,7 +444,7 @@
     const s = view.s; svg.setAttribute('viewBox', [view.cx - W / 2 / s, view.cy - H / 2 / s, W / s, H / s].map(v => +v.toFixed(4)).join(' '));
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     if (!svg.querySelector('#wsSheet')) { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.id = 'wsSheet'; r.setAttribute('x', base[0]); r.setAttribute('y', base[1]); r.setAttribute('width', base[2]); r.setAttribute('height', base[3]); r.setAttribute('fill', '#fff'); r.setAttribute('pointer-events', 'none'); svg.insertBefore(r, svg.firstChild); }
-    zbUpd();
+    zbUpd(); if (window.__scaleLive) window.__scaleLive();   // the scale readout follows the zoom
   }
   function adopt() {   // a new plan has just been drawn: remember its sheet size, then show it through the current view
     const svg = svgEl(); if (!svg) return; if (svg.__ws) { apply(); return; } svg.__ws = true; const vb = (svg.getAttribute('viewBox') || '').split(/[ ,]+/).map(Number);
@@ -732,7 +732,9 @@
     // the Pitch Black Group logo in the top right corner (cropped to its lettering)
     const pbg = el('img', { id: 'wsPbg', alt: 'Pitch Black Group', title: 'Pitch Black Group' });
     try { pbg.src = 'data:image/svg+xml;base64,' + btoa(atob(window.PBG_LOGO_SVG.split(',')[1]).replace('viewBox="0 0 88.49 65.79"', 'viewBox="6.4 6.5 73.8 52.1"')); } catch (e) { pbg.src = window.PBG_LOGO_SVG; }
-    mbar.append(bL, bC, pbg); { const cx = top.querySelector('.wsg.wsCtx'); if (cx && cx.parentNode) cx.parentNode.insertBefore(bR, cx); else (top.__r1 || top).appendChild(bR); }
+    mbar.append(bL, bC, pbg);
+    if (!SPA) top.insertBefore(pbg, top.__r1);   // Groundwork: on the line with its own logo and the address (Sandpit's logo is on the menu bar, so it stays there)
+    { const cx = top.querySelector('.wsg.wsCtx'); if (cx && cx.parentNode) cx.parentNode.insertBefore(bR, cx); else (top.__r1 || top).appendChild(bR); }
     bL.onclick = () => setHidden('left', !hidden('left')); bR.onclick = () => setHidden('right', !hidden('right')); bC.onclick = cleanScreen;
     // Export sheet: on the top bar only while a layout sheet is on screen – the ways out for that sheet alone (and all the sheets as one PDF)
     { const xb = el('button', { type: 'button', id: 'wsSheetExp', hidden: true, title: 'Export this sheet: PDF, JPG or DXF of the sheet on screen, or all the sheets as one PDF', html: I.export + '<span>Export sheet</span><span class="tChev" aria-hidden="true">▾</span>' }), xm = el('div', { id: 'wsSheetExpM', hidden: true, role: 'menu' });

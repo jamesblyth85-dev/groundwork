@@ -68,9 +68,11 @@
     return v;
   }
   function syncScaleUI() {
-    const v = scaleValue(), m = state.model, D = v ? +v : (m ? m.plan.D : 0);
-    $('scaleVal').textContent = D ? '1:' + D + (v ? '' : ' (auto)') : 'auto';
+    const v = scaleValue(), m = state.model, live = msLiveD(), D = live || (v ? +v : (m ? m.plan.D : 0));
+    $('scaleVal').textContent = D ? '1:' + D + (v || live !== (m && m.plan.D) ? '' : ' (auto)') : 'auto';
+    if (live && v && document.activeElement !== $('scaleCustom')) $('scaleCustom').value = String(live);   // (shown only: the plan is drawn at it when the view settles)
   }
+  window.__scaleLive = () => { try { syncScaleUI(); } catch (e) { /* the page is still starting */ } };   // called as the view zooms
   let redrawTimer = null;
   function queueRedraw(delay) {
     clearTimeout(redrawTimer);

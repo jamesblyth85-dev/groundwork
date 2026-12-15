@@ -92,7 +92,7 @@
   // the others are kept as a snapshot, with the plan last drawn for them (so going back to one does not fetch it again unless its scale or view changed)
   state.layouts = [{ id: 'L' + Date.now().toString(36), name: '' }]; state.lay = 0;
   const PRESET_NAME = { povlmap: 'Planning overlays map', floodmap: 'Flooding overlays map', fsmap: 'Flood study map', fsdep: 'Flood depth plan', fslev: 'Flood level plan', fsdv: 'Flood hazard (D×V) plan', exsite: 'Existing site plan', prsite: 'Proposed site plan', concept: 'Concept services plan', dd: 'Due diligence plan', drain: 'Catchment plan', extc: 'External catchment plan', earth: 'Earthworks concept plan', loc: 'Locality plan', all: 'Infrastructure map', sewer: 'Sewer map', water: 'Water map', storm: 'Stormwater map' };
-  const LAY_BOX = ['detShow', 'detSvc', 'detPovl', 'detFlood'], LAY_IDS = ['drainMode', 'detailMode', 't_title', 'opacity'];
+  const LAY_BOX = ['detShow', 'detSvc', 'detPovl', 'detFlood'], LAY_IDS = ['drainMode', 'detailMode', 't_title', 'opacity', 'showContours', 'showContLabels', 'contLabelMode'];   // (the contours: their own on each sheet, whatever the investigation step has on in model space)
   const layName = j => { const L = state.layouts[j]; if (!L) return ''; if (L.name) return L.name; const pk = j === state.lay && !state.ms ? state.preset : L.snap && L.snap.preset; return PRESET_NAME[pk] || 'Layout'; };
   function layGrab() {
     const c = {}, put = el => { if (el && el.id) c[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; };

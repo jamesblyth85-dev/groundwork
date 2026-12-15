@@ -167,6 +167,7 @@
       const mapEl = document.createElement('div'); mapEl.className = 'smMap'; box.appendChild(mapEl);
       const map = new maplibregl.Map({ container: mapEl, style: gsLive(), center: [153.0251, -27.4698], zoom: 10.6, minZoom: 4, maxZoom: 20.5, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 120 });
       map.touchZoomRotate.disableRotation(); SM.map = map;
+      if (window.ResizeObserver) new ResizeObserver(() => { try { map.resize(); } catch (e) { /* the map has gone */ } }).observe(mapEl);   // the map fills its box whenever the box changes size (a panel opened or closed, the window resized)
       const ui = document.createElement('div'); ui.className = 'smUi'; SM.ui = ui;
       ui.innerHTML = '<div class="smZoom"><button type="button" data-z="1" title="Zoom in">+</button><button type="button" data-z="-1" title="Zoom out">−</button></div>'
         + '<div class="smLayer"><button type="button" data-l="map" class="on">Map</button><button type="button" data-l="aer">Aerial</button></div>'

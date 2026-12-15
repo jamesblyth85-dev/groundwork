@@ -36,7 +36,7 @@ function propLotsSvg(model, o, tf) {
 // ---- proposed (new) services drawn in: heavier solid lines in the colour of the service, with their size and material; fittings with the usual symbols, larger
 const PSVC_SHORT = { 'water/main': 'WATER MAIN', 'water/conn': 'WATER PROPERTY SERVICE', 'sewer/main': 'SEWER', 'sewer/rising': 'SEWER RISING MAIN', 'sewer/conn': 'SEWER PROPERTY CONNECTION', 'storm/main': 'STORMWATER', 'power/main': 'UNDERGROUND POWER', 'ohpower/main': 'OVERHEAD POWER', 'comms/main': 'COMMUNICATIONS', 'comms/oh': 'OVERHEAD COMMUNICATIONS', 'gas/main': 'GAS MAIN', 'gas/conn': 'GAS PROPERTY SERVICE' };
 function propSvcSvg(model, o, tf) {
-  const L = (o.shapes || []).filter(s => s && s.psvc && s.pts && s.pts.length >= (s.type === 'circle' ? 1 : 2)); if (!L.length) return ''; const out = [], fs = 2.3 * TS;
+  const L = (o.shapes || []).filter(s => s && s.psvc && s.pts && s.pts.length >= (s.type === 'circle' ? 1 : 2)); if (!L.length) return ''; const out = [], fs = 3.2 * TS * DES;
   for (const s of L) { const u = s.psvc, col = (UG[u.cat] || {}).color || '#000', lay = 'PR-SERVICES-' + String(u.cat).toUpperCase();
     if (s.type === 'circle') { const q = tf(s.pts[0][0], s.pts[0][1]), sy = ugSymbol(u.sym || 'io', 0, 0); out.push(`<g data-layer="${lay}" transform="translate(${f2(q[0])} ${f2(q[1])}) scale(1.4)"><path d="${sy.d}" fill="${sy.fill === 'none' ? 'none' : sy.fill || '#fff'}" stroke="${col}" stroke-width="0.35"/></g>`);
       if (u.label || u.note) out.push(`<text data-layer="${lay}" x="${f2(q[0] + 2.2)}" y="${f2(q[1] - 1.6)}" font-size="${f2(fs)}" fill="${col}" stroke="#fff" stroke-width="0.5" paint-order="stroke">${esc(String(u.label || u.note).toUpperCase())}</text>`); continue; }

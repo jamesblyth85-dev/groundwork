@@ -161,6 +161,12 @@
   // model space was moved or zoomed (ws.js tells us when the view settles): when the view gets near the edge of what was fetched, or has been zoomed in or out a fair
   // way, the plan is fetched again around the middle of the view at a scale that brings the text back to its size. The old plan stays until the new one is ready.
   const niceD = d => { if (!(d > 0)) return 500; const e = Math.pow(10, Math.floor(Math.log10(d)) - 1); return Math.max(20, Math.min(10000, Math.round(d / e) * e)); };
+  function msLiveD() {   // model space: the scale on the screen right now, as the view is zoomed (the plan is drawn again at it once the view has been still a moment)
+    const V = window.__wsView, m = state.model; if (!state.ms || !V || !V.cur || !m || m.locality || !m.plan || !m.plan.ms || state.sheet) return 0;
+    const c = V.cur(); if (!c || !(c.s > 0)) return 0;
+    const d = m.plan.D * MS_K / c.s;   // (model space's paper is at true size, MS_K screen px to the mm, when the plan is drawn at 1:D) if (!(d > 0) || Math.abs(d / m.plan.D - 1) < 0.005) return m.plan.D;
+    const e = Math.pow(10, Math.max(0, Math.floor(Math.log10(d)) - 2)); return Math.round(d / e) * e;   // (three figures: 1:437, 1:1240)
+  }
   function msCheck() {
     const V = window.__wsView, m = state.model, plan = $('plan'); if (!state.ms || !V || !V.cur || !m || m.locality || !m.plan || !m.plan.ms || state.sheet || !state.rec || state.busy) return;
     const c = V.cur(), P = m.plan.paper, g = m.plan.pad || SP.PG.pan, W = plan.clientWidth, H = plan.clientHeight; if (!c || !W || !H) return;
@@ -193,7 +199,7 @@
     const done = () => { if (svcHeld) { svcHeld = false; svcLoading--; if (!state.busy && !pendingRedraw) hideLoading(); } };
     try {
       const o = Object.assign(opts(), { reuse: m0 }), model = await SP.generate(state.rec, o, () => {}); if (stale()) return;
-      model.svc = {}; model.zone = m0.zone; model.zoneWhy = m0.zoneWhy; model.zoneTried = m0.zoneTried; if (m0.hose) model.hose = m0.hose; model.bFitInfo = m0.bFitInfo; model.epochsTried = m0.epochsTried;
+      model.svc = {}; if (m0.flood) model.flood = m0.flood; model.zone = m0.zone; model.zoneWhy = m0.zoneWhy; model.zoneTried = m0.zoneTried; if (m0.hose) model.hose = m0.hose; model.bFitInfo = m0.bFitInfo; model.epochsTried = m0.epochsTried;
       const ep = currentEpoch(); let href = null;
       const prev = fetchImagery.lastFor === m0 && fetchImagery.last ? { cv: fetchImagery.last, bbox: m0.imgBBox, epoch: fetchImagery.lastEpoch } : null;
       const jobs = [ep && $('showAerial').checked && !ulCan() ? fetchImagery(model, ep, (d, n) => { if (!stale()) $('loadingMsg').textContent = 'Fetching the aerial imagery round the view – ' + d + ' of ' + n + ' tiles…'; }, { live: aerLiveStart(), prev, focus: G, cancel: stale }).then(h => { href = h; }, () => {}) : null];   // the aerial, the services and the overlays on show are all fetched before the plan is swapped, so nothing blinks
@@ -208,7 +214,7 @@
       if (showAll) { const V = window.__wsView, pl = $('plan'), P = model.plan, ew = P.paper.w + 2 * P.pad, eh = P.paper.h + 2 * P.pad; if (V && V.put && pl.clientWidth) V.put(P.pc[0], P.pc[1], Math.min(pl.clientWidth / ew, pl.clientHeight / eh) * 0.98);
         setStatus('View expanded' + (state.msRing > 1 ? ' (' + state.msRing + ' rings)' : '') + ': all that is loaded is in view – zoom in and move about without waiting.', 'ok'); }
     } catch (e) { if (!stale()) setStatus('Model space could not be fetched around the view: ' + (e.message || e), 'warn'); }
-    finally { done(); if (tok === msTok) msHud(false); }
+    finally { done(); if (tok === msTok) msHud(false); requestAnimationFrame(syncScaleUI); }
   }
   async function layAdd() {
     if (state.busy) return; const opts2 = Object.keys(PRESET_NAME).filter(k => PRESETS[k] && PRESETS[k].type === 'layout').map(k => ({ label: PRESET_NAME[k], value: k, primary: k === 'concept' }));
@@ -264,7 +270,12 @@
     if (j === state.lay) { const to = j > 0 ? j - 1 : 1; layGo(to).then(() => { state.layouts.splice(j, 1); if (state.lay > j) state.lay--; renderSheets(); render(); setStatus('Layout sheet ' + nm + ' deleted.', 'ok'); }); return; }
     state.layouts.splice(j, 1); if (state.lay > j) state.lay--; render(); setStatus('Layout sheet ' + nm + ' deleted.', 'ok');
   }
-  function layMove(j, d) { const t = j + d; if (t < 0 || t >= state.layouts.length) return; const L = state.layouts; [L[j], L[t]] = [L[t], L[j]]; if (state.lay === j) state.lay = t; else if (state.lay === t) state.lay = j; render(); }
+  function layMove(j, d) { layMoveTo(j, j + d); }
+  function layMoveTo(from, to) {   // a layout sheet moved to another place in the order (Move up / down, or dragging its tab): the drawing numbers go by the order, so they follow
+    const L = state.layouts; if (state.busy || from === to || !L[from] || to < 0 || to >= L.length) return;
+    const cur = L[state.lay], [x] = L.splice(from, 1); L.splice(to, 0, x); state.lay = Math.max(0, L.indexOf(cur));
+    renderSheets(); render(); setStatus('Layout sheet moved: ' + layName(to) + ' is now ' + layDwg(to) + ' – the drawing numbers follow the order of the sheets.', 'ok');
+  }
   function syncTitle(prevKey, key) {
     const nt = PRESET_TITLE[key]; if (!nt) return; const cur = $('t_title').value.trim();
     if (!cur || cur === 'EXISTING SITE PLAN' || cur === PRESET_TITLE[prevKey]) $('t_title').value = nt;

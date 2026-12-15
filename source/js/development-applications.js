@@ -297,17 +297,33 @@ if (typeof document !== 'undefined') (() => {
       const G = window.__msViewGround && window.__msViewGround(); if (!G) { say('Open model space to search the view.', 'warn'); return null; }
       poly = G.map(g => { const ll = TM.inv(g[0], g[1], s.zone); return { Lat: ll[0], Lng: ll[1] }; }); poly.push(Object.assign({}, poly[0]));
       vr = Math.max(...poly.map(p => distM(s.lat, s.lng, p.Lat, p.Lng)));
-      if (vr > 6000) { say('The view is too big to search (over 6 km across from the site): zoom in a little first.', 'warn'); return null; } }
+      if (vr > 20000) { say('The view is too big to search (it reaches over 20 km from the site): zoom in a little first.', 'warn'); return null; } }
     const radius = Math.round(+$('daRadius').value);
-    if (!poly && !(radius >= 10 && radius <= 5000)) { say('The radius must be 10 m to 5000 m.', 'warn'); return null; }
+    if (!poly && !(radius >= 10 && radius <= 20000)) { say('The radius must be 10 m to 20 km (20000 m).', 'warn'); return null; }
     const incDA = $('daDA').checked, incBA = $('daBA').checked; if (!incDA && !incBA) { say('Tick at least one kind of application.', 'warn'); return null; }
     const fv = $('daFrom').value, tv = $('daTo').value; let from = fv ? new Date(fv + 'T00:00:00').getTime() : null, to = tv ? new Date(tv + 'T23:59:59').getTime() : null;
     if (from && !to) to = Date.now() + 864e5; if (to && !from) from = new Date('2000-01-01T00:00:00').getTime();
     if (from && to && from > to) { say('The start date is after the end date.', 'warn'); return null; }
     return Object.assign({ site: s, lat: s.lat, lng: s.lng, radius, from, to, df: $('daDF').value === 'decided' ? 'decided' : 'submitted', incDA, incBA }, poly ? { view: true, poly, radius: Math.round(vr) } : {});
   }
+  const BIG_R = 5000;   // a search reaching further than this (m) is checked with the person first
+  function bigAsk(q) {   // a big search: say it may take a long time and find too many, and offer to narrow it down first. Resolves true to go ahead.
+    return new Promise(res => {
+      const kinds = q.incDA && q.incBA ? 'development and building applications' : q.incDA ? 'development applications only' : 'building applications only';
+      const dates = q.from || q.to ? (q.df === 'decided' ? 'decided ' : 'lodged ') + (q.from ? new Date(q.from).toLocaleDateString('en-AU') : '') + ' to ' + (q.to ? new Date(Math.min(q.to, Date.now())).toLocaleDateString('en-AU') : 'now') : 'all dates';
+      const w = dialog('This is a big search',
+        '<p>' + (q.view ? 'The view reaches ' : 'This searches ') + fmtDist(q.radius) + (q.view ? ' from the site.' : ' round the site.') + ' A search that big covers a large part of the city: it may take a long time (several minutes), and it can find thousands of applications, which are slow to locate, list and download.</p>' +
+        '<p>At the moment it is ' + esc(kinds) + ', ' + esc(dates) + '.</p>' +
+        '<p>Would you like to cancel and narrow it down first – a smaller radius, a shorter date range, or only development or only building applications – and then search again?</p>',
+        [['Cancel and refine', 'no', true], ['Search anyway', 'go']]);
+      let done = false; const fin = v => { if (!done) { done = true; ob.disconnect(); res(v); } };
+      const ob = new MutationObserver(() => { if (!w.isConnected) fin(false); }); ob.observe(document.body, { childList: true });   // (closed any other way: cancelled)
+      w.querySelector('[data-k=go]').onclick = () => { fin(true); w.remove(); };
+    });
+  }
   async function find(opt) {
     const q = readQ(opt); if (!q) return;
+    if (q.radius > BIG_R && !(await bigAsk(q))) { say('Search cancelled. Narrow it down (radius, dates, development or building) and press Find again.'); if (!q.view) { $('daRadius').focus(); $('daRadius').select(); } return; }
     if (!proxy()) { paintConn(); say('Set up the Development.i connection first (Connection, below).', 'warn'); q1('.daConn').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const gen = ++S.gen;
     Object.assign(S, { key: q.site.key, site: q.site, q, apps: [], byId: {}, docs: {}, subs: {}, pos: {}, open: {}, matches: {}, visible: [], num: {} });
@@ -425,7 +441,7 @@ if (typeof document !== 'undefined') (() => {
     return '<div class="daDoc' + (hit ? ' hit' : '') + '" data-doc="' + esc(d.documentId) + '"' + (d._sub ? ' data-sub="1"' : '') + '>' +
       '<span class="daExt ' + esc(ext) + '">' + esc(ext || '?') + '</span>' +
       '<div class="daDn"><a data-a="prev" title="Preview: ' + esc(d.fileName) + '">' + hl(d.fileName) + '</a><small>' + hl(d.category || '') + ' · ' + esc(d.fileDate || '') + ' · ' + fmtKB(d.fileSize) + (t && t.n ? ' · ' + t.n + ' pp' : '') + '</small></div>' +
-      '<span class="daDa"><button type="button" class="daIb" data-a="prev" title="Preview">' + I.eye + '</button><a class="daIb" href="' + esc(docUrl(d, false)) + '" download title="Download">' + I.down + '</a></span></div>';
+      '<span class="daDa"><button type="button" class="daIb" data-a="prev" title="Preview">' + I.eye + '</button><a class="daIb" href="' + esc(docUrl(d, false)) + '" download data-a="dl" title="Download (its progress shows at the bottom right)">' + I.down + '</a></span></div>';
   }
   function paintDocs(id) { for (const el of document.querySelectorAll('#daList .daApp[data-id="' + id + '"] .daDl, #daPop .daApp[data-id="' + id + '"] .daDl')) el.innerHTML = docsHtml(id); }
   const findDoc = (id, did) => [].concat((S.docs[id] || {}).list || [], (S.subs[id] || {}).list || []).find(d => d.documentId === did) || null;
@@ -446,6 +462,9 @@ if (typeof document !== 'undefined') (() => {
       w.querySelector('.daPvT').innerHTML = '<b>' + esc(d.fileName) + '</b><small>' + esc((a ? a.ramId + ' · ' : '') + (d.category || '') + ' · ' + (d.fileDate || '') + ' · ' + fmtKB(d.fileSize)) + ' · ' + (pv.i + 1) + ' of ' + lst.length + '</small>';
       w.querySelector('[data-m=dl]').href = docUrl(d, false); w.querySelector('[data-m=tab]').href = u;
       const f = document.createElement('iframe'); f.title = 'Document preview'; f.src = u; w.querySelector('iframe').replaceWith(f);
+      const bd = w.querySelector('.daPvBd'); let ld = bd.querySelector('.daPvLd'); if (!ld) { ld = document.createElement('div'); ld.className = 'daPvLd'; bd.appendChild(ld); }   // (a large document takes a while to come: say so until it shows)
+      ld.textContent = 'Loading ' + (d.fileName || 'the document') + (d.fileSize ? ' (' + fmtKB(d.fileSize) + ')' : '') + '…'; ld.hidden = false;
+      const off = () => { if (pv && pv.lst[pv.i] === d) ld.hidden = true; }; f.addEventListener('load', off); setTimeout(off, 120000);
     };
     show(pv.i, page);
     { // drag the corner to resize the window (the frame is covered while dragging, so the PDF doesn't take the pointer)
@@ -454,7 +473,7 @@ if (typeof document !== 'undefined') (() => {
       grip.addEventListener('pointermove', e => { if (!st) return; box.style.width = Math.max(420, Math.min(innerWidth - 16, st.w + 2 * (e.clientX - st.x))) + 'px'; box.style.height = Math.max(300, Math.min(innerHeight - 16, st.h + 2 * (e.clientY - st.y))) + 'px'; });
       const end = () => { st = null; box.classList.remove('sizing'); }; grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
     }
-    w.addEventListener('click', e => { if (e.target === w) return closePv(); const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m; if (k === 'x') closePv(); else if (k === 'p') show(pv.i - 1); else if (k === 'n') show(pv.i + 1); });
+    w.addEventListener('click', e => { if (e.target === w) return closePv(); const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m; if (k === 'dl') { e.preventDefault(); dlDoc(lst[pv.i]); } else if (k === 'x') closePv(); else if (k === 'p') show(pv.i - 1); else if (k === 'n') show(pv.i + 1); });
     w.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closePv(); } else if (e.key === 'ArrowLeft') show(pv.i - 1); else if (e.key === 'ArrowRight') show(pv.i + 1); });
     w.focus();
   }
@@ -551,6 +570,45 @@ if (typeof document !== 'undefined') (() => {
   function prog(t, frac, stop) { const p = $('daProg'); if (!p) return; p.hidden = false; $('daProgT').textContent = t; $('daProgF').style.width = frac == null ? '30%' : Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%'; if (stop !== undefined) { progStop = stop; $('daProgX').hidden = !stop; } }
   function stopProg() { const p = $('daProg'); if (p) p.hidden = true; progStop = null; if ($('daProgX')) $('daProgX').hidden = true; }
 
+  // ---- downloads on their way: a tray at the bottom right of the screen (over the preview too), a line for each with the size so far and Stop
+  const fmtMB = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  const dlPath = d => '/DocumentSearch/downloadFile?fileId=' + encodeURIComponent(d.documentId) + '&fileName=' + encodeURIComponent(d.fileName || 'document') + '&flag=true&fileType=' + encodeURIComponent(d.fileextension || 'pdf');
+  function dlItem(name, onStop) {
+    let tray = $('daDlTray'); if (!tray) { tray = document.createElement('div'); tray.id = 'daDlTray'; document.body.appendChild(tray); }
+    const row = document.createElement('div'); row.className = 'daDlRow';
+    row.innerHTML = '<div class="daDlT"><b></b><button type="button" class="daLink">Stop</button></div><span class="daDlTrack"><span class="daDlF"></span></span><small></small>';
+    row.querySelector('b').textContent = name; row.querySelector('b').title = name; row.querySelector('button').onclick = onStop;
+    tray.appendChild(row);
+    const it = {
+      set(got, tot, note) {   // got and tot in bytes (tot 0: size not known yet)
+        const f = tot > 0 ? Math.min(1, got / tot) : null; row.classList.toggle('ind', f == null); row.querySelector('.daDlF').style.width = f == null ? '' : Math.round(f * 100) + '%';
+        row.querySelector('small').textContent = (note ? note + (got ? ' – ' : '') : '') + (got ? fmtMB(got) + (tot > 0 ? ' of ' + fmtMB(tot) + ' (' + Math.round(f * 100) + '%)' : '') : '');
+      },
+      done() { row.remove(); if (!tray.children.length) tray.remove(); }
+    };
+    it.set(0, 0, 'Asking Development.i for it…'); return it;
+  }
+  async function readBody(r, onBytes, stopped) {   // a response read as it comes in, telling onBytes(bytes so far, total or 0) on the way
+    const len = +(r.headers && r.headers.get && r.headers.get('content-length')) || 0;
+    if (!r.body || !r.body.getReader) { const b = new Uint8Array(await r.arrayBuffer()); onBytes(b.length, len || b.length); return b; }
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) {
+      if (stopped && stopped()) { try { rd.cancel(); } catch (e) { /* already closed */ } throw new Error('stopped'); }
+      const { value, done } = await rd.read(); if (done) break; parts.push(value); got += value.length; onBytes(got, len);
+    }
+    const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+  }
+  async function dlDoc(d) {   // one document, saved to the computer, with its progress in the tray
+    const ac = new AbortController(), exp = (+d.fileSize || 0) * 1024, ext = String(d.fileextension || 'pdf').toLowerCase(); let stopped = false;
+    let name = safeName(d.fileName || 'document', 150); if (ext && !name.toLowerCase().endsWith('.' + ext)) name += '.' + ext;
+    const it = dlItem(name, () => { stopped = true; ac.abort(); });
+    try {
+      const r = await req(dlPath(d), { signal: ac.signal }), b = await readBody(r, (g, l) => it.set(g, l || exp, 'Downloading'), () => stopped);
+      saveBlob(new Blob([b], { type: (r.headers.get && r.headers.get('content-type')) || 'application/octet-stream' }), name); say('Downloaded ' + name + ' (' + fmtMB(b.length) + ').', 'ok');
+    } catch (e) { say(stopped ? 'Download stopped: ' + name + '.' : 'Could not download ' + name + ': ' + e.message, stopped ? '' : 'err'); }
+    finally { it.done(); }
+  }
+
   // ---- PDF text
   function ftDialog() {
     if (S.ft.run) return;
@@ -573,17 +631,21 @@ if (typeof document !== 'undefined') (() => {
     const stop = () => S.ft.stop || gen !== S.gen, refresh = debounce(() => { if (S.terms.length) apply(true); else ftBtn(); }, 1200);
     prog('Starting the PDF reader…', 0, () => { S.ft.stop = true; });
     try { await pdfLib(); } catch (e) { S.ft.run = false; stopProg(); say('The PDF reader could not start: ' + e.message, 'err'); return; }
+    const tot = docs.reduce((t, d) => t + (+d.fileSize || 0) * 1024, 0), got = new Map(), ac = new AbortController(); let last = 0;
+    const halt = () => { S.ft.stop = true; ac.abort(); }, it = dlItem('Reading ' + docs.length + ' PDF' + (docs.length === 1 ? '' : 's') + ' for the keyword search', halt);
+    const show = force => { const now = Date.now(); if (!force && now - last < 150) return; last = now; let sum = 0; for (const v of got.values()) sum += v; it.set(sum, Math.max(tot, sum), n + ' of ' + docs.length + ' read');
+      if (gen === S.gen) prog('Reading PDFs… ' + n + ' of ' + docs.length + (bad ? ' (' + bad + ' failed)' : '') + ' – ' + fmtMB(sum) + (tot ? ' of about ' + fmtMB(tot) : '') + ' downloaded', tot ? (sum + n * 1) / (tot + docs.length) : n / docs.length, halt); };
     await pool(docs, 3, async d => {
       try {
-        const buf = await (await req('/DocumentSearch/downloadFile?fileId=' + encodeURIComponent(d.documentId) + '&fileName=' + encodeURIComponent(d.fileName || 'document') + '&flag=true&fileType=pdf')).arrayBuffer();
+        const buf = (await readBody(await req(dlPath(Object.assign({}, d, { fileextension: 'pdf' })), { signal: ac.signal }), g => { got.set(d, g); show(); }, stop)).buffer;
         if (stop()) return;
         const pages = await pdfText(buf, stop), rec = { pages, n: pages.length, at: Date.now() };
         if (pages.reduce((t, p) => t + p.trim().length, 0) < 20) { rec.noText = true; blank++; } else ok++;
         S.text[d.documentId] = rec; await idbPut(d.documentId, rec);
       } catch (e) { bad++; }
-      n++; if (gen === S.gen) { prog('Reading PDFs… ' + n + ' of ' + docs.length + (bad ? ' (' + bad + ' failed)' : ''), n / docs.length, () => { S.ft.stop = true; }); refresh(); }
+      n++; show(true); if (gen === S.gen) refresh();
     }, stop);
-    S.ft.run = false; stopProg(); apply(true);
+    it.done(); S.ft.run = false; stopProg(); apply(true);
     say((S.ft.stop ? 'Stopped. ' : '') + 'Read ' + ok + ' PDF' + (ok === 1 ? '' : 's') + (blank ? ', ' + blank + ' had no text (scanned)' : '') + (bad ? ', ' + bad + ' could not be read' : '') + '. The keyword box now searches their text.', 'ok');
   }
 
@@ -615,12 +677,18 @@ if (typeof document !== 'undefined') (() => {
       jobs.push({ d, nm }); idx.push([a.ramId, a._addr, a.progress, a.stage, a.applicationType, fmtDate(a._rec), fmtDate(a._dec), d.fileName, d.category, d.fileDate, d.fileSize, nm]);
     }
     if (!jobs.length) { stopProg(); say(one ? 'This application has no documents online.' : 'No documents to download.', 'warn'); return; }
-    const files = [], bad = []; let n = 0;
+    const files = [], bad = [], ac = new AbortController(), got = new Map(); let n = 0, last = 0;
+    const tot = jobs.reduce((t, j) => t + (+j.d.fileSize || 0) * 1024, 0), stop = () => { stopped = true; ac.abort(); };
+    const it = dlItem((one ? folder(apps[0]) : 'Development applications') + '.zip', stop);
+    const show = force => { const now = Date.now(); if (!force && now - last < 150) return; last = now; let sum = 0; for (const v of got.values()) sum += v;
+      const t = 'Downloading ' + jobs.length + ' document' + (jobs.length === 1 ? '' : 's') + ' (' + n + ' done)'; prog(t + ' – ' + fmtMB(sum) + (tot ? ' of about ' + fmtMB(tot) : '') + '…', tot ? sum / tot : n / jobs.length, stop); it.set(sum, Math.max(tot, sum), t); };
+    show(true);
     await pool(jobs, 4, async j => {
-      try { const b = await (await req('/DocumentSearch/downloadFile?fileId=' + encodeURIComponent(j.d.documentId) + '&fileName=' + encodeURIComponent(j.d.fileName || 'document') + '&flag=true&fileType=' + encodeURIComponent(j.d.fileextension || 'pdf'))).arrayBuffer();
-        files.push({ name: j.nm, data: new Uint8Array(b), date: j.d._iso ? new Date(j.d._iso + 'T12:00:00') : null }); } catch (e) { bad.push(j.nm); }
-      n++; prog('Downloading ' + n + ' of ' + jobs.length + ' documents…', n / jobs.length, () => { stopped = true; });
+      try { const b = await readBody(await req(dlPath(j.d), { signal: ac.signal }), g => { got.set(j, g); show(); }, () => stopped);
+        files.push({ name: j.nm, data: b, date: j.d._iso ? new Date(j.d._iso + 'T12:00:00') : null }); } catch (e) { if (!stopped) bad.push(j.nm); }
+      n++; show(true);
     }, () => stopped);
+    it.done();
     if (stopped) { stopProg(); say('Download stopped.'); return; }
     files.sort((x, y) => x.name < y.name ? -1 : 1);
     const enc = new TextEncoder();
@@ -689,6 +757,7 @@ if (typeof document !== 'undefined') (() => {
       e.preventDefault();
       if (a === 'prev') { const row = t.closest('.daDoc'), d = row && findDoc(id, row.dataset.doc); if (d) preview(id, d); }
       else if (a === 'hp') { const d = findDoc(id, t.dataset.doc); if (d) preview(id, d, +t.dataset.pg || 0); }
+      else if (a === 'dl') { const row = t.closest('.daDoc'), d = row && findDoc(id, row.dataset.doc); if (d) dlDoc(d); }
       else if (a === 'zip') zip([S.byId[id]], null);
       else if (a === 'retry') { delete S.docs[id]; paintDocs(id); }
       else if (a === 'subs') { fetchSubs(id).then(() => paintDocs(id)); paintDocs(id); }

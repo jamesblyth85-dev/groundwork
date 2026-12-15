@@ -72,8 +72,8 @@ PG.setMode = function (m, frame, side, rep) {   // rep: a map of its own size (t
 };
 PG.setMode('sketch');
 // text size on the plan (labels, legend, info strip): 1 = normal; the +/- buttons change it
-let TS = 1;
-const setTS = o => { const v = +(o && o.textScale); TS = v > 0 ? Math.min(3.4, Math.max(o && o.repBox ? 0.2 : 0.4, v)) : 1; };   // (the site report's A4 maps can go smaller)
+let TS = 1, DES = 1;   // TS: the text size; DES: the design labels' size on top of it (larger in model space, where text is drawn at half size, so the levels and grades read on the screen)
+const setTS = o => { const v = +(o && o.textScale); TS = v > 0 ? Math.min(3.4, Math.max(o && o.repBox ? 0.2 : 0.4, v)) : 1; DES = o && o.planType === 'model' ? 1.6 : 1; };   // (the site report's A4 maps can go smaller)
 
 // outline of the picture window: a rectangle with a square notch taken out of the bottom-left corner for the compass
 function windowPath(win) {
