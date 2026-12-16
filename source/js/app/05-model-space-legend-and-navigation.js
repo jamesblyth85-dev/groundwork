@@ -238,7 +238,7 @@
       state.frame = 'pbg'; state.preset = 'exsite'; state.planType = 'sketch'; applyPreset(key, true);
       const p = PRESETS[key] || {}; if (!p.povl) { for (const b of povlBoxes()) b.checked = false; state.povlOff = []; syncPovlAll(); } if (!p.flood) floodPick('off');
       $('showLegend').checked = $('showInfo').checked = true; $('t_title').value = PRESET_TITLE[key] || PRESET_TITLE.exsite;
-      $('scale').value = ''; setCustom(''); state.viewOff = [0, 0]; $('panx').value = 0; $('pany').value = 0; state.ts = 1; state.tsBefore = null;
+      $('scale').value = ''; setCustom(''); state.viewOff = [0, 0]; $('panx').value = 0; $('pany').value = 0; state.ts = APPN === 'Groundwork' && key === 'loc' ? 1.4 : 1; state.tsBefore = null;   // (Groundwork's locality plan: its text 140%)
       $('opacity').value = '70'; $('buildings').checked = false;   // (sheets: the aerial 30% see-through; the building outlines off, still in Layers)
       return layGrab();
     } finally { state.ms = ms; layPut(keep); }
@@ -375,7 +375,7 @@
       if (wasLay && !init) { state.tsBefore = state.ts; setDetail(false); }
       setSvcTicks(p.svc || ALL_SVC); $('showFlow').checked = $('showLevels').checked = $('drainMode').checked = $('hydAn').checked = false;
       $('connNotes').checked = !!p.svc && p.svc.includes('water');   // property connection notes: only in the maps that show water
-      if (wasLay || pc !== nc) { state.ts = nc === 'loc' ? 3.2 : 1.4; $('showLegend').checked = $('showInfo').checked = false; }   // infrastructure and locality plans: larger text and no legend / site details box until switched on
+      if (wasLay || pc !== nc) { state.ts = nc === 'loc' ? (APPN === 'Groundwork' ? 1.4 : 3.2) : 1.4; $('showLegend').checked = $('showInfo').checked = false; }   // infrastructure and locality plans: larger text and no legend / site details box until switched on
     }
     if (!init && !!prev.loc !== !!p.loc) { $('scale').value = ''; setCustom(''); state.viewOff = [0, 0]; $('panx').value = 0; $('pany').value = 0; }   // a locality plan and a site plan need very different scales: back to automatic
     const sameExtent = isLay && wasLay && !!prev.side === !!p.side;
