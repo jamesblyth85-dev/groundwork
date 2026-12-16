@@ -558,7 +558,7 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   #wsMenu .wsMb { height:24px; background:transparent; border:0; border-radius:3px; color:var(--t1); font:inherit; font-size:12.5px; padding:0 10px; cursor:default; box-shadow:none; }
   #wsMenu .wsMb:hover, #wsMenu .wsMb.open, #wsMenu .wsMb:focus-visible { background:var(--c3); color:#fff; outline:none; }
   #wsPbg { width:auto; flex:none; display:block; border-radius:2px; user-select:none; -webkit-user-drag:none; }
-  #wsTop > #wsPbg { height:42px; margin:0 0 0 16px; align-self:center; }   /* Groundwork: as tall as its own logo, far right of that line */
+  #wsTop > #wsPbg { height:42px; margin:0 0 0 auto; padding-left:16px; align-self:center; }   /* always at the far right of the line, with or without the address box beside it */   /* Groundwork: as tall as its own logo, far right of that line */
   #wsMenu #wsPbg { height:24px; margin:0 2px 0 10px; }   /* Sandpit: on the menu bar with its logo */
   #wsMenu .wsMsp { flex:1; }
   #wsMenu .ib { width:26px; height:24px; }
@@ -629,8 +629,6 @@ body.ws .wsPane .manual details > summary{display:list-item}body.ws #detManual{d
   .wsTg .ib.wsSwBtn .lb { white-space:nowrap; } .wsTg .ib.wsSwBtn.on .lb { color:#fff; }
   .wsTg .ib.wsSwBtn:focus:not(:focus-visible) { outline:none; } .wsTg .ib.wsSwBtn { border:0 !important; }
   /* the short description beside the address search */
-  #wsAddr .wsBlurb { flex:0 1 360px; min-width:0; margin-left:14px; font-size:11.5px; line-height:1.35; color:#b8b8b8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  @media (max-width: 1300px) { #wsAddr .wsBlurb { display:none; } }
 
 /* a sheet just made (a new cross section): its row in Sheets is outlined in the logo colour for a moment */
 body.ws #sheetList .sheetRow.fresh { outline: 1.5px solid #a4532c; outline-offset: 1px; border-radius: 6px; transition: outline-color .6s; }
@@ -695,7 +693,6 @@ body.ws #tipBox { bottom:52px; }
   body.noplan #wsModeBan { display:none; }
   body.modeCD #wsCanvas { box-shadow:inset 0 3px 0 #a4532c; } body.modeSI #wsCanvas { box-shadow:inset 0 3px 0 #fff; }
   @media (max-width: 1300px) { #wsModeBan .mbTx small { display:none; } }
-  @media (max-width: 1750px) { #wsAddr .wsBlurb { display:none; } }
   @media (max-width: 1450px) { #wsMode .mT small { display:none; } #wsMode .wsModeB { padding:6px 10px 6px 8px; } #wsMode .mSw { margin:0 4px; } }
   /* the rail: a label under each icon */
   #wsRail { width:70px !important; overflow-y:auto; overflow-x:hidden; gap:1px; }
@@ -841,7 +838,6 @@ body.ws #tipBox { bottom:52px; }
   body.ws #wsHero #addr:focus { border-color:#fff; box-shadow:0 0 0 4px rgba(164,83,44,.45); }
   body.ws #wsHero #go { height:54px; padding:0 32px; font-size:17px; border-radius:27px; }
   body.ws #wsHero #wsAddr .wsAddrIc { left:19px; width:22px; height:22px; } body.ws #wsHero #wsAddr .wsAddrIc svg { width:22px; height:22px; }
-  body.ws #wsHero #wsAddr .wsBlurb { display:none; }
   #wsHero .hActs { display:flex; flex-wrap:wrap; gap:8px; }
   #wsHero .hBtn { display:inline-flex; align-items:center; gap:8px; padding:8px 13px; background:#262626; color:#eee; border:1px solid #474747; border-radius:9px; font:inherit; font-size:13.5px; cursor:pointer; }
   #wsHero .hBtn:hover { background:#333; border-color:#777; } #wsHero .hBtn svg { width:18px; height:18px; flex:none; } #wsHero .hBtn kbd { margin-left:2px; }
@@ -1449,7 +1445,6 @@ body.spQaOn #wsMenu { height:32px; }
 #spRb .rbAddrW { display:flex; flex-direction:column; gap:4px; padding:6px 4px 0; width:min(520px, 46vw); }
 #spRb .rbAddrH { font-size:12px; color:#aaa; }
 #spAddrSlot #wsAddr { display:flex !important; align-items:center; gap:6px; margin:0; width:100%; min-width:0; flex:none; height:34px; padding:0; background:transparent; border:0; }
-#spAddrSlot #wsAddr .wsBlurb { display:none; }
 #spAddrSlot #wsAddr .addrwrap { flex:1; min-width:0; }
 #spAddrSlot #wsAddr input#addr { height:32px; font-size:14.5px; }
 #spAddrSlot #wsAddr #go { height:32px; padding:0 16px; font-size:14px; }

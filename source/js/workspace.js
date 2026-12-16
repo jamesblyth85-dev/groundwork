@@ -139,7 +139,6 @@
   // top ribbon: brand, address, project, edit, export
   const brand = el('div', { id: 'wsBrand', title: SPA ? 'Sandpit – the concept design: earthworks, drainage, services and lots' : 'Groundwork – the site as it is: the lot, contours, services, overlays and drainage' }, [el('span', { class: 'gwMark', html: SPA ? SP_MARK : GW_MARK }), el('b', { html: SPA ? 'SAND<i>PIT</i>' : 'GROUND<i>WORK</i>' })]); top.appendChild(brand);
   const addrBox = el('div', { id: 'wsAddr' }); top.appendChild(addrBox); addrBox.append(el('span', { class: 'wsAddrIc', html: I.search }), $('addr').closest('.addrwrap'), $('go'));
-  addrBox.appendChild(el('span', { class: 'wsBlurb', text: 'Enter a Queensland address for an A1 site plan with the lot, contours, services and aerial, ready to design on and export.' }));
   { const r1 = el('div', { id: 'wsTop2' }); while (top.lastChild && top.lastChild !== addrBox) r1.insertBefore(top.lastChild, r1.firstChild); top.appendChild(r1); top.__r1 = r1; }
   { const r0 = $('cardAddr').querySelector('.row'); if (r0 && !r0.querySelector('input,button,select')) r0.style.display = 'none'; }
   $('addr').placeholder = 'Queensland address, e.g. 37 Glenbrae St, The Gap'; $('addr').removeAttribute('autofocus');
