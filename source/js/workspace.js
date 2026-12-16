@@ -1274,6 +1274,7 @@
     // the start map behind the card: a live street map of Brisbane to pan, zoom and pick a lot on (the card stays as it was if the map can't load)
     const smBox = el('div', { id: 'wsStartMap' }); hero.insertBefore(smBox, hero.firstChild);
     hero.querySelector('.hCard').insertAdjacentHTML('beforeend', '<p class="hMapTip">Or move about the map: zoom in until the lot boundaries show, then click a lot to open it.</p>');
+    heroSearch.insertAdjacentHTML('beforebegin', '<p class="hFindTip">Find the site on the map (zoom in and click its lot), or type an address below to be taken straight there.</p>');   // (shown over the start map, just above its search box)
     const smSync = np => { const M = window.__startMap; if (!M) return; if (np && !hero.classList.contains('hMapTry')) { hero.classList.add('hMapTry', 'hMap'); body.classList.add('smOn'); smPh(true); M.open(smBox, () => { hero.classList.add('hMapOk'); }, () => { hero.classList.remove('hMap', 'hMapOk'); body.classList.remove('smOn'); smPh(false); }); }
       else if (!np && hero.classList.contains('hMapTry')) { hero.classList.remove('hMapTry', 'hMap', 'hMapOk'); body.classList.remove('smOn'); smPh(false); if (!(M.adopt && M.adopt())) M.close(); } };   // (a site opened: the map stays, as the aerial under model space)
     let smPh0 = null; const smPh = on => { const a = $('addr'); if (!a) return; if (on) { if (smPh0 == null) smPh0 = a.placeholder; a.placeholder = 'Enter the address'; } else if (smPh0 != null) { a.placeholder = smPh0; smPh0 = null; } };   // (the map's search box: just 'Enter the address')
@@ -1281,6 +1282,10 @@
     const syncHero = () => { const np = noplanNow(); smSync(np); if (hero.hidden === !np && (np ? addrBox.parentNode === heroSearch : addrBox.parentNode !== heroSearch)) return; hero.hidden = !np;
       if (np && addrBox.parentNode !== heroSearch) heroSearch.appendChild(addrBox); else if (!np && addrBox.parentNode === heroSearch) { if (SPA && window.__spAddrSlot && !body.classList.contains('wsPhone')) window.__spAddrSlot.appendChild(addrBox); else top.insertBefore(addrBox, gProj); } };   // (Sandpit: the search goes into the ribbon's Site tab)
     new MutationObserver(syncHero).observe(body, { attributes: true, attributeFilter: ['class'] }); syncHero();
+    if (!SPA && !phone) {   // Groundwork: no side panel on the opening screen (just the map and its search); the Site step opens once a site is found, unless a panel was opened meanwhile
+      let shut = false; setTimeout(() => { if (noplanNow()) { openPane(null); shut = true; } }, 0);
+      new MutationObserver(() => { if (shut && !noplanNow()) { shut = false; if (panel.classList.contains('closed')) openPane('steps'); } }).observe(body, { attributes: true, attributeFilter: ['class'] });
+    }
     // the status bar: the whole message on hover (long ones are cut short to fit)
     { const st = $('status'); if (st) { const f = () => { const t = S0(st.textContent); if (st.title !== t) st.title = t; }; new MutationObserver(f).observe(st, { childList: true, characterData: true, subtree: true }); f(); } }
 
