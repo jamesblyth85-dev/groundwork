@@ -767,6 +767,117 @@
         else if (mode === 'pts3' && e.key === 'Backspace') { e.preventDefault(); const l = pts3[pts3.length - 1]; if (l) { if (l.b) l.b = null; else pts3.pop(); hint('Last point removed. Click point ' + (pts3.filter(p => p.b).length + 1) + ' on the proposed plan.'); refresh(); } }
       });
 
+      // ---- locate by tracing (Groundwork): the overlay's drawing in a pop-out window, the site boundary traced over it by hand; the traced stretches are moved
+      // onto the drawing's own lines closest to them, and the drawing is placed so that outline sits on the subject site boundary
+      (function () {
+        const btn = $('ovTrace'); if (!btn) return;
+        if (APPN !== 'Groundwork') { btn.remove(); return; }
+        let dlg = null, ov = null, vb = null, base = null, lines = [], cur = null, hov = null, down = null;
+        const svgNS = NS, el = (tag, a) => { const e = document.createElementNS(svgNS, tag); for (const n in a) e.setAttribute(n, a[n]); return e; };
+        function build() {
+          dlg = document.createElement('div'); dlg.id = 'trDlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'trTitle');
+          dlg.innerHTML = '<div class="trBox"><div class="trHd"><b id="trTitle">Locate by tracing the site boundary</b><span id="trName"></span><button type="button" class="btn sm" id="trX" title="Close without placing (Esc)">×</button></div>'
+            + '<p class="trTip">Click round the site boundary on the drawing (corners are best: the lines you trace are snapped to the drawing\'s own lines nearest them). Click the first point again to close the outline, or press Enter (or double-click) to end a line and start another. Scroll to zoom, drag to move about.</p>'
+            + '<div class="trView" id="trView"><svg id="trSvg" tabindex="0" xmlns="http://www.w3.org/2000/svg"><g id="trDraw"></g><g id="trMarks"></g></svg></div>'
+            + '<div class="trFt"><button type="button" class="btn sm" id="trUndo" title="Take off the last point (Backspace)">Undo point</button><button type="button" class="btn sm" id="trEnd" title="End this line and start another (Enter)">End line</button><button type="button" class="btn sm" id="trClear">Clear</button><button type="button" class="btn sm" id="trFitV" title="Show the whole drawing">Whole drawing</button>'
+            + '<span id="trMsg"></span><button type="button" class="btn sm" id="trCancel">Cancel</button><button type="button" class="btn sm pri" id="trGo" title="Place the overlay so the traced outline sits on the site boundary">Locate site</button></div></div>';
+          document.body.appendChild(dlg);
+          const svg = $('trSvg');
+          $('trX').onclick = $('trCancel').onclick = () => close(false);
+          $('trUndo').onclick = undo; $('trEnd').onclick = () => { endLine(); draw(); }; $('trClear').onclick = () => { lines = []; cur = null; draw(); };
+          $('trFitV').onclick = () => { setVb(fullBox(), 0.04); draw(); }; $('trGo').onclick = locate;
+          svg.addEventListener('wheel', e => { e.preventDefault(); const q = svgPt(e), f = Math.pow(1.0015, e.deltaY); const w = Math.max(1e-3 * base.W, Math.min(4 * base.W, vb[2] * f)), h = vb[3] * w / vb[2]; vb = [q[0] - (q[0] - vb[0]) * w / vb[2], q[1] - (q[1] - vb[1]) * h / vb[3], w, h]; applyVb(); draw(); }, { passive: false });
+          svg.addEventListener('pointerdown', e => { try { svg.focus({ preventScroll: true }); } catch (_) { /* ignore */ } down = { id: e.pointerId, x: e.clientX, y: e.clientY, vb: vb.slice(), pan: e.button !== 0, moved: false }; try { svg.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } e.preventDefault(); });
+          svg.addEventListener('pointermove', e => {
+            if (down && e.pointerId === down.id) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (down.moved || Math.hypot(dx, dy) > 4) { down.moved = true; const k = down.vb[2] / svg.clientWidth; vb = [down.vb[0] - dx * k, down.vb[1] - dy * k, vb[2], vb[3]]; applyVb(); svg.classList.add('pan'); return; } }
+            hov = svgPt(e); if (cur && cur.pts.length) marks();
+          });
+          svg.addEventListener('pointerup', e => { const d = down; down = null; svg.classList.remove('pan'); if (!d || e.pointerId !== d.id) return; if (d.moved) { draw(); return; } if (!d.pan) click(svgPt(e)); });
+          svg.addEventListener('pointerleave', () => { hov = null; marks(); });
+          svg.addEventListener('dblclick', e => { e.preventDefault(); endLine(); draw(); });
+          svg.addEventListener('contextmenu', e => e.preventDefault());
+          window.addEventListener('keydown', e => {   // while the window is open its keys are its own (the plan's shortcuts wait)
+            if (dlg.hidden) return; e.stopPropagation();
+            if (e.key === 'Escape') { e.preventDefault(); close(false); }
+            else if (e.key === 'Enter' && !/BUTTON/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); endLine(); draw(); }
+            else if (e.key === 'Backspace' || ((e.ctrlKey || e.metaKey) && /^z$/i.test(e.key))) { e.preventDefault(); undo(); }
+          }, true);
+        }
+        // the drawing is shown in its own coordinates: x right, y up on the drawing; on screen 1 drawing unit = base.k preview units, y down
+        const toV = p => [(p[0] - base.x0) * base.k, (base.y1 - p[1]) * base.k], toL = q => [q[0] / base.k + base.x0, base.y1 - q[1] / base.k];
+        const svgPt = e => { const svg = $('trSvg'), m = svg.getScreenCTM(); const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; };
+        const pxU = () => vb[2] / Math.max(1, $('trSvg').clientWidth);   // preview units per screen pixel
+        const applyVb = () => $('trSvg').setAttribute('viewBox', vb.map(v => v.toFixed(3)).join(' '));
+        const fullBox = () => { const B = SP.ovLocalBox({ doc: ov.doc }); return B.map(toV); };
+        function setVb(C, pad) {
+          const xs = C.map(p => p[0]), ys = C.map(p => p[1]); let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const w0 = (x1 - x0) || 1, h0 = (y1 - y0) || 1; x0 -= w0 * pad; x1 += w0 * pad; y0 -= h0 * pad; y1 += h0 * pad;
+          const svg = $('trSvg'), ar = (svg.clientWidth || 800) / (svg.clientHeight || 500); let w = x1 - x0, h = y1 - y0; if (w / h < ar) { const nw = h * ar; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / ar; y0 -= (nh - h) / 2; h = nh; }
+          vb = [x0, y0, w, h]; applyVb();
+        }
+        function open() {
+          ov = state.ov; if (!ov || !state.model || state.model.locality) { setStatus('Open a site and import an overlay first.', 'warn'); return; }
+          setMode(null);
+          if (!dlg) build();
+          const B = SP.ovLocalBox({ doc: ov.doc }), xs = B.map(p => p[0]), ys = B.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = Math.max(x1 - x0, y1 - y0) || 1, k = 1000 / W;
+          base = { x0, y1, k, W: 1000 };
+          const o = { overlay: Object.assign({}, ov, { T: { s: 1, r: 0, tx: 0, ty: 0 }, crop: null, op: 1, show: true, lineCol: null, _vis: null, _visKey: null }), ovIdx: 0 };
+          let g = SP.overlaySvg(o, (x, y) => [(x - x0) * k, (y1 - y) * k], { x: -1e7, y: -1e7, w: 2e7, h: 2e7 }, 1000 / k);
+          g = g.replace(/^<g id="ovl"/, '<g').replace(/stroke-width="([\d.]+)"/g, (m, w) => 'stroke-width="' + (0.7 + 1.6 * +w).toFixed(2) + '"');
+          $('trDraw').innerHTML = g;
+          const sv = ov._trace; lines = sv ? sv.map(l => ({ pts: l.pts.map(p => p.slice()), closed: !!l.closed, tol: l.tol })) : []; cur = null;
+          $('trName').textContent = ov.name || ''; $('trMsg').textContent = '';
+          dlg.hidden = false;
+          requestAnimationFrame(() => { setVb((ov.crop || ov.frame ? SP.ovLocalBox(ov) : B).map(toV), 0.08); draw(); try { $('trSvg').focus(); } catch (_) { /* ignore */ } });
+        }
+        function close(keep) { if (!dlg) return; if (keep !== false || lines.length) ov._trace = lines.filter(l => l.pts.length).map(l => ({ pts: l.pts, closed: l.closed, tol: l.tol })); dlg.hidden = true; down = null; }
+        function click(q) {
+          const p = toL(q), tol = 14 * pxU() / base.k;
+          if (!cur) { cur = { pts: [], closed: false, tol }; lines.push(cur); }
+          const P = cur.pts, last = P[P.length - 1];
+          if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < 3 * pxU() / base.k) { endLine(); draw(); return; }   // the second click of a double-click
+          if (P.length >= 3 && Math.hypot(p[0] - P[0][0], p[1] - P[0][1]) < 10 * pxU() / base.k) { cur.closed = true; endLine(); draw(); return; }   // back on the first point: the outline is closed
+          P.push(p); cur.tol = Math.min(cur.tol, tol); draw();
+        }
+        function endLine() { if (cur && cur.pts.length < 2) lines.splice(lines.indexOf(cur), 1); cur = null; }
+        function undo() {
+          if (!cur) { const l = lines[lines.length - 1]; if (!l) return; if (l.closed) { l.closed = false; cur = l; draw(); return; } cur = l; }
+          cur.pts.pop(); if (!cur.pts.length) { lines.splice(lines.indexOf(cur), 1); cur = null; } draw();
+        }
+        let snapC = null;
+        function draw() {
+          const g = $('trMarks'); g.innerHTML = ''; const px = pxU(), use = lines.filter(l => l.pts.length >= 2);
+          snapC = use.length ? SP.ovSnapTrace(ov.doc, use) : null;
+          for (const l of lines) {   // the lines as clicked (dashed)
+            if (!l.pts.length) continue; const V = l.pts.map(toV);
+            g.appendChild(el(l.closed ? 'polygon' : 'polyline', { points: V.map(v => v[0].toFixed(2) + ',' + v[1].toFixed(2)).join(' '), fill: 'none', stroke: '#a4532c', 'stroke-width': (1.2 * px).toFixed(4), 'stroke-dasharray': (5 * px) + ' ' + (4 * px), opacity: 0.8 }));
+            for (const v of V) g.appendChild(el('circle', { cx: v[0], cy: v[1], r: 3 * px, fill: '#fff', stroke: '#a4532c', 'stroke-width': 1.2 * px }));
+          }
+          if (snapC) for (const l of snapC.lines) {   // the same lines on the drawing's own linework
+            const V = l.pts.map(toV); g.appendChild(el(l.closed ? 'polygon' : 'polyline', { points: V.map(v => v[0].toFixed(2) + ',' + v[1].toFixed(2)).join(' '), fill: l.closed ? 'rgba(164,83,44,0.08)' : 'none', stroke: '#a4532c', 'stroke-width': (3 * px).toFixed(4), 'stroke-linejoin': 'round', opacity: 0.9 }));
+            V.forEach((v, i) => { if (l.corner[i]) g.appendChild(el('rect', { x: v[0] - 3.5 * px, y: v[1] - 3.5 * px, width: 7 * px, height: 7 * px, fill: '#a4532c' })); });
+          }
+          marks();
+          const n = use.length, msg = !n ? 'Nothing traced yet.' : snapC.snapped + ' of ' + snapC.edges + ' traced stretches follow a line on the drawing' + (snapC.snapped < snapC.edges ? ' (the others are used as traced)' : '') + '.';
+          $('trMsg').textContent = msg; $('trGo').disabled = !n; $('trUndo').disabled = !lines.length; $('trEnd').disabled = !cur;
+        }
+        function marks() {   // the line from the last point to the pointer
+          const g = $('trMarks'); const r = g.querySelector('.trRub'); if (r) r.remove();
+          if (!cur || !cur.pts.length || !hov) return; const a = toV(cur.pts[cur.pts.length - 1]), px = pxU();
+          const ln = el('line', { class: 'trRub', x1: a[0], y1: a[1], x2: hov[0], y2: hov[1], stroke: '#a4532c', 'stroke-width': 1.2 * px, 'stroke-dasharray': (3 * px) + ' ' + (3 * px) }); ln.style.pointerEvents = 'none'; g.appendChild(ln);
+        }
+        function locate() {
+          endLine(); const use = lines.filter(l => l.pts.length >= 2); if (!use.length) return;
+          const sn = SP.ovSnapTrace(ov.doc, use), f = SP.ovFitTrace(sn.lines, state.model, ov.doc);
+          if (!f) { $('trMsg').textContent = 'Those lines could not be fitted to the site boundary. Trace at least two sides (corner to corner).'; return; }
+          close(true); pushUndo(); ov.T = f.T; ov.fit = { method: 'trace' }; state.ov = ov; apply('Placing the overlay on the traced boundary…');
+          const md = f.md, good = f.cov > 0.3 && md < 1.5;
+          setStatus('Overlay located from the traced boundary: ' + sn.snapped + ' of ' + sn.edges + ' traced stretches followed the drawing\'s lines; on the site they lie within ' + (md < 0.05 ? '5 cm' : md.toFixed(2) + ' m') + ' of the boundary on average, covering ' + Math.round(100 * Math.min(1, f.cov)) + '% of it.'
+            + (f.ambig ? ' It fits about as well turned another way: check it, and use Flip 180° about the site if it is the wrong way round.' : f.how === 'north' ? ' The north arrow on the drawing decided which way round.' : '') + (good ? '' : ' Check it: trace more of the boundary if it is out.'), good && !f.ambig ? 'ok' : 'warn');
+        }
+        btn.onclick = () => { btn.blur(); open(); };
+        window.__trDbg = () => base; window.__trLines = () => snapC && snapC.lines; window.__trRaw = () => lines;   // (for the tests)
+      })();
+
       // ---- project file
       window.__ovSave = () => state.ovs.length ? state.ovs.map(saveOne) : null;
       const saveOne = ov => {

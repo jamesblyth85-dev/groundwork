@@ -428,3 +428,123 @@ function ovRotGuess(doc, model, r0) {
   let bestR = r0, bd = 9; for (let k = -4; k <= 4; k++) { const r = pg.a - pi.a + k * Math.PI / 2, d = Math.abs(ovAng(r - r0)); if (d < bd) { bd = d; bestR = ovAng(r); } }
   return { r: bestR, aligned: true, share: pi.share };
 }
+
+// ---- a site boundary traced by hand over the drawing (the trace preview): each traced stretch is moved onto the drawing's own line closest to it,
+// the corners are where those lines meet, and the traced outline is then fitted to the subject site boundary
+function ovTraceSegs(doc) {   // the drawing's lines as segments [ax, ay, bx, by] (no hatching, text, contours or surface faces)
+  if (doc._trSegs) return doc._trSegs; const S = [];
+  for (const p of doc.prims || []) {
+    if (p.hatch || p.vtxt || p.tin || p.ct) continue;
+    if (p.k === 'p') { const P = p.P; for (let i = 0; i + 1 < P.length; i++) S.push([P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]]); if (p.c && P.length > 2) S.push([P[P.length - 1][0], P[P.length - 1][1], P[0][0], P[0][1]]); }
+    else if (p.k === 'f') for (const r of p.L) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; S.push([a[0], a[1], b[0], b[1]]); }
+  }
+  doc._trSegs = S; return S;
+}
+function ovSnapLine(a, b, segs, tol) {   // the drawing's line closest to the traced stretch a-b (within tol, near parallel, running along a good part of it): { p, d } or null
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1e-12) return null;
+  const ux = dx / L, uy = dy / L, nx = -uy, ny = ux, x0 = Math.min(a[0], b[0]) - tol, x1 = Math.max(a[0], b[0]) + tol, y0 = Math.min(a[1], b[1]) - tol, y1 = Math.max(a[1], b[1]) + tol, C = [];
+  for (const s of segs) {
+    if (Math.max(s[0], s[2]) < x0 || Math.min(s[0], s[2]) > x1 || Math.max(s[1], s[3]) < y0 || Math.min(s[1], s[3]) > y1) continue;
+    const sx = s[2] - s[0], sy = s[3] - s[1], sl = Math.hypot(sx, sy); if (sl < 1e-12 || Math.abs((sx * ux + sy * uy) / sl) < 0.978) continue;   // within about 12° of the trace
+    const t0 = (s[0] - a[0]) * ux + (s[1] - a[1]) * uy, t1 = (s[2] - a[0]) * ux + (s[3] - a[1]) * uy, o0 = (s[0] - a[0]) * nx + (s[1] - a[1]) * ny, o1 = (s[2] - a[0]) * nx + (s[3] - a[1]) * ny;
+    const lo = Math.max(0, Math.min(t0, t1)), hi = Math.min(L, Math.max(t0, t1)); if (hi - lo < Math.min(0.02 * L, 0.3 * tol)) continue;
+    const at = t => Math.abs(t1 - t0) < 1e-12 ? (o0 + o1) / 2 : o0 + (o1 - o0) * (t - t0) / (t1 - t0), oa = at(lo), ob = at(hi);
+    if (Math.abs(oa) > tol || Math.abs(ob) > tol) continue;
+    C.push({ lo, hi, oa, ob, o: (oa + ob) / 2, w: hi - lo });
+  }
+  if (!C.length) return null;
+  // the pieces grouped into lines (pieces lying on one straight line: a boundary drawn dashed or in bits is one line); the closest line that runs along the trace wins
+  C.sort((p, q) => Math.abs(p.o) - Math.abs(q.o)); if (C.length > 400) C.length = 400;
+  const band = Math.max(0.03 * tol, 0.002 * L); let best = null;
+  for (const sd of C) {
+    const m = (sd.ob - sd.oa) / Math.max(1e-12, sd.hi - sd.lo), on = t => sd.oa + m * (t - sd.lo), memb = []; let w = 0, wo = 0;
+    for (const c of C) if (Math.abs(c.oa - on(c.lo)) <= band && Math.abs(c.ob - on(c.hi)) <= band) { memb.push(c); w += c.w; wo += c.w * Math.abs(c.o); }
+    const cov = Math.min(1, w / L), sc = Math.min(1, cov / 0.4) * Math.exp(-3 * Math.pow(wo / w / tol, 2)); if (!best || sc > best.sc) best = { sc, memb, cov };   // closeness first: a line running along 40% of the stretch or more counts as running along it
+  }
+  if (best.cov < 0.1) return null;
+  let Sw = 0, St = 0, So = 0, Stt = 0, Sto = 0;   // a straight line through the group (o = m t + c, along the trace)
+  for (const c of best.memb) for (const [t, o] of [[c.lo, c.oa], [c.hi, c.ob]]) { Sw += c.w; St += c.w * t; So += c.w * o; Stt += c.w * t * t; Sto += c.w * t * o; }
+  const den = Sw * Stt - St * St, m = Math.abs(den) > 1e-12 * Sw * Sw * (L * L + 1) ? (Sw * Sto - St * So) / den : 0, c = (So - m * St) / Sw, dl = Math.hypot(1, m);
+  return { p: [a[0] + nx * c, a[1] + ny * c], d: [(ux + nx * m) / dl, (uy + ny * m) / dl], cov: best.cov };
+}
+// lines: [{ pts: [[x, y]…] (drawing coordinates), closed, tol }] → the same lines on the drawing's linework, with which points are true corners
+function ovSnapTrace(doc, lines) {
+  const segs = ovTraceSegs(doc); let ns = 0, ne = 0;
+  const out = lines.filter(l => l.pts.length >= 2).map(ln => {
+    const P = ln.pts, n = P.length, cl = !!ln.closed && n >= 3, m = cl ? n : n - 1, tol = ln.tol, Ls = [];
+    for (let i = 0; i < m; i++) { const a = P[i], b = P[(i + 1) % n], s = ovSnapLine(a, b, segs, tol); ne++; if (s) ns++; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; Ls.push(s || { p: a, d: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], raw: true }); }
+    const cross = (A, B) => { const det = A.d[0] * B.d[1] - A.d[1] * B.d[0]; if (Math.abs(det) < Math.sin(8 * Math.PI / 180)) return null; const t = ((B.p[0] - A.p[0]) * B.d[1] - (B.p[1] - A.p[1]) * B.d[0]) / det; return [A.p[0] + A.d[0] * t, A.p[1] + A.d[1] * t]; };
+    const proj = (A, q) => { const t = (q[0] - A.p[0]) * A.d[0] + (q[1] - A.p[1]) * A.d[1]; return [A.p[0] + A.d[0] * t, A.p[1] + A.d[1] * t]; };
+    const V = [], corner = [];
+    for (let i = 0; i < n; i++) {
+      const prev = cl ? Ls[(i - 1 + m) % m] : i > 0 ? Ls[i - 1] : null, next = cl ? Ls[i % m] : i < m ? Ls[i] : null;
+      let v = prev && next ? cross(prev, next) : null; if (v && Math.hypot(v[0] - P[i][0], v[1] - P[i][1]) > 4 * tol) v = null;   // a corner far from where it was clicked is not trusted
+      corner.push(!!v);
+      if (!v) { const q = []; if (prev) q.push(proj(prev, P[i])); if (next) q.push(proj(next, P[i])); v = [q.reduce((s, z) => s + z[0], 0) / q.length, q.reduce((s, z) => s + z[1], 0) / q.length]; }
+      V.push(v);
+    }
+    return { pts: V, closed: cl, corner, raw: Ls.map(l => !!l.raw) };
+  });
+  return { lines: out, snapped: ns, edges: ne };
+}
+function ovIcpOpen(D, Q, T0, iters) {   // slide the traced points onto the site outline (one way: the trace may cover only part of it)
+  let T = Object.assign({}, T0);
+  for (let it = 0; it < iters; it++) {
+    const loc = [], gro = [], dd = [];
+    for (const p of D) { const g = ovToGround(T, p[0], p[1]), n = ovNearRing(g, Q); loc.push(p); gro.push(n.q); dd.push(n.d); }
+    const med = dd.slice().sort((a, b) => a - b)[dd.length >> 1], cut = Math.max(2.5 * med, 1e-6), L2 = [], G2 = [];
+    for (let i = 0; i < dd.length; i++) if (dd[i] <= cut) { L2.push(loc[i]); G2.push(gro[i]); }
+    if (L2.length < 4) break; const sol = ovSolve(L2, G2); if (!sol) break;
+    const moved = Math.hypot(sol.T.tx - T.tx, sol.T.ty - T.ty) + Math.abs(sol.T.r - T.r) * 10 + Math.abs(Math.log(sol.T.s / T.s)) * 10; T = sol.T; if (moved < 1e-7) break;
+  }
+  return T;
+}
+// the snapped trace (ovSnapTrace().lines) fitted to the subject site: each full side of the trace is tried on each side of the site (both ways round), scored by how close
+// the whole trace then lies to the boundary and how much of the boundary it covers, and the best few are slid into place
+function ovFitTrace(lines, model, doc) {
+  const outer = ((subjOut(model).outer) || []).filter(r => r.length >= 3).map(ovClean).sort((a, b) => Math.abs(ovAreaS(b)) - Math.abs(ovAreaS(a)));
+  const L = lines.filter(l => l.pts.length >= 2); if (!outer.length || !L.length) return null;
+  const Q = outer[0], aQ = Math.abs(ovAreaS(Q)), sz = Math.sqrt(aQ), cQ = ovCentroid(Q), perQ = Q.reduce((s, p, i) => s + Math.hypot(p[0] - Q[(i + 1) % Q.length][0], p[1] - Q[(i + 1) % Q.length][1]), 0);
+  const segsOf = l => { const S = [], n = l.pts.length; for (let i = 0; i < (l.closed ? n : n - 1); i++) S.push([l.pts[i], l.pts[(i + 1) % n]]); return S; }, TS = [].concat(...L.map(segsOf));
+  const tot = TS.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0); if (tot <= 0) return null;
+  const dense = k => { const st = tot / k, out = []; for (const [a, b] of TS) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / st)); for (let j = 0; j <= n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } return out; };
+  const D1 = dense(90), D2 = dense(260), QD = ovDense(Q, 120);
+  const rings = L.filter(l => l.closed && l.pts.length >= 3).map(l => ({ r: l.pts, a: Math.abs(ovAreaS(l.pts)) }));
+  const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+  const cost = (T, D) => {
+    let s = 0; for (const p of D) { const g = ovToGround(T, p[0], p[1]); s += Math.min(ovNearRing(g, Q).d, 0.3 * sz); } const md = s / D.length;
+    let cv = 0; const tl = 0.04 * sz / T.s; for (const q of QD) { const l = ovToLocal(T, q[0], q[1]); for (const [a, b] of TS) if (segD(l, a, b) < tl) { cv++; break; } } cv /= QD.length;
+    let io = 0; for (const R of rings) io += 1 - ovIoU(R.r.map(p => ovToGround(T, p[0], p[1])), Q, R.a * T.s * T.s, aQ);
+    return { c: 2 * md / sz + 0.4 * (1 - cv) + 0.5 * io / Math.max(1, rings.length), md, cv };
+  };
+  // the full sides of the trace (corner to corner); with none, every traced stretch
+  let E = [];
+  for (const l of L) { const ci = l.pts.map((_, i) => i).filter(i => l.corner[i]); if (l.closed) { if (ci.length >= 2) for (let k = 0; k < ci.length; k++) E.push([l.pts[ci[k]], l.pts[ci[(k + 1) % ci.length]]]); } else for (let k = 0; k + 1 < ci.length; k++) E.push([l.pts[ci[k]], l.pts[ci[k + 1]]]); }
+  if (!E.length) E = TS.slice();
+  const eMax = Math.max(...E.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]))); E = E.filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.04 * eMax).sort((u, v) => Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]) - Math.hypot(u[1][0] - u[0][0], u[1][1] - u[0][1])).slice(0, 14);
+  const hyps = [];
+  for (const [p0, p1] of E) for (let i = 0; i < Q.length; i++) {
+    const q0 = Q[i], q1 = Q[(i + 1) % Q.length]; if (Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) < 0.005 * perQ) continue;
+    for (const [g0, g1] of [[q0, q1], [q1, q0]]) { const T = ovFrom2(p0, p1, g0, g1); if (!T || !(T.s > 0)) continue; hyps.push({ T, k: cost(T, D1).c }); }
+  }
+  if (!hyps.length) return null;
+  hyps.sort((a, b) => a.k - b.k); const keep = [];
+  for (const h of hyps) { if (keep.length >= 10) break; if (keep.every(k => Math.abs(ovAng(k.T.r - h.T.r)) > 0.03 || Math.hypot(k.T.tx - h.T.tx, k.T.ty - h.T.ty) > 0.05 * sz || Math.abs(Math.log(k.T.s / h.T.s)) > 0.03)) keep.push(h); }
+  const fin = keep.map(h => {
+    let T = h.T, c0 = cost(T, D2);
+    const U = rings.length === 1 && L.length === 1 ? ovIcp(rings[0].r, Q, T, 14) : ovIcpOpen(D2, Q, T, 16), c1 = cost(U, D2); if (c1.c <= c0.c + 0.002) { T = U; c0 = c1; }
+    return { T, c: c0.c, md: c0.md, cv: c0.cv };
+  }).sort((a, b) => a.c - b.c);
+  // near equal answers (a plain lot traced all round fits both ways round): the north arrow, then the neighbouring lots and the street name, decide
+  const near = fin.filter(h => h.c <= fin[0].c + 0.02 && Math.abs(ovAng(h.T.r - fin[0].T.r)) > 0.3);
+  let best = fin[0], how = '';
+  if (near.length) {
+    const cand = [fin[0]].concat(near), NA = doc && doc.type !== 'img' ? ovNorth(doc) : null;
+    if (NA && NA.conf > 0.6) { best = cand.slice().sort((a, b) => Math.abs(ovAng(a.T.r - NA.r)) - Math.abs(ovAng(b.T.r - NA.r)))[0]; how = 'north'; }
+    else {
+      try { const ft = doc ? ovFeatures(doc, model, cQ, sz) : null; if (ft && ft.any) { for (const h of cand) { const f = ft.score(h.T); h.f = 0.10 * f.lots + 0.14 * f.street; } const srt = cand.slice().sort((a, b) => (a.c - a.f) - (b.c - b.f)); if ((srt[1].c - srt[1].f) - (srt[0].c - srt[0].f) > 0.03) { best = srt[0]; how = 'features'; } } } catch (e) { /* the closest fit stands */ }
+      if (!how) best = cand.slice().sort((a, b) => Math.abs(ovAng(a.T.r)) - Math.abs(ovAng(b.T.r)))[0];   // nothing to go by: the way that turns the drawing least (most are drawn about north up)
+    }
+  }
+  return { T: best.T, md: best.md, cov: best.cv, cost: best.c, ambig: near.length > 0 && !how, how, alts: near.length };
+}

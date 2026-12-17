@@ -1465,3 +1465,13 @@ body.spNoRail:not(.wsPhone) #wsRail { display:none !important; }
 #spRb .rbChk.mixed .rbCk { background:linear-gradient(#a4532c,#a4532c) center/8px 2px no-repeat; border-color:#a4532c; }
 #spRb .rbB[hidden] { display:none; }
 #sheetTabs .sTab.want { box-shadow:inset 0 -3px 0 #a4532c; color:#fff; }
+  /* Locate by tracing: the overlay's drawing in a pop-out window */
+  #trDlg { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:320; display:flex; align-items:center; justify-content:center; padding:2vh 2vw; }
+  #trDlg[hidden] { display:none; }
+  #trDlg .trBox { background:#fff; color:#000; border:1.5px solid #000; width:100%; height:100%; max-width:1600px; display:flex; flex-direction:column; gap:6px; padding:10px 12px; box-shadow:0 6px 30px rgba(0,0,0,.35); }
+  #trDlg .trHd { display:flex; align-items:center; gap:10px; } #trDlg .trHd b { text-transform:uppercase; letter-spacing:.04em; } #trDlg #trName { flex:1; color:#555; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #trDlg .trTip { margin:0; font-size:13px; color:#333; }
+  #trDlg .trView { flex:1; min-height:200px; border:1px solid #bbb; background:#fff; position:relative; overflow:hidden; }
+  #trDlg #trSvg { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; user-select:none; } #trDlg #trSvg.pan { cursor:grabbing; }
+  #trDlg .trFt { display:flex; align-items:center; gap:6px; flex-wrap:wrap; } #trDlg #trMsg { flex:1; font-size:13px; color:#333; min-width:200px; }
+  #trDlg #trSvg:focus { outline:none; }

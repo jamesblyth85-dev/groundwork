@@ -1473,6 +1473,16 @@ body.spNoRail:not(.wsPhone) #wsRail { display:none !important; }
 #spRb .rbChk.mixed .rbCk { background:linear-gradient(#a4532c,#a4532c) center/8px 2px no-repeat; border-color:#a4532c; }
 #spRb .rbB[hidden] { display:none; }
 #sheetTabs .sTab.want { box-shadow:inset 0 -3px 0 #a4532c; color:#fff; }
+  /* Locate by tracing: the overlay's drawing in a pop-out window */
+  #trDlg { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:320; display:flex; align-items:center; justify-content:center; padding:2vh 2vw; }
+  #trDlg[hidden] { display:none; }
+  #trDlg .trBox { background:#fff; color:#000; border:1.5px solid #000; width:100%; height:100%; max-width:1600px; display:flex; flex-direction:column; gap:6px; padding:10px 12px; box-shadow:0 6px 30px rgba(0,0,0,.35); }
+  #trDlg .trHd { display:flex; align-items:center; gap:10px; } #trDlg .trHd b { text-transform:uppercase; letter-spacing:.04em; } #trDlg #trName { flex:1; color:#555; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #trDlg .trTip { margin:0; font-size:13px; color:#333; }
+  #trDlg .trView { flex:1; min-height:200px; border:1px solid #bbb; background:#fff; position:relative; overflow:hidden; }
+  #trDlg #trSvg { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none; user-select:none; } #trDlg #trSvg.pan { cursor:grabbing; }
+  #trDlg .trFt { display:flex; align-items:center; gap:6px; flex-wrap:wrap; } #trDlg #trMsg { flex:1; font-size:13px; color:#333; min-width:200px; }
+  #trDlg #trSvg:focus { outline:none; }
 </style>
 </head>
 <body>
@@ -1839,6 +1849,7 @@ body.spNoRail:not(.wsPhone) #wsRail { display:none !important; }
           <div class="drow">
             <button class="btn sm tgl" id="ovMove" type="button" aria-pressed="false" title="Drag the proposed plan to move it. Drag a corner square to scale it, or the round handle to rotate it (hold Shift to turn in 5 degree steps)">Move / rotate / scale</button>
             <button class="btn sm tgl" id="ov3" type="button" aria-pressed="false" title="Locate the proposed plan with three reference points: click a point on the proposed plan, then the place on the existing plan it belongs, three times">Locate with 3 points</button>
+            <button class="btn sm" id="ovTrace" type="button" title="Open the overlay's drawing in a pop-out window and trace round the site boundary on it: the traced lines are snapped to the drawing's own lines nearest them, and the overlay is placed so that outline sits on the site boundary">Locate by tracing…</button>
             <button class="btn sm" id="ovFit" type="button" title="Fit the proposed site boundary to the subject site boundary again">Fit to site boundary</button> <button class="btn sm" id="ovFlip" type="button" title="Turn the overlay half a turn (180°) about the middle of the site: for a rectangular site where the plan landed the wrong way round">Flip 180° about the site</button>
           </div>
           <div class="drow">
@@ -9025,6 +9036,126 @@ function ovRotGuess(doc, model, r0) {
   let bestR = r0, bd = 9; for (let k = -4; k <= 4; k++) { const r = pg.a - pi.a + k * Math.PI / 2, d = Math.abs(ovAng(r - r0)); if (d < bd) { bd = d; bestR = ovAng(r); } }
   return { r: bestR, aligned: true, share: pi.share };
 }
+
+// ---- a site boundary traced by hand over the drawing (the trace preview): each traced stretch is moved onto the drawing's own line closest to it,
+// the corners are where those lines meet, and the traced outline is then fitted to the subject site boundary
+function ovTraceSegs(doc) {   // the drawing's lines as segments [ax, ay, bx, by] (no hatching, text, contours or surface faces)
+  if (doc._trSegs) return doc._trSegs; const S = [];
+  for (const p of doc.prims || []) {
+    if (p.hatch || p.vtxt || p.tin || p.ct) continue;
+    if (p.k === 'p') { const P = p.P; for (let i = 0; i + 1 < P.length; i++) S.push([P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]]); if (p.c && P.length > 2) S.push([P[P.length - 1][0], P[P.length - 1][1], P[0][0], P[0][1]]); }
+    else if (p.k === 'f') for (const r of p.L) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; S.push([a[0], a[1], b[0], b[1]]); }
+  }
+  doc._trSegs = S; return S;
+}
+function ovSnapLine(a, b, segs, tol) {   // the drawing's line closest to the traced stretch a-b (within tol, near parallel, running along a good part of it): { p, d } or null
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1e-12) return null;
+  const ux = dx / L, uy = dy / L, nx = -uy, ny = ux, x0 = Math.min(a[0], b[0]) - tol, x1 = Math.max(a[0], b[0]) + tol, y0 = Math.min(a[1], b[1]) - tol, y1 = Math.max(a[1], b[1]) + tol, C = [];
+  for (const s of segs) {
+    if (Math.max(s[0], s[2]) < x0 || Math.min(s[0], s[2]) > x1 || Math.max(s[1], s[3]) < y0 || Math.min(s[1], s[3]) > y1) continue;
+    const sx = s[2] - s[0], sy = s[3] - s[1], sl = Math.hypot(sx, sy); if (sl < 1e-12 || Math.abs((sx * ux + sy * uy) / sl) < 0.978) continue;   // within about 12° of the trace
+    const t0 = (s[0] - a[0]) * ux + (s[1] - a[1]) * uy, t1 = (s[2] - a[0]) * ux + (s[3] - a[1]) * uy, o0 = (s[0] - a[0]) * nx + (s[1] - a[1]) * ny, o1 = (s[2] - a[0]) * nx + (s[3] - a[1]) * ny;
+    const lo = Math.max(0, Math.min(t0, t1)), hi = Math.min(L, Math.max(t0, t1)); if (hi - lo < Math.min(0.02 * L, 0.3 * tol)) continue;
+    const at = t => Math.abs(t1 - t0) < 1e-12 ? (o0 + o1) / 2 : o0 + (o1 - o0) * (t - t0) / (t1 - t0), oa = at(lo), ob = at(hi);
+    if (Math.abs(oa) > tol || Math.abs(ob) > tol) continue;
+    C.push({ lo, hi, oa, ob, o: (oa + ob) / 2, w: hi - lo });
+  }
+  if (!C.length) return null;
+  // the pieces grouped into lines (pieces lying on one straight line: a boundary drawn dashed or in bits is one line); the closest line that runs along the trace wins
+  C.sort((p, q) => Math.abs(p.o) - Math.abs(q.o)); if (C.length > 400) C.length = 400;
+  const band = Math.max(0.03 * tol, 0.002 * L); let best = null;
+  for (const sd of C) {
+    const m = (sd.ob - sd.oa) / Math.max(1e-12, sd.hi - sd.lo), on = t => sd.oa + m * (t - sd.lo), memb = []; let w = 0, wo = 0;
+    for (const c of C) if (Math.abs(c.oa - on(c.lo)) <= band && Math.abs(c.ob - on(c.hi)) <= band) { memb.push(c); w += c.w; wo += c.w * Math.abs(c.o); }
+    const cov = Math.min(1, w / L), sc = Math.min(1, cov / 0.4) * Math.exp(-3 * Math.pow(wo / w / tol, 2)); if (!best || sc > best.sc) best = { sc, memb, cov };   // closeness first: a line running along 40% of the stretch or more counts as running along it
+  }
+  if (best.cov < 0.1) return null;
+  let Sw = 0, St = 0, So = 0, Stt = 0, Sto = 0;   // a straight line through the group (o = m t + c, along the trace)
+  for (const c of best.memb) for (const [t, o] of [[c.lo, c.oa], [c.hi, c.ob]]) { Sw += c.w; St += c.w * t; So += c.w * o; Stt += c.w * t * t; Sto += c.w * t * o; }
+  const den = Sw * Stt - St * St, m = Math.abs(den) > 1e-12 * Sw * Sw * (L * L + 1) ? (Sw * Sto - St * So) / den : 0, c = (So - m * St) / Sw, dl = Math.hypot(1, m);
+  return { p: [a[0] + nx * c, a[1] + ny * c], d: [(ux + nx * m) / dl, (uy + ny * m) / dl], cov: best.cov };
+}
+// lines: [{ pts: [[x, y]…] (drawing coordinates), closed, tol }] → the same lines on the drawing's linework, with which points are true corners
+function ovSnapTrace(doc, lines) {
+  const segs = ovTraceSegs(doc); let ns = 0, ne = 0;
+  const out = lines.filter(l => l.pts.length >= 2).map(ln => {
+    const P = ln.pts, n = P.length, cl = !!ln.closed && n >= 3, m = cl ? n : n - 1, tol = ln.tol, Ls = [];
+    for (let i = 0; i < m; i++) { const a = P[i], b = P[(i + 1) % n], s = ovSnapLine(a, b, segs, tol); ne++; if (s) ns++; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; Ls.push(s || { p: a, d: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], raw: true }); }
+    const cross = (A, B) => { const det = A.d[0] * B.d[1] - A.d[1] * B.d[0]; if (Math.abs(det) < Math.sin(8 * Math.PI / 180)) return null; const t = ((B.p[0] - A.p[0]) * B.d[1] - (B.p[1] - A.p[1]) * B.d[0]) / det; return [A.p[0] + A.d[0] * t, A.p[1] + A.d[1] * t]; };
+    const proj = (A, q) => { const t = (q[0] - A.p[0]) * A.d[0] + (q[1] - A.p[1]) * A.d[1]; return [A.p[0] + A.d[0] * t, A.p[1] + A.d[1] * t]; };
+    const V = [], corner = [];
+    for (let i = 0; i < n; i++) {
+      const prev = cl ? Ls[(i - 1 + m) % m] : i > 0 ? Ls[i - 1] : null, next = cl ? Ls[i % m] : i < m ? Ls[i] : null;
+      let v = prev && next ? cross(prev, next) : null; if (v && Math.hypot(v[0] - P[i][0], v[1] - P[i][1]) > 4 * tol) v = null;   // a corner far from where it was clicked is not trusted
+      corner.push(!!v);
+      if (!v) { const q = []; if (prev) q.push(proj(prev, P[i])); if (next) q.push(proj(next, P[i])); v = [q.reduce((s, z) => s + z[0], 0) / q.length, q.reduce((s, z) => s + z[1], 0) / q.length]; }
+      V.push(v);
+    }
+    return { pts: V, closed: cl, corner, raw: Ls.map(l => !!l.raw) };
+  });
+  return { lines: out, snapped: ns, edges: ne };
+}
+function ovIcpOpen(D, Q, T0, iters) {   // slide the traced points onto the site outline (one way: the trace may cover only part of it)
+  let T = Object.assign({}, T0);
+  for (let it = 0; it < iters; it++) {
+    const loc = [], gro = [], dd = [];
+    for (const p of D) { const g = ovToGround(T, p[0], p[1]), n = ovNearRing(g, Q); loc.push(p); gro.push(n.q); dd.push(n.d); }
+    const med = dd.slice().sort((a, b) => a - b)[dd.length >> 1], cut = Math.max(2.5 * med, 1e-6), L2 = [], G2 = [];
+    for (let i = 0; i < dd.length; i++) if (dd[i] <= cut) { L2.push(loc[i]); G2.push(gro[i]); }
+    if (L2.length < 4) break; const sol = ovSolve(L2, G2); if (!sol) break;
+    const moved = Math.hypot(sol.T.tx - T.tx, sol.T.ty - T.ty) + Math.abs(sol.T.r - T.r) * 10 + Math.abs(Math.log(sol.T.s / T.s)) * 10; T = sol.T; if (moved < 1e-7) break;
+  }
+  return T;
+}
+// the snapped trace (ovSnapTrace().lines) fitted to the subject site: each full side of the trace is tried on each side of the site (both ways round), scored by how close
+// the whole trace then lies to the boundary and how much of the boundary it covers, and the best few are slid into place
+function ovFitTrace(lines, model, doc) {
+  const outer = ((subjOut(model).outer) || []).filter(r => r.length >= 3).map(ovClean).sort((a, b) => Math.abs(ovAreaS(b)) - Math.abs(ovAreaS(a)));
+  const L = lines.filter(l => l.pts.length >= 2); if (!outer.length || !L.length) return null;
+  const Q = outer[0], aQ = Math.abs(ovAreaS(Q)), sz = Math.sqrt(aQ), cQ = ovCentroid(Q), perQ = Q.reduce((s, p, i) => s + Math.hypot(p[0] - Q[(i + 1) % Q.length][0], p[1] - Q[(i + 1) % Q.length][1]), 0);
+  const segsOf = l => { const S = [], n = l.pts.length; for (let i = 0; i < (l.closed ? n : n - 1); i++) S.push([l.pts[i], l.pts[(i + 1) % n]]); return S; }, TS = [].concat(...L.map(segsOf));
+  const tot = TS.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0); if (tot <= 0) return null;
+  const dense = k => { const st = tot / k, out = []; for (const [a, b] of TS) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / st)); for (let j = 0; j <= n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } return out; };
+  const D1 = dense(90), D2 = dense(260), QD = ovDense(Q, 120);
+  const rings = L.filter(l => l.closed && l.pts.length >= 3).map(l => ({ r: l.pts, a: Math.abs(ovAreaS(l.pts)) }));
+  const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+  const cost = (T, D) => {
+    let s = 0; for (const p of D) { const g = ovToGround(T, p[0], p[1]); s += Math.min(ovNearRing(g, Q).d, 0.3 * sz); } const md = s / D.length;
+    let cv = 0; const tl = 0.04 * sz / T.s; for (const q of QD) { const l = ovToLocal(T, q[0], q[1]); for (const [a, b] of TS) if (segD(l, a, b) < tl) { cv++; break; } } cv /= QD.length;
+    let io = 0; for (const R of rings) io += 1 - ovIoU(R.r.map(p => ovToGround(T, p[0], p[1])), Q, R.a * T.s * T.s, aQ);
+    return { c: 2 * md / sz + 0.4 * (1 - cv) + 0.5 * io / Math.max(1, rings.length), md, cv };
+  };
+  // the full sides of the trace (corner to corner); with none, every traced stretch
+  let E = [];
+  for (const l of L) { const ci = l.pts.map((_, i) => i).filter(i => l.corner[i]); if (l.closed) { if (ci.length >= 2) for (let k = 0; k < ci.length; k++) E.push([l.pts[ci[k]], l.pts[ci[(k + 1) % ci.length]]]); } else for (let k = 0; k + 1 < ci.length; k++) E.push([l.pts[ci[k]], l.pts[ci[k + 1]]]); }
+  if (!E.length) E = TS.slice();
+  const eMax = Math.max(...E.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]))); E = E.filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.04 * eMax).sort((u, v) => Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]) - Math.hypot(u[1][0] - u[0][0], u[1][1] - u[0][1])).slice(0, 14);
+  const hyps = [];
+  for (const [p0, p1] of E) for (let i = 0; i < Q.length; i++) {
+    const q0 = Q[i], q1 = Q[(i + 1) % Q.length]; if (Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) < 0.005 * perQ) continue;
+    for (const [g0, g1] of [[q0, q1], [q1, q0]]) { const T = ovFrom2(p0, p1, g0, g1); if (!T || !(T.s > 0)) continue; hyps.push({ T, k: cost(T, D1).c }); }
+  }
+  if (!hyps.length) return null;
+  hyps.sort((a, b) => a.k - b.k); const keep = [];
+  for (const h of hyps) { if (keep.length >= 10) break; if (keep.every(k => Math.abs(ovAng(k.T.r - h.T.r)) > 0.03 || Math.hypot(k.T.tx - h.T.tx, k.T.ty - h.T.ty) > 0.05 * sz || Math.abs(Math.log(k.T.s / h.T.s)) > 0.03)) keep.push(h); }
+  const fin = keep.map(h => {
+    let T = h.T, c0 = cost(T, D2);
+    const U = rings.length === 1 && L.length === 1 ? ovIcp(rings[0].r, Q, T, 14) : ovIcpOpen(D2, Q, T, 16), c1 = cost(U, D2); if (c1.c <= c0.c + 0.002) { T = U; c0 = c1; }
+    return { T, c: c0.c, md: c0.md, cv: c0.cv };
+  }).sort((a, b) => a.c - b.c);
+  // near equal answers (a plain lot traced all round fits both ways round): the north arrow, then the neighbouring lots and the street name, decide
+  const near = fin.filter(h => h.c <= fin[0].c + 0.02 && Math.abs(ovAng(h.T.r - fin[0].T.r)) > 0.3);
+  let best = fin[0], how = '';
+  if (near.length) {
+    const cand = [fin[0]].concat(near), NA = doc && doc.type !== 'img' ? ovNorth(doc) : null;
+    if (NA && NA.conf > 0.6) { best = cand.slice().sort((a, b) => Math.abs(ovAng(a.T.r - NA.r)) - Math.abs(ovAng(b.T.r - NA.r)))[0]; how = 'north'; }
+    else {
+      try { const ft = doc ? ovFeatures(doc, model, cQ, sz) : null; if (ft && ft.any) { for (const h of cand) { const f = ft.score(h.T); h.f = 0.10 * f.lots + 0.14 * f.street; } const srt = cand.slice().sort((a, b) => (a.c - a.f) - (b.c - b.f)); if ((srt[1].c - srt[1].f) - (srt[0].c - srt[0].f) > 0.03) { best = srt[0]; how = 'features'; } } } catch (e) { /* the closest fit stands */ }
+      if (!how) best = cand.slice().sort((a, b) => Math.abs(ovAng(a.T.r)) - Math.abs(ovAng(b.T.r)))[0];   // nothing to go by: the way that turns the drawing least (most are drawn about north up)
+    }
+  }
+  return { T: best.T, md: best.md, cov: best.cv, cost: best.c, ambig: near.length > 0 && !how, how, alts: near.length };
+}
 // ==============================================================================================================
 // engine/27-catchments-from-contours.js – Catchments from the contours: a ground surface grown between them, hollows filled, flow routed cell to cell; the land draining to a point or a line.
 // ==============================================================================================================
@@ -11210,7 +11341,7 @@ async function generate(rec, opts, log) {
 }
 
 const sheetToGround = (model, o, X, Y) => { const p = model.plan, c = Math.cos(p.theta), s = Math.sin(p.theta), k = 1000 / p.D, pn = o.pan || [0, 0], P = pcOf(p), u = (X - P[0] - pn[0]) / k, v = (P[1] + pn[1] - Y) / k; return [p.cx + c * u - s * v, p.cy + s * u + c * v]; };
-return { catchWorkerSrc: () => [catchRoute, rimOf, catchFlow, catchTo].map(String).join('\n'), mgaToMerc, baseTile, ddItems, councilFor, wrapWords, svcAt, msPpm, ringsContain, setCustomSources, readArcRest, guessSvcCat, guessSvcSym, setFloodHook, setDaHook, isSpShape, spKindName, catchRoute, bsFollow, hatchPath, inPoly, ringLen, ringProj, ringAt, batSplits, batSlopeFn, flZ, flClosed, is3dLine, z3Of, surfPrep, surfCore, surfFuse, surfPaste, surfFacesDxf, offsetPts, drnLsScale, buildingsIn, landxmlPipes, drn3D, satBody, satEnc, pipeSect, drnLsPack, pipeFull, pipeFric, drnLsSheetSvg, lotInterior, propLots, PLB_COL, CATE, isExCat, catKind, CAT_KIND, padGeom, POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, c10Perv, fyOf, aepLabel, ifdParse, ifdI, arrIfdUrl, arrIfdFetch, arrIfdTables, arrIfdTable, arrIfdNote, arrIfdAt, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, catchPath, qptAep, qptQ, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, shapeArea, hasContours, levelAt, fallAt, svgToPdf, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
+return { ovSnapTrace, ovFitTrace, ovSnapLine, ovTraceSegs, overlaySvg, catchWorkerSrc: () => [catchRoute, rimOf, catchFlow, catchTo].map(String).join('\n'), mgaToMerc, baseTile, ddItems, councilFor, wrapWords, svcAt, msPpm, ringsContain, setCustomSources, readArcRest, guessSvcCat, guessSvcSym, setFloodHook, setDaHook, isSpShape, spKindName, catchRoute, bsFollow, hatchPath, inPoly, ringLen, ringProj, ringAt, batSplits, batSlopeFn, flZ, flClosed, is3dLine, z3Of, surfPrep, surfCore, surfFuse, surfPaste, surfFacesDxf, offsetPts, drnLsScale, buildingsIn, landxmlPipes, drn3D, satBody, satEnc, pipeSect, drnLsPack, pipeFull, pipeFric, drnLsSheetSvg, lotInterior, propLots, PLB_COL, CATE, isExCat, catKind, CAT_KIND, padGeom, POVL_PAL, povlCol, povlAreas, designToGround, pathCross, earclip, padZ, padLevelAt, padSurface, gridOver, wallHeightAt, pathAt, wallLabelsDefault, distToPath, secPath, pathLen, dwgNo, SEC_PER_SHEET, POVL_T, POVL_SRC, getPlanOverlay, povlOnSite, povlLabel, ovNorth, svcView, svcNear, SVC_LINE_T, SVC_PT_T, DRAWN_BY, sectionSheetSvg, QUDM_C10, C10_ZERO_NAME, c10Zero, c10Of, gradeLim, coverOf, COVER_LOC, PIPE_RIGID, QUDM_V, PIT_DEPTH_SIZES, pitSizeFor, kuAuto, pipeLine, critDepth, grateCap, hglNet, gridStats, surfLevel, contGrid, lineBoundaries, sectionProfile, cutFill, cutFillSvg, designContSvg, sectionsSvg, levelAtRaw, drainsXml, PIPE_KS, PIPE_N, PIPE_MAT_NAME, manFull, c10Perv, fyOf, aepLabel, ifdParse, ifdI, arrIfdUrl, arrIfdFetch, arrIfdTables, arrIfdTable, arrIfdNote, arrIfdAt, cwFull, partFull, ratNet, ratPick, xlsxFiles, catchToMany, PIT_TYPES, PIPE_DIA, PIPE_MAT, pitType, longSectionSvg, tmFwd, tmInv, gda94to20, crsConv, crsOfEpsg, crsName, crsSame, gridReproject, gridToGround, tinBBox, detRefSty, calloutPreview, srcLog: () => [...SRC_LOG.values()], srcReset: () => SRC_LOG.clear(), logSrc, describeSrc, helvW, gridAt, gridCrop, gridContours, mergeSurfaces, applySurfaces, surfAsciiGrid, surfXYZ, surfGeoTiff, surfTinDxf, isExtCat, catSty, pointCatchment, catchFlow, catchTo, catchPath, qptAep, qptQ, slicePoly, commonEdge, getContours, pgVp: v => { if (v !== undefined) PG.vp = v; return PG.vp ? PG.vp.slice() : null; }, imageDoc, rasterLines, NOTE_KEYS, NOTE_SZ, ovList, ovClassifyPdf, ovRegister, ovRotGuess, planWindow, DETAIL_SCALES, detailFromRect, detailCorners, detailModel, detailOpts, NOTE_BG, userNoteSize, roadEdgeDetect, kerbLines, ovFindContours, ovContInfo, ovSiteCont, pavDetect, parseDxf, ovFinish, ovFit, ovVisible, ovSolve, ovFrom2, ovToGround, ovToLocal, ovLocalBox, ovCropRing, hoseLays, bldgAdjusted, structList, lotOnPlan, markupGeom, lineOp, aciTrue, colName, MARK_ACI, setFlowDensity: v => { PG.flowDens = +v > 0 ? +v : 1; }, setFlowGrades: on => { PG.flowGrades = !!on; }, setNorthScale: k => { PG.nScale = +k > 0 ? +k : 1; }, setColumn: (side, w) => { const sd = ['left', 'right', 'top', 'bottom'].includes(side) ? side : 'left', ww = Math.min(300, Math.max(40, +w || 136)); if (sd !== PG.colSide || ww !== PG.COL_W) PG.bandMin = 0; PG.colSide = sd; PG.COL_W = ww; }, LEN_U, AREA_U, UNITS, setUnits, fmtLen, rotCentre, rotateShape, normDeg, MARK_COL, HEAD_T, effPts, hasFil, dimParts, filletPts, circlePts, arcPts, tbFromDxf, setTitleBlock, tbText, detailFromRectPart, detailPan, detailStep, detailZoom, detailVpRect, dimLabel, rectDrag, arcThrough, isClosedT, headV, arrowLen, bldgFit, applyBldgFit, sheetToGround, connPoints, connGeom, hoseCompute, getHoseData, getZoneInfo, levelCorners, markupLabel, generateLocality, locPlan, LOC_SOURCES, shapeArea, hasContours, levelAt, fallAt, svgToPdf, SVC, PG, SCALES, parseAddress, findAddresses, suggestAddresses, bldgTransform, buildDXF, getServices, UG, UG_ORDER, planAddressLine, planAddressLineMulti, getSubject, makePlan, makeTransform, groundBBox, getEpochs, defaultEpoch, generate, buildSVG, setFetch, mgaWkid, ringPts, autoTheta };
 })();
 
 if (typeof module !== 'undefined') module.exports = SP;
@@ -17921,6 +18052,117 @@ Duration,Duration in min,63.2%,50%,20%,10%,5%,2%,1%
         else if (mode === 'pts3' && e.key === 'Backspace') { e.preventDefault(); const l = pts3[pts3.length - 1]; if (l) { if (l.b) l.b = null; else pts3.pop(); hint('Last point removed. Click point ' + (pts3.filter(p => p.b).length + 1) + ' on the proposed plan.'); refresh(); } }
       });
 
+      // ---- locate by tracing (Groundwork): the overlay's drawing in a pop-out window, the site boundary traced over it by hand; the traced stretches are moved
+      // onto the drawing's own lines closest to them, and the drawing is placed so that outline sits on the subject site boundary
+      (function () {
+        const btn = $('ovTrace'); if (!btn) return;
+        if (APPN !== 'Groundwork') { btn.remove(); return; }
+        let dlg = null, ov = null, vb = null, base = null, lines = [], cur = null, hov = null, down = null;
+        const svgNS = NS, el = (tag, a) => { const e = document.createElementNS(svgNS, tag); for (const n in a) e.setAttribute(n, a[n]); return e; };
+        function build() {
+          dlg = document.createElement('div'); dlg.id = 'trDlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'trTitle');
+          dlg.innerHTML = '<div class="trBox"><div class="trHd"><b id="trTitle">Locate by tracing the site boundary</b><span id="trName"></span><button type="button" class="btn sm" id="trX" title="Close without placing (Esc)">×</button></div>'
+            + '<p class="trTip">Click round the site boundary on the drawing (corners are best: the lines you trace are snapped to the drawing\'s own lines nearest them). Click the first point again to close the outline, or press Enter (or double-click) to end a line and start another. Scroll to zoom, drag to move about.</p>'
+            + '<div class="trView" id="trView"><svg id="trSvg" tabindex="0" xmlns="http://www.w3.org/2000/svg"><g id="trDraw"></g><g id="trMarks"></g></svg></div>'
+            + '<div class="trFt"><button type="button" class="btn sm" id="trUndo" title="Take off the last point (Backspace)">Undo point</button><button type="button" class="btn sm" id="trEnd" title="End this line and start another (Enter)">End line</button><button type="button" class="btn sm" id="trClear">Clear</button><button type="button" class="btn sm" id="trFitV" title="Show the whole drawing">Whole drawing</button>'
+            + '<span id="trMsg"></span><button type="button" class="btn sm" id="trCancel">Cancel</button><button type="button" class="btn sm pri" id="trGo" title="Place the overlay so the traced outline sits on the site boundary">Locate site</button></div></div>';
+          document.body.appendChild(dlg);
+          const svg = $('trSvg');
+          $('trX').onclick = $('trCancel').onclick = () => close(false);
+          $('trUndo').onclick = undo; $('trEnd').onclick = () => { endLine(); draw(); }; $('trClear').onclick = () => { lines = []; cur = null; draw(); };
+          $('trFitV').onclick = () => { setVb(fullBox(), 0.04); draw(); }; $('trGo').onclick = locate;
+          svg.addEventListener('wheel', e => { e.preventDefault(); const q = svgPt(e), f = Math.pow(1.0015, e.deltaY); const w = Math.max(1e-3 * base.W, Math.min(4 * base.W, vb[2] * f)), h = vb[3] * w / vb[2]; vb = [q[0] - (q[0] - vb[0]) * w / vb[2], q[1] - (q[1] - vb[1]) * h / vb[3], w, h]; applyVb(); draw(); }, { passive: false });
+          svg.addEventListener('pointerdown', e => { try { svg.focus({ preventScroll: true }); } catch (_) { /* ignore */ } down = { id: e.pointerId, x: e.clientX, y: e.clientY, vb: vb.slice(), pan: e.button !== 0, moved: false }; try { svg.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } e.preventDefault(); });
+          svg.addEventListener('pointermove', e => {
+            if (down && e.pointerId === down.id) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (down.moved || Math.hypot(dx, dy) > 4) { down.moved = true; const k = down.vb[2] / svg.clientWidth; vb = [down.vb[0] - dx * k, down.vb[1] - dy * k, vb[2], vb[3]]; applyVb(); svg.classList.add('pan'); return; } }
+            hov = svgPt(e); if (cur && cur.pts.length) marks();
+          });
+          svg.addEventListener('pointerup', e => { const d = down; down = null; svg.classList.remove('pan'); if (!d || e.pointerId !== d.id) return; if (d.moved) { draw(); return; } if (!d.pan) click(svgPt(e)); });
+          svg.addEventListener('pointerleave', () => { hov = null; marks(); });
+          svg.addEventListener('dblclick', e => { e.preventDefault(); endLine(); draw(); });
+          svg.addEventListener('contextmenu', e => e.preventDefault());
+          window.addEventListener('keydown', e => {   // while the window is open its keys are its own (the plan's shortcuts wait)
+            if (dlg.hidden) return; e.stopPropagation();
+            if (e.key === 'Escape') { e.preventDefault(); close(false); }
+            else if (e.key === 'Enter' && !/BUTTON/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); endLine(); draw(); }
+            else if (e.key === 'Backspace' || ((e.ctrlKey || e.metaKey) && /^z$/i.test(e.key))) { e.preventDefault(); undo(); }
+          }, true);
+        }
+        // the drawing is shown in its own coordinates: x right, y up on the drawing; on screen 1 drawing unit = base.k preview units, y down
+        const toV = p => [(p[0] - base.x0) * base.k, (base.y1 - p[1]) * base.k], toL = q => [q[0] / base.k + base.x0, base.y1 - q[1] / base.k];
+        const svgPt = e => { const svg = $('trSvg'), m = svg.getScreenCTM(); const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; };
+        const pxU = () => vb[2] / Math.max(1, $('trSvg').clientWidth);   // preview units per screen pixel
+        const applyVb = () => $('trSvg').setAttribute('viewBox', vb.map(v => v.toFixed(3)).join(' '));
+        const fullBox = () => { const B = SP.ovLocalBox({ doc: ov.doc }); return B.map(toV); };
+        function setVb(C, pad) {
+          const xs = C.map(p => p[0]), ys = C.map(p => p[1]); let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const w0 = (x1 - x0) || 1, h0 = (y1 - y0) || 1; x0 -= w0 * pad; x1 += w0 * pad; y0 -= h0 * pad; y1 += h0 * pad;
+          const svg = $('trSvg'), ar = (svg.clientWidth || 800) / (svg.clientHeight || 500); let w = x1 - x0, h = y1 - y0; if (w / h < ar) { const nw = h * ar; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / ar; y0 -= (nh - h) / 2; h = nh; }
+          vb = [x0, y0, w, h]; applyVb();
+        }
+        function open() {
+          ov = state.ov; if (!ov || !state.model || state.model.locality) { setStatus('Open a site and import an overlay first.', 'warn'); return; }
+          setMode(null);
+          if (!dlg) build();
+          const B = SP.ovLocalBox({ doc: ov.doc }), xs = B.map(p => p[0]), ys = B.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = Math.max(x1 - x0, y1 - y0) || 1, k = 1000 / W;
+          base = { x0, y1, k, W: 1000 };
+          const o = { overlay: Object.assign({}, ov, { T: { s: 1, r: 0, tx: 0, ty: 0 }, crop: null, op: 1, show: true, lineCol: null, _vis: null, _visKey: null }), ovIdx: 0 };
+          let g = SP.overlaySvg(o, (x, y) => [(x - x0) * k, (y1 - y) * k], { x: -1e7, y: -1e7, w: 2e7, h: 2e7 }, 1000 / k);
+          g = g.replace(/^<g id="ovl"/, '<g').replace(/stroke-width="([\d.]+)"/g, (m, w) => 'stroke-width="' + (0.7 + 1.6 * +w).toFixed(2) + '"');
+          $('trDraw').innerHTML = g;
+          const sv = ov._trace; lines = sv ? sv.map(l => ({ pts: l.pts.map(p => p.slice()), closed: !!l.closed, tol: l.tol })) : []; cur = null;
+          $('trName').textContent = ov.name || ''; $('trMsg').textContent = '';
+          dlg.hidden = false;
+          requestAnimationFrame(() => { setVb((ov.crop || ov.frame ? SP.ovLocalBox(ov) : B).map(toV), 0.08); draw(); try { $('trSvg').focus(); } catch (_) { /* ignore */ } });
+        }
+        function close(keep) { if (!dlg) return; if (keep !== false || lines.length) ov._trace = lines.filter(l => l.pts.length).map(l => ({ pts: l.pts, closed: l.closed, tol: l.tol })); dlg.hidden = true; down = null; }
+        function click(q) {
+          const p = toL(q), tol = 14 * pxU() / base.k;
+          if (!cur) { cur = { pts: [], closed: false, tol }; lines.push(cur); }
+          const P = cur.pts, last = P[P.length - 1];
+          if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < 3 * pxU() / base.k) { endLine(); draw(); return; }   // the second click of a double-click
+          if (P.length >= 3 && Math.hypot(p[0] - P[0][0], p[1] - P[0][1]) < 10 * pxU() / base.k) { cur.closed = true; endLine(); draw(); return; }   // back on the first point: the outline is closed
+          P.push(p); cur.tol = Math.min(cur.tol, tol); draw();
+        }
+        function endLine() { if (cur && cur.pts.length < 2) lines.splice(lines.indexOf(cur), 1); cur = null; }
+        function undo() {
+          if (!cur) { const l = lines[lines.length - 1]; if (!l) return; if (l.closed) { l.closed = false; cur = l; draw(); return; } cur = l; }
+          cur.pts.pop(); if (!cur.pts.length) { lines.splice(lines.indexOf(cur), 1); cur = null; } draw();
+        }
+        let snapC = null;
+        function draw() {
+          const g = $('trMarks'); g.innerHTML = ''; const px = pxU(), use = lines.filter(l => l.pts.length >= 2);
+          snapC = use.length ? SP.ovSnapTrace(ov.doc, use) : null;
+          for (const l of lines) {   // the lines as clicked (dashed)
+            if (!l.pts.length) continue; const V = l.pts.map(toV);
+            g.appendChild(el(l.closed ? 'polygon' : 'polyline', { points: V.map(v => v[0].toFixed(2) + ',' + v[1].toFixed(2)).join(' '), fill: 'none', stroke: '#a4532c', 'stroke-width': (1.2 * px).toFixed(4), 'stroke-dasharray': (5 * px) + ' ' + (4 * px), opacity: 0.8 }));
+            for (const v of V) g.appendChild(el('circle', { cx: v[0], cy: v[1], r: 3 * px, fill: '#fff', stroke: '#a4532c', 'stroke-width': 1.2 * px }));
+          }
+          if (snapC) for (const l of snapC.lines) {   // the same lines on the drawing's own linework
+            const V = l.pts.map(toV); g.appendChild(el(l.closed ? 'polygon' : 'polyline', { points: V.map(v => v[0].toFixed(2) + ',' + v[1].toFixed(2)).join(' '), fill: l.closed ? 'rgba(164,83,44,0.08)' : 'none', stroke: '#a4532c', 'stroke-width': (3 * px).toFixed(4), 'stroke-linejoin': 'round', opacity: 0.9 }));
+            V.forEach((v, i) => { if (l.corner[i]) g.appendChild(el('rect', { x: v[0] - 3.5 * px, y: v[1] - 3.5 * px, width: 7 * px, height: 7 * px, fill: '#a4532c' })); });
+          }
+          marks();
+          const n = use.length, msg = !n ? 'Nothing traced yet.' : snapC.snapped + ' of ' + snapC.edges + ' traced stretches follow a line on the drawing' + (snapC.snapped < snapC.edges ? ' (the others are used as traced)' : '') + '.';
+          $('trMsg').textContent = msg; $('trGo').disabled = !n; $('trUndo').disabled = !lines.length; $('trEnd').disabled = !cur;
+        }
+        function marks() {   // the line from the last point to the pointer
+          const g = $('trMarks'); const r = g.querySelector('.trRub'); if (r) r.remove();
+          if (!cur || !cur.pts.length || !hov) return; const a = toV(cur.pts[cur.pts.length - 1]), px = pxU();
+          const ln = el('line', { class: 'trRub', x1: a[0], y1: a[1], x2: hov[0], y2: hov[1], stroke: '#a4532c', 'stroke-width': 1.2 * px, 'stroke-dasharray': (3 * px) + ' ' + (3 * px) }); ln.style.pointerEvents = 'none'; g.appendChild(ln);
+        }
+        function locate() {
+          endLine(); const use = lines.filter(l => l.pts.length >= 2); if (!use.length) return;
+          const sn = SP.ovSnapTrace(ov.doc, use), f = SP.ovFitTrace(sn.lines, state.model, ov.doc);
+          if (!f) { $('trMsg').textContent = 'Those lines could not be fitted to the site boundary. Trace at least two sides (corner to corner).'; return; }
+          close(true); pushUndo(); ov.T = f.T; ov.fit = { method: 'trace' }; state.ov = ov; apply('Placing the overlay on the traced boundary…');
+          const md = f.md, good = f.cov > 0.3 && md < 1.5;
+          setStatus('Overlay located from the traced boundary: ' + sn.snapped + ' of ' + sn.edges + ' traced stretches followed the drawing\'s lines; on the site they lie within ' + (md < 0.05 ? '5 cm' : md.toFixed(2) + ' m') + ' of the boundary on average, covering ' + Math.round(100 * Math.min(1, f.cov)) + '% of it.'
+            + (f.ambig ? ' It fits about as well turned another way: check it, and use Flip 180° about the site if it is the wrong way round.' : f.how === 'north' ? ' The north arrow on the drawing decided which way round.' : '') + (good ? '' : ' Check it: trace more of the boundary if it is out.'), good && !f.ambig ? 'ok' : 'warn');
+        }
+        btn.onclick = () => { btn.blur(); open(); };
+        window.__trDbg = () => base; window.__trLines = () => snapC && snapC.lines; window.__trRaw = () => lines;   // (for the tests)
+      })();
+
       // ---- project file
       window.__ovSave = () => state.ovs.length ? state.ovs.map(saveOne) : null;
       const saveOne = ov => {
@@ -20073,7 +20315,7 @@ return { hook, TM, zipBlob, crc32, state: S, setProxy, proxy };
 <li>Add a PDF, DXF, DWG or picture with <b>Add overlay</b> (Overlays or Import panel), by dragging the files onto the page, or by copying a picture and pressing Ctrl+V. Several overlays can be added; each has its own settings.</li>
 <li><b>What is it?</b> Every DXF or DWG added (by Add overlay or dragged onto the page) asks whether it is the <i>existing survey plan</i> (its 3D faces or contours can become the existing surface, and you choose whether the project uses its local survey coordinates), a <i>proposed design layout</i> such as an architectural or site layout (shown as an overlay only), or the <i>design surface</i> (its 3D faces become the design surface, read in the survey's local coordinates – see section 10).</li>
 <li><b>Placement</b>: a DXF or DWG in MGA coordinates goes straight into place. Otherwise Groundwork looks for the site boundary on the drawing and fits it to the site, using: matching outlines – in a DXF or DWG, outlines on layers named for the boundary (LOT, BOUNDARY, BDY, BNDY, RP, CADASTRE, PARCEL, TITLE, PROPERTY …, but not their text or label layers) are taken to be the site boundary and are tried first; otherwise the heavier the line, the more likely it is the lot boundary – the lines of the neighbouring lots and road edges, lot numbers, street names beside the right road, the drawing scale, and the <b>north arrow</b> – an N (or NORTH, TN, MGA NORTH …) beside an arrow, a pointed or half-filled shape or a needle. When a north arrow is found the drawing is turned so its north points north, which settles a lot that looks the same either way round; the status line says when it was used and by how much it turned the drawing. A picture with no close match is laid over the middle of the site, about the size of the plan, turned to line up with the roads. The status bar says how it was placed; always check it.</li>
-<li><b>Settings</b> (the Settings button on an overlay's row): Move / rotate / scale on screen; Locate with 3 points (click a point on the overlay, then where it belongs, three times); Fit to site boundary; Flip 180° about the site (half a turn about the middle of the site, for a rectangular site where the plan landed the wrong way round); Crop to area; remove all hatches; remove all text; draw it all in one colour; transparency; rotation and scale boxes; which page of a PDF. A new overlay starts solid (0% transparent), and a drawing (DXF, DWG or vector PDF) starts drawn all in one colour of its own: red for the first, then blue, green, magenta, orange, cyan, purple and brown (the first not used by another overlay). Untick <i>Force all to one colour</i> for its own colours.</li>
+<li><b>Settings</b> (the Settings button on an overlay's row): Move / rotate / scale on screen; Locate with 3 points (click a point on the overlay, then where it belongs, three times); <span data-app="groundwork"><b>Locate by tracing…</b> (opens the overlay's drawing on its own in a pop-out window: click round the site boundary on it, corners best, then click the first point again to close it, or press Enter or double-click to end a line and start another; scroll to zoom, drag to move about, Backspace takes off the last point. Each traced stretch is snapped to the drawing's own line nearest it, even one drawn dashed or in pieces, and the corners go where those lines meet; the snapped outline shows thick over your clicks. <i>Locate site</i> then places the overlay so that outline sits on the site boundary. Two sides traced corner to corner are often enough, and all the way round is surest. Zoom in where another line runs close beside the boundary, such as a fence, so you trace the right one. A traced lot that fits as well either way round is turned by the drawing's north arrow, then by the neighbouring lots and street names it shows, else the way that turns the drawing least; Flip 180° about the site puts it right if needed. The trace is kept, so the window can be opened again to adjust it); </span>Fit to site boundary; Flip 180° about the site (half a turn about the middle of the site, for a rectangular site where the plan landed the wrong way round); Crop to area; remove all hatches; remove all text; draw it all in one colour; transparency; rotation and scale boxes; which page of a PDF. A new overlay starts solid (0% transparent), and a drawing (DXF, DWG or vector PDF) starts drawn all in one colour of its own: red for the first, then blue, green, magenta, orange, cyan, purple and brown (the first not used by another overlay). Untick <i>Force all to one colour</i> for its own colours.</li>
 <li>Tick or untick an overlay to show or hide it; × removes it. Markup snaps to the overlays' linework.</li>
 <li>DWG files are converted on your computer (nothing is uploaded). Civil 3D objects (surfaces, pipe networks) need EXPORTTOAUTOCAD first.</li>
 </ul></details>
